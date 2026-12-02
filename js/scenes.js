@@ -6,7 +6,7 @@
     s0: '#050d16', s1: '#081724', s2: '#0c2133', s3: '#112d45', s4: '#183b59',
     far: '#0d2538', mid: '#091b2a', near: '#050f19', black: '#02060b',
     amber: '#ffb000', bone: '#e4ebec', steel: '#5d7482', steel2: '#3e5362',
-    red: '#ee4f3a', blue: '#2473d6', water: '#123f85', water2: '#2473d6',
+    red: '#ee4f3a', blue: '#2468c4', water: '#123f85', water2: '#2468c4',
   };
   const NIGHT = [C.s0, C.s1, C.s2, C.s3, C.s4];
   const DAWN = ['#183b59', '#3d5f80', '#8c8f9c', '#d99a5b', '#ffb000'];

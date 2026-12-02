@@ -1,0 +1,269 @@
+/* Scudo, nucleo: costanti, stato condiviso, helper, pista, pannelli di stato, simulazioni e salvataggio. */
+(function (G) {
+  const S = G.st = {}, K = G.k = {}, U = G.ui, A = G.audio, $ = U.$;
+
+    const HAND = 5, INCOME = 4, MAX_JOKERS = 4, LIVES = 3, DISCARDS = 3, DECK_SIZE = 10;
+  const SHOP_INFO = 'Passa sopra una carta o un joker per leggere cosa fa. Le carte comprate entrano nella collezione: sceglierai quali portare nel briefing.';
+  const prepInfo = () => S.run.enc < HINT_UNTIL
+    ? 'Clicca una tecnica del profilo per vedere l\'attacco in azione; passandoci sopra si evidenziano le carte che la fermano. Nel mazzo c\'è posto per poche carte: non puoi coprire tutto.'
+    : 'Clicca una tecnica del profilo per vedere l\'attacco in azione. Da questa missione nessuno ti dice quali carte la fermano: decidi tu, o guarda la simulazione. Nel mazzo c\'è posto per poche carte: non puoi coprire tutto.';
+
+  const el = {};
+  ['table', 'track', 'hand', 'info', 'stamp', 'debrief', 'base', 'mult', 'total', 'goal', 'multBox', 'advanceBtn', 'discardBtn',
+    'coins', 'credN', 'jokers', 'eyebrow', 'foeName', 'reserves', 'lives', 'funds', 'deckN', 'steps', 'arena', 'shop', 'prep', 'sfxBtn', 'musBtn', 'howBtn']
+    .forEach(id => { el[id] = $(id); });
+
+  // Dalla missione HINT_UNTIL in poi il gioco non dice più quali difese fermano una tecnica: lo dice solo nel debrief.
+  const HINT_UNTIL = 2;
+  // Molt di base per un blocco: le fasi 1-3 valgono doppio.
+  const multOf = p => p < 3 ? 2 : 1;
+
+  Object.assign(S, { run: null, enc: null, mode: 'title', sel: null, defaultInfo: '', shopState: null, prepSel: null, prepFocus: null, uid: 0, seenIntro: false });
+  const cols = [];
+
+  const newCard = (k, ed) => ({ id: ++S.uid, d: G.D[k], ed: ed || null, bonus: 0 });
+  const has = k => !!S.run && S.run.jokers.includes(k);
+  const bossIs = k => !!S.enc && !!S.enc.foe.boss && S.enc.foe.boss.k === k;
+  const slotCost = s => s._free ? 0 : U.costOf(s._c);
+  const scoutCost = () => S.enc.freeScouts > 0 ? 0 : 1;
+  const credits = n => `${n} ${n === 1 ? 'credito' : 'crediti'}`;
+  const deckSize = () => Math.min(DECK_SIZE, S.run.coll.length);
+  const hints = () => !S.run || S.run.enc < HINT_UNTIL;
+  const AUTO = /autotest/.test(location.search);
+  // index.html?playtest mostra «Esporta dati» anche nel debrief di ogni missione, per le sessioni di playtest.
+  const PLAYTEST = /playtest/.test(location.search);
+  const stopsText = t => `La fermano: ${G.countersOf(t.k).map(d => d.n).join(', ')}.`;
+  // full = true mostra sempre le contromisure (debrief); altrimenti solo nelle prime missioni.
+  const techInfo = (t, full) => `<strong>${t.n}</strong>, ${t.id}. ${t.d}${full || hints() ? ' ' + stopsText(t) : ''} <em>Come riconoscerla:</em> ${t.ind}`;
+  // Dove si trova una difesa rispetto al giocatore: distingue il non sapere, il non averla portata e il non averla.
+  function whereIs(d) {
+    if (S.run.deck.some(c => c.d.k === d.k)) return 'era nel mazzo';
+    if (S.run.coll.some(c => c.d.k === d.k)) return 'in collezione, non portata';
+    return 'non ancora in collezione';
+  }
+  const stopsWhere = t => G.countersOf(t.k).map(d => `${d.n} <small>(${whereIs(d)})</small>`).join(', ');
+  const acts = d => d.x.map(k => G.T[k].n).join(', ');
+  const jokerInfo = j => `<strong>${j.n}</strong>. ${j.e} <em>Nella realtà:</em> ${j.l}`;
+  // Anteprima: cosa succederebbe se la carta in mano bloccasse in una fase. Parte dal punteggio già maturato
+  // e non conta altre carte; serve solo a far vedere come Copertura e Molt si moltiplicano. Non tocca il calcolo vero.
+  function previewText(s) {
+    if (!S.enc || s._at !== null) return '';
+    const c = s._c, pts = U.ptsOf(c), groups = {};
+    s._ph.filter(p => S.enc.result[p] === null && !S.enc.locked[p]).forEach(p => {
+      const dm = multOf(p) + (c.ed === 'holo' ? 1 : 0) + (has('zerotrust') && p >= 3 ? 1 : 0);
+      (groups[dm] = groups[dm] || []).push(p + 1);
+    });
+    const rows = Object.keys(groups).map(dm => {
+      const ps = groups[dm], tot = (S.enc.chips + pts) * (S.enc.mult + +dm);
+      return `${ps.length > 1 ? 'fasi' : 'fase'} ${ps.join(', ')}: +${pts} Copertura, +${dm} Molt, totale stimato ${tot} / ${S.enc.foe.goal}`;
+    });
+    return rows.length ? ` <em>Anteprima se blocca</em> (parte dal punteggio attuale, senza altre carte): ${rows.join('; ')}.` : '';
+  }
+  const handInfo = s => U.describe(s._c, s._free) + (S.sel === s ? previewText(s) : '');
+
+  function say(html) {
+    const t = S.mode === 'shop' ? $('shopInfo') : S.mode === 'prep' ? $('prepInfo') : el.info;
+    if (t) t.innerHTML = html;
+  }
+  // Annuncio per i lettori di schermo: solo rifiuti, verdetti ed esito, non ogni passaggio del mouse.
+  function announce(html) {
+    const a = $('announce');
+    if (!a) return;
+    const d = document.createElement('div'); d.innerHTML = html;
+    a.textContent = ''; setTimeout(() => { a.textContent = d.textContent; }, 30);
+  }
+  function deny(target, msg) { if (target) U.retrigger(target, 'shake'); A.blip(140, .12, 'sawtooth', .04); if (msg) { say(msg); announce(msg); } }
+  // ms > 0: il numero scorre fino al nuovo valore invece di saltare.
+  function setNum(e, n, ms) { if (ms) U.countTo(e, n, ms); else e.textContent = n; U.retrigger(e.closest('.box'), 'tick'); }
+  // Breve dissolvenza della schermata corrente prima di passare alla successiva.
+  function fadeTo(node, fn) {
+    if (U.calm || !node || node.hidden || !node.animate) return fn();
+    const an = node.animate([{ opacity: 1 }, { opacity: 0, translate: '0 -8px' }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
+    an.finished.then(() => { fn(); an.cancel(); }, () => fn());
+  }
+  // Su schermi stretti la pista scorre in orizzontale: la fase che si risolve deve restare in vista.
+  function focusCol(c) {
+    const w = c.el.closest('.trackwrap');
+    if (w && w.scrollWidth > w.clientWidth + 2) c.el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: U.calm ? 'auto' : 'smooth' });
+  }
+  function fire(k) { const t = $('jk-' + k); if (t) U.retrigger(t, 'fire'); }
+  function quake() { U.retrigger(el.table, 'quake'); }
+  function hoverInfo(node, htmlFn) {
+    const show = () => say(htmlFn()), hide = () => say(S.defaultInfo);
+    node.addEventListener('pointerenter', show); node.addEventListener('focus', show);
+    node.addEventListener('pointerleave', hide); node.addEventListener('blur', hide);
+  }
+  function mkBtn(label, fn, o) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn' + (o && o.cls ? ' ' + o.cls : ''); b.textContent = label;
+    if (o && o.id) b.id = o.id;
+    if (o && o.off) b.disabled = true;
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  /* ---------- pista: sette colonne, costruite una volta ---------- */
+  // Cosa succede se una fase passa: lo si vede sulla colonna prima di decidere, non solo nel debrief.
+  const STAKES = {
+    4: 'Se la fase 5 passa, l\'attaccante lascia una backdoor: nella prossima missione avrà 1 riserva in più.',
+    6: 'Se la fase 7 passa, l\'attaccante raggiunge l\'obiettivo: l\'attacco è perso qualunque sia il punteggio. Esfiltrazione: nessuna fase nota nella prossima missione. Ransomware o distruzione dati: perdi fino a 3 fondi.',
+  };
+  G.PHASES.forEach((name, p) => {
+    const c = document.createElement('div');
+    c.className = 'col';
+    c.innerHTML = `<div class="ph"><b>${p + 1}</b><span>${name}</span></div>
+      <div class="phmeta"><span class="molt" title="Molt per ogni blocco in questa fase">Molt +${multOf(p)}</span>${STAKES[p] ? `<button type="button" class="stake" aria-label="Conseguenza se la fase ${p + 1} passa">!</button>` : ''}</div>
+      <div class="chain" aria-hidden="true"><i></i><i></i></div>
+      <div class="rslot"></div>
+      <p class="poss"></p>
+      <div class="bslot" role="button" tabindex="0" aria-label="Fase ${p + 1}, ${name}: schiera qui una difesa"><span class="plus">+</span></div>
+      <div class="verdict"></div>`;
+    el.track.appendChild(c);
+    const o = { el: c, rslot: c.querySelector('.rslot'), bslot: c.querySelector('.bslot'), plus: c.querySelector('.plus'), verdict: c.querySelector('.verdict'), poss: c.querySelector('.poss'), red: null };
+    o.bslot.addEventListener('click', () => K.dropOn(p));
+    o.bslot.addEventListener('keydown', e => { if (e.target === o.bslot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); K.dropOn(p); } });
+    const stake = c.querySelector('.stake');
+    if (stake) { hoverInfo(stake, () => STAKES[p]); stake.addEventListener('click', () => say(STAKES[p])); }
+    cols.push(o);
+  });
+  // Sotto ogni carta coperta: le tecniche che il profilo dell'avversario prevede per quella fase.
+  function possText(p) {
+    if (S.enc.foe.hide.includes(p)) return 'Possibili: nessuna informazione';
+    const pool = S.enc.foe.pool[p];
+    return `Possibili: ${pool.map(k => G.T[k].n).join(' / ')}`;
+  }
+
+  /* ---------- pannelli di stato ---------- */
+  function renderStatus() {
+    el.lives.innerHTML = Array.from({ length: LIVES }, (_, i) => `<i class="${i < S.run.lives ? '' : 'off'}"></i>`).join('');
+    el.lives.setAttribute('aria-label', `${S.run.lives} su ${LIVES}`);
+    el.funds.textContent = S.run.funds;
+    el.deckN.textContent = S.run.coll.length;
+  }
+  function renderReserves() {
+    el.reserves.innerHTML = S.enc.reservesMax
+      ? `Riserve dell'attaccante <span class="pipsrow red" aria-label="${S.enc.reserves} su ${S.enc.reservesMax}">${Array.from({ length: S.enc.reservesMax }, (_, i) => `<i class="${i < S.enc.reserves ? '' : 'off'}"></i>`).join('')}</span>`
+      : 'Attaccante senza riserve';
+  }
+  function renderSteps() {
+    el.steps.innerHTML = G.TURNS.map((T, i) => `<li class="${i === S.enc.turn ? 'cur' : i < S.enc.turn ? 'past' : ''}">${i + 1} ${T.n}</li>`).join('');
+  }
+  function renderJokers() {
+    el.jokers.textContent = '';
+    if (!S.run || !S.run.jokers.length) {
+      el.jokers.innerHTML = '<p class="nojoker">Nessun joker attivo. Si comprano nel negozio tra una missione e l\'altra.</p>';
+      return;
+    }
+    S.run.jokers.forEach(k => {
+      const j = G.J[k], t = U.jokerEl(j, true);
+      hoverInfo(t, () => jokerInfo(j));
+      t.addEventListener('click', () => say(jokerInfo(j)));
+      el.jokers.appendChild(t);
+    });
+  }
+  function planInfo() {
+    const t = S.enc.turn, T = G.TURNS[t], ph = T.ph;
+    let s = `<strong>Turno ${t + 1} di 3, ${T.n}.</strong> `;
+    if (S.run.enc === 0 && t === 0 && !S.enc.placed.some(a => a.length)) {
+      s += 'Scegli una difesa dalla mano e schierala in una fase: i quadratini blu sulla carta indicano dove funziona. Puoi schierare anche sulle fasi dei turni successivi. Clicca una carta coperta per farla analizzare dal SOC, il centro che sorveglia la rete: la prima analisi di ogni turno è gratis.';
+    } else {
+      s += `Avanza risolve le fasi ${ph[0] + 1}-${ph[ph.length - 1] + 1}. I crediti non spesi e le carte in mano restano per il turno dopo, e ogni fase accetta fino a due difese.`;
+    }
+    if (S.enc.freeScouts > 0) s += ' Analisi del SOC gratuita disponibile.';
+    return S.enc.turnNote ? `${s} ${S.enc.turnNote}` : s;
+  }
+  function ui() {
+    const plan = S.mode === 'plan';
+    if (S.enc) {
+      el.credN.textContent = S.enc.credits;
+      el.coins.innerHTML = Array.from({ length: Math.min(S.enc.credits, 14) }, () => '<i></i>').join('');
+      const ph = S.enc.turn >= 0 ? G.TURNS[S.enc.turn].ph : [0, 2];
+      el.advanceBtn.textContent = `Avanza: fasi ${ph[0] + 1}-${ph[ph.length - 1] + 1}`;
+      el.discardBtn.textContent = `Scarta (${S.enc.discards})`;
+      cols.forEach((c, p) => c.bslot.classList.toggle('target',
+        plan && !!S.sel && S.sel._ph.includes(p) && S.enc.result[p] === null && !S.enc.locked[p] && S.enc.placed[p].length < 2));
+      if (plan) S.defaultInfo = planInfo() + (S.sel ? previewText(S.sel) : '');
+    }
+    el.advanceBtn.disabled = !plan;
+    el.discardBtn.disabled = !(plan && S.sel && S.enc.discards > 0);
+    el.howBtn.disabled = !(plan && S.sel);
+  }
+
+  /* ---------- simulazioni: come funziona una tecnica, come la ferma una difesa ---------- */
+  const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
+  // Una tecnica: lo schema di rete, poi i due passaggi dell'attacco, poi ogni difesa che la ferma.
+  function techShots(t) {
+    const place = `${t.n} · ${t.id} · fase ${t.p + 1}`, W = G.SIMWIN.tech[t.k];
+    const [from, to, , mark] = t.sim[0];
+    const shots = [{ scene: 'net', args: { from, to, hit: t.hit.slice(), mark }, place, text: t.d }];
+    t.sim.forEach(([, , text], i) => shots.push({ win: W[i], place: `${t.n} · l'attacco, passo ${i + 1} di 2`, text }));
+    const counters = G.countersOf(t.k);
+    if (counters.length) shots.push({ scene: 'net', args: { from, to, hit: t.hit.slice(), mark, block: true }, place: `${t.n} · come si ferma`, text: `Una difesa al posto giusto ferma il passaggio prima che il bersaglio venga compromesso. Come riconoscere l'attacco: ${lower(t.ind)}` });
+    counters.forEach(d => shots.push({ win: G.SIMWIN.def[d.k], place: `${t.n} · come si ferma · ${d.n}`, text: `${d.d} Limite: ${lower(d.lim)}` }));
+    return shots;
+  }
+  // Una difesa: la difesa al lavoro, poi ogni tecnica che ferma.
+  function defShots(d) {
+    const shots = [{ win: G.SIMWIN.def[d.k], place: `${d.n} · la difesa al lavoro`, text: d.d }];
+    d.x.forEach(k => {
+      const t = G.T[k];
+      shots.push({ win: G.SIMWIN.tech[k][0], place: `${d.n} ferma · ${t.n} (fase ${t.p + 1})`, text: t.sim[0][2] });
+    });
+    return shots;
+  }
+  function openSim(shots) {
+    const prev = A.currentTrack();
+    A.track('cut');
+    G.cut.play(shots).then(() => A.track(prev));
+  }
+
+  /* ---------- salvataggio ----------
+     La campagna si salva al briefing, nel negozio (offerte comprese), a ogni turno dell'attacco e dopo ogni analisi o scarto.
+     Così ricaricare la pagina non annulla una sconfitta e non rinnova le offerte del negozio. */
+  const SAVE_KEY = 'spezza-la-catena-v1';
+  function save(stage, extra) {
+    try {
+      const s = {
+        v: 1, stage, enc: S.run.enc, lives: S.run.lives, funds: S.run.funds, jokers: S.run.jokers, flags: S.run.flags, seen: S.run.seen, missed: S.run.missed, stats: S.run.stats,
+        coll: S.run.coll.map(c => ({ k: c.d.k, ed: c.ed, bonus: c.bonus })),
+        deck: S.run.deck.map(c => S.run.coll.indexOf(c)).filter(i => i >= 0),
+      };
+      if (stage === 'shop' && S.shopState) {
+        s.shop = {
+          cards: S.shopState.cards.map(o => ({ k: o.card.d.k, ed: o.card.ed, price: o.price, sold: o.sold })),
+          jokers: S.shopState.jokers.map(o => ({ k: o.j.k, price: o.price, sold: o.sold })),
+        };
+      }
+      localStorage.setItem(SAVE_KEY, JSON.stringify(Object.assign(s, extra)));
+    } catch (e) { /* salvataggio non disponibile: si gioca lo stesso */ }
+  }
+  // Fotografia dell'attacco in corso. Le carte si identificano con la loro posizione nella collezione.
+  function saveAttack(resolving) {
+    if (!S.enc || !S.run) return;
+    const ix = c => S.run.coll.indexOf(c);
+    save('attack', { att: {
+      resolving: !!resolving,
+      chain: S.enc.chain.map(t => t.k), revealed: S.enc.revealed, result: S.enc.result, locked: S.enc.locked,
+      placed: S.enc.placed.map(a => a.map(s => ({ i: ix(s._c), paid: s._paid, free: s._free }))),
+      hand: [...el.hand.children].map(s => ({ i: ix(s._c), free: s._free })),
+      draw: S.enc.draw.map(ix), pile: S.enc.pile.map(ix),
+      verdicts: cols.map(c => c.verdict.textContent),
+      log: S.enc.log.map(l => Object.assign({}, l, { techs: l.techs.map(t => t.k) })),
+      reserves: S.enc.reserves, reservesMax: S.enc.reservesMax, turn: S.enc.turn, credits: S.enc.credits, chips: S.enc.chips, mult: S.enc.mult,
+      blocked: S.enc.blocked, layers: S.enc.layers, hits: S.enc.hits, discards: S.enc.discards, freeScouts: S.enc.freeScouts, notes: S.enc.notes, turnNote: S.enc.turnNote,
+    } });
+  }
+  function loadSave() {
+    try {
+      const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (!s || s.v !== 1 || !G.FOES[s.enc] || !Array.isArray(s.coll) || s.coll.some(c => !G.D[c.k])) return null;
+      if (s.stage === 'shop' && !G.FOES[s.enc + 1]) return null;
+      if (s.stage === 'attack' && (!s.att || !Array.isArray(s.att.chain) || s.att.chain.some(k => !G.T[k]))) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* niente da cancellare */ } }
+
+  // Esportati agli altri file.
+  Object.assign(K, { AUTO, DISCARDS, HAND, INCOME, LIVES, MAX_JOKERS, PLAYTEST, SHOP_INFO, acts, announce, bossIs, clearSave, cols, credits, deckSize, defShots, deny, el, fadeTo, fire, focusCol, handInfo, has, hints, hoverInfo, jokerInfo, loadSave, mkBtn, multOf, newCard, openSim, possText, prepInfo, quake, renderJokers, renderReserves, renderStatus, renderSteps, save, saveAttack, say, scoutCost, setNum, slotCost, stopsWhere, techInfo, techShots, ui });
+})(window.SLC);

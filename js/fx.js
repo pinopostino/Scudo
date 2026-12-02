@@ -40,7 +40,7 @@
   }
   function confetti() {
     if (calm) return;
-    const cols = ['#ffb000', '#2473d6', '#e4ebec', '#ee4f3a'];
+    const cols = ['#ffb000', '#2468c4', '#e4ebec', '#ee4f3a'];
     for (let i = 0; i < 90; i++) {
       parts.push({ x: Math.random() * cv.width, y: -10 - Math.random() * 120, vx: (Math.random() - .5) * 120, vy: 120 + Math.random() * 260, g: 220, life: 1.8 + Math.random() * 1.2, col: cols[i % cols.length], s: Math.random() < .5 ? 4 : 6 });
     }

@@ -125,7 +125,7 @@ window.SLC = window.SLC || {};
     remote: [
       T("Terminale dell'attaccante", 'atk', [
         ['cmd', 'cerca-servizi desktop-remoto valdoria'],
-        ['out', '203.0.113.12:3389 — desktop remoto esposto su Internet'],
+        ['out', '203.0.113.12:3389 desktop remoto esposto su Internet'],
         ['bad', 'Nessun secondo fattore richiesto.'],
       ]),
       A('Desktop remoto · accesso', 'org', [

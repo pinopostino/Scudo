@@ -1,5 +1,5 @@
 /* Dati di gioco: fasi, tecniche dell'attaccante, difese, joker, missioni della campagna, icone.
-   Per aggiungere contenuti basta modificare questo file: la logica sta in game.js. */
+   Per aggiungere contenuti basta modificare questo file: la logica sta in js/game/. */
 window.SLC = window.SLC || {};
 (function (G) {
   G.PHASES = ['Ricognizione', 'Armamento', 'Consegna', 'Exploit', 'Installazione', 'Comando (C2)', 'Obiettivo'];
@@ -63,25 +63,25 @@ window.SLC = window.SLC || {};
   ];
 
   G.EDITIONS = {
-    foil: { n: 'Foil', e: '+20 Copertura' },
-    holo: { n: 'Olografica', e: '+1 Molt quando blocca' },
+    foil: { n: 'Foil', e: 'vale 20 Copertura in più' },
+    holo: { n: 'Olografica', e: 'ogni blocco dà 1 Molt in più' },
     cert: { n: 'Certificata', e: 'costa 1 credito in meno' },
   };
 
-  // e = effetto nel gioco, l = cosa significa nella realtà. Gli effetti sono implementati in game.js.
+  // e = effetto nel gioco, l = cosa significa nella realtà. Gli effetti sono implementati in js/game/.
   // debt: true = un debito tecnico. Non si compra: si accetta in cambio di fondi (gain) e si estingue pagando price.
   G.JOKERS = [
-    { k: 'honey', n: 'Honeypot', price: 4, e: 'Quando una fase passa, l\'attaccante si tradisce: la prossima carta coperta dei turni successivi viene scoperta.', l: 'Un honeypot è un sistema esca: l\'attaccante ci perde tempo e si fa notare.' },
-    { k: 'depth', n: 'Difesa in profondità', price: 6, e: 'Se blocchi almeno 3 fasi con due difese schierate, a fine attacco il Molt raddoppia.', l: 'Nessuna difesa è perfetta: più strati indipendenti rendono improbabile che cedano tutti.' },
-    { k: 'shadow', n: 'Shadow IT', debt: true, gain: 4, price: 6, e: 'Debito: in ogni attacco una fase a caso tra la 1 e la 6 non può ricevere difese.', l: 'Lo shadow IT sono i sistemi usati senza che il reparto IT lo sappia: comodi, ma nessuno li protegge.' },
-    { k: 'intern', n: 'Stagista', price: 4, e: 'A ogni turno una carta in mano costa 0, ma un\'altra viene scartata.', l: 'Chi non è formato può aiutare molto o fare danni: l\'errore umano è tra le cause più frequenti di incidente.' },
-    { k: 'bounty', n: 'Bug bounty', price: 5, e: 'Rivela la fase 4 (Exploit) a inizio attacco. Costa 1 fondo per attacco, solo se la fase non era già nota.', l: 'Un programma di bug bounty paga ricercatori esterni perché segnalino le tue falle prima che le sfruttino i criminali.' },
-    { k: 'legacy', n: 'Sistema legacy', debt: true, gain: 4, price: 6, e: 'Debito: ricevi 1 credito in meno a ogni turno.', l: 'I sistemi vecchi fanno ancora lavoro prezioso, ma mantenerli sicuri costa sempre di più.' },
-    { k: 'purple', n: 'Purple team', price: 6, e: 'Quando blocchi anche il ripiego dell\'attaccante: +3 Molt.', l: 'Nel purple teaming chi simula l\'attacco e chi difende lavorano insieme, così la difesa conosce in anticipo le mosse.' },
-    { k: 'zerotrust', n: 'Zero Trust', price: 6, e: 'Ogni blocco nelle fasi 4-7 dà +1 Molt in più.', l: 'Zero Trust: non fidarsi di nessuno solo perché è già dentro la rete, e verificare ogni accesso.' },
-    { k: 'insurance', n: 'Polizza cyber', price: 4, e: 'Se perdi un attacco non perdi Resilienza, ma questo joker si distrugge. Non vale nell\'ultima missione.', l: 'Un\'assicurazione copre i danni economici, ma non impedisce l\'incidente.' },
-    { k: 'soc247', n: 'SOC 24/7', price: 5, e: 'Nel primo turno di ogni attacco tutte le analisi del SOC sono gratis.', l: 'Un Security Operations Center sorveglia la rete a ogni ora: prima vedi, prima reagisci.' },
-    { k: 'tabletop', n: 'Esercitazione', price: 5, e: '+1 carta in mano.', l: 'Nelle esercitazioni tabletop si simula un incidente a tavolino per arrivare preparati a quello vero.' },
+    { k: 'honey', n: 'Honeypot', price: 4, e: 'Quando una fase non viene bloccata, la prima carta ancora coperta dei turni successivi si gira.', l: 'Un honeypot è un sistema esca: l\'attaccante ci perde tempo e si fa notare.' },
+    { k: 'depth', n: 'Difesa in profondità', price: 6, e: 'A fine attacco, se almeno 3 fasi sono state bloccate e in ognuna avevi schierato 2 difese, il Molt raddoppia (x2).', l: 'Nessuna difesa è perfetta: più strati indipendenti rendono improbabile che cedano tutti.' },
+    { k: 'shadow', n: 'Shadow IT', debt: true, gain: 4, price: 6, e: 'Debito. A ogni attacco una fase a caso tra la 1 e la 6 non può ricevere difese.', l: 'Lo shadow IT sono i sistemi usati senza che il reparto IT lo sappia: comodi, ma nessuno li protegge.' },
+    { k: 'intern', n: 'Stagista', price: 4, e: 'All\'inizio di ogni turno una carta a caso in mano costa 0 crediti per quel turno e un\'altra carta a caso viene scartata.', l: 'Chi non è formato può aiutare molto o fare danni: l\'errore umano è tra le cause più frequenti di incidente.' },
+    { k: 'bounty', n: 'Bug bounty', price: 5, e: 'A inizio attacco la fase 4 (Exploit) è già nota. Paghi 1 fondo, tranne se era già nota. Senza fondi non si attiva.', l: 'Un programma di bug bounty paga ricercatori esterni perché segnalino le tue falle prima che le sfruttino i criminali.' },
+    { k: 'legacy', n: 'Sistema legacy', debt: true, gain: 4, price: 6, e: 'Debito. Ricevi 1 credito in meno a ogni turno (3 invece di 4).', l: 'I sistemi vecchi fanno ancora lavoro prezioso, ma mantenerli sicuri costa sempre di più.' },
+    { k: 'purple', n: 'Purple team', price: 6, e: 'Quando in una fase blocchi sia la tecnica dell\'attaccante sia il suo ripiego: +3 Molt.', l: 'Nel purple teaming chi simula l\'attacco e chi difende lavorano insieme, così la difesa conosce in anticipo le mosse.' },
+    { k: 'zerotrust', n: 'Zero Trust', price: 6, e: 'Ogni blocco nelle fasi 4-7 dà +2 Molt invece di +1.', l: 'Zero Trust: non fidarsi di nessuno solo perché è già dentro la rete, e verificare ogni accesso.' },
+    { k: 'insurance', n: 'Polizza cyber', price: 4, e: 'Se perdi un attacco non perdi 1 Resilienza, ma il joker si distrugge. Non vale nell\'ultima missione.', l: 'Un\'assicurazione copre i danni economici, ma non impedisce l\'incidente.' },
+    { k: 'soc247', n: 'SOC 24/7', price: 5, e: 'Nel primo turno di ogni attacco tutte le analisi del SOC costano 0 crediti. Non vale contro il boss Silenzioso.', l: 'Un Security Operations Center sorveglia la rete a ogni ora: prima vedi, prima reagisci.' },
+    { k: 'tabletop', n: 'Esercitazione', price: 5, e: 'Hai 1 carta in più in mano a ogni turno (6 invece di 5).', l: 'Nelle esercitazioni tabletop si simula un incidente a tavolino per arrivare preparati a quello vero.' },
   ];
 
   // Premessa della campagna, mostrata nella schermata iniziale e in quella finale.
@@ -155,12 +155,12 @@ window.SLC = window.SLC || {};
       cut: [
         ["Monteluce, tra le montagne dell'ovest.","La sua centrale alimenta la capitale."],
         ["Da mesi qualcuno è dentro la rete della centrale.","Non ha toccato nulla: sta guardando e imparando.","Aspetta soltanto il momento in cui spegnere fa più male."],
-        ["La Gru Cenerina. Un gruppo al servizio di uno Stato.","Non vuole rubare: vuole spegnere.","E sa come nascondersi al tuo SOC."],
+        ["La Gru Cenerina. Un gruppo al servizio di uno Stato.","Il suo scopo è spegnere la centrale.","E sa come nascondersi al tuo SOC."],
       ],
       city: 'Monteluce', site: 'Centrale elettrica', n: 'Gru Cenerina', tag: 'Boss · gruppo statale', goal: 550, reserves: 2, intel: 1, hide: [2, 3, 5], wants: ['segm'],
       pool: [['osint', 'infophish'], ['maldev'], ['phish', 'supply'], ['macro', 'valid'], ['service', 'autorun'], ['c2dns', 'c2web'], ['wipe']],
       hint: 'A Monteluce qualcuno è nella rete della centrale da mesi, senza toccare nulla.',
-      brief: 'La centrale di Monteluce alimenta la capitale. La Gru Cenerina lavora per uno Stato: è paziente, silenziosa, capace di restare mesi in una rete prima di muoversi. Non vuole rubare: vuole spegnere.',
+      brief: 'La centrale di Monteluce alimenta la capitale. La Gru Cenerina lavora per uno Stato: è paziente, silenziosa, capace di restare mesi in una rete prima di muoversi. Il suo scopo è spegnere la centrale.',
       after: 'Nei sistemi della Gru Cenerina trovi un calendario. Una sola data è cerchiata in nero: la notte delle elezioni. L\'operazione ha un nome: Eclissi.',
       boss: { k: 'silent', n: 'Silenzioso', e: 'Niente analisi gratuita: ogni analisi del SOC costa 1 credito.' },
       real: { t: 'Rete elettrica ucraina, 2015', d: 'Email di phishing portarono il malware BlackEnergy nelle società elettriche. Mesi dopo gli attaccanti aprirono a distanza gli interruttori: circa 225.000 utenze rimasero senza corrente per ore.', l: 'Chi punta a un\'infrastruttura non ha fretta: va cercato quando è ancora silenzioso.' } },
@@ -227,7 +227,7 @@ window.SLC = window.SLC || {};
 
   // Emblemi 16x16 degli avversari e di Scudo: '#' colore principale, '+' colore d'accento, 'o' nero, '.' vuoto.
   G.EMBLEMS = {
-    scudo: { main: '#2473d6', accent: '#e4ebec', rows: [
+    scudo: { main: '#2468c4', accent: '#e4ebec', rows: [
       '.##############.', '################', '###..........###', '###..........###', '###...++++...###', '###..++..++..###', '###..++..++..###', '###...++++...###',
       '###...++++...###', '.###.++..++.###.', '.###.++..++.###.', '..###.++++.###..', '...###....###...', '....########....', '.....######.....', '.......##.......'] },
     nottola: { main: '#ee4f3a', accent: '#ffb000', rows: [
@@ -297,7 +297,7 @@ window.SLC = window.SLC || {};
     exfil: { h: ['srv'], s: [['data', 'srv', 'L\'attaccante raccoglie i dati riservati e li comprime in un punto della rete.'],
       ['srv', 'c2', 'Li invia fuori poco alla volta, lungo lo stesso canale usato per ricevere ordini.']] },
     wipe: { h: ['srv'], s: [['srv', 'data', 'Il malware sovrascrive file e dischi: non c\'è nessuna chiave e nessun riscatto.', 'data'],
-      ['data', 'srv', 'L\'obiettivo non è il denaro: è fermare l\'organizzazione il più a lungo possibile.']] },
+      ['data', 'srv', 'L\'attaccante vuole fermare l\'organizzazione il più a lungo possibile, non guadagnare.']] },
   };
   G.TECH.forEach(list => list.forEach(t => { t.sim = SIM[t.k].s; t.hit = SIM[t.k].h || []; }));
 

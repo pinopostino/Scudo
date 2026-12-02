@@ -2,9 +2,17 @@
 <html lang="it">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Spezza la Catena</title>
+<title>Scudo</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/pista.css">
+<link rel="stylesheet" href="css/carte.css">
+<link rel="stylesheet" href="css/tavolo.css">
+<link rel="stylesheet" href="css/negozio.css">
+<link rel="stylesheet" href="css/modali.css">
+<link rel="stylesheet" href="css/briefing.css">
+<link rel="stylesheet" href="css/cutscene.css">
+<link rel="stylesheet" href="css/finale.css">
 
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="crt" aria-hidden="true"></div>
@@ -14,7 +22,7 @@
   <header class="top">
     <div class="who">
       <p class="eyebrow" id="eyebrow">Kill chain a 7 fasi</p>
-      <h1 id="foeName">Spezza la Catena</h1>
+      <h1 id="foeName">Scudo</h1>
       <p class="reserves" id="reserves"></p>
     </div>
     <section class="score">
@@ -79,7 +87,7 @@
     </div>
     <div class="cuttitle" id="cutTitle" hidden>
       <p class="kicker">Serious game sulla cybersecurity</p>
-      <h1 class="biglogo">Spezza la Catena</h1>
+      <h1 class="biglogo">Scudo</h1>
       <p class="tagline">Sei città. Sei attacchi. Una sola mano dietro.</p>
       <div class="btns">
         <button class="btn primary" id="contBtn" type="button" hidden>Continua</button>
@@ -107,5 +115,11 @@
 <script src="js/fx.js"></script>
 <script src="js/scenes.js"></script>
 <script src="js/cutscene.js"></script>
-<script src="js/game.js"></script>
+<script src="js/game/core.js"></script>
+<script src="js/game/cards.js"></script>
+<script src="js/game/prep.js"></script>
+<script src="js/game/attack.js"></script>
+<script src="js/game/end.js"></script>
+<script src="js/game/shop.js"></script>
+<script src="js/game/boot.js"></script>
 <script src="js/autotest.js"></script>

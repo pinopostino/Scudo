@@ -1,0 +1,54 @@
+/* ---------- cutscene e schermata del titolo ---------- */
+.cut { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: var(--ink); overflow: auto; cursor: pointer; }
+.cutbox { width: min(100%, 960px, calc((100vh - 230px) * 16 / 9)); min-width: min(100%, 300px); display: grid; gap: 12px; }
+.cut canvas { display: block; width: 100%; aspect-ratio: 16 / 9; image-rendering: pixelated; border: 3px solid var(--ink); border-radius: 8px; }
+.cut canvas.cutin { animation: cutin .45s ease-out; }
+@keyframes cutin { from { opacity: 0; } }
+.cutcap { min-height: 9.5em; padding: 12px 16px; background: var(--ink); border: 3px solid var(--ink); border-radius: 10px; }
+.cutplace { margin: 0 0 4px; font-family: var(--display); font-size: .95rem; letter-spacing: .08em; text-transform: uppercase; color: var(--mustard); }
+.cuttext { margin: 0; min-height: 4.6em; font-size: 1.08rem; line-height: 1.5; max-width: 68ch; }
+.cutfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 2em; }
+.cuthint { font-family: var(--display); font-size: .85rem; color: var(--muted); }
+.cutfoot .btn { margin-left: auto; cursor: pointer; }
+.cuttitle { text-align: center; cursor: default; padding: 4px 0 8px; }
+.cuttitle .kicker { color: var(--muted); }
+.biglogo { margin: 0; font-size: clamp(2.2rem, 8vw, 4.4rem); color: var(--mustard); text-shadow: 0 4px 0 var(--red), 0 8px 0 var(--ink); letter-spacing: .02em; }
+.tagline { margin: 14px 0 16px; font-size: 1.1rem; color: var(--text); }
+.cuttitle .btns { justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .cut canvas.cutin, .cuthint { animation: none; } }
+
+/* ---------- pulsanti delle simulazioni ---------- */
+.deckbar .btn { margin-left: auto; }
+.see { margin-top: 4px; }
+.debrief .see { display: inline-block; }
+
+/* ---------- finestre delle simulazioni ---------- */
+.simwin { aspect-ratio: 16 / 9; min-height: 260px; display: grid; grid-template-rows: auto 1fr; overflow: hidden; border: 3px solid var(--ink); border-radius: 8px; animation: cutin .35s ease-out; }
+.simbar { display: flex; align-items: center; gap: 6px; padding: 7px 12px; background: var(--felt); color: var(--bone); font-family: var(--display); font-size: 1rem; }
+.simbar i { flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--muted); }
+.simbar span { margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-atk .simbar { background: var(--red); }
+.side-def .simbar { background: var(--blue); }
+.simbody { overflow: auto; padding: 14px 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font-size: clamp(.92rem, 2.1vw, 1.3rem); line-height: 1.4; }
+.k-t .simbody { background: var(--ink); color: var(--mustard); font-family: ui-monospace, Consolas, 'Courier New', monospace; }
+.k-a .simbody { background: var(--bone); color: var(--ink); font-family: var(--body); }
+.srow { max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; animation: rowin .22s ease-out; }
+@keyframes rowin { from { opacity: 0; translate: -6px 0; } }
+.s-cmd { color: var(--bone); }
+.s-cmd::before { content: '$ '; color: var(--muted); }
+.k-a .s-cmd { color: var(--ink); font-family: ui-monospace, Consolas, monospace; }
+.s-bad { color: var(--red-hi); font-weight: 700; }
+.k-a .s-bad { color: var(--red); }
+.s-good { color: var(--bone); font-weight: 700; text-decoration: underline; }
+.k-a .s-good { color: var(--blue); }
+.s-kv b { display: inline-block; min-width: 5.4em; font-family: var(--display); }
+.s-file { padding: 3px 12px; border: 2px solid currentColor; border-radius: 6px; font-family: var(--display); font-weight: 600; }
+.s-btn { padding: 4px 16px; border: 2px solid var(--ink); border-radius: 6px; background: var(--mustard); color: var(--ink); font-family: var(--display); font-weight: 700; box-shadow: 0 3px 0 var(--ink); transition: translate .08s, box-shadow .08s; }
+.s-btn.pressed { translate: 0 3px; box-shadow: none; background: var(--bone); }
+.s-btn.pressed::after { content: '  < clic'; font-weight: 400; }
+.s-swap { font-family: ui-monospace, Consolas, monospace; }
+.s-swap.swapped { color: var(--red); font-weight: 700; }
+.k-t .s-swap.swapped { color: var(--red-hi); }
+.s-warn { padding: 4px 10px; border-left: 4px solid var(--mustard); background: var(--felt); }
+.s-stop { align-self: stretch; margin-top: 4px; padding: 7px 12px; background: var(--blue); color: var(--bone); border: 2px solid var(--ink); border-radius: 6px; font-family: var(--body); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .simwin, .srow { animation: none; } }

@@ -1,0 +1,41 @@
+/* ---------- briefing e scelta del mazzo ---------- */
+.prep { display: grid; gap: 14px; background: var(--ink); border: 3px solid var(--ink); border-radius: 12px; padding: 16px; }
+.prep h2 { margin: 0 0 6px; font-family: var(--display); font-size: 1.15rem; color: var(--mustard); letter-spacing: .04em; }
+.prep p { margin: 0 0 10px; max-width: 62ch; line-height: 1.5; }
+.route { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; font-family: var(--display); font-size: .9rem; }
+.route li { display: flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border: 2px solid var(--muted); border-radius: 6px; color: var(--muted); }
+.route li b { display: grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 4px; background: var(--felt); }
+.route li.cur { border-color: var(--ink); background: var(--mustard); color: var(--ink); }
+.route li.cur b { background: var(--ink); color: var(--mustard); }
+.route li.past { color: var(--text); border-color: var(--blue); }
+.route li.past b { background: var(--blue); color: var(--bone); }
+.brief { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px 28px; }
+.prep .facts div { background: var(--ink); border: 2px solid var(--muted); }
+.prof { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.prof li { display: grid; grid-template-columns: 1.6em 7.4em 1fr; gap: 8px; align-items: center; font-family: var(--display); font-size: .88rem; }
+.prof li b { display: grid; place-items: center; height: 1.6em; border-radius: 4px; background: var(--bone); color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { font: inherit; padding: 2px 8px; border-radius: 5px; border: 2px solid var(--ink); background: var(--red); color: var(--bone); cursor: help; }
+.chip:hover, .chip:focus-visible { background: var(--bone); color: var(--red); outline: none; }
+.chip.unk { background: transparent; border: 2px dashed var(--muted); color: var(--muted); cursor: default; }
+.deckbar { display: flex; align-items: baseline; gap: 14px; }
+.deckbar h2 { margin: 0; }
+.deckbar b { font-family: var(--display); font-size: 1.3rem; }
+.prep .info { text-align: left; justify-self: start; min-height: 10.7em; margin: 0; }
+.prep .note { background: var(--felt); color: var(--bone); }
+.prep .pick { --cw: clamp(88px, 9vw, 108px); gap: 12px; margin: 0; padding-top: 4px; }
+.prep .pick .slot { opacity: .62; transition: opacity .15s, transform .2s cubic-bezier(.2, .9, .3, 1.3); }
+.prep .pick .slot:hover { opacity: .9; }
+.prep .pick .slot.in { opacity: 1; --lift: -6px; }
+.prep .pick .slot.in .card { box-shadow: 0 .4em 0 var(--ink), 0 0 0 .3em var(--mustard); }
+.prep .pick .slot.hint { opacity: 1; }
+.prep .pick .slot.hint .card { box-shadow: 0 .4em 0 var(--ink), 0 0 0 .3em var(--red-hi); }
+.teaser { margin: 0 0 8px; padding: 8px 10px; border-left: 4px solid var(--mustard); background: var(--felt); max-width: 70ch; line-height: 1.45; }
+.teaser strong { font-family: var(--display); }
+
+/* ---------- storia e caso reale nel resoconto ---------- */
+.debrief .story { color: var(--text); font-style: italic; }
+.realcase { margin: 14px 0 0; padding: 10px 12px; border: 2px solid var(--mustard); border-radius: 8px; background: var(--felt); }
+.realcase h3 { margin: 0 0 4px; }
+.realcase p { margin: 0 0 6px; color: var(--text); }
+.realcase p:last-child { margin: 0; }

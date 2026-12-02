@@ -1,4 +1,4 @@
-# Spezza la Catena (Break the Chain): game concept
+# Scudo: game concept
 
 > **Draft.** This document presents the idea of the game. It is not the final documentation: the detailed design is in [`docs/design/`](design/README.md).
 
@@ -16,7 +16,7 @@ A deck-building strategy game in which you lead a national incident response tea
 
 ## Abstract
 
-*Spezza la Catena* (Break the Chain) is a single-player serious game about cyber defense, playable in the browser. The player leads Scudo, the national incident response team of a small fictional country, through a campaign of six attacks on its critical infrastructure: a water utility, a hospital, a fuel terminal, a bank, a power plant and, finally, the night of the national election.
+*Scudo* is a single-player serious game about cyber defense, playable in the browser. The player leads Scudo, the national incident response team of a small fictional country, through a campaign of six attacks on its critical infrastructure: a water utility, a hospital, a fuel terminal, a bank, a power plant and, finally, the night of the national election.
 
 Every attack unfolds along the seven phases of the Cyber Kill Chain, and every move of the attacker is a real MITRE ATT&CK technique. The player answers with a small deck of security controls, places each one on the phases where it acts, and tries to break the chain before the attacker reaches its objective. The deck and the budget are limited, so the player cannot protect everything and has to decide what to defend.
 
@@ -82,7 +82,7 @@ Every technique and every control can also be opened as a short step-by-step sim
 
 ### Balatro
 
-*Balatro* (LocalThunk, 2024) is a roguelike deck-builder built on poker hands. It shows that a simple numeric loop can be deeply engaging when choices combine in visible ways. *Spezza la Catena* borrows its game structure:
+*Balatro* (LocalThunk, 2024) is a roguelike deck-builder built on poker hands. It shows that a simple numeric loop can be deeply engaging when choices combine in visible ways. *Scudo* borrows its game structure:
 
 - a score made of two factors multiplied together (Coverage × Mult), to be raised above a threshold that grows from mission to mission;
 - jokers that change the rules for the rest of the campaign, card editions, a shop between rounds and a limited number of discards;
@@ -92,7 +92,7 @@ What changes is the meaning of every element. Cards are not playing cards but re
 
 ### Locked Shields
 
-*Locked Shields* is the live-fire cyber defense exercise organised every year since 2010 by the NATO Cooperative Cyber Defence Centre of Excellence (CCDCOE). National blue teams defend the IT systems and the critical infrastructure of a fictional country against a red team, in a scenario that combines technical attacks with strategic, legal and communication decisions. Unlike a classic capture-the-flag, the goal is not to break into systems but to keep a country running under attack. *Spezza la Catena* takes from it:
+*Locked Shields* is the live-fire cyber defense exercise organised every year since 2010 by the NATO Cooperative Cyber Defence Centre of Excellence (CCDCOE). National blue teams defend the IT systems and the critical infrastructure of a fictional country against a red team, in a scenario that combines technical attacks with strategic, legal and communication decisions. Unlike a classic capture-the-flag, the goal is not to break into systems but to keep a country running under attack. *Scudo* takes from it:
 
 - the point of view of the defender rather than the attacker;
 - a fictional nation whose critical services (water, health care, energy, finance, elections) are attacked in an escalating scenario;
