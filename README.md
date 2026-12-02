@@ -63,10 +63,24 @@ Progress is saved in the browser's local storage at every briefing, in the shop 
 | Path | Contents |
 |---|---|
 | `index.html` | Page markup |
-| `css/style.css` | All styling and CSS animations |
+| `css/base.css` | Palette, page frame, header, shared animations |
+| `css/pista.css` | Seven-phase track and columns |
+| `css/carte.css` | Cards, editions, hover and selection |
+| `css/tavolo.css` | Center strip, hand, debrief panel |
+| `css/negozio.css` | Shop |
+| `css/modali.css` | Modal windows and the responsive rules for the table |
+| `css/briefing.css` | Briefing and deck selection, case story in the debrief |
+| `css/cutscene.css` | Cutscenes, title screen, simulation windows |
+| `css/finale.css` | Card frame and art, deal and strike animations, cinema cutscenes, end of campaign, quiz, reduced motion |
 | `js/data.js` | Game content: phases, techniques, defenses, jokers, missions, icons, emblems |
 | `js/sims.js` | The concrete examples shown in the simulations |
-| `js/game.js` | Rules: campaign, deck selection, turn resolution, jokers, shop, saving |
+| `js/game/core.js` | Constants, shared state (`G.st`), helpers, track, status panels, simulations, saving |
+| `js/game/cards.js` | Cards in play: hand, placing defenses, drawing, discarding |
+| `js/game/prep.js` | Resume from a save, briefing and deck selection |
+| `js/game/attack.js` | Three-turn attack, phase resolution, debrief |
+| `js/game/end.js` | End of an attack and of the campaign, summary, final quiz, data export |
+| `js/game/shop.js` | Shop between missions |
+| `js/game/boot.js` | Campaign start, rules window, title buttons, startup |
 | `js/ui.js` | Card rendering and shared UI helpers |
 | `js/scenes.js` | Pixel-art scenes for the cutscenes, drawn in code |
 | `js/cutscene.js` | Cutscene and simulation player, title screen |
@@ -77,6 +91,8 @@ Progress is saved in the browser's local storage at every briefing, in the shop 
 | `docs/design/` | Design documentation: learning objectives, task analysis, mission design, prototypes and storyboards |
 | `docs/playtest/` | Playtest protocol: questions, session plan, pre/post test, exported data and metrics |
 
+The `js/game/*.js` files are plain scripts, loaded in the order listed in `index.html` (no build, no ES modules, so the game runs from `file://`). Each one is an IIFE: mutable state lives on `G.st` and functions shared between files on `G.k`.
+
 All graphics and audio are generated in code; the repository contains no image or sound assets other than the README screenshots.
 
 ## Adding content
@@ -86,7 +102,7 @@ Most content lives in `js/data.js` and needs no changes to the game logic:
 - **Defense:** add an entry to `DEFS` with cost, points, icon and the list of techniques it stops.
 - **Technique:** add an entry to `TECH` under its phase, a `SIM` entry, and two windows in `js/sims.js`.
 - **Mission:** add an entry to `FOES` with the city, the story text, the pool of techniques per phase, and the real-world case.
-- **Joker:** add an entry to `JOKERS`, then implement its effect in `js/game.js` (search for `has('`).
+- **Joker:** add an entry to `JOKERS`, then implement its effect in `js/game/` (search for `has('`).
 - **Icon:** add eight rows of eight characters to `ICONS`, where `#` is a filled pixel.
 
 ## End of campaign and playtest data

@@ -1,0 +1,55 @@
+/* ---------- fascia centrale ---------- */
+.mid { display: grid; grid-template-columns: minmax(0, 340px) 1fr auto; gap: 14px; align-items: center; }
+.jokers { display: flex; flex-wrap: wrap; gap: 8px; }
+.nojoker { margin: 0; color: var(--muted); font-size: .9rem; max-width: 30ch; }
+.joker {
+  flex: 1 1 150px; max-width: 190px; background: var(--bone); color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 8px; box-shadow: 0 4px 0 var(--ink); overflow: hidden;
+  font-size: .78rem; line-height: 1.3; cursor: help;
+}
+.joker:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
+.joker.debt { border-style: dashed; }
+.joker.debt em { background: var(--red); color: var(--bone); }
+.joker em { display: block; padding: 1px 8px; background: var(--mustard); border-bottom: 3px solid var(--ink); font-family: var(--display); font-style: normal; font-weight: 700; letter-spacing: .1em; }
+.joker strong { display: block; padding: 5px 8px 0; font-family: var(--display); font-size: 1rem; line-height: 1.05; }
+.joker span { display: block; padding: 2px 8px 7px; }
+.joker.fire { animation: fire .5s ease-in-out; }
+@keyframes fire { 20% { rotate: -6deg; scale: 1.12; } 50% { rotate: 5deg; scale: 1.12; } 80% { rotate: -2deg; } }
+.info { margin: 0; min-height: 5.8em; line-height: 1.45; max-width: 62ch; justify-self: center; text-align: center; }
+.info strong { font-family: var(--display); font-size: 1.1em; color: var(--mustard); }
+.side { display: grid; gap: 8px; justify-items: end; }
+.budget { display: flex; align-items: center; gap: 8px; font-family: var(--display); text-transform: uppercase; letter-spacing: .08em; font-size: .9rem; }
+.budget b { font-size: 1.2rem; color: var(--mustard); }
+.coins { display: flex; flex-wrap: wrap; gap: 3px; max-width: 150px; }
+.coins i { width: 13px; height: 13px; border-radius: 50%; background: var(--mustard); border: 2px solid var(--ink); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.btn {
+  font-family: var(--display); font-weight: 700; font-size: 1.05rem; padding: .45em 1em; cursor: pointer;
+  background: var(--ink); color: var(--bone); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 0 4px 0 var(--muted);
+}
+.btn.primary { background: var(--mustard); color: var(--ink); }
+.btn.small { font-size: .82rem; font-weight: 600; padding: .3em .7em; }
+.btn:active:not(:disabled) { translate: 0 3px; box-shadow: 0 1px 0 var(--muted); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn:focus-visible { outline: 3px solid var(--bone); outline-offset: 3px; }
+
+/* ---------- mano ---------- */
+.hand { --ov: .03; display: flex; justify-content: center; align-items: flex-end; min-height: calc(var(--ch) + 60px); padding-top: 36px; padding-bottom: 24px; }
+.hand .slot + .slot { margin-left: calc(var(--cw) * var(--ov)); }
+.hand .slot:hover, .hand .slot:focus-visible { --lift: -12px; z-index: 5; }
+.hand .slot.sel { --lift: -30px; z-index: 4; }
+.hand .slot.sel .card { box-shadow: 0 .4em 0 var(--ink), 0 0 0 .3em var(--mustard); }
+
+/* ---------- resoconto ---------- */
+.debrief { background: var(--ink); border: 3px solid var(--ink); border-radius: 12px; padding: 14px 16px; }
+.debrief h2 { margin: 0 0 4px; font-family: var(--display); font-size: 1.4rem; line-height: 1.1; }
+.debrief h3 { margin: 14px 0 4px; font-family: var(--display); font-size: 1.05rem; color: var(--mustard); }
+.debrief p { margin: 0 0 12px; color: var(--muted); max-width: 70ch; }
+.debrief ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 8px 20px; }
+.debrief ol li { display: grid; grid-template-columns: 1.7em 1fr; gap: 8px; line-height: 1.35; }
+.debrief ol li b { display: grid; place-items: center; height: 1.7em; border-radius: 4px; font-family: var(--display); background: var(--red); color: var(--bone); }
+.debrief ol li.ok b { background: var(--blue); }
+.debrief li strong { font-family: var(--display); font-size: 1.05em; }
+.debrief li small { color: var(--muted); }
+.cons { margin: 0; padding-left: 1.2em; line-height: 1.45; max-width: 75ch; }
+.debrief .reward { margin: 12px 0; color: var(--text); font-family: var(--display); font-size: 1.05rem; }

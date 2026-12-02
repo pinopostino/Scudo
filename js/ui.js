@@ -1,4 +1,4 @@
-/* Elementi dell'interfaccia riusati da game.js: carte con la loro illustrazione, animazioni, finestra modale. */
+/* Elementi dell'interfaccia riusati da js/game/: carte con la loro illustrazione, animazioni, finestra modale. */
 (function (G) {
   const $ = id => document.getElementById(id);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;

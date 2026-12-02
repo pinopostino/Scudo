@@ -1,5 +1,5 @@
 /* Dati di gioco: fasi, tecniche dell'attaccante, difese, joker, missioni della campagna, icone.
-   Per aggiungere contenuti basta modificare questo file: la logica sta in game.js. */
+   Per aggiungere contenuti basta modificare questo file: la logica sta in js/game/. */
 window.SLC = window.SLC || {};
 (function (G) {
   G.PHASES = ['Ricognizione', 'Armamento', 'Consegna', 'Exploit', 'Installazione', 'Comando (C2)', 'Obiettivo'];
@@ -68,7 +68,7 @@ window.SLC = window.SLC || {};
     cert: { n: 'Certificata', e: 'costa 1 credito in meno' },
   };
 
-  // e = effetto nel gioco, l = cosa significa nella realtà. Gli effetti sono implementati in game.js.
+  // e = effetto nel gioco, l = cosa significa nella realtà. Gli effetti sono implementati in js/game/.
   // debt: true = un debito tecnico. Non si compra: si accetta in cambio di fondi (gain) e si estingue pagando price.
   G.JOKERS = [
     { k: 'honey', n: 'Honeypot', price: 4, e: 'Quando una fase non viene bloccata, la prima carta ancora coperta dei turni successivi si gira.', l: 'Un honeypot è un sistema esca: l\'attaccante ci perde tempo e si fa notare.' },

@@ -1,0 +1,37 @@
+/* ---------- finestra modale ---------- */
+.modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px; background: var(--ink); overflow: auto; }
+.sheet {
+  width: 100%; max-width: 640px; max-height: 92vh; overflow: auto; padding: 20px 22px;
+  background: var(--bone); color: var(--ink); border: 4px solid var(--muted); border-radius: 14px; box-shadow: 0 8px 0 var(--ink);
+  line-height: 1.5;
+}
+.sheet h2 { margin: 0 0 8px; font-family: var(--display); font-size: clamp(1.6rem, 5vw, 2.3rem); line-height: 1; text-wrap: balance; }
+.sheet .logo { color: var(--red); }
+.sheet p { margin: 0 0 12px; max-width: 62ch; }
+.kicker { font-family: var(--display); font-size: .88rem; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px !important; }
+.rules { margin: 0 0 14px; padding-left: 1.2em; display: grid; gap: 6px; }
+.rules strong { font-family: var(--display); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.facts div { min-width: 6.5em; padding: 4px 10px; background: var(--ink); color: var(--bone); border-radius: 8px; }
+.facts dt { font-family: var(--display); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 0; font-family: var(--display); font-weight: 700; font-size: 1.5rem; line-height: 1.1; }
+.rule { padding: 8px 10px; background: var(--red); color: var(--bone); border: 3px solid var(--ink); border-radius: 8px; }
+.note { padding: 6px 10px; border-left: 4px solid var(--mustard); background: var(--bone); }
+.pick { --cw: 92px; display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 14px; }
+.sheetbtns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.sheet .btn:focus-visible { outline-color: var(--blue); }
+
+#autolog { position: relative; z-index: 60; margin: 16px; padding: 12px; background: var(--ink); color: var(--mustard); font-size: 12px; white-space: pre-wrap; }
+
+@media (max-width: 900px) {
+  .mid { grid-template-columns: 1fr; }
+  .side { justify-items: center; }
+  .btns, .jokers { justify-content: center; }
+  .steps { margin-left: 0; }
+}
+@media (max-width: 880px) { .trackwrap { overflow-x: auto; } .hand { --ov: -.3; } }
+@media (max-width: 560px) { .hand { --ov: -.6; } }
+@media (prefers-reduced-motion: reduce) {
+  .box.hot { animation: none; }
+  .slot, .card, .flip { transition: none; }
+}

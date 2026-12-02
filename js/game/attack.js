@@ -1,0 +1,277 @@
+/* Scudo, attacco: turni, risoluzione delle fasi e debrief. */
+(function (G) {
+  const S = G.st, K = G.k, U = G.ui, A = G.audio;
+  const { DISCARDS, INCOME, acts, announce, bossIs, cols, el, fire, focusCol, has, multOf, possText, quake, renderJokers, renderReserves, renderStatus, renderSteps, saveAttack, say, setNum, stopsWhere, ui } = K;
+
+  /* ---------- svolgimento di un attacco ---------- */
+  function startEncounter() {
+    const foe = G.FOES[S.run.enc], notes = [];
+    S.enc = {
+      foe, chain: foe.pool.map(list => G.T[list[Math.random() * list.length | 0]]),
+      revealed: Array(7).fill(false), result: Array(7).fill(null),
+      placed: Array.from({ length: 7 }, () => []), locked: Array(7).fill(false),
+      reserves: foe.reserves, reservesMax: foe.reserves, turn: -1, credits: 0, chips: 0, mult: 1, blocked: 0, layers: 0, hits: 0,
+      draw: U.shuffle(S.run.deck.slice()), pile: [], discards: DISCARDS, freeScouts: 0, log: [], notes, turnNote: '', t0: Date.now(),
+    };
+    if (S.run.flags.backdoor) { S.enc.reserves++; S.enc.reservesMax++; }
+    const intelN = S.run.flags.noIntel ? 0 : foe.intel;
+    S.run.flags = {};
+    if (has('shadow')) {
+      // Mai la fase 7: un debito non deve rendere l'attacco impossibile da vincere.
+      const p = Math.random() * 6 | 0;
+      S.enc.locked[p] = true;
+      notes.push(`Shadow IT: la fase ${p + 1} non può ricevere difese.`);
+    }
+    // Le fasi note si scelgono solo tra quelle incerte: una fase con un'unica tecnica possibile è già nota dal briefing.
+    const unsure = [0, 1, 2, 3, 4, 5, 6].filter(p => foe.pool[p].length > 1 || foe.hide.includes(p));
+    const intel = U.shuffle(unsure).slice(0, intelN);
+    if (has('bounty') && !intel.includes(3)) {
+      if (S.run.funds > 0) {
+        S.run.funds--; intel.push(3);
+        notes.push('Bug bounty: la fase 4, Exploit, è già nota. Hai pagato 1 fondo.');
+      } else notes.push('Bug bounty: senza fondi il programma è sospeso per questo attacco.');
+    }
+
+    showArena();
+    intel.forEach((p, i) => {
+      S.enc.revealed[p] = true;
+      setTimeout(() => { K.flipUp(p); A.blip(600 + i * 90, .07); }, 350 + i * 240);
+    });
+    startTurn(0);
+  }
+  // Prepara il tavolo per l'attacco in enc: usato sia all'inizio sia quando si riprende un salvataggio.
+  function showArena() {
+    const foe = S.enc.foe;
+    S.sel = null; S.defaultInfo = '';
+    A.track('attack');
+    el.table.classList.remove('offfield');
+    el.shop.hidden = true; el.prep.hidden = true; el.arena.hidden = false;
+    el.stamp.hidden = true; el.debrief.hidden = true; el.hand.hidden = false;
+    el.hand.textContent = ''; el.info.textContent = '';
+    el.eyebrow.textContent = `Missione ${S.run.enc + 1} di ${G.FOES.length} · ${foe.city} · ${foe.tag}`;
+    el.foeName.textContent = foe.n;
+    el.goal.textContent = foe.goal;
+    el.base.textContent = S.enc.chips; el.mult.textContent = S.enc.mult; el.total.textContent = S.enc.chips * S.enc.mult;
+    el.multBox.classList.toggle('hot', S.enc.mult >= 6); el.total.closest('.box').classList.remove('won');
+    U.retrigger(el.arena, 'enter');
+    cols.forEach((c, p) => {
+      c.el.className = 'col'; c.verdict.textContent = '';
+      c.rslot.textContent = ''; c.red = K.makeRed(p); c.rslot.appendChild(c.red);
+      c.poss.textContent = possText(p);
+      c.bslot.querySelectorAll('.slot').forEach(x => x.remove());
+      c.bslot.className = 'bslot' + (S.enc.locked[p] ? ' locked' : '');
+      c.bslot.tabIndex = S.enc.locked[p] ? -1 : 0;
+      c.plus.textContent = S.enc.locked[p] ? 'Shadow IT' : '+';
+    });
+    renderStatus(); renderJokers(); renderReserves();
+    window.scrollTo(0, 0);
+  }
+  // Riprende un attacco salvato esattamente dove era: stesso turno, stessa mano, stesse carte coperte.
+  function resumeEncounter(a) {
+    const foe = G.FOES[S.run.enc], C = i => S.run.coll[i];
+    const card = o => { const c = C(o.i); if (!c) throw new Error('carta mancante'); return c; };
+    S.enc = {
+      foe, chain: a.chain.map(k => G.T[k]), revealed: a.revealed.slice(), result: a.result.slice(), locked: a.locked.slice(),
+      placed: Array.from({ length: 7 }, () => []), draw: a.draw.map(C).filter(Boolean), pile: a.pile.map(C).filter(Boolean),
+      log: a.log.map(l => Object.assign({}, l, { techs: l.techs.map(k => G.T[k]) })),
+      reserves: a.reserves, reservesMax: a.reservesMax, turn: a.turn, credits: a.credits, chips: a.chips, mult: a.mult,
+      blocked: a.blocked, layers: a.layers || 0, hits: a.hits, discards: a.discards, freeScouts: a.freeScouts || 0, notes: a.notes || [], turnNote: a.turnNote || '', t0: Date.now(),
+    };
+    showArena();
+    cols.forEach((c, p) => {
+      if (S.enc.revealed[p]) K.flipUp(p);
+      a.placed[p].forEach(o => {
+        const s = K.makeBlue(card(o));
+        s._at = p; s._paid = o.paid; s._free = o.free;
+        if (s._free) U.paintBlue(s);
+        S.enc.placed[p].push(s); c.bslot.appendChild(s);
+      });
+      K.slotState(p);
+      c.verdict.textContent = a.verdicts[p] || '';
+      if (S.enc.result[p]) c.el.classList.add(S.enc.result[p] === 'ok' ? 'blocked' : 'passed');
+      c.el.classList.toggle('now', S.enc.result[p] === null && G.TURNS[S.enc.turn].ph.includes(p));
+    });
+    a.hand.forEach(o => {
+      const s = K.makeBlue(card(o));
+      if (o.free) { s._free = true; U.paintBlue(s); }
+      el.hand.appendChild(s);
+    });
+    U.fan(el.hand);
+    S.mode = 'plan';
+    renderSteps(); ui(); say(S.defaultInfo);
+    // Se la pagina è stata chiusa durante la risoluzione, le difese erano già schierate: si risolve subito.
+    if (a.resolving) advance();
+  }
+  function startTurn(t) {
+    S.enc.turn = t; S.enc.turnNote = t === 0 ? S.enc.notes.join(' ') : '';
+    S.enc.credits += INCOME - (has('legacy') ? 1 : 0) - (bossIs('friday') ? 1 : 0);
+    // Una analisi gratuita a ogni turno; SOC 24/7 le rende tutte gratuite nel primo turno; la regola Silenzioso le toglie.
+    enc.freeScouts = bossIs('silent') ? 0 : has('soc247') && t === 0 ? 7 : 1;
+    if (has('legacy')) fire('legacy');
+    // La gratuità dello Stagista vale un turno solo, anche per le carte già schierate su fasi future.
+    [...el.hand.children, ...S.enc.placed.flat()].forEach(s => { if (s._free) { s._free = false; U.paintBlue(s); } });
+    K.drawUp();
+    if (has('intern')) {
+      const slots = U.shuffle([...el.hand.children]);
+      if (slots.length >= 2) {
+        const [free, lost] = slots;
+        S.enc.pile.push(lost._c); lost.remove();
+        free._free = true; U.paintBlue(free);
+        U.fan(el.hand); fire('intern');
+        S.enc.turnNote = `${S.enc.turnNote} Stagista: ${free._c.d.n} costa 0, ${lost._c.d.n} è stata scartata.`.trim();
+      }
+    }
+    cols.forEach((c, p) => c.el.classList.toggle('now', G.TURNS[t].ph.includes(p)));
+    S.mode = 'plan';
+    renderSteps(); ui(); say(S.defaultInfo);
+    saveAttack();
+  }
+
+  async function award(s, p) {
+    const pts = U.ptsOf(s._c);
+    S.enc.chips += pts;
+    S.enc.mult += multOf(p) + (s._c.ed === 'holo' ? 1 : 0) + (has('zerotrust') && p >= 3 ? 1 : 0);
+    U.retrigger(s, 'bump'); U.pop(s, '+' + pts);
+    G.fx.burst(s, { colors: ['#ffb000', '#2468c4', '#e4ebec'], n: 16, up: true, speed: 300 });
+    setNum(el.base, S.enc.chips, 240);
+    A.blip(440 * 2 ** (S.enc.hits * 2 / 12), .1); S.enc.hits++;
+    await U.sleep(200);
+    setNum(el.mult, S.enc.mult, 200); el.multBox.classList.toggle('hot', S.enc.mult >= 6);
+    A.blip(660 * 2 ** (S.enc.hits * 2 / 12), .08, 'square', .04);
+    if (has('zerotrust') && p >= 3) fire('zerotrust');
+    if (p < 3) quake();
+    // Il totale non diventa «vinto» prima della fine: la vittoria si decide anche sulla fase 7.
+    U.countTo(el.total, S.enc.chips * S.enc.mult, 260);
+    await U.sleep(280);
+  }
+  // Tecnica di ripiego: un'altra del profilo per quella fase. Se il profilo ne prevede una sola, non c'è ripiego:
+  // il giocatore può sempre prevedere il ripiego leggendo il profilo.
+  function altOf(p, cur) {
+    const list = S.enc.foe.pool[p].filter(k => k !== cur.k).map(k => G.T[k]);
+    return list.length ? list[Math.random() * list.length | 0] : null;
+  }
+  async function swapRed(p, alt) {
+    const c = cols[p], old = c.red;
+    old.classList.add('burn');
+    A.blip(170, .2, 'sawtooth', .05);
+    await U.sleep(380);
+    old.remove();
+    S.enc.chain[p] = alt; S.enc.revealed[p] = false;
+    c.red = K.makeRed(p); c.rslot.appendChild(c.red);
+    await U.sleep(80);
+    K.flipUp(p); A.blip(240, .08, 'triangle', .07);
+    await U.sleep(560);
+  }
+  function strike(p) {
+    U.retrigger(cols[p].red, 'strike');
+    setTimeout(() => G.fx.burst(cols[p].bslot, { colors: ['#ee4f3a', '#a82c1c'], n: 10, speed: 190 }), 140);
+  }
+  // Scopre la prima carta ancora coperta tra le fasi dei turni successivi. Restituisce la fase scoperta, o -1.
+  async function exposeNext(p, why) {
+    const later = G.TURNS.slice(S.enc.turn + 1).flatMap(T => T.ph);
+    const q = later.find(x => x > p && !S.enc.revealed[x]);
+    if (q === undefined) return -1;
+    K.flipUp(q); A.blip(760, .07);
+    G.fx.burst(cols[q].red, { colors: ['#ffb000', '#e4ebec'], n: 10, speed: 170 });
+    say(`${why} La fase ${q + 1} è scoperta: ${S.enc.chain[q].n}.`);
+    await U.sleep(520);
+    return q;
+  }
+  async function resolvePhase(p) {
+    const c = cols[p], cards = S.enc.placed[p], tech = S.enc.chain[p];
+    const entry = { p, techs: [tech], ok: false, by: [], byK: [], wrong: [], same: '' };
+    const stops = (s, t) => s._c.d.x.includes(t.k);
+    let why;
+    c.el.classList.add('active');
+    focusCol(c);
+    if (!S.enc.revealed[p]) { K.flipUp(p); A.blip(200, .06, 'triangle', .07); await U.sleep(480); }
+    else await U.sleep(220);
+
+    const b1 = cards.find(s => stops(s, tech));
+    const alt = b1 && S.enc.reserves > 0 ? altOf(p, tech) : null;
+    if (alt) {
+      // Il premio arriva solo a ripiego risolto: se il ripiego passa, la fase non vale nulla.
+      enc.reserves--; renderReserves();
+      U.retrigger(b1, 'bump');
+      // La prima volta che succede, il gioco si ferma un momento a spiegare la regola.
+      const first = !S.run.seen.fallback; S.run.seen.fallback = true;
+      say(`<strong>Ripiego.</strong> ${tech.n} è bloccata da ${b1._c.d.n}, ma l'attaccante spende una riserva e cambia tecnica: ${alt.n}.${first ? ' Per fermare anche il ripiego serve una seconda difesa, indipendente dalla prima, in questa stessa fase.' : ''}`);
+      if (first) await U.sleep(1800);
+      await swapRed(p, alt);
+      entry.techs.push(alt);
+      // Due difese diverse: una per la tecnica iniziale, l'altra per il ripiego. Due copie della stessa difesa non contano.
+      const pair = cards.flatMap(x => cards.filter(y => y._c.d.k !== x._c.d.k && stops(x, tech) && stops(y, alt)).map(y => [x, y]))[0];
+      if (pair) {
+        await award(pair[0], p); await award(pair[1], p);
+        entry.by.push(pair[0]._c.d.n, pair[1]._c.d.n); entry.byK.push(pair[0]._c.d.k, pair[1]._c.d.k); entry.ok = true;
+        if (has('purple')) { S.enc.mult += 3; fire('purple'); setNum(el.mult, S.enc.mult); el.total.textContent = S.enc.chips * S.enc.mult; }
+        c.verdict.textContent = 'Doppio blocco';
+        why = `<strong>Doppio blocco.</strong> ${pair[0]._c.d.n} ferma ${tech.n}, ${pair[1]._c.d.n} ferma il ripiego, ${alt.n}: due strati indipendenti.`;
+      } else {
+        entry.by.push(b1._c.d.n); entry.byK.push(b1._c.d.k);
+        const again = cards.find(s => stops(s, alt));
+        if (again) entry.same = again._c.d.n;
+        c.verdict.textContent = 'Ripiego passato'; strike(p);
+        A.blip(150, .16, 'sawtooth', .05);
+        why = again
+          ? `<strong>Ripiego passato.</strong> ${again._c.d.n} fermerebbe anche ${alt.n}, ma un solo controllo è un unico punto di rottura: contro il ripiego serviva una seconda difesa, indipendente.`
+          : `<strong>Ripiego passato.</strong> ${b1._c.d.n} ha fermato ${tech.n}, ma in questa fase nessuna difesa ferma ${alt.n}.`;
+      }
+    } else if (b1) {
+      await award(b1, p);
+      entry.by.push(b1._c.d.n); entry.byK.push(b1._c.d.k); entry.ok = true;
+      c.verdict.textContent = 'Bloccata';
+      why = `<strong>Bloccata.</strong> ${b1._c.d.n} ferma ${tech.n}. ${b1._c.d.d}${S.enc.reserves > 0 ? ' L\'attaccante non ha altre tecniche note in questa fase: niente ripiego.' : ''}`;
+    } else if (cards.length) {
+      c.verdict.textContent = 'Aggirata'; strike(p);
+      entry.wrong = cards.map(s => s._c.d.n);
+      A.blip(180, .14, 'sawtooth', .04);
+      why = `<strong>Aggirata.</strong> ${cards.map(s => `${s._c.d.n} agisce su ${acts(s._c.d)}`).join('; ')}: qui l'attaccante ha usato ${tech.n}.`;
+    } else {
+      c.verdict.textContent = 'Passa'; strike(p);
+      A.blip(120, .16, 'sawtooth', .05);
+      why = `<strong>Passa.</strong> Nessuna difesa in questa fase: ${tech.n} passa indisturbata.`;
+    }
+
+    c.el.classList.add(entry.ok ? 'blocked' : 'passed');
+    say(why);
+    announce(`Fase ${p + 1}, ${G.PHASES[p]}: ${c.verdict.textContent}.`);
+    if (entry.ok) { S.enc.blocked++; if (cards.length >= 2) S.enc.layers++; }
+    S.enc.result[p] = entry.ok ? 'ok' : 'ko';
+    S.enc.log.push(entry);
+    // Un fallimento resta sullo schermo un po' più a lungo: è lì che c'è da capire.
+    await U.sleep(entry.ok ? 800 : 1300);
+    c.el.classList.remove('active', 'now');
+    // La catena: un anello spezzato costringe l'attaccante a scoprirsi più avanti.
+    if (entry.ok) await exposeNext(p, `<strong>Catena spezzata in fase ${p + 1}.</strong> L'attaccante deve ripartire allo scoperto.`);
+    else if (has('honey') && await exposeNext(p, '<strong>Honeypot.</strong> L\'attaccante passa, ma si tradisce.') >= 0) fire('honey');
+  }
+  async function advance() {
+    if (S.mode !== 'plan') return;
+    S.mode = 'resolve';
+    if (S.sel) { S.sel.classList.remove('sel'); S.sel = null; }
+    saveAttack(true);
+    ui(); A.tempo(true);
+    for (const p of G.TURNS[S.enc.turn].ph) await resolvePhase(p);
+    A.tempo(false);
+    if (S.enc.turn < G.TURNS.length - 1) startTurn(S.enc.turn + 1);
+    else await K.endEncounter();
+  }
+
+  function logLine(l) {
+    const t0 = l.techs[0], t1 = l.techs[1], miss = t1 || t0;
+    let txt;
+    if (l.ok && !t1) txt = `Bloccata da ${l.by[0]}.`;
+    else if (l.ok) txt = `Bloccata da ${l.by[0]}. L'attaccante ha ripiegato su ${t1.n}, fermata da ${l.by[1]}.`;
+    else if (t1) txt = `Bloccata da ${l.by[0]}, ma il ripiego su ${t1.n} è passato: ${l.same ? `${l.same} lo fermerebbe, ma un solo controllo è un unico punto di rottura, quindi ` : ''}serviva una seconda difesa indipendente. In questo gioco lo coprono: ${stopsWhere(t1)}.`;
+    else if (l.wrong.length) txt = `${l.wrong.join(' e ')} non ${l.wrong.length > 1 ? 'coprono' : 'copre'} questa tecnica. In questo gioco la coprono: ${stopsWhere(t0)}.`;
+    else txt = `Nessuna difesa schierata. In questo gioco la coprono: ${stopsWhere(t0)}.`;
+    // Dettagli a richiesta: come riconoscere la tecnica e i limiti delle difese usate.
+    const lims = (l.byK || []).filter(k => G.D[k]).map(k => `<li><strong>Limite di ${G.D[k].n}:</strong> ${G.D[k].lim}</li>`).join('');
+    const more = `<details class="more"><summary>Come riconoscerla${lims ? ' e limiti delle difese' : ''}</summary><ul><li><strong>${miss.n}:</strong> ${miss.ind}</li>${lims}</ul></details>`;
+    return `<li class="${l.ok ? 'ok' : ''}"><b>${l.p + 1}</b><span><strong>${t0.n}</strong> <small>${t0.id}</small><br>${txt}${l.ok ? '' : ` <button type="button" class="btn small see" data-k="${miss.k}">Guarda l'attacco</button>`}${more}</span></li>`;
+  }
+
+  // Esportati agli altri file.
+  Object.assign(K, { advance, logLine, resumeEncounter, startEncounter });
+})(window.SLC);
