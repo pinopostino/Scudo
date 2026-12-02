@@ -33,7 +33,7 @@
   const PLAYTEST = /playtest/.test(location.search);
   const stopsText = t => `La fermano: ${G.countersOf(t.k).map(d => d.n).join(', ')}.`;
   // full = true mostra sempre le contromisure (debrief); altrimenti solo nelle prime missioni.
-  const techInfo = (t, full) => `<strong>${t.n}</strong> · ${t.id}. ${t.d}${full || hints() ? ' ' + stopsText(t) : ''} <em>Come riconoscerla:</em> ${t.ind}`;
+  const techInfo = (t, full) => `<strong>${t.n}</strong>, ${t.id}. ${t.d}${full || hints() ? ' ' + stopsText(t) : ''} <em>Come riconoscerla:</em> ${t.ind}`;
   // Dove si trova una difesa rispetto al giocatore: distingue il non sapere, il non averla portata e il non averla.
   function whereIs(d) {
     if (run.deck.some(c => c.d.k === d.k)) return 'era nel mazzo';
@@ -42,7 +42,23 @@
   }
   const stopsWhere = t => G.countersOf(t.k).map(d => `${d.n} <small>(${whereIs(d)})</small>`).join(', ');
   const acts = d => d.x.map(k => G.T[k].n).join(', ');
-  const jokerInfo = j => `<strong>${j.n}</strong> · ${j.e} ${j.l}`;
+  const jokerInfo = j => `<strong>${j.n}</strong>. ${j.e} <em>Nella realtà:</em> ${j.l}`;
+  // Anteprima: cosa succederebbe se la carta in mano bloccasse in una fase. Parte dal punteggio già maturato
+  // e non conta altre carte; serve solo a far vedere come Copertura e Molt si moltiplicano. Non tocca il calcolo vero.
+  function previewText(s) {
+    if (!enc || s._at !== null) return '';
+    const c = s._c, pts = U.ptsOf(c), groups = {};
+    s._ph.filter(p => enc.result[p] === null && !enc.locked[p]).forEach(p => {
+      const dm = multOf(p) + (c.ed === 'holo' ? 1 : 0) + (has('zerotrust') && p >= 3 ? 1 : 0);
+      (groups[dm] = groups[dm] || []).push(p + 1);
+    });
+    const rows = Object.keys(groups).map(dm => {
+      const ps = groups[dm], tot = (enc.chips + pts) * (enc.mult + +dm);
+      return `${ps.length > 1 ? 'fasi' : 'fase'} ${ps.join(', ')}: +${pts} Copertura, +${dm} Molt, totale stimato ${tot} / ${enc.foe.goal}`;
+    });
+    return rows.length ? ` <em>Anteprima se blocca</em> (parte dal punteggio attuale, senza altre carte): ${rows.join('; ')}.` : '';
+  }
+  const handInfo = s => U.describe(s._c, s._free) + (sel === s ? previewText(s) : '');
 
   function say(html) {
     const t = mode === 'shop' ? $('shopInfo') : mode === 'prep' ? $('prepInfo') : el.info;
@@ -146,9 +162,9 @@
   }
   function planInfo() {
     const t = enc.turn, T = G.TURNS[t], ph = T.ph;
-    let s = `<strong>Turno ${t + 1} di 3 · ${T.n}.</strong> `;
+    let s = `<strong>Turno ${t + 1} di 3, ${T.n}.</strong> `;
     if (run.enc === 0 && t === 0 && !enc.placed.some(a => a.length)) {
-      s += 'Scegli una difesa dalla mano e schierala in una fase: i quadratini blu sulla carta indicano dove funziona. Puoi schierare anche sulle fasi dei turni successivi. Clicca una carta coperta per farla analizzare dal SOC: la prima analisi di ogni turno è gratis.';
+      s += 'Scegli una difesa dalla mano e schierala in una fase: i quadratini blu sulla carta indicano dove funziona. Puoi schierare anche sulle fasi dei turni successivi. Clicca una carta coperta per farla analizzare dal SOC, il centro che sorveglia la rete: la prima analisi di ogni turno è gratis.';
     } else {
       s += `Avanza risolve le fasi ${ph[0] + 1}-${ph[ph.length - 1] + 1}. I crediti non spesi e le carte in mano restano per il turno dopo, e ogni fase accetta fino a due difese.`;
     }
@@ -165,7 +181,7 @@
       el.discardBtn.textContent = `Scarta (${enc.discards})`;
       cols.forEach((c, p) => c.bslot.classList.toggle('target',
         plan && !!sel && sel._ph.includes(p) && enc.result[p] === null && !enc.locked[p] && enc.placed[p].length < 2));
-      if (plan) defaultInfo = planInfo();
+      if (plan) defaultInfo = planInfo() + (sel ? previewText(sel) : '');
     }
     el.advanceBtn.disabled = !plan;
     el.discardBtn.disabled = !(plan && sel && enc.discards > 0);
@@ -175,7 +191,7 @@
   /* ---------- carte in gioco ---------- */
   function makeBlue(card) {
     const s = U.blueEl(card);
-    hoverInfo(s, () => U.describe(card, s._free));
+    hoverInfo(s, () => handInfo(s));
     s.addEventListener('click', e => { e.stopPropagation(); onCard(s); });
     return s;
   }
@@ -217,6 +233,7 @@
     if (sel) sel.classList.add('sel');
     A.blip(sel ? 520 : 330, .05);
     ui();
+    say(handInfo(s));
   }
   function slotState(p) {
     const n = enc.placed[p].length, b = cols[p].bslot;
@@ -633,7 +650,7 @@
     enc.chips += pts;
     enc.mult += multOf(p) + (s._c.ed === 'holo' ? 1 : 0) + (has('zerotrust') && p >= 3 ? 1 : 0);
     U.retrigger(s, 'bump'); U.pop(s, '+' + pts);
-    G.fx.burst(s, { colors: ['#ffb000', '#2473d6', '#e4ebec'], n: 16, up: true, speed: 300 });
+    G.fx.burst(s, { colors: ['#ffb000', '#2468c4', '#e4ebec'], n: 16, up: true, speed: 300 });
     setNum(el.base, enc.chips, 240);
     A.blip(440 * 2 ** (enc.hits * 2 / 12), .1); enc.hits++;
     await U.sleep(200);
@@ -1143,14 +1160,14 @@
   const RULES = `<p class="kicker">Come si gioca</p><h2>Le regole in breve</h2>
       <ul class="rules">
         <li><strong>Prepara.</strong> Prima di ogni missione leggi il briefing e scegli quali carte portare. Il mazzo è piccolo: non puoi coprire tutto.</li>
-        <li><strong>Schiera.</strong> Durante l'attacco metti ogni difesa nella fase della kill chain in cui agisce. Ogni carta costa crediti. Puoi schierare anche sulle fasi dei turni successivi e riprendere una carta finché la sua fase non è risolta. Le carte in mano e i crediti non spesi restano per il turno dopo.</li>
-        <li><strong>Indaga.</strong> Le tecniche dell'attaccante sono coperte; sotto ognuna vedi quelle possibili secondo il profilo. Il SOC ne rivela una: la prima analisi di ogni turno è gratis, le altre costano 1 credito.</li>
-        <li><strong>Avanza.</strong> L'attacco si risolve in 3 turni. Ogni blocco aumenta la Copertura (i punti della carta) e il Molt (+2 nelle fasi 1-3, +1 nelle fasi 4-7). La Difesa è Copertura × Molt.</li>
+        <li><strong>Schiera.</strong> Un attacco è una kill chain: 7 fasi che l'attaccante percorre in ordine, dalla ricognizione all'obiettivo. Durante l'attacco metti ogni difesa nella fase in cui agisce (la carta la indica con i quadratini blu). Ogni carta costa crediti. Puoi schierare anche sulle fasi dei turni successivi e riprendere una carta finché la sua fase non è risolta. Le carte in mano e i crediti non spesi restano per il turno dopo.</li>
+        <li><strong>Indaga.</strong> Le tecniche dell'attaccante sono coperte; sotto ognuna vedi quelle possibili secondo il profilo. Il SOC, il centro che sorveglia la rete, ne rivela una: la prima analisi di ogni turno è gratis, le altre costano 1 credito.</li>
+        <li><strong>Avanza.</strong> L'attacco si risolve in 3 turni. Ogni blocco aggiunge alla Copertura i punti della carta e al Molt (il moltiplicatore, che parte da 1) +2 nelle fasi 1-3 e +1 nelle fasi 4-7. La Difesa è Copertura × Molt. Esempio: una carta da 30 che blocca in fase 1 porta la Copertura a 30 e il Molt a 3, quindi la Difesa a 90.</li>
         <li><strong>Spezza la catena.</strong> Ogni fase bloccata costringe l'attaccante a scoprirsi: la prima carta ancora coperta dei turni successivi si gira.</li>
-        <li><strong>Occhio alle riserve.</strong> Un attaccante bloccato può spendere una riserva e cambiare tecnica. Serve una seconda difesa, indipendente dalla prima, che fermi il ripiego: due copie della stessa carta, o una carta sola che copre entrambe le tecniche, non bastano, perché un solo controllo è un unico punto di rottura. Se il ripiego passa la fase non vale nulla. Dove il profilo prevede una sola tecnica, l'attaccante non ha ripiego.</li>
+        <li><strong>Occhio alle riserve.</strong> Un attaccante bloccato può spendere una riserva (ne ha un numero limitato) per ripiegare su un'altra tecnica della stessa fase. Serve una seconda difesa, indipendente dalla prima, che fermi il ripiego: due copie della stessa carta, o una carta sola che copre entrambe le tecniche, non bastano, perché un solo controllo è un unico punto di rottura. Se il ripiego passa la fase non vale nulla. Dove il profilo prevede una sola tecnica, l'attaccante non ha ripiego.</li>
         <li><strong>Vinci.</strong> L'attacco è respinto se la Difesa raggiunge la soglia e la fase 7, Obiettivo, è bloccata. Se la fase 7 passa hai perso, qualunque sia il punteggio.</li>
         <li><strong>Conseguenze.</strong> Fase 5 passata: l'attaccante lascia una backdoor (1 riserva in più la prossima volta). Fase 7 passata: dati esfiltrati (nessuna fase nota la prossima volta) oppure fino a 3 fondi persi. Un attacco perso costa 1 Resilienza; a zero la campagna finisce.</li>
-        <li><strong>Rinforza.</strong> Tra una missione e l'altra spendi i fondi in carte nuove, joker e potenziamenti. Vinci 5 fondi, più 1 per ogni credito avanzato (massimo 3). I debiti tecnici danno fondi subito ma lasciano un punto debole finché non li estingui.</li>
+        <li><strong>Rinforza.</strong> Tra una missione e l'altra spendi i fondi in carte nuove, joker e potenziamenti. Se vinci ricevi 5 fondi (7 contro un boss), più 1 per ogni credito avanzato (massimo 3); se perdi ne ricevi 2. I debiti tecnici danno fondi subito ma lasciano un punto debole finché non li estingui.</li>
         <li><strong>Impara.</strong> Nelle prime due missioni il gioco ti dice quali difese fermano ogni tecnica. Poi lo dice solo nel debrief: le simulazioni restano sempre a disposizione. Nel debrief trovi anche come riconoscere ogni tecnica e i limiti delle difese: nella realtà nessun controllo è infallibile.</li>
       </ul>`;
   const showRules = () => U.modal(RULES, [{ label: 'Chiudi', primary: true, fn: U.closeModal }], { dismiss: true });

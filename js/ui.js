@@ -70,13 +70,14 @@
   const ptsOf = c => c.d.p + c.bonus + (c.ed === 'foil' ? 20 : 0);
   function describe(c, free) {
     const ed = c.ed ? ` Edizione ${G.EDITIONS[c.ed].n}: ${G.EDITIONS[c.ed].e}.` : '';
-    const stops = c.d.x.map(k => `${G.T[k].n} (fase ${G.T[k].p + 1})`).join(', ');
-    return `<strong>${c.d.n}</strong> · costa ${free ? 0 : costOf(c)}, vale ${ptsOf(c)}.${ed} ${c.d.d} Ferma: ${stops}. <em>Limite:</em> ${c.d.lim}`;
+    const stops = c.d.x.map(k => `${G.T[k].n} (fase ${G.T[k].p + 1}, +${G.T[k].p < 3 ? 2 : 1} Molt)`).join(', ');
+    const cost = free ? 0 : costOf(c);
+    return `<strong>${c.d.n}</strong>. Costa ${cost} ${cost === 1 ? 'credito' : 'crediti'}. Ogni blocco dà +${ptsOf(c)} Copertura.${ed} <em>Nel gioco:</em> ferma ${stops}. <em>Nella realtà:</em> ${c.d.d} <em>Limite:</em> ${c.d.lim}`;
   }
 
   function paintBlue(s) {
     const c = s._c, cost = s._free ? 0 : costOf(c);
-    s.setAttribute('aria-label', `${c.d.n}, costo ${cost}, ${ptsOf(c)} punti, fasi ${s._ph.map(p => p + 1).join(' e ')}`);
+    s.setAttribute('aria-label', `${c.d.n}, costo ${cost} ${cost === 1 ? 'credito' : 'crediti'}, +${ptsOf(c)} Copertura, fasi ${s._ph.map(p => p + 1).join(' e ')}`);
     s.innerHTML = `<span class="card${c.ed ? ' ed-' + c.ed : ''}">
       <span class="band"><span class="cost${s._free ? ' free' : ''}">${cost}</span><span class="pts${c.bonus ? ' up' : ''}">+${ptsOf(c)}</span></span>
       <span class="art"><canvas></canvas>${c.ed ? `<span class="edtag">${G.EDITIONS[c.ed].n}</span>` : ''}</span>
