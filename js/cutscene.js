@@ -12,7 +12,10 @@
   const card = $('cutCard'), cardBig = $('cardBig'), cardSub = $('cardSub');
   const win = $('simWin'), winTitle = $('simTitle'), winBody = $('simBody');
   const cap = $('cutCap'), place = $('cutPlace'), text = $('cutText'), hint = $('cutHint'), skip = $('cutSkip'), titleBox = $('cutTitle');
-  cv.width = W; cv.height = H;
+  // La scena si disegna a 192x108, ma il canvas visibile è 4 volte più grande: la camera si muove
+  // a frazioni di pixel e le carrellate restano fluide, senza perdere i pixel netti.
+  const SC = 4;
+  cv.width = W * SC; cv.height = H * SC;
   const buf = document.createElement('canvas'); buf.width = W; buf.height = H;
   const bx = buf.getContext('2d');
 
@@ -28,6 +31,7 @@
   function render(ms) {
     const t = (ms - t0) / 1000, c = cur.cam;
     G.scenes[cur.scene || 'black'](bx, t, cur.args || {});
+    cx.setTransform(SC, 0, 0, SC, 0, 0);
     cx.imageSmoothingEnabled = false;
     if (c) {      // camera: zoom e carrellata lenti, da (x0, y0, z0) a (x1, y1, z1)
       const p = ease(Math.min(1, t / (c.dur || 10)));
@@ -42,7 +46,7 @@
       if (g % 28 < 2) {
         for (let i = 0; i < 4; i++) {
           const y = (g * 37 + i * 53) % H, h = 3 + ((g + i * 7) % 6);
-          cx.drawImage(cv, 0, y, W, h, (g + i) % 2 ? 5 : -5, y, W, h);
+          cx.drawImage(cv, 0, y * SC, W * SC, h * SC, (g + i) % 2 ? 5 : -5, y, W, h);
         }
         cx.fillStyle = 'rgba(238,79,58,.14)'; cx.fillRect(0, 0, W, H);
       }
@@ -63,7 +67,8 @@
   function startLoop() {
     cancelAnimationFrame(raf);
     t0 = performance.now();
-    render(t0 + (U.calm ? 1000 : 0));
+    // Con le animazioni ridotte si mostra un fotogramma fisso a 2,2 s: il pacchetto è già arrivato (o fermato).
+    render(t0 + (U.calm ? 2200 : 0));
     if (!U.calm) raf = requestAnimationFrame(frame);
   }
 

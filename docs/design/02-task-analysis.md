@@ -131,7 +131,7 @@ The following skills sit below the tree: the game assumes them and does not teac
 | 5.5 | Attack | Leaves phases uncovered | Verdict *Passa* on the phase, explanation in the debrief |
 | 6.1 | Attack | Reads the header | Reserve pips under the adversary's name |
 | 6.2 | Briefing | Reads the second technique of a phase | Fallback card revealed when a reserve is spent |
-| 6.3 | Attack | Places two cards in one phase | Verdict *Doppio blocco*, or *Ripiego riuscito* if the second control does not fit |
+| 6.3 | Attack | Places two cards in one phase | Verdict *Doppio blocco*, or *Ripiego passato* if the second control does not fit |
 | 7.1 | Debrief | Reads the list | One line per phase with the outcome |
 | 7.2 | Debrief | Reads the list | "Stopped by: …" on every phase that got through, with *Guarda l'attacco* |
 | 7.3 | Debrief | Reads the box | Real case, what happened, lesson |

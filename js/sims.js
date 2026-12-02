@@ -104,9 +104,9 @@ window.SLC = window.SLC || {};
       ]),
       A('Posta in arrivo · Marta Ferri', 'org', [
         ['btn', 'Apri allegato'],
-        ['out', 'Excel sta aprendo Fattura_2291.xlsm…'],
-        ['bad', 'Il file contatta 198.51.100.77 e scarica un programma.'],
-        ['bad', 'L\'attaccante ora ha un piede nel computer di Marta.'],
+        ['out', 'Excel apre Fattura_2291.xlsm: «Per vedere la fattura abilita il contenuto»'],
+        ['bad', 'Se Marta accetta, la macro scarica un programma da 198.51.100.77.'],
+        ['bad', 'Basta un clic: l\'attaccante ha un piede nel computer di Marta.'],
       ]),
     ],
     usb: [
@@ -248,13 +248,13 @@ window.SLC = window.SLC || {};
       T('Richieste DNS dal computer di Marta', 'org', [
         ['out', 'posta.acquedotto-valdoria.example'],
         ['out', 'notizie.example'],
-        ['bad', '4d5a9000a1.t.cdn-update.example'],
-        ['bad', 'ff03be117c.t.cdn-update.example'],
-        ['bad', '0c88e2d4f0.t.cdn-update.example'],
+        ['bad', '50432d4645.t.cdn-update.example'],
+        ['bad', '5252492070.t.cdn-update.example'],
+        ['bad', '726f6e746f.t.cdn-update.example'],
       ]),
       T("Pannello di comando dell'attaccante", 'atk', [
-        ['cmd', 'decodifica 4d5a9000a1 ff03be117c 0c88e2d4f0'],
-        ['out', '→ «PC-FERRI pronto, attendo ordini»'],
+        ['cmd', 'decodifica 50432d4645 5252492070 726f6e746f'],
+        ['out', '→ «PC-FERRI pronto»: il messaggio era nascosto, in esadecimale, nei nomi richiesti'],
         ['out', 'Gli ordini tornano indietro dentro le risposte DNS.'],
         ['bad', 'Il DNS serve a tutto: quasi nessuno lo blocca o lo guarda.'],
       ]),
@@ -331,10 +331,10 @@ window.SLC = window.SLC || {};
     ]),
     ti: A('Threat intelligence · bollettino', 'def', [
       ['out', 'Gruppo attivo contro acquedotti e servizi pubblici'],
-      ['out', 'Usa file chiamati «aggiornamento_pompe.exe»'],
-      ['out', 'Server di comando: cdn-update.example'],
-      ['good', 'Indicatori caricati su antivirus e firewall'],
-      ['stop', 'Lo strumento viene riconosciuto al primo tentativo.'],
+      ['out', 'Compra sul mercato nero il kit «PortaAperta» v3'],
+      ['out', 'Server di comando del kit: cdn-update.example'],
+      ['good', 'Indicatori del kit caricati su antivirus e firewall'],
+      ['stop', 'Uno strumento già noto viene riconosciuto al primo tentativo.'],
     ]),
     mailf: T('Filtro email · analisi del messaggio', 'def', [
       ['out', 'Da: fatture@idrotec-pagamenti.example'],
@@ -396,7 +396,7 @@ window.SLC = window.SLC || {};
       ['out', 'Supporto scollegato dalla rete dopo la copia'],
       ['cmd', 'ripristina \\\\server\\contabilita dalla copia di ieri'],
       ['good', '12.480 file ripristinati'],
-      ['stop', 'Niente riscatto: si perde un giorno di lavoro, non l\'archivio.'],
+      ['stop', 'Niente riscatto: si perde un giorno di lavoro, non l\'archivio. I dati già rubati, però, restano fuori.'],
     ]),
     dlp: T('DLP · avviso', 'def', [
       ['bad', 'Il server sta inviando 20 MB verso un sito esterno'],
@@ -407,9 +407,9 @@ window.SLC = window.SLC || {};
     mfa: A('Accesso con secondo fattore', 'def', [
       ['kv', 'Utente|l.brandi'],
       ['kv', 'Password|Pompe2019! (corretta)'],
-      ['out', 'Inserisci il codice dell\'app sul telefono: ______'],
+      ['out', 'Secondo fattore: richiesta di conferma inviata al telefono di Luca'],
       ['bad', 'L\'attaccante ha la password, ma non il telefono di Luca.'],
-      ['stop', 'Accesso negato. Luca riceve una notifica che non ha chiesto e avvisa l\'IT.'],
+      ['stop', 'Luca riceve una richiesta che non ha fatto: la rifiuta e avvisa l\'IT. Accesso negato.'],
     ]),
     domwatch: A('Sorveglianza domini · avviso', 'def', [
       ['out', 'Nuovo dominio registrato oggi:'],
