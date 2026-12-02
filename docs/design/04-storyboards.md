@@ -90,7 +90,7 @@ All game screens share the same frame, so that information is always in the same
 |---|---|---|
 | Background | Pixel-art view of Rocca Ardenza at night, the moon 70% eclipsed | Animated loop |
 | Kicker | "Serious game on cybersecurity" | Static |
-| Title | *Spezza la Catena* (Break the Chain) | Static |
+| Title | *Scudo* | Static |
 | Tagline | "Six cities. Six attacks. One hand behind them all." | Static |
 | *Continua · missione N* | Resume the saved campaign at mission N | Shown only when a save exists |
 | *Nuova campagna* | Start a new campaign | Asks for confirmation if a save exists |

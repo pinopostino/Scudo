@@ -29,6 +29,8 @@
   const deckSize = () => Math.min(DECK_SIZE, run.coll.length);
   const hints = () => !run || run.enc < HINT_UNTIL;
   const AUTO = /autotest/.test(location.search);
+  // index.html?playtest mostra «Esporta dati» anche nel debrief di ogni missione, per le sessioni di playtest.
+  const PLAYTEST = /playtest/.test(location.search);
   const stopsText = t => `La fermano: ${G.countersOf(t.k).map(d => d.n).join(', ')}.`;
   // full = true mostra sempre le contromisure (debrief); altrimenti solo nelle prime missioni.
   const techInfo = (t, full) => `<strong>${t.n}</strong> · ${t.id}. ${t.d}${full || hints() ? ' ' + stopsText(t) : ''} <em>Come riconoscerla:</em> ${t.ind}`;
@@ -334,7 +336,7 @@
   function save(stage, extra) {
     try {
       const s = {
-        v: 1, stage, enc: run.enc, lives: run.lives, funds: run.funds, jokers: run.jokers, flags: run.flags, seen: run.seen, missed: run.missed,
+        v: 1, stage, enc: run.enc, lives: run.lives, funds: run.funds, jokers: run.jokers, flags: run.flags, seen: run.seen, missed: run.missed, stats: run.stats,
         coll: run.coll.map(c => ({ k: c.d.k, ed: c.ed, bonus: c.bonus })),
         deck: run.deck.map(c => run.coll.indexOf(c)).filter(i => i >= 0),
       };
@@ -376,7 +378,7 @@
   function resume(s) {
     run = {
       enc: s.enc, lives: s.lives, funds: s.funds, jokers: (s.jokers || []).filter(k => G.J[k]), flags: s.flags || {}, deck: [],
-      seen: s.seen || {}, missed: s.missed || {},
+      seen: s.seen || {}, missed: s.missed || {}, stats: s.stats || [],
       coll: s.coll.map(c => { const n = newCard(c.k, c.ed); n.bonus = c.bonus || 0; return n; }),
     };
     run.deck = (s.deck || []).map(i => run.coll[i]).filter(Boolean);
@@ -483,7 +485,7 @@
     const news = [];
     if (foe.reserves > 0 && !run.seen.reserves) {
       run.seen.reserves = true;
-      news.push('<li><strong>Riserve.</strong> Questo avversario ha delle riserve: quando blocchi una sua tecnica può spenderne una e ripiegare su un\'altra tecnica della stessa fase. Esempio: fermi lo spear phishing con il Filtro email e l\'attaccante prova con una chiavetta infetta. Per fermare anche il ripiego serve una seconda difesa, diversa dalla prima, nella stessa fase, come Blocco porte USB. Due copie della stessa carta, o una carta sola che copre entrambe le tecniche, non bastano: se il ripiego passa, la fase conta come passata.</li>');
+      news.push('<li><strong>Riserve.</strong> Questo avversario ha delle riserve: quando blocchi una sua tecnica può spenderne una e ripiegare su un\'altra tecnica della stessa fase. Esempio: fermi lo spear phishing con il Filtro email e l\'attaccante prova con una chiavetta infetta. Per fermare anche il ripiego serve una seconda difesa, diversa dalla prima, nella stessa fase, come Blocco porte USB. Due copie della stessa carta, o una carta sola che copre entrambe le tecniche, non bastano: un solo controllo è un unico punto di rottura, e basta un suo punto debole (una regola sbagliata, un\'eccezione concessa) per far passare entrambi i tentativi. Se il ripiego passa, la fase conta come passata. Dove il profilo prevede una sola tecnica, l\'attaccante non ha ripiego.</li>');
     }
     if (foe.hide.length && !run.seen.hidden) {
       run.seen.hidden = true;
@@ -510,7 +512,7 @@
       revealed: Array(7).fill(false), result: Array(7).fill(null),
       placed: Array.from({ length: 7 }, () => []), locked: Array(7).fill(false),
       reserves: foe.reserves, reservesMax: foe.reserves, turn: -1, credits: 0, chips: 0, mult: 1, blocked: 0, layers: 0, hits: 0,
-      draw: U.shuffle(run.deck.slice()), pile: [], discards: DISCARDS, freeScouts: 0, log: [], notes, turnNote: '',
+      draw: U.shuffle(run.deck.slice()), pile: [], discards: DISCARDS, freeScouts: 0, log: [], notes, turnNote: '', t0: Date.now(),
     };
     if (run.flags.backdoor) { enc.reserves++; enc.reservesMax++; }
     const intelN = run.flags.noIntel ? 0 : foe.intel;
@@ -574,7 +576,7 @@
       placed: Array.from({ length: 7 }, () => []), draw: a.draw.map(C).filter(Boolean), pile: a.pile.map(C).filter(Boolean),
       log: a.log.map(l => Object.assign({}, l, { techs: l.techs.map(k => G.T[k]) })),
       reserves: a.reserves, reservesMax: a.reservesMax, turn: a.turn, credits: a.credits, chips: a.chips, mult: a.mult,
-      blocked: a.blocked, layers: a.layers || 0, hits: a.hits, discards: a.discards, freeScouts: a.freeScouts || 0, notes: a.notes || [], turnNote: a.turnNote || '',
+      blocked: a.blocked, layers: a.layers || 0, hits: a.hits, discards: a.discards, freeScouts: a.freeScouts || 0, notes: a.notes || [], turnNote: a.turnNote || '', t0: Date.now(),
     };
     showArena();
     cols.forEach((c, p) => {
@@ -643,11 +645,11 @@
     U.countTo(el.total, enc.chips * enc.mult, 260);
     await U.sleep(280);
   }
-  // Tecnica di ripiego: un'altra del profilo per quella fase, o in mancanza un'altra qualsiasi della fase.
+  // Tecnica di ripiego: un'altra del profilo per quella fase. Se il profilo ne prevede una sola, non c'è ripiego:
+  // il giocatore può sempre prevedere il ripiego leggendo il profilo.
   function altOf(p, cur) {
-    let list = enc.foe.pool[p].filter(k => k !== cur.k).map(k => G.T[k]);
-    if (!list.length) list = G.TECH[p].filter(t => t.k !== cur.k);
-    return list[Math.random() * list.length | 0];
+    const list = enc.foe.pool[p].filter(k => k !== cur.k).map(k => G.T[k]);
+    return list.length ? list[Math.random() * list.length | 0] : null;
   }
   async function swapRed(p, alt) {
     const c = cols[p], old = c.red;
@@ -687,14 +689,14 @@
     else await U.sleep(220);
 
     const b1 = cards.find(s => stops(s, tech));
-    if (b1 && enc.reserves > 0) {
+    const alt = b1 && enc.reserves > 0 ? altOf(p, tech) : null;
+    if (alt) {
       // Il premio arriva solo a ripiego risolto: se il ripiego passa, la fase non vale nulla.
-      const alt = altOf(p, tech), off = !enc.foe.pool[p].includes(alt.k);
       enc.reserves--; renderReserves();
       U.retrigger(b1, 'bump');
       // La prima volta che succede, il gioco si ferma un momento a spiegare la regola.
       const first = !run.seen.fallback; run.seen.fallback = true;
-      say(`<strong>Ripiego.</strong> ${tech.n} è bloccata da ${b1._c.d.n}, ma l'attaccante spende una riserva e cambia tecnica: ${alt.n}${off ? ', una tecnica fuori dal profilo' : ''}.${first ? ' Per fermare anche il ripiego serve una seconda difesa, diversa dalla prima, in questa stessa fase.' : ''}`);
+      say(`<strong>Ripiego.</strong> ${tech.n} è bloccata da ${b1._c.d.n}, ma l'attaccante spende una riserva e cambia tecnica: ${alt.n}.${first ? ' Per fermare anche il ripiego serve una seconda difesa, indipendente dalla prima, in questa stessa fase.' : ''}`);
       if (first) await U.sleep(1800);
       await swapRed(p, alt);
       entry.techs.push(alt);
@@ -713,14 +715,14 @@
         c.verdict.textContent = 'Ripiego passato'; strike(p);
         A.blip(150, .16, 'sawtooth', .05);
         why = again
-          ? `<strong>Ripiego passato.</strong> ${again._c.d.n} fermerebbe anche ${alt.n}, ma la stessa difesa non regge due tentativi di fila: serviva una seconda difesa, diversa.`
+          ? `<strong>Ripiego passato.</strong> ${again._c.d.n} fermerebbe anche ${alt.n}, ma un solo controllo è un unico punto di rottura: contro il ripiego serviva una seconda difesa, indipendente.`
           : `<strong>Ripiego passato.</strong> ${b1._c.d.n} ha fermato ${tech.n}, ma in questa fase nessuna difesa ferma ${alt.n}.`;
       }
     } else if (b1) {
       await award(b1, p);
       entry.by.push(b1._c.d.n); entry.byK.push(b1._c.d.k); entry.ok = true;
       c.verdict.textContent = 'Bloccata';
-      why = `<strong>Bloccata.</strong> ${b1._c.d.n} ferma ${tech.n}. ${b1._c.d.d}`;
+      why = `<strong>Bloccata.</strong> ${b1._c.d.n} ferma ${tech.n}. ${b1._c.d.d}${enc.reserves > 0 ? ' L\'attaccante non ha altre tecniche note in questa fase: niente ripiego.' : ''}`;
     } else if (cards.length) {
       c.verdict.textContent = 'Aggirata'; strike(p);
       entry.wrong = cards.map(s => s._c.d.n);
@@ -762,7 +764,7 @@
     let txt;
     if (l.ok && !t1) txt = `Bloccata da ${l.by[0]}.`;
     else if (l.ok) txt = `Bloccata da ${l.by[0]}. L'attaccante ha ripiegato su ${t1.n}, fermata da ${l.by[1]}.`;
-    else if (t1) txt = `Bloccata da ${l.by[0]}, ma il ripiego su ${t1.n} è passato: ${l.same ? `${l.same} lo fermerebbe, ma la stessa difesa non regge due tentativi di fila, quindi ` : ''}serviva una seconda difesa diversa. In questo gioco lo coprono: ${stopsWhere(t1)}.`;
+    else if (t1) txt = `Bloccata da ${l.by[0]}, ma il ripiego su ${t1.n} è passato: ${l.same ? `${l.same} lo fermerebbe, ma un solo controllo è un unico punto di rottura, quindi ` : ''}serviva una seconda difesa indipendente. In questo gioco lo coprono: ${stopsWhere(t1)}.`;
     else if (l.wrong.length) txt = `${l.wrong.join(' e ')} non ${l.wrong.length > 1 ? 'coprono' : 'copre'} questa tecnica. In questo gioco la coprono: ${stopsWhere(t0)}.`;
     else txt = `Nessuna difesa schierata. In questo gioco la coprono: ${stopsWhere(t0)}.`;
     // Dettagli a richiesta: come riconoscere la tecnica e i limiti delle difese usate.
@@ -817,6 +819,12 @@
     }
     // Le tecniche passate restano annotate per il riepilogo di fine campagna.
     enc.log.forEach(l => { if (!l.ok) { const k = (l.techs[1] || l.techs[0]).k; run.missed[k] = (run.missed[k] || 0) + 1; } });
+    // Dati anonimi per il playtest: esito e scelte di ogni missione (i secondi ripartono se la pagina è stata ricaricata).
+    (run.stats = run.stats || []).push({
+      mission: run.enc + 1, city: foe.city, win, total, goal: foe.goal, blocked: enc.blocked, objectiveReached: reached,
+      seconds: Math.round((Date.now() - enc.t0) / 1000), discardsLeft: enc.discards,
+      phases: enc.log.map(l => ({ phase: l.p + 1, techniques: l.techs.map(t => t.k), blocked: l.ok, by: l.byK, wrong: l.wrong })),
+    });
     const dead = run.lives <= 0, closing = dead || last;
     // Nell'ultima missione non c'è un negozio dopo: niente ricompensa da mostrare.
     const reward = closing ? 0 : win ? 5 + Math.min(3, enc.credits) + (foe.boss ? 2 : 0) : 2;
@@ -838,7 +846,9 @@
       ${cons.length ? `<h3>Conseguenze</h3><ul class="cons">${cons.map(c => `<li>${c}</li>`).join('')}</ul>` : ''}
       <div class="realcase"><h3>Caso reale · ${foe.real.t}</h3><p>${foe.real.d}</p><p><strong>Lezione.</strong> ${foe.real.l}</p></div>
       ${closing ? '' : `<p class="reward">Ricompensa: +${reward} fondi${win && enc.credits ? ` (di cui ${Math.min(3, enc.credits)} per i crediti risparmiati)` : ''}.</p>`}
-      <button class="btn primary" id="nextBtn" type="button">${closing ? 'Fine della campagna' : 'Vai al negozio'}</button>`;
+      <button class="btn primary" id="nextBtn" type="button">${closing ? 'Fine della campagna' : 'Vai al negozio'}</button>
+      ${PLAYTEST ? '<button class="btn" id="expBtn" type="button">Esporta dati partita</button>' : ''}`;
+    if (PLAYTEST) $('expBtn').addEventListener('click', exportData);
     el.debrief.querySelectorAll('.see').forEach(b => b.addEventListener('click', () => openSim(techShots(G.T[b.dataset.k]))));
     $('nextBtn').addEventListener('click', () => {
       A.blip(380, .08, 'triangle', .06);
@@ -874,7 +884,20 @@
       ? `<p class="kicker">Campagna completata</p><h2>La catena si è spezzata</h2>
          <p>Hai chiuso con ${run.lives} Resilienza su ${LIVES} e una collezione di ${run.coll.length} carte.</p>`
       : `<p class="kicker">Campagna terminata · missione ${run.enc + 1} di ${G.FOES.length}</p><h2>Calvera è al buio</h2><p>Puoi riprovare: le missioni restano le stesse, ma le tecniche che gli avversari usano cambiano a ogni campagna.</p>`) + recapHtml(),
-      [{ label: 'Quiz sulle fasi · 3 domande', fn: quiz }, { label: 'Nuova campagna', primary: true, fn: newRun }]);
+      [{ label: 'Quiz finale · 6 domande', fn: quiz }, { label: 'Esporta dati partita', fn: exportData }, { label: 'Nuova campagna', primary: true, fn: newRun }]);
+  }
+  // Scarica un file JSON con i dati della campagna: nessun dato personale, solo scelte ed esiti.
+  function exportData() {
+    const data = {
+      game: 'Scudo', format: 1, exported: new Date().toISOString(),
+      missionReached: run.enc + 1, lives: run.lives, jokers: run.jokers, collection: run.coll.map(c => c.d.k),
+      missions: run.stats || [], missed: run.missed || {}, quiz: run.quiz || null,
+    };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    a.download = `scudo-partita-${data.exported.slice(0, 16).replace(/[:T]/g, '-')}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   // Riepilogo: le tecniche passate più spesso, con le difese che le coprono e come riconoscerle.
   function recapHtml() {
@@ -886,33 +909,60 @@
       return `<li><strong>${t.n}</strong> <small>${t.id} · fase ${t.p + 1} · ${missed[k] > 1 ? `${missed[k]} volte` : 'una volta'}</small><br>La coprono: ${G.countersOf(k).map(d => d.n).join(', ')}.<br><em>Come riconoscerla:</em> ${t.ind}</li>`;
     }).join('')}</ul>`;
   }
-  // Tre domande a fine campagna: in quale fase della kill chain si colloca questa tecnica?
+  // Quiz finale: tre domande sulle fasi e tre sulle difese. Le domande sulle difese partono dalle tecniche
+  // sfuggite in campagna, così il quiz ripassa proprio gli errori del giocatore.
   function quiz() {
-    const qs = U.shuffle(G.TECH.flat()).slice(0, 3);
+    const missed = run.missed || {}, can = k => G.T[k] && G.countersOf(k).length;
+    const hard = Object.keys(missed).filter(can).sort((a, b) => missed[b] - missed[a]);
+    const ctl = [...hard, ...U.shuffle(G.TECH.flat().map(t => t.k).filter(k => can(k) && !hard.includes(k)))]
+      .slice(0, 3).map(k => ({ kind: 'control', t: G.T[k] }));
+    const qs = [...U.shuffle(G.TECH.flat().filter(t => !ctl.some(q => q.t.k === t.k))).slice(0, 3).map(t => ({ kind: 'phase', t })), ...ctl];
+    const N = qs.length;
     let i = 0, score = 0;
-    const done = () => U.modal(`<p class="kicker">Quiz sulle fasi</p><h2>${score} su 3</h2>
-      <p>${score === 3 ? 'Tutte giuste: la catena la conosci.' : 'Ecco le sette fasi, nell\'ordine in cui l\'attaccante le percorre:'}</p>
-      <ol class="phaselist">${G.PHASES.map(n => `<li>${n}</li>`).join('')}</ol>`, [{ label: 'Nuova campagna', primary: true, fn: newRun }]);
+    run.quiz = [];
+    const done = () => U.modal(`<p class="kicker">Quiz finale</p><h2>${score} su ${N}</h2>
+      <p>${score === N ? 'Tutte giuste: conosci la catena e le difese che la spezzano.' : 'Per ripassare, le sette fasi nell\'ordine in cui l\'attaccante le percorre:'}</p>
+      <ol class="phaselist">${G.PHASES.map(n => `<li>${n}</li>`).join('')}</ol>`,
+      [{ label: 'Esporta dati partita', fn: exportData }, { label: 'Nuova campagna', primary: true, fn: newRun }]);
     const ask = () => {
-      const t = qs[i];
-      const opts = U.shuffle([t.p, ...U.shuffle([0, 1, 2, 3, 4, 5, 6].filter(p => p !== t.p)).slice(0, 3)]);
-      const sheet = U.modal(`<p class="kicker">Domanda ${i + 1} di 3</p><h2>${t.n}</h2><p>${t.d}</p><p>In quale fase della kill chain si colloca?</p>
-        <div class="quizopts">${opts.map(p => `<button type="button" class="btn" data-p="${p}">${p + 1} · ${G.PHASES[p]}</button>`).join('')}</div>
+      const q = qs[i], t = q.t;
+      let opts, right, question, feedback;
+      if (q.kind === 'phase') {
+        right = String(t.p);
+        opts = U.shuffle([t.p, ...U.shuffle([0, 1, 2, 3, 4, 5, 6].filter(p => p !== t.p)).slice(0, 3)])
+          .map(p => ({ v: String(p), label: `${p + 1} · ${G.PHASES[p]}` }));
+        question = 'In quale fase della kill chain si colloca?';
+        feedback = ok => `<strong>${ok ? 'Giusto.' : 'No:'}</strong> ${t.n} è nella fase ${t.p + 1}, ${G.PHASES[t.p]}.`;
+      } else {
+        const good = G.countersOf(t.k), pick = good[Math.random() * good.length | 0];
+        // Distrattori plausibili: prima le difese che agiscono nella stessa fase, ma su altre tecniche.
+        const near = G.DEFS.filter(d => !d.x.includes(t.k) && d.x.some(k => G.T[k].p === t.p));
+        const far = G.DEFS.filter(d => !d.x.includes(t.k) && !near.includes(d));
+        right = pick.k;
+        opts = U.shuffle([pick, ...[...U.shuffle(near), ...U.shuffle(far)].slice(0, 3)]).map(d => ({ v: d.k, label: d.n }));
+        question = 'Quale di queste difese la ferma?';
+        feedback = (ok, v) => ok
+          ? `<strong>Giusto.</strong> ${pick.d}${good.length > 1 ? ` La fermano anche: ${good.filter(d => d !== pick).map(d => d.n).join(', ')}.` : ''}`
+          : `<strong>No:</strong> ${G.D[v].n} agisce su ${acts(G.D[v])}. Contro ${t.n} serve ${pick.n}: ${pick.d}`;
+      }
+      const sheet = U.modal(`<p class="kicker">Domanda ${i + 1} di ${N} · ${q.kind === 'phase' ? 'fasi' : 'difese'}</p><h2>${t.n}</h2><p>${t.d}</p><p>${question}</p>
+        <div class="quizopts">${opts.map(o => `<button type="button" class="btn" data-v="${o.v}">${o.label}</button>`).join('')}</div>
         <p class="quizfb" aria-live="polite"></p>`, []);
-      const btns = [...sheet.querySelectorAll('[data-p]')];
+      const btns = [...sheet.querySelectorAll('[data-v]')];
       btns[0].focus();
       btns.forEach(b => b.addEventListener('click', () => {
-        const ok = +b.dataset.p === t.p;
+        const v = b.dataset.v, ok = v === right;
         if (ok) score++;
-        btns.forEach(x => { x.disabled = true; x.classList.toggle('right', +x.dataset.p === t.p); });
+        // Nel file esportato le fasi sono numerate da 1 a 7, come sullo schermo.
+        const num = x => q.kind === 'phase' ? +x + 1 : x;
+        run.quiz.push({ kind: q.kind, technique: t.k, answer: num(v), right: num(right), ok });
+        btns.forEach(x => { x.disabled = true; x.classList.toggle('right', x.dataset.v === right); });
         if (!ok) b.classList.add('wrong');
         A.blip(ok ? 700 : 160, .1, ok ? 'square' : 'sawtooth', .04);
-        sheet.querySelector('.quizfb').innerHTML = ok
-          ? `<strong>Giusto.</strong> ${t.n} è nella fase ${t.p + 1}, ${G.PHASES[t.p]}.`
-          : `<strong>No:</strong> ${t.n} è nella fase ${t.p + 1}, ${G.PHASES[t.p]}.`;
+        sheet.querySelector('.quizfb').innerHTML = feedback(ok, v);
         const next = document.createElement('button');
-        next.type = 'button'; next.className = 'btn primary'; next.textContent = i < 2 ? 'Avanti' : 'Vedi il risultato';
-        next.addEventListener('click', () => { i++; if (i < 3) ask(); else done(); });
+        next.type = 'button'; next.className = 'btn primary'; next.textContent = i < N - 1 ? 'Avanti' : 'Vedi il risultato';
+        next.addEventListener('click', () => { i++; if (i < N) ask(); else done(); });
         sheet.querySelector('.sheetbtns').appendChild(next); next.focus();
       }));
     };
@@ -1078,7 +1128,7 @@
   }
   function newRun() {
     U.closeModal();
-    run = { enc: 0, lives: LIVES, funds: 4, coll: G.DEFS.filter(d => d.start).map(d => newCard(d.k)), deck: [], jokers: [], flags: {}, seen: {}, missed: {} };
+    run = { enc: 0, lives: LIVES, funds: 4, coll: G.DEFS.filter(d => d.start).map(d => newCard(d.k)), deck: [], jokers: [], flags: {}, seen: {}, missed: {}, stats: [] };
     renderStatus();
     if (seenIntro) return enterMission();
     seenIntro = true; mode = 'cut'; A.track('cut');
@@ -1097,7 +1147,7 @@
         <li><strong>Indaga.</strong> Le tecniche dell'attaccante sono coperte; sotto ognuna vedi quelle possibili secondo il profilo. Il SOC ne rivela una: la prima analisi di ogni turno è gratis, le altre costano 1 credito.</li>
         <li><strong>Avanza.</strong> L'attacco si risolve in 3 turni. Ogni blocco aumenta la Copertura (i punti della carta) e il Molt (+2 nelle fasi 1-3, +1 nelle fasi 4-7). La Difesa è Copertura × Molt.</li>
         <li><strong>Spezza la catena.</strong> Ogni fase bloccata costringe l'attaccante a scoprirsi: la prima carta ancora coperta dei turni successivi si gira.</li>
-        <li><strong>Occhio alle riserve.</strong> Un attaccante bloccato può spendere una riserva e cambiare tecnica. Serve una seconda difesa, diversa dalla prima, che fermi il ripiego: due copie della stessa carta non bastano, e se il ripiego passa la fase non vale nulla. Se il profilo prevede una sola tecnica per quella fase, il ripiego può essere una qualsiasi tecnica della fase.</li>
+        <li><strong>Occhio alle riserve.</strong> Un attaccante bloccato può spendere una riserva e cambiare tecnica. Serve una seconda difesa, indipendente dalla prima, che fermi il ripiego: due copie della stessa carta, o una carta sola che copre entrambe le tecniche, non bastano, perché un solo controllo è un unico punto di rottura. Se il ripiego passa la fase non vale nulla. Dove il profilo prevede una sola tecnica, l'attaccante non ha ripiego.</li>
         <li><strong>Vinci.</strong> L'attacco è respinto se la Difesa raggiunge la soglia e la fase 7, Obiettivo, è bloccata. Se la fase 7 passa hai perso, qualunque sia il punteggio.</li>
         <li><strong>Conseguenze.</strong> Fase 5 passata: l'attaccante lascia una backdoor (1 riserva in più la prossima volta). Fase 7 passata: dati esfiltrati (nessuna fase nota la prossima volta) oppure fino a 3 fondi persi. Un attacco perso costa 1 Resilienza; a zero la campagna finisce.</li>
         <li><strong>Rinforza.</strong> Tra una missione e l'altra spendi i fondi in carte nuove, joker e potenziamenti. Vinci 5 fondi, più 1 per ogni credito avanzato (massimo 3). I debiti tecnici danno fondi subito ma lasciano un punto debole finché non li estingui.</li>

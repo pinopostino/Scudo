@@ -40,9 +40,10 @@ body.nocrt .crt { display: none; }
 .table {
   position: relative; z-index: 1; max-width: 1180px; margin-inline: auto;
   padding-inline: 16px; padding-block: 16px;
-  display: grid; gap: 12px;
+  /* minmax(0, 1fr): la colonna non si allarga fino al tracciato delle fasi, che invece scorre da solo sugli schermi stretti */
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
 }
-.arena { display: grid; gap: 12px; }
+.arena { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .table.quake { animation: quake .3s linear; }
 @keyframes quake { 20% { translate: -4px 2px; } 40% { translate: 4px -3px; } 60% { translate: -3px -2px; } 80% { translate: 3px 2px; } }
 

@@ -1,4 +1,4 @@
-# Spezza la Catena
+# Scudo
 
 A serious game about cybersecurity. You lead a national incident response team through a six-mission campaign, building a deck of defenses and using it to break the attacker's kill chain before it reaches its objective.
 
@@ -10,7 +10,7 @@ Built for a university course on serious games for cybersecurity. The game inter
 
 - **The Cyber Kill Chain.** Every attack plays out over the seven phases, from reconnaissance to action on objectives. Each blocked phase forces the attacker into the open, revealing the next hidden card, and an attack is lost whenever phase 7 gets through, whatever the score.
 - **Real attacker techniques.** The 22 attack cards are MITRE ATT&CK techniques, each shown with its ID.
-- **Defense in depth.** Attackers hold reserves and switch technique when blocked. A phase only scores if a second, different control stops the fallback too, so a single control per phase is not enough.
+- **Defense in depth.** Attackers hold reserves and switch technique when blocked. A phase only scores if a second, independent control stops the fallback too: a single control is a single point of failure. The fallback always comes from the adversary profile, so it can be predicted; where the profile lists one technique only, there is no fallback.
 - **Risk management.** The deck is small and credits are limited: the player cannot cover everything and has to decide what to protect. Shadow IT and legacy systems are technical debts: accepted in the shop for funds now, they leave a weak spot until paid off.
 - **Real incidents.** Each mission is modelled on a documented case (Equifax, the Irish health service, Colonial Pipeline, Target, the Ukrainian power grid, NotPetya), summarised in the debrief.
 
@@ -75,6 +75,7 @@ Progress is saved in the browser's local storage at every briefing, in the shop 
 | `js/bg.js` | Animated background |
 | `js/autotest.js` | Development tool, see below |
 | `docs/design/` | Design documentation: learning objectives, task analysis, mission design, prototypes and storyboards |
+| `docs/playtest/` | Playtest protocol: questions, session plan, pre/post test, exported data and metrics |
 
 All graphics and audio are generated in code; the repository contains no image or sound assets other than the README screenshots.
 
@@ -87,6 +88,10 @@ Most content lives in `js/data.js` and needs no changes to the game logic:
 - **Mission:** add an entry to `FOES` with the city, the story text, the pool of techniques per phase, and the real-world case.
 - **Joker:** add an entry to `JOKERS`, then implement its effect in `js/game.js` (search for `has('`).
 - **Icon:** add eight rows of eight characters to `ICONS`, where `#` is a filled pixel.
+
+## End of campaign and playtest data
+
+At the end of the campaign the game lists the techniques that got through most often and offers a six-question quiz: three on the kill chain phases and three on which control stops a technique, starting from the player's own mistakes. **Esporta dati partita** saves a JSON file with the outcome of every mission and the quiz answers, with no personal data. Opening `index.html?playtest` adds the same button to every debrief. See [docs/playtest](docs/playtest/README.md).
 
 ## Automated playthrough
 

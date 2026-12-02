@@ -1,6 +1,6 @@
 # Design documentation
 
-This folder documents the instructional design of **Spezza la Catena** (*Break the Chain*), following the design phases of the Serious Games for Cyber-Security course: definition of concepts and learning objectives, task analysis, mission structure, prototypes and storyboards.
+This folder documents the instructional design of **Scudo**, following the design phases of the Serious Games for Cyber-Security course: definition of concepts and learning objectives, task analysis, mission structure, prototypes and storyboards.
 
 The documentation describes the current build of the game. The game interface is in Italian: every in-game label is given in English followed by the original Italian term in italics, so that each item can be found on screen.
 
