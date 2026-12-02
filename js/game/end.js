@@ -49,7 +49,7 @@
       }
     }
     // Le tecniche passate restano annotate per il riepilogo di fine campagna.
-    enc.log.forEach(l => { if (!l.ok) { const k = (l.techs[1] || l.techs[0]).k; S.run.missed[k] = (S.run.missed[k] || 0) + 1; } });
+    S.enc.log.forEach(l => { if (!l.ok) { const k = (l.techs[1] || l.techs[0]).k; S.run.missed[k] = (S.run.missed[k] || 0) + 1; } });
     // Dati anonimi per il playtest: esito e scelte di ogni missione (i secondi ripartono se la pagina è stata ricaricata).
     (S.run.stats = S.run.stats || []).push({
       mission: S.run.enc + 1, city: foe.city, win, total, goal: foe.goal, blocked: S.enc.blocked, objectiveReached: reached,
@@ -62,7 +62,7 @@
     S.run.funds += reward;
     renderStatus();
     // Il salvataggio passa subito al negozio: ricaricare la pagina non annulla l'esito.
-    shopState = null;
+    S.shopState = null;
     if (closing) clearSave(); else save('shop');
 
     const head = win ? `Attacco respinto: ${S.enc.blocked} fasi bloccate su 7`
@@ -88,7 +88,7 @@
       if (S.mode !== 'debrief') return;
       if (!win) { S.mode = 'leaving'; return fadeTo(el.arena, () => K.openShop()); }
       // Dopo una vittoria: il cerchio nero copre un altro pezzo di luna.
-      mode = 'cut'; A.track('cut');
+      S.mode = 'cut'; A.track('cut');
       const n = G.FOES.length;
       G.cut.play([{ scene: 'eclipse', args: { from: S.run.enc / n, k: (S.run.enc + 1) / n }, cam: { z0: 1, z1: 1.18, dur: 8 }, place: `${foe.city} · cosa scopri`, lines: K.sentences(foe.after), hold: 3000 }], { cine: true }).then(() => K.openShop());
     });

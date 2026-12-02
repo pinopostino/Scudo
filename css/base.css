@@ -62,7 +62,7 @@ h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(
 .box b { font-family: var(--body); font-weight: 700; font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .goal { font-family: var(--body); font-size: .9rem; color: var(--muted); }
 .tick { animation: bump .25s ease-out; }
-.box.hot { animation: hot .5s ease-in-out infinite; }
+.box.hot { animation: hot .5s ease-in-out 3; }
 @keyframes hot { 25% { rotate: -2deg; } 75% { rotate: 2deg; } }
 @keyframes bump { 40% { scale: 1.16; } }
 

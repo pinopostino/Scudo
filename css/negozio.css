@@ -1,7 +1,8 @@
 /* ---------- negozio ---------- */
 .shop { display: grid; gap: 14px; background: var(--ink); border: 3px solid var(--ink); border-radius: 12px; padding: 16px; }
 .shophead h2 { margin: 0 0 4px; font-family: var(--display); font-size: 1.8rem; line-height: 1; }
-.shop .info { text-align: left; justify-self: start; min-height: 4.4em; }
+.shop .info { text-align: left; justify-self: start; min-height: 9em; }
+@media (max-width: 560px) { .shop .info { min-height: 17.5em; } #info { min-height: 13.6em; } }
 .shoprow h3 { margin: 0 0 8px; font-family: var(--display); font-size: 1.05rem; color: var(--mustard); letter-spacing: .04em; }
 .shoprow h3 small { color: var(--muted); font-size: .85em; }
 .offers { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }

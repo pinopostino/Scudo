@@ -10,6 +10,7 @@
 .col.now { border-color: var(--mustard); }
 .col.active { background: var(--felt); border-color: var(--bone); }
 .col.blocked { border-color: var(--blue); }
+.col.active.blocked { background: var(--ink); }
 .col.passed { border-color: var(--red-hi); }
 .ph { display: flex; align-items: center; gap: 6px; width: var(--cw); min-height: 2.2em; font-family: var(--display); font-size: .84rem; line-height: 1; }
 .ph b { flex: none; display: grid; place-items: center; width: 1.5em; height: 1.5em; background: var(--bone); color: var(--ink); border-radius: 4px; font-size: 1.05em; }

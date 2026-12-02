@@ -106,7 +106,7 @@
     S.enc.turn = t; S.enc.turnNote = t === 0 ? S.enc.notes.join(' ') : '';
     S.enc.credits += INCOME - (has('legacy') ? 1 : 0) - (bossIs('friday') ? 1 : 0);
     // Una analisi gratuita a ogni turno; SOC 24/7 le rende tutte gratuite nel primo turno; la regola Silenzioso le toglie.
-    enc.freeScouts = bossIs('silent') ? 0 : has('soc247') && t === 0 ? 7 : 1;
+    S.enc.freeScouts = bossIs('silent') ? 0 : has('soc247') && t === 0 ? 7 : 1;
     if (has('legacy')) fire('legacy');
     // La gratuità dello Stagista vale un turno solo, anche per le carte già schierate su fasi future.
     [...el.hand.children, ...S.enc.placed.flat()].forEach(s => { if (s._free) { s._free = false; U.paintBlue(s); } });
@@ -191,7 +191,7 @@
     const alt = b1 && S.enc.reserves > 0 ? altOf(p, tech) : null;
     if (alt) {
       // Il premio arriva solo a ripiego risolto: se il ripiego passa, la fase non vale nulla.
-      enc.reserves--; renderReserves();
+      S.enc.reserves--; renderReserves();
       U.retrigger(b1, 'bump');
       // La prima volta che succede, il gioco si ferma un momento a spiegare la regola.
       const first = !S.run.seen.fallback; S.run.seen.fallback = true;

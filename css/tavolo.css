@@ -17,6 +17,7 @@
 @keyframes fire { 20% { rotate: -6deg; scale: 1.12; } 50% { rotate: 5deg; scale: 1.12; } 80% { rotate: -2deg; } }
 .info { margin: 0; min-height: 5.8em; line-height: 1.45; max-width: 62ch; justify-self: center; text-align: center; }
 .info strong { font-family: var(--display); font-size: 1.1em; color: var(--mustard); }
+#info { min-height: 13.5em; }
 .side { display: grid; gap: 8px; justify-items: end; }
 .budget { display: flex; align-items: center; gap: 8px; font-family: var(--display); text-transform: uppercase; letter-spacing: .08em; font-size: .9rem; }
 .budget b { font-size: 1.2rem; color: var(--mustard); }
