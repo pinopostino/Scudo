@@ -191,7 +191,7 @@ All game screens share the same frame, so that information is always in the same
 | Attack card | Face down (pattern with the eclipse), or face up with icon, MITRE ID and name | Face down: click to pay the SOC. Face up: click to open the simulation |
 | Defense slot | "+" when empty | Highlighted when the selected card can go there; click to drop the card |
 | Defense card | Cost, Coverage, icon, name, seven phase pips, optional edition | Click in hand to select; click on the board to take it back and recover the credits |
-| Verdict | *Bloccata* (blocked), *Doppio blocco* (double block), *Ripiego riuscito* (fallback succeeded), *Aggirata* (bypassed: wrong control), *Passa* (no defense) | Appears during resolution |
+| Verdict | *Bloccata* (blocked), *Doppio blocco* (double block), *Ripiego passato* (the fallback got through), *Aggirata* (bypassed: wrong control), *Passa* (no defense) | Appears during resolution |
 | Credits | Number and coins | Spent on placement and SOC, refunded when a card is taken back |
 | *Avanza* | "Advance: phases x-y" | Resolves the phases of the turn one by one, with animation and sound |
 | *Scarta (n)* | Discard the selected card and draw a new one | Three discards per mission |

@@ -28,9 +28,18 @@
   const credits = n => `${n} ${n === 1 ? 'credito' : 'crediti'}`;
   const deckSize = () => Math.min(DECK_SIZE, run.coll.length);
   const hints = () => !run || run.enc < HINT_UNTIL;
+  const AUTO = /autotest/.test(location.search);
   const stopsText = t => `La fermano: ${G.countersOf(t.k).map(d => d.n).join(', ')}.`;
   // full = true mostra sempre le contromisure (debrief); altrimenti solo nelle prime missioni.
-  const techInfo = (t, full) => `<strong>${t.n}</strong> · ${t.id}. ${t.d}${full || hints() ? ' ' + stopsText(t) : ''}`;
+  const techInfo = (t, full) => `<strong>${t.n}</strong> · ${t.id}. ${t.d}${full || hints() ? ' ' + stopsText(t) : ''} <em>Come riconoscerla:</em> ${t.ind}`;
+  // Dove si trova una difesa rispetto al giocatore: distingue il non sapere, il non averla portata e il non averla.
+  function whereIs(d) {
+    if (run.deck.some(c => c.d.k === d.k)) return 'era nel mazzo';
+    if (run.coll.some(c => c.d.k === d.k)) return 'in collezione, non portata';
+    return 'non ancora in collezione';
+  }
+  const stopsWhere = t => G.countersOf(t.k).map(d => `${d.n} <small>(${whereIs(d)})</small>`).join(', ');
+  const acts = d => d.x.map(k => G.T[k].n).join(', ');
   const jokerInfo = j => `<strong>${j.n}</strong> · ${j.e} ${j.l}`;
 
   function say(html) {
@@ -45,7 +54,19 @@
     a.textContent = ''; setTimeout(() => { a.textContent = d.textContent; }, 30);
   }
   function deny(target, msg) { if (target) U.retrigger(target, 'shake'); A.blip(140, .12, 'sawtooth', .04); if (msg) { say(msg); announce(msg); } }
-  function setNum(e, n) { e.textContent = n; U.retrigger(e.closest('.box'), 'tick'); }
+  // ms > 0: il numero scorre fino al nuovo valore invece di saltare.
+  function setNum(e, n, ms) { if (ms) U.countTo(e, n, ms); else e.textContent = n; U.retrigger(e.closest('.box'), 'tick'); }
+  // Breve dissolvenza della schermata corrente prima di passare alla successiva.
+  function fadeTo(node, fn) {
+    if (U.calm || !node || node.hidden || !node.animate) return fn();
+    const an = node.animate([{ opacity: 1 }, { opacity: 0, translate: '0 -8px' }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
+    an.finished.then(() => { fn(); an.cancel(); }, () => fn());
+  }
+  // Su schermi stretti la pista scorre in orizzontale: la fase che si risolve deve restare in vista.
+  function focusCol(c) {
+    const w = c.el.closest('.trackwrap');
+    if (w && w.scrollWidth > w.clientWidth + 2) c.el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: U.calm ? 'auto' : 'smooth' });
+  }
   function fire(k) { const t = $('jk-' + k); if (t) U.retrigger(t, 'fire'); }
   function quake() { U.retrigger(el.table, 'quake'); }
   function hoverInfo(node, htmlFn) {
@@ -210,12 +231,12 @@
     const cost = slotCost(sel);
     if (cost > enc.credits) return deny(sel, 'Crediti insufficienti per questa difesa.');
     const s = sel; sel = null;
-    U.fly(s, () => {
+    U.fly(s, () => U.reflow(el.hand, () => {
       s.classList.remove('sel');
       s.style.setProperty('--r', '0deg'); s.style.setProperty('--arc', '0px');
       cols[p].bslot.appendChild(s);
       U.fan(el.hand);
-    });
+    }));
     s._at = p; s._paid = cost; enc.placed[p].push(s); enc.credits -= cost;
     slotState(p);
     A.blip(260, .1, 'triangle', .07);
@@ -225,7 +246,7 @@
   function unplace(s) {
     const p = s._at;
     if (enc.result[p] !== null) return;
-    U.fly(s, () => { el.hand.appendChild(s); U.fan(el.hand); });
+    U.fly(s, () => U.reflow(el.hand, () => { el.hand.appendChild(s); U.fan(el.hand); }));
     enc.placed[p] = enc.placed[p].filter(x => x !== s);
     enc.credits += s._paid; s._at = null; s._paid = 0;
     slotState(p);
@@ -237,28 +258,45 @@
     return enc.draw.pop();
   }
   function handSize() { return HAND + (has('tabletop') ? 1 : 0) - (bossIs('friday') ? 1 : 0); }
+  // Una carta pescata entra in mano con l'animazione di distribuzione; k ne scagliona l'ingresso.
+  function dealt(c, k) {
+    const s = makeBlue(c);
+    s.classList.add('deal'); s.style.setProperty('--dl', (k * 70) + 'ms');
+    s.addEventListener('animationend', () => s.classList.remove('deal'), { once: true });
+    setTimeout(() => A.blip(480 + k * 40, .04, 'triangle', .04), k * 70);
+    return s;
+  }
   function drawUp() {
-    let n = 0;
-    while (el.hand.children.length < handSize()) {
-      const c = drawCard();
-      if (!c) break;
-      const s = makeBlue(c), k = n++;
-      s.classList.add('deal'); s.style.setProperty('--dl', (k * 70) + 'ms');
-      s.addEventListener('animationend', () => s.classList.remove('deal'), { once: true });
-      setTimeout(() => A.blip(480 + k * 40, .04, 'triangle', .04), k * 70);
-      el.hand.appendChild(s);
-    }
-    U.fan(el.hand);
+    U.reflow(el.hand, () => {
+      let n = 0;
+      while (el.hand.children.length < handSize()) {
+        const c = drawCard();
+        if (!c) break;
+        el.hand.appendChild(dealt(c, n++));
+      }
+      U.fan(el.hand);
+    });
   }
   function discardSel() {
     if (mode !== 'plan' || !sel || enc.discards <= 0) return;
-    enc.pile.push(sel._c); sel.remove(); sel = null; enc.discards--;
-    const c = drawCard();
-    if (c) el.hand.appendChild(makeBlue(c));
-    U.fan(el.hand);
+    const s = sel; sel = null; enc.discards--;
+    enc.pile.push(s._c);
+    s.style.pointerEvents = 'none';
     A.blip(300, .07, 'triangle');
     ui(); say(defaultInfo);
-    saveAttack();
+    // La carta scartata esce dal basso, poi la nuova viene distribuita e le altre si ricompongono.
+    const swap = () => {
+      U.reflow(el.hand, () => {
+        s.remove();
+        const c = drawCard();
+        if (c) el.hand.appendChild(dealt(c, 0));
+        U.fan(el.hand);
+      });
+      saveAttack();
+    };
+    if (U.calm || !s.animate) return swap();
+    s.animate([{ opacity: 1 }, { translate: '0 70px', rotate: '-14deg', opacity: 0 }], { duration: 230, easing: 'ease-in', fill: 'forwards' })
+      .finished.then(swap, swap);
   }
 
   /* ---------- simulazioni: come funziona una tecnica, come la ferma una difesa ---------- */
@@ -269,7 +307,9 @@
     const [from, to, , mark] = t.sim[0];
     const shots = [{ scene: 'net', args: { from, to, hit: t.hit.slice(), mark }, place, text: t.d }];
     t.sim.forEach(([, , text], i) => shots.push({ win: W[i], place: `${t.n} · l'attacco, passo ${i + 1} di 2`, text }));
-    G.countersOf(t.k).forEach(d => shots.push({ win: G.SIMWIN.def[d.k], place: `${t.n} · come si ferma · ${d.n}`, text: d.d }));
+    const counters = G.countersOf(t.k);
+    if (counters.length) shots.push({ scene: 'net', args: { from, to, hit: t.hit.slice(), mark, block: true }, place: `${t.n} · come si ferma`, text: `Una difesa al posto giusto ferma il passaggio prima che il bersaglio venga compromesso. Come riconoscere l'attacco: ${lower(t.ind)}` });
+    counters.forEach(d => shots.push({ win: G.SIMWIN.def[d.k], place: `${t.n} · come si ferma · ${d.n}`, text: `${d.d} Limite: ${lower(d.lim)}` }));
     return shots;
   }
   // Una difesa: la difesa al lavoro, poi ogni tecnica che ferma.
@@ -294,7 +334,7 @@
   function save(stage, extra) {
     try {
       const s = {
-        v: 1, stage, enc: run.enc, lives: run.lives, funds: run.funds, jokers: run.jokers, flags: run.flags,
+        v: 1, stage, enc: run.enc, lives: run.lives, funds: run.funds, jokers: run.jokers, flags: run.flags, seen: run.seen, missed: run.missed,
         coll: run.coll.map(c => ({ k: c.d.k, ed: c.ed, bonus: c.bonus })),
         deck: run.deck.map(c => run.coll.indexOf(c)).filter(i => i >= 0),
       };
@@ -336,6 +376,7 @@
   function resume(s) {
     run = {
       enc: s.enc, lives: s.lives, funds: s.funds, jokers: (s.jokers || []).filter(k => G.J[k]), flags: s.flags || {}, deck: [],
+      seen: s.seen || {}, missed: s.missed || {},
       coll: s.coll.map(c => { const n = newCard(c.k, c.ed); n.bonus = c.bonus || 0; return n; }),
     };
     run.deck = (s.deck || []).map(i => run.coll[i]).filter(Boolean);
@@ -368,6 +409,7 @@
     prepSel = new Set(run.coll.filter(c => last.has(c)).slice(0, deckSize()));
     renderStatus(); renderPrep();
     U.retrigger(el.prep, 'enter');
+    newRules(foe);
     save('prep');
     window.scrollTo(0, 0);
   }
@@ -428,12 +470,28 @@
     });
     $('prepHow').addEventListener('click', () => { if (prepFocus) openSim(defShots(prepFocus.d)); });
     $('prepFoot').appendChild(mkBtn('Inizia l\'attacco', () => {
-      if (prepSel.size !== deckSize()) return;
+      if (prepSel.size !== deckSize() || mode !== 'prep') return;
       run.deck = run.coll.filter(c => prepSel.has(c));
       A.blip(380, .08, 'triangle', .06);
-      startEncounter();
+      mode = 'leaving';
+      fadeTo(el.prep, startEncounter);
     }, { cls: 'primary', id: 'prepGo' }));
     updatePrep();
+  }
+  // Riserve e fasi senza informazioni compaiono nella missione 2: si spiegano lì, una volta sola, con un esempio.
+  function newRules(foe) {
+    const news = [];
+    if (foe.reserves > 0 && !run.seen.reserves) {
+      run.seen.reserves = true;
+      news.push('<li><strong>Riserve.</strong> Questo avversario ha delle riserve: quando blocchi una sua tecnica può spenderne una e ripiegare su un\'altra tecnica della stessa fase. Esempio: fermi lo spear phishing con il Filtro email e l\'attaccante prova con una chiavetta infetta. Per fermare anche il ripiego serve una seconda difesa, diversa dalla prima, nella stessa fase, come Blocco porte USB. Due copie della stessa carta, o una carta sola che copre entrambe le tecniche, non bastano: se il ripiego passa, la fase conta come passata.</li>');
+    }
+    if (foe.hide.length && !run.seen.hidden) {
+      run.seen.hidden = true;
+      news.push('<li><strong>Fasi senza informazioni.</strong> Per alcune fasi il profilo dice «Nessuna informazione»: non sai quali tecniche aspettarti. Durante l\'attacco puoi far analizzare la carta coperta dal SOC prima di decidere dove schierare: la prima analisi di ogni turno è gratis.</li>');
+    }
+    if (!news.length || AUTO) return;
+    U.modal(`<p class="kicker">Novità in questa missione</p><h2>${news.length > 1 ? 'Due regole nuove' : 'Una regola nuova'}</h2><ul class="rules">${news.join('')}</ul>`,
+      [{ label: 'Ho capito', primary: true, fn: U.closeModal }], { dismiss: true });
   }
   function updatePrep() {
     $('coll').querySelectorAll('.slot').forEach(s => {
@@ -574,15 +632,15 @@
     enc.mult += multOf(p) + (s._c.ed === 'holo' ? 1 : 0) + (has('zerotrust') && p >= 3 ? 1 : 0);
     U.retrigger(s, 'bump'); U.pop(s, '+' + pts);
     G.fx.burst(s, { colors: ['#ffb000', '#2473d6', '#e4ebec'], n: 16, up: true, speed: 300 });
-    setNum(el.base, enc.chips);
+    setNum(el.base, enc.chips, 240);
     A.blip(440 * 2 ** (enc.hits * 2 / 12), .1); enc.hits++;
     await U.sleep(200);
-    setNum(el.mult, enc.mult); el.multBox.classList.toggle('hot', enc.mult >= 6);
+    setNum(el.mult, enc.mult, 200); el.multBox.classList.toggle('hot', enc.mult >= 6);
     A.blip(660 * 2 ** (enc.hits * 2 / 12), .08, 'square', .04);
     if (has('zerotrust') && p >= 3) fire('zerotrust');
     if (p < 3) quake();
     // Il totale non diventa «vinto» prima della fine: la vittoria si decide anche sulla fase 7.
-    el.total.textContent = enc.chips * enc.mult;
+    U.countTo(el.total, enc.chips * enc.mult, 260);
     await U.sleep(280);
   }
   // Tecnica di ripiego: un'altra del profilo per quella fase, o in mancanza un'altra qualsiasi della fase.
@@ -620,9 +678,11 @@
   }
   async function resolvePhase(p) {
     const c = cols[p], cards = enc.placed[p], tech = enc.chain[p];
-    const entry = { p, techs: [tech], ok: false, by: [], wrong: [] };
+    const entry = { p, techs: [tech], ok: false, by: [], byK: [], wrong: [], same: '' };
     const stops = (s, t) => s._c.d.x.includes(t.k);
+    let why;
     c.el.classList.add('active');
+    focusCol(c);
     if (!enc.revealed[p]) { flipUp(p); A.blip(200, .06, 'triangle', .07); await U.sleep(480); }
     else await U.sleep(220);
 
@@ -632,40 +692,54 @@
       const alt = altOf(p, tech), off = !enc.foe.pool[p].includes(alt.k);
       enc.reserves--; renderReserves();
       U.retrigger(b1, 'bump');
-      say(`<strong>Ripiego.</strong> ${tech.n} è bloccata, ma l'attaccante spende una riserva e cambia tecnica: ${alt.n}${off ? ', una tecnica fuori dal profilo' : ''}.`);
+      // La prima volta che succede, il gioco si ferma un momento a spiegare la regola.
+      const first = !run.seen.fallback; run.seen.fallback = true;
+      say(`<strong>Ripiego.</strong> ${tech.n} è bloccata da ${b1._c.d.n}, ma l'attaccante spende una riserva e cambia tecnica: ${alt.n}${off ? ', una tecnica fuori dal profilo' : ''}.${first ? ' Per fermare anche il ripiego serve una seconda difesa, diversa dalla prima, in questa stessa fase.' : ''}`);
+      if (first) await U.sleep(1800);
       await swapRed(p, alt);
       entry.techs.push(alt);
-      // Due difese diverse: una per la tecnica iniziale, l'altra per il ripiego.
-      const pair = cards.flatMap(x => cards.filter(y => y !== x && stops(x, tech) && stops(y, alt)).map(y => [x, y]))[0];
+      // Due difese diverse: una per la tecnica iniziale, l'altra per il ripiego. Due copie della stessa difesa non contano.
+      const pair = cards.flatMap(x => cards.filter(y => y._c.d.k !== x._c.d.k && stops(x, tech) && stops(y, alt)).map(y => [x, y]))[0];
       if (pair) {
         await award(pair[0], p); await award(pair[1], p);
-        entry.by.push(pair[0]._c.d.n, pair[1]._c.d.n); entry.ok = true;
+        entry.by.push(pair[0]._c.d.n, pair[1]._c.d.n); entry.byK.push(pair[0]._c.d.k, pair[1]._c.d.k); entry.ok = true;
         if (has('purple')) { enc.mult += 3; fire('purple'); setNum(el.mult, enc.mult); el.total.textContent = enc.chips * enc.mult; }
         c.verdict.textContent = 'Doppio blocco';
+        why = `<strong>Doppio blocco.</strong> ${pair[0]._c.d.n} ferma ${tech.n}, ${pair[1]._c.d.n} ferma il ripiego, ${alt.n}: due strati indipendenti.`;
       } else {
-        entry.by.push(b1._c.d.n);
-        c.verdict.textContent = 'Ripiego riuscito'; strike(p);
+        entry.by.push(b1._c.d.n); entry.byK.push(b1._c.d.k);
+        const again = cards.find(s => stops(s, alt));
+        if (again) entry.same = again._c.d.n;
+        c.verdict.textContent = 'Ripiego passato'; strike(p);
         A.blip(150, .16, 'sawtooth', .05);
+        why = again
+          ? `<strong>Ripiego passato.</strong> ${again._c.d.n} fermerebbe anche ${alt.n}, ma la stessa difesa non regge due tentativi di fila: serviva una seconda difesa, diversa.`
+          : `<strong>Ripiego passato.</strong> ${b1._c.d.n} ha fermato ${tech.n}, ma in questa fase nessuna difesa ferma ${alt.n}.`;
       }
     } else if (b1) {
       await award(b1, p);
-      entry.by.push(b1._c.d.n); entry.ok = true;
+      entry.by.push(b1._c.d.n); entry.byK.push(b1._c.d.k); entry.ok = true;
       c.verdict.textContent = 'Bloccata';
+      why = `<strong>Bloccata.</strong> ${b1._c.d.n} ferma ${tech.n}. ${b1._c.d.d}`;
     } else if (cards.length) {
       c.verdict.textContent = 'Aggirata'; strike(p);
       entry.wrong = cards.map(s => s._c.d.n);
       A.blip(180, .14, 'sawtooth', .04);
+      why = `<strong>Aggirata.</strong> ${cards.map(s => `${s._c.d.n} agisce su ${acts(s._c.d)}`).join('; ')}: qui l'attaccante ha usato ${tech.n}.`;
     } else {
       c.verdict.textContent = 'Passa'; strike(p);
       A.blip(120, .16, 'sawtooth', .05);
+      why = `<strong>Passa.</strong> Nessuna difesa in questa fase: ${tech.n} passa indisturbata.`;
     }
 
     c.el.classList.add(entry.ok ? 'blocked' : 'passed');
+    say(why);
     announce(`Fase ${p + 1}, ${G.PHASES[p]}: ${c.verdict.textContent}.`);
     if (entry.ok) { enc.blocked++; if (cards.length >= 2) enc.layers++; }
     enc.result[p] = entry.ok ? 'ok' : 'ko';
     enc.log.push(entry);
-    await U.sleep(520);
+    // Un fallimento resta sullo schermo un po' più a lungo: è lì che c'è da capire.
+    await U.sleep(entry.ok ? 800 : 1300);
     c.el.classList.remove('active', 'now');
     // La catena: un anello spezzato costringe l'attaccante a scoprirsi più avanti.
     if (entry.ok) await exposeNext(p, `<strong>Catena spezzata in fase ${p + 1}.</strong> L'attaccante deve ripartire allo scoperto.`);
@@ -684,15 +758,17 @@
   }
 
   function logLine(l) {
-    const t0 = l.techs[0], t1 = l.techs[1];
-    const stops = t => G.countersOf(t.k).map(d => d.n).join(' o ');
+    const t0 = l.techs[0], t1 = l.techs[1], miss = t1 || t0;
     let txt;
     if (l.ok && !t1) txt = `Bloccata da ${l.by[0]}.`;
     else if (l.ok) txt = `Bloccata da ${l.by[0]}. L'attaccante ha ripiegato su ${t1.n}, fermata da ${l.by[1]}.`;
-    else if (t1) txt = `Bloccata da ${l.by[0]}, ma il ripiego su ${t1.n} è passato: serviva una seconda difesa diversa. Lo fermano: ${stops(t1)}.`;
-    else if (l.wrong.length) txt = `${l.wrong.join(' e ')} non ${l.wrong.length > 1 ? 'la fermano' : 'la ferma'}. La fermano: ${stops(t0)}.`;
-    else txt = `Nessuna difesa schierata. La fermano: ${stops(t0)}.`;
-    return `<li class="${l.ok ? 'ok' : ''}"><b>${l.p + 1}</b><span><strong>${t0.n}</strong> <small>${t0.id}</small><br>${txt}${l.ok ? '' : ` <button type="button" class="btn small see" data-k="${(t1 || t0).k}">Guarda l'attacco</button>`}</span></li>`;
+    else if (t1) txt = `Bloccata da ${l.by[0]}, ma il ripiego su ${t1.n} è passato: ${l.same ? `${l.same} lo fermerebbe, ma la stessa difesa non regge due tentativi di fila, quindi ` : ''}serviva una seconda difesa diversa. In questo gioco lo coprono: ${stopsWhere(t1)}.`;
+    else if (l.wrong.length) txt = `${l.wrong.join(' e ')} non ${l.wrong.length > 1 ? 'coprono' : 'copre'} questa tecnica. In questo gioco la coprono: ${stopsWhere(t0)}.`;
+    else txt = `Nessuna difesa schierata. In questo gioco la coprono: ${stopsWhere(t0)}.`;
+    // Dettagli a richiesta: come riconoscere la tecnica e i limiti delle difese usate.
+    const lims = (l.byK || []).filter(k => G.D[k]).map(k => `<li><strong>Limite di ${G.D[k].n}:</strong> ${G.D[k].lim}</li>`).join('');
+    const more = `<details class="more"><summary>Come riconoscerla${lims ? ' e limiti delle difese' : ''}</summary><ul><li><strong>${miss.n}:</strong> ${miss.ind}</li>${lims}</ul></details>`;
+    return `<li class="${l.ok ? 'ok' : ''}"><b>${l.p + 1}</b><span><strong>${t0.n}</strong> <small>${t0.id}</small><br>${txt}${l.ok ? '' : ` <button type="button" class="btn small see" data-k="${miss.k}">Guarda l'attacco</button>`}${more}</span></li>`;
   }
   async function endEncounter() {
     mode = 'ending'; ui();
@@ -739,6 +815,8 @@
         cons.push(`${why}: perdi 1 Resilienza.`);
       }
     }
+    // Le tecniche passate restano annotate per il riepilogo di fine campagna.
+    enc.log.forEach(l => { if (!l.ok) { const k = (l.techs[1] || l.techs[0]).k; run.missed[k] = (run.missed[k] || 0) + 1; } });
     const dead = run.lives <= 0, closing = dead || last;
     // Nell'ultima missione non c'è un negozio dopo: niente ricompensa da mostrare.
     const reward = closing ? 0 : win ? 5 + Math.min(3, enc.credits) + (foe.boss ? 2 : 0) : 2;
@@ -751,8 +829,8 @@
     const head = win ? `Attacco respinto: ${enc.blocked} fasi bloccate su 7`
       : reached ? 'Violazione: l\'attaccante ha raggiunto l\'obiettivo' : `Violazione: Difesa ${total} su ${foe.goal}`;
     const lead = win ? 'Hai fermato l\'attaccante prima dell\'obiettivo. Ogni fase bloccata è un anello spezzato; quelle rimaste scoperte hanno comunque un costo.'
-      : reached ? 'La fase 7 è passata: qualunque punteggio tu abbia fatto, l\'attaccante ha ottenuto ciò che voleva. Qui sotto trovi cosa avrebbe fermato ogni tecnica.'
-        : 'L\'attaccante ha trovato troppe fasi scoperte. Qui sotto trovi cosa avrebbe fermato ogni tecnica.';
+      : reached ? 'La fase 7 è passata: qualunque punteggio tu abbia fatto, l\'attaccante ha ottenuto ciò che voleva. Qui sotto, fase per fase, le difese che in questo gioco coprono ogni tecnica. Nella realtà nessun controllo è infallibile: apri i dettagli per i limiti.'
+        : 'L\'attaccante ha trovato troppe fasi scoperte. Qui sotto, fase per fase, le difese che in questo gioco coprono ogni tecnica. Nella realtà nessun controllo è infallibile: apri i dettagli per i limiti.';
     announce(`${head}.`);
     el.debrief.innerHTML = `<h2>${head}</h2>
       <p>${lead}</p>
@@ -766,7 +844,8 @@
       A.blip(380, .08, 'triangle', .06);
       if (dead) return ending(false);
       if (last) return ending(win);
-      if (!win) return openShop();
+      if (mode !== 'debrief') return;
+      if (!win) { mode = 'leaving'; return fadeTo(el.arena, () => openShop()); }
       // Dopo una vittoria: il cerchio nero copre un altro pezzo di luna.
       mode = 'cut'; A.track('cut');
       const n = G.FOES.length;
@@ -791,11 +870,53 @@
   }
   function over(win) {
     mode = 'over'; clearSave();
-    U.modal(win
+    U.modal((win
       ? `<p class="kicker">Campagna completata</p><h2>La catena si è spezzata</h2>
          <p>Hai chiuso con ${run.lives} Resilienza su ${LIVES} e una collezione di ${run.coll.length} carte.</p>`
-      : `<p class="kicker">Campagna terminata · missione ${run.enc + 1} di ${G.FOES.length}</p><h2>Calvera è al buio</h2><p>Puoi riprovare: le missioni restano le stesse, ma le tecniche che gli avversari usano cambiano a ogni campagna.</p>`,
-      [{ label: 'Nuova campagna', primary: true, fn: newRun }]);
+      : `<p class="kicker">Campagna terminata · missione ${run.enc + 1} di ${G.FOES.length}</p><h2>Calvera è al buio</h2><p>Puoi riprovare: le missioni restano le stesse, ma le tecniche che gli avversari usano cambiano a ogni campagna.</p>`) + recapHtml(),
+      [{ label: 'Quiz sulle fasi · 3 domande', fn: quiz }, { label: 'Nuova campagna', primary: true, fn: newRun }]);
+  }
+  // Riepilogo: le tecniche passate più spesso, con le difese che le coprono e come riconoscerle.
+  function recapHtml() {
+    const missed = run.missed || {};
+    const ks = Object.keys(missed).filter(k => G.T[k]).sort((a, b) => missed[b] - missed[a]).slice(0, 6);
+    if (!ks.length) return '<p>In tutta la campagna nessuna tecnica è passata.</p>';
+    return `<h3>Le tecniche che ti sono sfuggite</h3><ul class="recap">${ks.map(k => {
+      const t = G.T[k];
+      return `<li><strong>${t.n}</strong> <small>${t.id} · fase ${t.p + 1} · ${missed[k] > 1 ? `${missed[k]} volte` : 'una volta'}</small><br>La coprono: ${G.countersOf(k).map(d => d.n).join(', ')}.<br><em>Come riconoscerla:</em> ${t.ind}</li>`;
+    }).join('')}</ul>`;
+  }
+  // Tre domande a fine campagna: in quale fase della kill chain si colloca questa tecnica?
+  function quiz() {
+    const qs = U.shuffle(G.TECH.flat()).slice(0, 3);
+    let i = 0, score = 0;
+    const done = () => U.modal(`<p class="kicker">Quiz sulle fasi</p><h2>${score} su 3</h2>
+      <p>${score === 3 ? 'Tutte giuste: la catena la conosci.' : 'Ecco le sette fasi, nell\'ordine in cui l\'attaccante le percorre:'}</p>
+      <ol class="phaselist">${G.PHASES.map(n => `<li>${n}</li>`).join('')}</ol>`, [{ label: 'Nuova campagna', primary: true, fn: newRun }]);
+    const ask = () => {
+      const t = qs[i];
+      const opts = U.shuffle([t.p, ...U.shuffle([0, 1, 2, 3, 4, 5, 6].filter(p => p !== t.p)).slice(0, 3)]);
+      const sheet = U.modal(`<p class="kicker">Domanda ${i + 1} di 3</p><h2>${t.n}</h2><p>${t.d}</p><p>In quale fase della kill chain si colloca?</p>
+        <div class="quizopts">${opts.map(p => `<button type="button" class="btn" data-p="${p}">${p + 1} · ${G.PHASES[p]}</button>`).join('')}</div>
+        <p class="quizfb" aria-live="polite"></p>`, []);
+      const btns = [...sheet.querySelectorAll('[data-p]')];
+      btns[0].focus();
+      btns.forEach(b => b.addEventListener('click', () => {
+        const ok = +b.dataset.p === t.p;
+        if (ok) score++;
+        btns.forEach(x => { x.disabled = true; x.classList.toggle('right', +x.dataset.p === t.p); });
+        if (!ok) b.classList.add('wrong');
+        A.blip(ok ? 700 : 160, .1, ok ? 'square' : 'sawtooth', .04);
+        sheet.querySelector('.quizfb').innerHTML = ok
+          ? `<strong>Giusto.</strong> ${t.n} è nella fase ${t.p + 1}, ${G.PHASES[t.p]}.`
+          : `<strong>No:</strong> ${t.n} è nella fase ${t.p + 1}, ${G.PHASES[t.p]}.`;
+        const next = document.createElement('button');
+        next.type = 'button'; next.className = 'btn primary'; next.textContent = i < 2 ? 'Avanti' : 'Vedi il risultato';
+        next.addEventListener('click', () => { i++; if (i < 3) ask(); else done(); });
+        sheet.querySelector('.sheetbtns').appendChild(next); next.focus();
+      }));
+    };
+    ask();
   }
 
   /* ---------- negozio ---------- */
@@ -914,7 +1035,11 @@
       rollShop(); renderShop();
     }, run.funds < 1);
 
-    $('shopFoot').appendChild(mkBtn('Prossima missione', () => { run.enc++; enterMission(); }, { cls: 'primary', id: 'shopNext' }));
+    $('shopFoot').appendChild(mkBtn('Prossima missione', () => {
+      if (mode !== 'shop') return;
+      mode = 'leaving';
+      fadeTo(el.shop, () => { run.enc++; enterMission(); });
+    }, { cls: 'primary', id: 'shopNext' }));
     defaultInfo = SHOP_INFO;
   }
   // keep = true riusa le offerte già estratte (ripresa da salvataggio) invece di estrarne di nuove.
@@ -953,7 +1078,7 @@
   }
   function newRun() {
     U.closeModal();
-    run = { enc: 0, lives: LIVES, funds: 4, coll: G.DEFS.filter(d => d.start).map(d => newCard(d.k)), deck: [], jokers: [], flags: {} };
+    run = { enc: 0, lives: LIVES, funds: 4, coll: G.DEFS.filter(d => d.start).map(d => newCard(d.k)), deck: [], jokers: [], flags: {}, seen: {}, missed: {} };
     renderStatus();
     if (seenIntro) return enterMission();
     seenIntro = true; mode = 'cut'; A.track('cut');
@@ -972,11 +1097,11 @@
         <li><strong>Indaga.</strong> Le tecniche dell'attaccante sono coperte; sotto ognuna vedi quelle possibili secondo il profilo. Il SOC ne rivela una: la prima analisi di ogni turno è gratis, le altre costano 1 credito.</li>
         <li><strong>Avanza.</strong> L'attacco si risolve in 3 turni. Ogni blocco aumenta la Copertura (i punti della carta) e il Molt (+2 nelle fasi 1-3, +1 nelle fasi 4-7). La Difesa è Copertura × Molt.</li>
         <li><strong>Spezza la catena.</strong> Ogni fase bloccata costringe l'attaccante a scoprirsi: la prima carta ancora coperta dei turni successivi si gira.</li>
-        <li><strong>Occhio alle riserve.</strong> Un attaccante bloccato può spendere una riserva e cambiare tecnica. Serve una seconda difesa, diversa dalla prima, che fermi il ripiego: se il ripiego passa, la fase non vale nulla. Se il profilo prevede una sola tecnica per quella fase, il ripiego può essere una qualsiasi tecnica della fase.</li>
+        <li><strong>Occhio alle riserve.</strong> Un attaccante bloccato può spendere una riserva e cambiare tecnica. Serve una seconda difesa, diversa dalla prima, che fermi il ripiego: due copie della stessa carta non bastano, e se il ripiego passa la fase non vale nulla. Se il profilo prevede una sola tecnica per quella fase, il ripiego può essere una qualsiasi tecnica della fase.</li>
         <li><strong>Vinci.</strong> L'attacco è respinto se la Difesa raggiunge la soglia e la fase 7, Obiettivo, è bloccata. Se la fase 7 passa hai perso, qualunque sia il punteggio.</li>
         <li><strong>Conseguenze.</strong> Fase 5 passata: l'attaccante lascia una backdoor (1 riserva in più la prossima volta). Fase 7 passata: dati esfiltrati (nessuna fase nota la prossima volta) oppure fino a 3 fondi persi. Un attacco perso costa 1 Resilienza; a zero la campagna finisce.</li>
         <li><strong>Rinforza.</strong> Tra una missione e l'altra spendi i fondi in carte nuove, joker e potenziamenti. Vinci 5 fondi, più 1 per ogni credito avanzato (massimo 3). I debiti tecnici danno fondi subito ma lasciano un punto debole finché non li estingui.</li>
-        <li><strong>Impara.</strong> Nelle prime due missioni il gioco ti dice quali difese fermano ogni tecnica. Poi lo dice solo nel debrief: le simulazioni restano sempre a disposizione.</li>
+        <li><strong>Impara.</strong> Nelle prime due missioni il gioco ti dice quali difese fermano ogni tecnica. Poi lo dice solo nel debrief: le simulazioni restano sempre a disposizione. Nel debrief trovi anche come riconoscere ogni tecnica e i limiti delle difese: nella realtà nessun controllo è infallibile.</li>
       </ul>`;
   const showRules = () => U.modal(RULES, [{ label: 'Chiudi', primary: true, fn: U.closeModal }], { dismiss: true });
   function title() {
@@ -1028,7 +1153,7 @@
 
   G.game = { newRun, simTech: k => openSim(techShots(G.T[k])), simDef: k => openSim(defShots(G.D[k])) };
   // Lo stato interno (carte coperte comprese) è visibile solo allo strumento di sviluppo ?autotest.
-  if (/autotest/.test(location.search)) G.game.state = () => ({ run, enc, mode });
+  if (AUTO) G.game.state = () => ({ run, enc, mode });
   syncAudio();
   title();
 })(window.SLC);

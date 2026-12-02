@@ -23,6 +23,6 @@
   paint(0);
   if (calm) return;
   let last = 0;
-  const loop = ms => { if (ms - last > 66) { last = ms; paint(ms); } requestAnimationFrame(loop); };
+  const loop = ms => { if (ms - last > 33) { last = ms; paint(ms); } requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 })();

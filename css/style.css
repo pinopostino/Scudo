@@ -496,3 +496,26 @@ h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(
   .stamp, .table.quake, .tick, .slot.bump, .slot.shake { animation: none; }
   .box.total { transition: none; }
 }
+
+/* ---------- debrief: dettagli a richiesta ---------- */
+.debrief details.more { margin-top: 4px; font-size: .9rem; }
+.debrief details.more summary { cursor: pointer; color: var(--muted); font-family: var(--display); }
+.debrief details.more summary:hover, .debrief details.more summary:focus-visible { color: var(--text); }
+.debrief details.more ul { margin: 4px 0 0; padding-left: 1.1em; display: grid; gap: 3px; }
+
+/* ---------- fine campagna: riepilogo e quiz ---------- */
+.recap { margin: 6px 0 12px; padding-left: 1.1em; display: grid; gap: 8px; }
+.quizopts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin: 10px 0; }
+.quizopts .btn { text-align: left; }
+.quizopts .btn:disabled { opacity: .55; }
+.quizopts .btn.right { opacity: 1; background: var(--blue); color: var(--bone); }
+.quizopts .btn.wrong { opacity: 1; background: var(--red); color: var(--bone); }
+.quizfb { min-height: 1.4em; }
+.phaselist { margin: 6px 0 12px; padding-left: 1.4em; }
+
+/* Animazioni ridotte: queste regole stanno in fondo per prevalere su quelle dichiarate più in alto. */
+@media (prefers-reduced-motion: reduce) {
+  .slot, .hand .slot { transition: none; }
+  .pop, .joker.fire, .slot.burn { animation: none; }
+  .slot.burn { opacity: 0; }
+}

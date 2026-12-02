@@ -47,18 +47,18 @@ window.SLC = window.SLC || {};
     { k: 'usbb', start: true, n: 'Blocco porte USB', c: 1, p: 25, i: 'usb', x: ['usb'], d: 'I computer aziendali rifiutano i supporti non autorizzati.' },
     { k: 'train', start: true, n: 'Formazione', c: 2, p: 30, i: 'person', x: ['phish', 'infophish', 'usb'], d: 'I dipendenti riconoscono l\'inganno e non ci cascano.' },
     { k: 'patch', start: true, n: 'Patch management', c: 2, p: 40, i: 'plus', x: ['pubexp'], d: 'Le vulnerabilità note vengono corrette prima che qualcuno le sfrutti.' },
-    { k: 'nomacro', start: true, n: 'Macro disattivate', c: 1, p: 25, i: 'doc', x: ['macro'], d: 'I documenti non possono eseguire codice.' },
+    { k: 'nomacro', start: true, n: 'Macro disattivate', c: 1, p: 25, i: 'doc', x: ['macro'], d: 'I documenti arrivati da Internet non possono eseguire macro.' },
     { k: 'edr', start: true, n: 'EDR', c: 3, p: 45, i: 'radar', x: ['maldev', 'autorun', 'service', 'ransom'], d: 'Endpoint Detection and Response: sorveglia i computer e ferma i comportamenti anomali, anche quelli di un malware mai visto.' },
     { k: 'audit', start: true, n: 'Audit account', c: 1, p: 25, i: 'key', x: ['acct'], d: 'Controlli periodici trovano gli account che nessuno ha richiesto.' },
     { k: 'proxy', start: true, n: 'Proxy con ispezione', c: 2, p: 35, i: 'lock', x: ['c2web', 'exfil'], d: 'Apre e controlla il traffico web cifrato in uscita.' },
     { k: 'dnsmon', start: true, n: 'Monitoraggio DNS', c: 2, p: 30, i: 'antenna', x: ['c2dns'], d: 'Nota le richieste DNS anomale per volume e forma.' },
-    { k: 'backup', start: true, n: 'Backup offline', c: 2, p: 40, i: 'disk', x: ['ransom', 'wipe'], d: 'Una copia dei dati che l\'attaccante non può raggiungere.' },
+    { k: 'backup', start: true, n: 'Backup offline', c: 2, p: 40, i: 'disk', x: ['ransom', 'wipe'], d: 'Una copia dei dati che l\'attaccante non può raggiungere: si ripristina invece di pagare.' },
     { k: 'dlp', start: true, n: 'DLP', c: 1, p: 35, i: 'wall', x: ['exfil'], d: 'Data Loss Prevention: impedisce ai dati riservati di lasciare la rete.' },
-    { k: 'mfa', n: 'MFA', c: 2, p: 40, i: 'phone', x: ['remote', 'valid'], d: 'Per entrare serve un secondo fattore: una password rubata non basta più.' },
+    { k: 'mfa', n: 'MFA', c: 2, p: 40, i: 'phone', x: ['remote', 'valid'], d: 'Per entrare serve un secondo fattore: una password rubata, da sola, non basta più.' },
     { k: 'domwatch', n: 'Sorveglianza domini', c: 1, p: 25, i: 'flag', x: ['domain'], d: 'Ti avvisa quando qualcuno registra un dominio simile al tuo.' },
     { k: 'vendor', n: 'Verifica fornitori', c: 2, p: 35, i: 'check', x: ['supply'], d: 'Controlli di sicurezza su chi ti fornisce software e servizi, e sui loro aggiornamenti.' },
     { k: 'least', n: 'Privilegi minimi', c: 2, p: 35, i: 'steps', x: ['service', 'acct'], d: 'Ogni utente ha solo i permessi che gli servono: senza diritti di amministratore non si installa nulla.' },
-    { k: 'allow', n: 'Lista applicazioni', c: 2, p: 35, i: 'list', x: ['rat', 'macro'], d: 'Sui computer girano solo i programmi approvati.' },
+    { k: 'allow', n: 'Lista applicazioni', c: 2, p: 35, i: 'list', x: ['rat', 'macro', 'usb'], d: 'Sui computer girano solo i programmi approvati: né un programma di assistenza remota non autorizzato, né quello nascosto in una chiavetta.' },
     { k: 'segm', n: 'Segmentazione di rete', c: 2, p: 45, i: 'grid', x: ['wipe', 'ransom'], d: 'La rete è divisa in zone: un danno in una zona non raggiunge le altre.' },
   ];
 
@@ -138,7 +138,7 @@ window.SLC = window.SLC || {};
       hint: 'Ad Altamare si parla di accessi remoti lasciati aperti e di password riutilizzate.',
       brief: 'Il terminal di Altamare rifornisce di carburante mezza Calvera. Il Sindacato Vorago non scrive malware: compra password rubate e strumenti pronti, entra dagli accessi remoti e colpisce in fretta.',
       after: 'Le password usate dal Vorago venivano tutte dallo stesso venditore, pagato in anticipo da un committente anonimo. Qualcuno sta finanziando questi attacchi.',
-      real: { t: 'Colonial Pipeline, 2021', d: 'Gli attaccanti entrarono da un account VPN non più in uso, protetto solo da una password già finita in una fuga di dati e senza autenticazione a più fattori. L\'oleodotto, che riforniva buona parte della costa est degli Stati Uniti, restò fermo per giorni.', l: 'Un solo account dimenticato e senza secondo fattore basta a fermare un\'infrastruttura.' } },
+      real: { t: 'Colonial Pipeline, 2021', d: 'Gli attaccanti entrarono da un account VPN non più in uso, protetto solo da una password già finita in una fuga di dati e senza autenticazione a più fattori. Il ransomware colpì i sistemi informatici dell\'azienda, che per precauzione fermò per giorni l\'oleodotto che riforniva buona parte della costa est degli Stati Uniti.', l: 'Un solo account dimenticato e senza secondo fattore basta a fermare un\'infrastruttura.' } },
     { k: 'terza', scene: 'lumera',
       cut: [
         ["Lumera, la capitale finanziaria.","Sotto la pioggia, la sede della Banca di Lumera."],
@@ -176,7 +176,7 @@ window.SLC = window.SLC || {};
       brief: 'È la notte delle elezioni e a Rocca Ardenza i sistemi dello Stato contano i voti. Gli attacchi delle settimane scorse erano prove generali. Eclissi usa tutto quello che ha imparato su Calvera e colpisce di venerdì sera, a uffici vuoti.',
       after: 'I sistemi hanno retto fino all\'ultimo voto.',
       boss: { k: 'friday', n: 'Venerdì sera', e: 'Peschi una carta in meno e ricevi 1 credito in meno a ogni turno.' },
-      real: { t: 'NotPetya, 2017', d: 'Il malware si diffuse attraverso l\'aggiornamento di un software di contabilità molto usato in Ucraina. Sembrava un ransomware, ma i dati non erano recuperabili. I danni nel mondo sono stimati intorno ai 10 miliardi di dollari.', l: 'Anche il software di cui ti fidi può diventare il veicolo dell\'attacco: backup e reti separate limitano il danno.' } },
+      real: { t: 'NotPetya, 2017', d: 'Il malware entrò con l\'aggiornamento di M.E.Doc, un software di contabilità molto usato in Ucraina, poi si propagò da solo nelle reti rubando credenziali Windows e sfruttando falle note di SMB come EternalBlue. Sembrava un ransomware, ma i dati non erano recuperabili. I danni nel mondo sono stimati intorno ai 10 miliardi di dollari.', l: 'Anche il software di cui ti fidi può diventare il veicolo dell\'attacco: patch, privilegi minimi, reti separate e backup offline limitano il danno.' } },
   ];
 
   // Icone 8x8: '#' è un pixel pieno.
@@ -300,6 +300,56 @@ window.SLC = window.SLC || {};
       ['data', 'srv', 'L\'obiettivo non è il denaro: è fermare l\'organizzazione il più a lungo possibile.']] },
   };
   G.TECH.forEach(list => list.forEach(t => { t.sim = SIM[t.k].s; t.hit = SIM[t.k].h || []; }));
+
+  // Per ogni tecnica, un indizio: come la si riconosce. Per ogni difesa, il suo limite: nessun controllo è infallibile.
+  const IND = {
+    scan: 'Nei registri del firewall: tante connessioni brevi dallo stesso indirizzo verso porte diverse.',
+    osint: 'Lascia poche tracce: il segnale arriva dopo, con messaggi che citano dettagli interni presi da profili pubblici.',
+    infophish: 'Richieste insolite di informazioni interne (nomi, procedure, numeri) da un indirizzo esterno o da un collega che non scrive mai.',
+    maldev: 'Avviene fuori dalla tua rete: lo scopri dopo, quando un file che nessun antivirus conosce si comporta in modo anomalo.',
+    domain: 'Domini appena registrati con una lettera cambiata o un trattino in più rispetto al tuo.',
+    tool: 'Strumenti già noti, con firme e indirizzi descritti nei bollettini di threat intelligence.',
+    phish: 'Dominio del mittente quasi giusto, fretta, allegato inatteso che chiede di «abilitare il contenuto».',
+    usb: 'Chiavette di origine sconosciuta, file con doppia estensione come «.pdf.exe».',
+    remote: 'Accessi VPN o desktop remoto a orari strani, da paesi insoliti o su account che nessuno usa più.',
+    supply: 'Un aggiornamento firmato che fa cose non previste dalle note di rilascio, come contattare domini sconosciuti.',
+    pubexp: 'Richieste web costruite in modo strano nei registri del server, seguite da comandi avviati dal servizio web.',
+    macro: 'Un documento che chiede di abilitare il contenuto; Excel o Word che avviano un altro programma.',
+    valid: 'Accessi riusciti con la password giusta, ma da luoghi, dispositivi o orari insoliti per quell\'utente.',
+    autorun: 'Voci nuove tra i programmi che partono all\'accensione, con nomi credibili e percorsi insoliti.',
+    acct: 'Account nuovi senza una richiesta approvata, spesso con diritti di amministratore e nomi da account di servizio.',
+    service: 'Un servizio nuovo dal nome credibile, ma con il programma in una cartella insolita.',
+    c2web: 'Connessioni regolari come un battito, ogni pochi secondi, verso domini poco noti o appena registrati.',
+    c2dns: 'Tante richieste DNS verso nomi lunghi e casuali dello stesso dominio.',
+    rat: 'Programmi di assistenza remota installati senza una richiesta o usati fuori orario.',
+    ransom: 'Molti file modificati o rinominati in pochi minuti, copie di sicurezza cancellate, una nota di riscatto.',
+    exfil: 'Grandi volumi di dati in uscita verso destinazioni nuove, spesso compressi o cifrati.',
+    wipe: 'Cancellazioni di massa, servizi di backup arrestati, dischi che diventano illeggibili.',
+  };
+  const LIM = {
+    hard: 'Riduce ciò che si vede da fuori, ma non impedisce la scansione: un servizio che deve restare esposto resta un bersaglio.',
+    social: 'Riduce le informazioni pubbliche, ma non cancella quelle già online o finite in vecchie fughe di dati.',
+    ti: 'Riconosce solo strumenti già visti e descritti da altri: uno strumento nuovo o modificato passa.',
+    mailf: 'Un mittente vero ma violato, come un fornitore, o un allegato cifrato con password possono passare.',
+    usbb: 'Vale solo sui computer gestiti dall\'azienda e non ferma un dispositivo autorizzato già infetto.',
+    train: 'Riduce gli errori, non li elimina: prima o poi qualcuno clicca. Conta che lo segnali subito.',
+    patch: 'Non protegge dalle falle ancora senza correzione, né nei giorni tra l\'uscita della patch e la sua installazione.',
+    nomacro: 'Blocca le macro dei documenti arrivati da Internet, non i programmi, altri tipi di file o documenti «sbloccati» a mano.',
+    edr: 'Riconosce comportamenti, non tutto: un attaccante paziente può muoversi piano, o spegnerlo se diventa amministratore. A volte intercetta anche macro, chiavette e programmi di accesso remoto, ma senza garanzia.',
+    audit: 'Trova account creati di nascosto o dimenticati, ma solo al controllo successivo; non ferma chi entra da un account attivo con la password giusta.',
+    proxy: 'Vede solo il traffico che passa da lui: un canale nel DNS gli sfugge, e alcuni siti non si possono ispezionare.',
+    dnsmon: 'Nota volumi e nomi anomali; un canale DNS lento e poco rumoroso può passare inosservato.',
+    backup: 'Non impedisce né la cifratura né il furto dei dati: permette di ripartire, se la copia è davvero isolata e il ripristino è stato provato.',
+    dlp: 'Riconosce i dati che sa leggere: archivi cifrati o dati nascosti in canali insoliti possono uscire.',
+    mfa: 'Codici e notifiche si possono carpire con una pagina falsa o insistendo con le richieste; chiavi FIDO2 e passkey resistono meglio al phishing.',
+    domwatch: 'Segnala i domini sosia, ma farli chiudere richiede tempo, e quelli molto diversi dal tuo sfuggono.',
+    vendor: 'Riduce il rischio, non lo azzera: un aggiornamento avvelenato con cura può superare le prove.',
+    least: 'Limita ciò che un account violato può fare, ma l\'attaccante può cercare un modo per ottenere privilegi più alti.',
+    allow: 'Ferma i programmi non approvati, non l\'abuso di quelli approvati, come gli strumenti di sistema.',
+    segm: 'Contiene il danno dentro una zona, ma non impedisce di entrare; se le regole tra le zone sono troppo larghe serve a poco.',
+  };
+  G.TECH.forEach(list => list.forEach(t => { t.ind = IND[t.k]; }));
+  G.DEFS.forEach(d => { d.lim = LIM[d.k]; });
 
   // Indici ricavati dai dati
   G.T = {}; G.D = {}; G.J = {};

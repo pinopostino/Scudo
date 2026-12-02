@@ -71,7 +71,7 @@
   function describe(c, free) {
     const ed = c.ed ? ` Edizione ${G.EDITIONS[c.ed].n}: ${G.EDITIONS[c.ed].e}.` : '';
     const stops = c.d.x.map(k => `${G.T[k].n} (fase ${G.T[k].p + 1})`).join(', ');
-    return `<strong>${c.d.n}</strong> · costa ${free ? 0 : costOf(c)}, vale ${ptsOf(c)}.${ed} ${c.d.d} Ferma: ${stops}.`;
+    return `<strong>${c.d.n}</strong> · costa ${free ? 0 : costOf(c)}, vale ${ptsOf(c)}.${ed} ${c.d.d} Ferma: ${stops}. <em>Limite:</em> ${c.d.lim}`;
   }
 
   function paintBlue(s) {
@@ -143,6 +143,20 @@
     s.style.transform = '';
     setTimeout(() => { s.style.transition = ''; }, 400);
   }
+  // Anima lo spostamento degli elementi di un contenitore quando la sua composizione cambia (tecnica FLIP):
+  // si misura dove sono, si cambia il DOM, e ognuno scivola dalla vecchia posizione alla nuova.
+  function reflow(box, mutate) {
+    const before = new Map([...box.children].map(k => [k, k.getBoundingClientRect()]));
+    mutate();
+    if (calm) return;
+    [...box.children].forEach(k => {
+      const a = before.get(k);
+      if (!a || !k.animate) return;
+      const b = k.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      k.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.2, .9, .3, 1)' });
+    });
+  }
   function fan(hand) {
     const slots = [...hand.children], mid = (slots.length - 1) / 2;
     slots.forEach((s, i) => {
@@ -157,12 +171,15 @@
   }
   function countTo(el, to, ms) {
     return new Promise(res => {
+      // Un nuovo conteggio sullo stesso numero sostituisce quello in corso: il valore finale è sempre l'ultimo.
+      const tok = el._count = (el._count || 0) + 1;
       if (calm || !ms) { el.textContent = to; return res(); }
       const from = parseInt(el.textContent, 10) || 0, t0 = performance.now();
       let done = false;
-      const finish = () => { if (!done) { done = true; el.textContent = to; res(); } };
+      const finish = () => { if (!done) { done = true; if (el._count === tok) el.textContent = to; res(); } };
       const stepFn = t => {
         if (done) return;
+        if (el._count !== tok) return finish();
         const k = Math.min(1, (t - t0) / ms);
         el.textContent = Math.round(from + (to - from) * k);
         if (k < 1) requestAnimationFrame(stepFn); else finish();
@@ -211,5 +228,5 @@
     else if (!$('sheet').contains(document.activeElement)) { e.preventDefault(); first.focus(); }
   });
 
-  G.ui = { $, calm, sleep, shuffle, retrigger, costOf, ptsOf, describe, paintBlue, paintRed, blueEl, redEl, jokerEl, fly, fan, pop, countTo, modal, closeModal };
+  G.ui = { $, calm, sleep, shuffle, retrigger, costOf, ptsOf, describe, paintBlue, paintRed, blueEl, redEl, jokerEl, fly, fan, reflow, pop, countTo, modal, closeModal };
 })(window.SLC);
