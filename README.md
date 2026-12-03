@@ -1,120 +1,178 @@
 # Scudo
 
-A serious game about cybersecurity. You lead a national incident response team through a six-mission campaign, building a deck of defenses and using it to break the attacker's kill chain before it reaches its objective.
+Scudo is a single-player card game about cyber defense that runs in the browser. The player leads the national incident response team of a fictional country and has to stop six attacks on its critical infrastructure by breaking the attacker's kill chain.
 
-Built for a university course on serious games for cybersecurity. The game interface is in Italian.
+**Play online:** <https://pinopostino.github.io/Scudo/>. No installation is needed. The interface is in Italian.
+
+The game was developed for the course *Serious Games for Cyber-Security* (Prof. Veronica Rossano), Master's Degree in Computer Science, University of Bari Aldo Moro.
+
+**Authors:** Giuseppe Cannone, Tiziano Gadaleta, Antonio Marco Giglietto, Riccardo Zagaria.
 
 ![Title screen](docs/screenshots/01-title.png)
 
-## What the game teaches
+## Overview
 
-- **The Cyber Kill Chain.** Every attack plays out over the seven phases, from reconnaissance to action on objectives. Each blocked phase forces the attacker into the open, revealing the next hidden card, and an attack is lost whenever phase 7 gets through, whatever the score.
-- **Real attacker techniques.** The 22 attack cards are MITRE ATT&CK techniques, each shown with its ID.
-- **Defense in depth.** Attackers hold reserves and switch technique when blocked. A phase only scores if a second, independent control stops the fallback too: a single control is a single point of failure. The fallback always comes from the adversary profile, so it can be predicted; where the profile lists one technique only, there is no fallback.
-- **Risk management.** The deck is small and credits are limited: the player cannot cover everything and has to decide what to protect. Shadow IT and legacy systems are technical debts: accepted in the shop for funds now, they leave a weak spot until paid off.
-- **Real incidents.** Each mission is modelled on a documented case (Equifax, the Irish health service, Colonial Pipeline, Target, the Ukrainian power grid, NotPetya), summarised in the debrief.
+The Republic of Calvera is small and depends on its networks for water, health care, energy and banking. Six weeks before the national election, six cities are attacked one after another by groups that look unrelated. After each mission the player finds a clue that links the attacks. The last mission takes place in the capital on election night.
 
-## Game flow
+| | |
+|---|---|
+| Genre | Strategy card game with a story campaign |
+| Campaign | 6 missions, each based on a real incident |
+| Attack cards | 22 MITRE ATT&CK techniques |
+| Defense cards | 20 security controls |
+| Jokers | 11 security practices that change the rules |
+| Platform | Any recent desktop or mobile browser |
+| Language | Italian |
 
-### 1. Cutscene
+## How to play
 
-Each mission opens with a short animated sequence introducing the city, what is at stake, and the adversary.
+1. **Briefing.** Read the adversary profile, which lists the techniques the attacker may use in each phase. Choose 10 defense cards from your collection.
+2. **Attack.** The attack follows the seven phases of the Cyber Kill Chain and is played in three turns: phases 1-3, phases 4-5 and phases 6-7.
+3. **Defend.** Each turn you receive credits. Each defense card costs credits and can only be placed on the phases where that control works. You can also ask the SOC to reveal a hidden attack card. The first analysis in each turn is free.
+4. **Score.** Each block adds the card's points to *Copertura* (coverage) and raises *Molt* (the multiplier): +2 in phases 1-3, +1 in phases 4-7. The defense score is Copertura × Molt.
+5. **Win.** You repel the attack if the defense score reaches the mission threshold and phase 7 is blocked.
+6. **Fallbacks.** A blocked attacker can spend a reserve to switch to another technique from its profile. A phase only scores if a second, different defense also stops the fallback.
+7. **Campaign.** A lost attack costs one of three Resilience points. Between missions you spend funds in the shop on new cards, jokers and upgrades.
+
+The full rules are under **Come si gioca** on the title screen and under **Regole** during a mission.
+
+## Learning objectives
+
+After playing, the player should be able to:
+
+1. name the seven phases of the Cyber Kill Chain and explain why stopping an attack early is worth more;
+2. match common attacker techniques with the security controls that stop them;
+3. apply defense in depth against an attacker who changes technique when blocked;
+4. decide which risks to cover and which to accept when resources are limited.
+
+Each mission reproduces a documented incident. The debrief at the end of the mission summarises the incident and its lesson.
+
+| Mission | Target | Adversary | Real incident |
+|---|---|---|---|
+| 1. Valdoria | Water utility | Hacktivists | Equifax, 2017 |
+| 2. San Brivio | Hospital | Ransomware gang | Irish health service (HSE), 2021 |
+| 3. Altamare | Fuel terminal | Organised crime | Colonial Pipeline, 2021 |
+| 4. Lumera | Bank | Supply-chain attackers | Target, 2013 |
+| 5. Monteluce | Power plant | State-sponsored group | Ukrainian power grid, 2015 |
+| 6. Rocca Ardenza | National election | Final adversary | NotPetya, 2017 |
+
+The learning objectives, task analysis and mission design are described in detail in [docs/design](docs/design/README.md).
+
+## Screens
+
+**Cutscene.** Each mission opens with a short animated scene that introduces the city, what is at stake and the adversary.
 
 ![Cutscene](docs/screenshots/02-cutscene.png)
 
-### 2. Briefing and deck selection
-
-The briefing shows the adversary profile: the techniques it may use in each phase, with some phases left unknown in later missions. The player picks 10 cards from their collection.
+**Briefing.** The adversary profile and the choice of the deck. In later missions some phases of the profile are unknown.
 
 ![Briefing](docs/screenshots/03-briefing.png)
 
-### 3. Attack
-
-The attack resolves in three turns. The player spends credits to place defenses on the phases where they act, or has the SOC reveal a hidden attack card (the first analysis each turn is free). Under each hidden card the possible techniques from the adversary profile are listed. Each block adds to coverage and multiplier; their product must reach the mission threshold, and phase 7 must be stopped. From mission 3 on the game no longer says which defenses stop a technique, except in the debrief.
+**Attack.** The seven phases with attack cards in red and defense cards in blue. The score is at the top right.
 
 ![Attack](docs/screenshots/04-attack.png)
 
-### 4. Debrief
-
-The debrief lists what happened in each phase and which defenses would have stopped the techniques that got through, followed by the consequences carried into the next mission and the real-world case.
+**Debrief.** What happened in each phase, which defenses would have stopped what got through, the consequences for the next mission and the real incident.
 
 ![Debrief](docs/screenshots/05-debrief.png)
 
-### 5. Shop
-
-Between missions the player buys new cards, jokers that change the rules for the rest of the campaign, and upgrades.
+**Shop.** New cards, jokers and upgrades between missions.
 
 ![Shop](docs/screenshots/06-shop.png)
 
-### Simulations
-
-Every attack and defense card opens a step-by-step simulation with a concrete example: the phishing email, the files being encrypted, the mail filter quarantining the message.
+**Simulations.** Every attack and defense card opens a short step-by-step example, such as a phishing email or a mail filter that quarantines it.
 
 ![Simulation](docs/screenshots/07-simulation.png)
 
 ## Running the game
 
-No build step and no dependencies. Open `index.html` in a browser, or serve the folder with any static host (GitHub Pages works as is).
+### Online
 
-Progress is saved in the browser's local storage at every briefing, in the shop (offers included), and during an attack at the start of each turn and after every SOC analysis or discard. Reloading the page resumes the same attack and does not undo a defeat.
+The game is published with GitHub Pages from the `main` branch: <https://pinopostino.github.io/Scudo/>. Every push to `main` updates the online version within a few minutes.
+
+### Locally
+
+The game has no build step and no dependencies. Either:
+
+- open `index.html` in a browser, or
+- serve the folder with any static web server, for example `python -m http.server`, and open <http://localhost:8000>.
+
+### Saving
+
+Progress is saved in the browser's local storage, on the device in use:
+
+- at every briefing;
+- in the shop, offers included;
+- during an attack, at the start of each turn and after every SOC analysis or discard.
+
+Reloading the page resumes the same attack and does not undo a defeat. **Nuova campagna** on the title screen starts over.
 
 ## Project structure
 
 | Path | Contents |
 |---|---|
-| `index.html` | Page markup |
+| `index.html` | Page markup and the order in which scripts and stylesheets load |
 | `css/base.css` | Palette, page frame, header, shared animations |
 | `css/pista.css` | Seven-phase track and columns |
 | `css/carte.css` | Cards, editions, hover and selection |
 | `css/tavolo.css` | Center strip, hand, debrief panel |
 | `css/negozio.css` | Shop |
 | `css/modali.css` | Modal windows and the responsive rules for the table |
-| `css/briefing.css` | Briefing and deck selection, case story in the debrief |
+| `css/briefing.css` | Briefing and deck selection, case study in the debrief |
 | `css/cutscene.css` | Cutscenes, title screen, simulation windows |
-| `css/finale.css` | Card frame and art, deal and strike animations, cinema cutscenes, end of campaign, quiz, reduced motion |
+| `css/finale.css` | Card frame and art, card animations, end of campaign, quiz, reduced motion |
 | `js/data.js` | Game content: phases, techniques, defenses, jokers, missions, icons, emblems |
-| `js/sims.js` | The concrete examples shown in the simulations |
-| `js/game/core.js` | Constants, shared state (`G.st`), helpers, track, status panels, simulations, saving |
+| `js/sims.js` | The examples shown in the simulations |
+| `js/game/core.js` | Constants, shared state (`G.st`), helpers, track, status panels, saving |
 | `js/game/cards.js` | Cards in play: hand, placing defenses, drawing, discarding |
 | `js/game/prep.js` | Resume from a save, briefing and deck selection |
 | `js/game/attack.js` | Three-turn attack, phase resolution, debrief |
 | `js/game/end.js` | End of an attack and of the campaign, summary, final quiz, data export |
 | `js/game/shop.js` | Shop between missions |
 | `js/game/boot.js` | Campaign start, rules window, title buttons, startup |
-| `js/ui.js` | Card rendering and shared UI helpers |
+| `js/ui.js` | Card rendering and shared interface helpers |
 | `js/scenes.js` | Pixel-art scenes for the cutscenes, drawn in code |
 | `js/cutscene.js` | Cutscene and simulation player, title screen |
 | `js/fx.js` | Particle effects |
 | `js/audio.js` | Sound effects and music, synthesised with the Web Audio API |
 | `js/bg.js` | Animated background |
-| `js/autotest.js` | Development tool, see below |
-| `docs/design/` | Design documentation: learning objectives, task analysis, mission design, prototypes and storyboards |
-| `docs/playtest/` | Playtest protocol: questions, session plan, pre/post test, exported data and metrics |
+| `js/autotest.js` | Automated playthrough, see [Development](#development) |
+| `docs/` | Concept, design documentation, playtest protocol and the screenshots in this file |
 
-The `js/game/*.js` files are plain scripts, loaded in the order listed in `index.html` (no build, no ES modules, so the game runs from `file://`). Each one is an IIFE: mutable state lives on `G.st` and functions shared between files on `G.k`.
+The scripts are plain JavaScript files loaded in the order listed in `index.html`. The game does not use ES modules, so it also runs when `index.html` is opened directly from disk. Each file in `js/game/` is wrapped in a function: mutable state is kept in `G.st` and functions shared between files in `G.k`.
 
-All graphics and audio are generated in code; the repository contains no image or sound assets other than the README screenshots.
+All graphics and sounds are generated in code. Apart from the screenshots in `docs/`, the repository contains no image or audio files.
 
-## Adding content
+## Development
 
-Most content lives in `js/data.js` and needs no changes to the game logic:
+### Adding content
+
+Most content is in `js/data.js` and can be added without changing the game logic:
 
 - **Defense:** add an entry to `DEFS` with cost, points, icon and the list of techniques it stops.
-- **Technique:** add an entry to `TECH` under its phase, a `SIM` entry, and two windows in `js/sims.js`.
-- **Mission:** add an entry to `FOES` with the city, the story text, the pool of techniques per phase, and the real-world case.
-- **Joker:** add an entry to `JOKERS`, then implement its effect in `js/game/` (search for `has('`).
+- **Technique:** add an entry to `TECH` under its phase, an entry to `SIM`, and the simulation windows in `js/sims.js`.
+- **Mission:** add an entry to `FOES` with the city, the story text, the techniques available in each phase and the real incident.
+- **Joker:** add an entry to `JOKERS`, then implement its effect in `js/game/`. Existing effects can be found by searching for `has('`.
 - **Icon:** add eight rows of eight characters to `ICONS`, where `#` is a filled pixel.
 
-## End of campaign and playtest data
+### Automated playthrough
 
-At the end of the campaign the game lists the techniques that got through most often and offers a six-question quiz: three on the kill chain phases and three on which control stops a technique, starting from the player's own mistakes. **Esporta dati partita** saves a JSON file with the outcome of every mission and the quiz answers, with no personal data. Opening `index.html?playtest` adds the same button to every debrief. See [docs/playtest](docs/playtest/README.md).
+Opening `index.html?autotest` makes the game play a full campaign by itself and print a log at the bottom of the page. The log ends with `COMPLETATO` when the campaign finished without errors. Use it to check that a change has not broken the game flow. `?autotest=prep`, `?autotest=play`, `?autotest=debrief` and `?autotest=shop` stop at the corresponding screen.
 
-## Automated playthrough
+### Playtest mode and data export
 
-Opening `index.html?autotest` makes the game play a full campaign on its own and print a summary at the bottom of the page. It is a quick check that a change has not broken the game flow. `?autotest=prep`, `play`, `debrief` and `shop` stop at the corresponding screen.
+At the end of the campaign the game lists the techniques that got through most often and offers a six-question quiz. Three questions are about the phases of the kill chain and three about which control stops a technique, starting from the player's own mistakes.
+
+**Esporta dati partita** downloads a JSON file with the result of every mission and the quiz answers. The file contains no personal data. Opening the game with `?playtest` (for example <https://pinopostino.github.io/Scudo/?playtest>) adds the same button to every debrief, so that data are not lost when a session stops mid-campaign. The session plan and the metrics are in [docs/playtest](docs/playtest/README.md).
+
+## Documentation
+
+- [docs/CONCEPT.md](docs/CONCEPT.md): game concept, motivation and inspiration.
+- [docs/design](docs/design/README.md): learning objectives, task analysis, mission design, prototypes and storyboards.
+- [docs/playtest](docs/playtest/README.md): playtest protocol.
 
 ## Notes
 
-- The simulations are simplified for teaching purposes. Names, domains and addresses in them are fictional and use reserved example ranges.
-- Adversary groups and locations are fictional. The real-world cases cited in the debriefs are public incidents.
-- Mission thresholds were set with a scripted balance simulation (random play wins at most about 14% of missions from mission 2 on); they have not been tuned through playtesting yet.
+- Countries, cities and adversary groups are fictional. The incidents cited in the debriefs are public.
+- The simulations are simplified for teaching. Names, domains and addresses in them are fictional and use reserved example ranges.
+- Mission thresholds were set with a scripted balance simulation, in which random play wins at most about 14% of missions from mission 2 on. They have not yet been tuned with players.
