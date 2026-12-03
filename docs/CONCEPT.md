@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Course** | Serious Games for Cyber-Security, University of Bari Aldo Moro |
-| **Authors** | *to be completed* |
+| **Authors** | Giuseppe Cannone, Pietro De Giglio, Tiziano Gadaleta, Antonio Marco Giglietto, Riccardo Zagaria |
 | **Genre** | Single-player strategy card game with a story campaign |
 | **Platform** | Web browser, no installation |
 | **Language** | Italian |

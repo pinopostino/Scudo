@@ -18,7 +18,7 @@ The game is playable online at <https://pinopostino.github.io/Scudo/>, with no i
 
 The game was developed for the course *Serious Games for Cyber-Security* (Prof. Veronica Rossano), Master's Degree in Computer Science, University of Bari Aldo Moro.
 
-**Authors:** Giuseppe Cannone, Tiziano Gadaleta, Antonio Marco Giglietto, Riccardo Zagaria.
+**Authors:** Giuseppe Cannone, Pietro De Giglio, Tiziano Gadaleta, Antonio Marco Giglietto, Riccardo Zagaria.
 
 ![Title screen](docs/screenshots/01-title.png)
 
