@@ -1,8 +1,20 @@
-# Scudo
+<div align="center">
+
+<img src="docs/logo.png" alt="Scudo" width="420">
+
+A serious game about cyber defense along the Cyber Kill Chain
+
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS](https://img.shields.io/badge/CSS-1572B6?logo=css&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+
+**[Play online](https://pinopostino.github.io/Scudo/)** · [Concept](docs/CONCEPT.md) · [Design documentation](docs/design/README.md) · [Playtest protocol](docs/playtest/README.md)
+
+</div>
 
 Scudo is a single-player card game about cyber defense that runs in the browser. The player leads the national incident response team of a fictional country and has to stop six attacks on its critical infrastructure by breaking the attacker's kill chain.
 
-**Play online:** <https://pinopostino.github.io/Scudo/>. No installation is needed. The interface is in Italian.
+The game is playable online at <https://pinopostino.github.io/Scudo/>, with no installation. The interface is in Italian.
 
 The game was developed for the course *Serious Games for Cyber-Security* (Prof. Veronica Rossano), Master's Degree in Computer Science, University of Bari Aldo Moro.
 
@@ -137,7 +149,7 @@ Reloading the page resumes the same attack and does not undo a defeat. **Nuova c
 | `js/audio.js` | Sound effects and music, synthesised with the Web Audio API |
 | `js/bg.js` | Animated background |
 | `js/autotest.js` | Automated playthrough, see [Development](#development) |
-| `docs/` | Concept, design documentation, playtest protocol and the screenshots in this file |
+| `docs/` | Concept, design documentation, playtest protocol, the logo and the screenshots in this file |
 
 The scripts are plain JavaScript files loaded in the order listed in `index.html`. The game does not use ES modules, so it also runs when `index.html` is opened directly from disk. Each file in `js/game/` is wrapped in a function: mutable state is kept in `G.st` and functions shared between files in `G.k`.
 
