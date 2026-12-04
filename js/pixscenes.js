@@ -423,5 +423,8 @@
     g = null;
   }
   function reset() { fired = {}; }
-  G.pix = { draw, reset, scenes: S };
+  // kit: i mattoncini per disegnare, usati anche dalle scene in js/pix/*.js (che si registrano in G.pix.scenes).
+  const kit = { W, H, C, clamp, c01, ease, lerp, steps, R, P, ping, T, TC, tw, spr, line, disc, bg, env, mon, file, lock,
+    cursor, bug, check, reel, laptop, inbox, folder, SKULL, CURSOR, LOCK };
+  G.pix = { draw, reset, scenes: S, kit };
 })(window.SLC);
