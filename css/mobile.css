@@ -1,0 +1,45 @@
+/* Telefoni e schermi touch. Caricato per ultimo: adatta le regole degli altri fogli. */
+
+/* Con una cutscene o una simulazione aperta, la pagina sotto non scorre. */
+body:has(#cut:not([hidden])) { overflow: hidden; }
+
+/* Al tocco servono bersagli più grandi. */
+@media (pointer: coarse), (max-width: 560px) {
+  .btn.small { min-height: 36px; }
+  .chip { min-height: 32px; }
+}
+
+@media (max-width: 560px) {
+  /* Quando il gioco porta in vista una colonna, la lascia sopra la mano fissa in basso. */
+  html { scroll-padding-bottom: 180px; }
+
+  /* I pannelli di testo crescono con il testo: niente spazio vuoto riservato. */
+  #info, .shop .info { min-height: 0; }
+
+  /* Briefing e negozio: la descrizione della carta toccata resta in vista in cima allo schermo. */
+  .shophead { display: contents; }   /* così il riquadro resta fisso per tutto il negozio */
+  .prep .info, .shop .info {
+    position: sticky; top: 0; z-index: 15; max-height: 38vh; overflow-y: auto;
+    padding: 8px 10px; background: var(--ink); border: 3px solid var(--felt); border-radius: 8px;
+  }
+
+  /* Nomi delle fasi più piccoli, così stanno nella colonna. */
+  .ph { font-size: .72rem; }
+
+  /* Briefing: "10 su 10" su una riga sola. */
+  .deckbar { flex-wrap: wrap; }
+  .deckbar b { white-space: nowrap; }
+
+  /* Mano fissa in basso: si sceglie la carta e si tocca la colonna senza scorrere la pagina. */
+  .hand {
+    --cw: 84px; --ch: 113px; --ov: .06;
+    position: sticky; bottom: 0; z-index: 20;
+    justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain;
+    min-height: 0; padding: 30px 10px 10px;
+    background: var(--ink); border: 3px solid var(--ink); border-radius: 10px 10px 0 0;
+  }
+  .hand:empty { display: none; }
+
+  /* Simulazioni: la finestra sta nella larghezza dello schermo. */
+  .simwin { aspect-ratio: auto; min-height: 0; height: 52vh; max-height: 420px; }
+}

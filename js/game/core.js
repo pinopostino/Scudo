@@ -3,10 +3,10 @@
   const S = G.st = {}, K = G.k = {}, U = G.ui, A = G.audio, $ = U.$;
 
     const HAND = 5, INCOME = 4, MAX_JOKERS = 4, LIVES = 3, DISCARDS = 3, DECK_SIZE = 10;
-  const SHOP_INFO = 'Passa sopra una carta o un joker per leggere cosa fa. Le carte comprate entrano nella collezione: sceglierai quali portare nel briefing.';
+  const SHOP_INFO = (U.touch ? 'Tocca' : 'Passa sopra') + ' una carta o un joker per leggere cosa fa. Le carte comprate entrano nella collezione: sceglierai quali portare nel briefing.';
   const prepInfo = () => S.run.enc < HINT_UNTIL
-    ? 'Clicca una tecnica del profilo per vedere l\'attacco in azione; passandoci sopra si evidenziano le carte che la fermano. Nel mazzo c\'è posto per poche carte: non puoi coprire tutto.'
-    : 'Clicca una tecnica del profilo per vedere l\'attacco in azione. Da questa missione nessuno ti dice quali carte la fermano: decidi tu, o guarda la simulazione. Nel mazzo c\'è posto per poche carte: non puoi coprire tutto.';
+    ? U.tap + ' una tecnica del profilo per vedere l\'attacco in azione' + (U.touch ? '.' : '; passandoci sopra si evidenziano le carte che la fermano.') + ' Nel mazzo c\'è posto per poche carte: non puoi coprire tutto.'
+    : U.tap + ' una tecnica del profilo per vedere l\'attacco in azione. Da questa missione nessuno ti dice quali carte la fermano: decidi tu, o guarda la simulazione. Nel mazzo c\'è posto per poche carte: non puoi coprire tutto.';
 
   const el = {};
   ['table', 'track', 'hand', 'info', 'stamp', 'debrief', 'base', 'mult', 'total', 'goal', 'multBox', 'advanceBtn', 'discardBtn',
@@ -91,7 +91,9 @@
   function hoverInfo(node, htmlFn) {
     const show = () => say(htmlFn()), hide = () => say(S.defaultInfo);
     node.addEventListener('pointerenter', show); node.addEventListener('focus', show);
-    node.addEventListener('pointerleave', hide); node.addEventListener('blur', hide);
+    // Al tocco il puntatore "esce" subito dopo il tap: il testo resta finché non si tocca altro.
+    node.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hide(); });
+    node.addEventListener('blur', hide);
   }
   function mkBtn(label, fn, o) {
     const b = document.createElement('button');
@@ -165,7 +167,7 @@
     const t = S.enc.turn, T = G.TURNS[t], ph = T.ph;
     let s = `<strong>Turno ${t + 1} di 3, ${T.n}.</strong> `;
     if (S.run.enc === 0 && t === 0 && !S.enc.placed.some(a => a.length)) {
-      s += 'Scegli una difesa dalla mano e schierala in una fase: i quadratini blu sulla carta indicano dove funziona. Puoi schierare anche sulle fasi dei turni successivi. Clicca una carta coperta per farla analizzare dal SOC, il centro che sorveglia la rete: la prima analisi di ogni turno è gratis.';
+      s += 'Scegli una difesa dalla mano e schierala in una fase: i quadratini blu sulla carta indicano dove funziona. Puoi schierare anche sulle fasi dei turni successivi. ' + U.tap + ' una carta coperta per farla analizzare dal SOC, il centro che sorveglia la rete: la prima analisi di ogni turno è gratis.';
     } else {
       s += `Avanza risolve le fasi ${ph[0] + 1}-${ph[ph.length - 1] + 1}. I crediti non spesi e le carte in mano restano per il turno dopo, e ogni fase accetta fino a due difese.`;
     }

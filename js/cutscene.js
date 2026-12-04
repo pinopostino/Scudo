@@ -173,7 +173,7 @@
     place.textContent = cur.place || '';
     lines = cur.lines || (cur.text ? [cur.text] : []);
     cap.classList.toggle('nocap', !lines.length && !cur.place);
-    hint.textContent = i < shots.length - 1 ? 'Clicca per continuare' : 'Clicca per chiudere';
+    hint.textContent = `${U.tap} per ${i < shots.length - 1 ? 'continuare' : 'chiudere'}`;
     if (cur.card) {
       cardBig.textContent = cur.card.big; cardSub.textContent = cur.card.sub || '';
       card.hidden = false; U.retrigger(card, 'in');

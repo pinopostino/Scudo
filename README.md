@@ -133,6 +133,7 @@ Reloading the page resumes the same attack and does not undo a defeat. **Nuova c
 | `css/briefing.css` | Briefing and deck selection, case study in the debrief |
 | `css/cutscene.css` | Cutscenes, title screen, simulation windows |
 | `css/finale.css` | Card frame and art, card animations, end of campaign, quiz, reduced motion |
+| `css/mobile.css` | Phone and touch layout: hand fixed at the bottom, description box fixed at the top, larger tap targets |
 | `js/data.js` | Game content: phases, techniques, defenses, jokers, missions, icons, emblems |
 | `js/sims.js` | The examples shown in the simulations |
 | `js/game/core.js` | Constants, shared state (`G.st`), helpers, track, status panels, saving |

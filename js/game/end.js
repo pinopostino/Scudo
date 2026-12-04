@@ -94,7 +94,7 @@
     });
     await U.sleep(900);
     el.hand.hidden = true; el.debrief.hidden = false;
-    S.defaultInfo = 'Passa sopra le carte dell\'attaccante per rileggere ogni tecnica e le difese che la fermano.';
+    S.defaultInfo = U.touch ? 'Tocca le carte dell\'attaccante per rivederle in azione.' : 'Passa sopra le carte dell\'attaccante per rileggere ogni tecnica e le difese che la fermano.';
     say(S.defaultInfo);
     S.mode = 'debrief';
   }
