@@ -1,0 +1,39 @@
+# tests/
+
+Node only, no npm dependencies. Both scripts load `js/data.js` in a `vm` context with a fake `window` and never modify it.
+
+## check-data.js (roadmap R-01)
+
+```
+node tests/check-data.js
+```
+
+Prints one PASS/FAIL line per check and exits 1 if any check fails (2 if the data file cannot be loaded). Checks: every defense stops a real technique; every technique has a stopper; every mission pool pair (technique, fallback) in one phase can be stopped by two different defenses; no duplicated key; text length of defense `d`, joker `e` and edition `e`; TECH ids match `T\d{4}(\.\d{3})?`; plus a check that pools and `wants` reference real keys.
+
+The length limits are provisional constants at the top of the script: the roadmap says "documented max length" but no number is documented in the repo yet.
+
+## sim.js (roadmap R-02)
+
+```
+node tests/sim.js                      # 1000 games per mission and bot, seed 20260101, about 1 minute
+node tests/sim.js --n 200 --no-loo     # quick run, skips the leave-one-out table
+node tests/sim.js --seed 7             # another seed
+```
+
+The same seed gives byte-identical output. It starts by asserting 4 hand-computed scoring cases (exits 2 if one fails). Every line of output is labelled SIMULATED.
+
+Output:
+
+- Table 1, isolated mission: win rate, mean Difesa (Copertura x Molt) and mean phases blocked, for the random and the greedy bot. The bot gets the 14 starter cards plus the shop cards offered as `wants` up to that mission, no jokers.
+- Table 2, full campaign with shop and jokers: win rate per mission among the runs that reached it (so late missions are conditioned on survival), campaign completion rate, mean missions won, jokers the greedy bot ended with.
+- Table 3, leave-one-out: each defense is removed from the starter collection and the shop and the same seeds are replayed. `delta` is the change in missions won per campaign (negative means the card helps), `z` is delta over the standard error of the paired difference. FLAG marks cards more than 2 SD from the mean delta of all defenses (kb/03 rule 6).
+- Red flags from `.claude/skills/balancing/SKILL.md` (random above 14% from mission 2, greedy near 100%, leave-one-out outliers).
+
+## Limits of the simulation
+
+- Two simple bots, not players. Random: random deck and random legal placements. Greedy: deck by coverage of the briefing, placement by expected points per credit, only free SOC analyses. A human can do much better or worse; the numbers say nothing about real difficulty.
+- Bots never take debt jokers (Shadow IT, Sistema legacy), sell jokers or pay for "Nuove offerte"; placement is final and only on the current turn. The engine implements all 11 jokers and both bosses; the bots just do not use the debts.
+- Isolated mode is optimistic about the collection. Campaign mode is conditioned on reaching the mission.
+- Leave-one-out deltas have noise (see z) and depend on the bots' deck choice: a removed card can show a small positive delta because the bot built a different deck, not because the card hurts.
+- UI behaviour (hints, save/resume, sounds, quiz) is not modelled. If `js/game/` rules change, `tests/sim.js` must be updated by hand; the 4 sanity cases will catch scoring drift only for the covered rules.
+- SIMULATED figures must never be reported as player results and justify no change to scoring, goals or card numbers before the 5-8 student playtest (CLAUDE.md, "after playtest" rule).
