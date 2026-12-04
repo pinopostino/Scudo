@@ -98,8 +98,8 @@
       const r = s.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
       s.style.setProperty('--mx', (100 - px * 100) + '%'); s.style.setProperty('--my', (100 - py * 100) + '%');
-      if (calm) return;
-      s.style.setProperty('--rx', ((.5 - py) * 18) + 'deg'); s.style.setProperty('--ry', ((px - .5) * 20) + 'deg');
+      if (calm) return;   /* hook Scudo 3.0: holo, inclinazione al massimo 8 gradi */
+      s.style.setProperty('--rx', ((.5 - py) * 16) + 'deg'); s.style.setProperty('--ry', ((px - .5) * 16) + 'deg');
     });
     s.addEventListener('pointerleave', () => { s.style.removeProperty('--rx'); s.style.removeProperty('--ry'); });
     return s;

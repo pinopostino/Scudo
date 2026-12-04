@@ -42,6 +42,7 @@
     n.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
     n.style.setProperty('--cw', r.width + 'px'); n.style.setProperty('--ch', r.height + 'px');
     document.body.appendChild(n); pending.n = n;
+    if (G.holo) G.holo.sweep(n);   /* hook Scudo 3.0: holo, riflesso di acquisto */
   }
   const pop = (node, to) => { if (!calm && node.animate) node.animate([{ transform: `scale(${to || 1.35})` }, { transform: 'scale(1)' }], { duration: 240, easing: 'cubic-bezier(.2,.9,.3,1.3)' }); };
   // Il numero scorre un passo alla volta fino al nuovo valore.
@@ -206,6 +207,7 @@
       picker('Potenzia una carta', 'La carta scelta vale +15 Copertura.', c => {
         if (!spend(upCost)) return;
         c.bonus += 15;
+        if (G.holo) G.holo.reveal(c);   /* hook Scudo 3.0: holo, riflesso di potenziamento */
       });
     }, S.run.funds < upCost);
     service('Nuove offerte', 'Cambia le carte e i joker in vendita.' + (freeRoll ? ' Il primo rinnovo è gratis (Condivisione informazioni).' : ''), freeRoll ? 'Rinnova · gratis' : 'Rinnova · 1', () => {

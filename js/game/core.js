@@ -102,7 +102,7 @@
     U.retrigger(t, 'fire');
     U.pop(t, label || JLABEL[k] || '');
   }
-  function quake() { U.retrigger(el.table, 'quake'); }
+  function quake(a) { if (G.holo) return G.holo.quake(a); U.retrigger(el.table, 'quake'); }   /* hook Scudo 3.0: holo, scossone a trauma */
   function hoverInfo(node, htmlFn) {
     const show = () => say(htmlFn()), hide = () => say(S.defaultInfo);
     node.addEventListener('pointerenter', show); node.addEventListener('focus', show);

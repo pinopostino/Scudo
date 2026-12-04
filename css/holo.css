@@ -1,1 +1,87 @@
-/* Scudo 3.0: segnaposto per holo. */
+/* Scudo 3.0: edizioni lucenti (foil, olografica, certificata) e joker rari.
+   Solo transform e opacity si animano: il riflesso e' uno pseudo-elemento piu' grande della carta che scorre con translate. */
+.edfx { overflow: hidden; --hx: 0%; --hy: 0%; }
+.edfx::before, .edfx::after { content: ""; position: absolute; pointer-events: none; }
+.edfx::before { inset: -70%; transform: translate(-28%, 0); animation: holo-idle 5.4s ease-in-out infinite alternate; will-change: transform; }
+.ed-holo .edfx::after { inset: -70%; width: auto; height: auto; border: 0; transform: translate(24%, 0); animation: holo-idle 7s ease-in-out infinite alternate-reverse; }
+.slot:nth-child(2n) .edfx::before { animation-delay: -1.7s; }
+.slot:nth-child(3n) .edfx::before { animation-delay: -3.1s; }
+.slot:nth-child(4n) .edfx::after { animation-delay: -2.4s; }
+@keyframes holo-idle { to { transform: translate(28%, 0); } }
+.edfx.hot::before, .edfx.hot::after { animation: none; transform: translate(var(--hx), var(--hy)); }
+.edfx.hot::after { transform: translate(calc(var(--hx) * -.6), calc(var(--hy) * -.6)); }
+
+/* Foil: fascia metallica diagonale a bande dure, come un adesivo cromato. */
+.ed-foil .edfx::before {
+  background: linear-gradient(115deg, transparent 36%, rgba(255, 176, 0, .5) 36% 41%, rgba(255, 255, 255, .85) 41% 46%, rgba(255, 176, 0, .5) 46% 51%, transparent 51%);
+  mix-blend-mode: hard-light; opacity: .5;
+}
+
+/* Olografica: strisce arcobaleno a bande (pixel) sotto un reticolo a scacchi che si muove in controfase. */
+.ed-holo .edfx::before {
+  background: repeating-linear-gradient(115deg, #ff3d7f 0 3%, #ffb000 3% 6%, #3df0a8 6% 9%, #38a6ff 9% 12%, #b45cff 12% 15%);
+  mix-blend-mode: hard-light; opacity: .26;
+}
+.ed-holo .edfx::after {
+  background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 4px 4px;
+  mix-blend-mode: soft-light; opacity: .4;
+  -webkit-mask: linear-gradient(115deg, transparent 30%, #000 45%, #000 55%, transparent 70%); mask: linear-gradient(115deg, transparent 30%, #000 45%, #000 55%, transparent 70%);
+}
+
+/* Certificata: sigillo ottagonale a pixel e un riflesso che passa ogni tanto, come un timbro lucido. */
+.ed-cert .edfx { display: block; }
+.ed-cert .edfx::before {
+  inset: -60%; transform: translate(-45%, 0); animation: holo-glint 4.8s ease-in-out infinite; opacity: .8; mix-blend-mode: soft-light;
+  background: linear-gradient(115deg, transparent 44%, #fff 44% 49%, transparent 49% 52%, #fff 52% 54%, transparent 54%);
+}
+.ed-cert .edfx.hot::before { opacity: .9; }
+@keyframes holo-glint { 0%, 55% { transform: translate(-45%, 0); } 85%, 100% { transform: translate(45%, 0); } }
+.ed-cert .edfx::after {
+  right: .3em; bottom: .35em; width: 1.7em; height: 1.7em; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  background: linear-gradient(var(--blue), var(--blue)) center / 36% 36% no-repeat, linear-gradient(var(--bone), var(--bone)) center / 62% 62% no-repeat, var(--mustard);
+  animation: holo-stamp 4.8s ease-in-out infinite;
+}
+@keyframes holo-stamp { 0%, 80%, 100% { transform: scale(1); } 90% { transform: scale(1.18); } }
+
+/* Joker rari (prezzo alto): un bagliore dorato che passa ogni tanto, niente di piu'. */
+.jchip.rare, .joker.rare { position: relative; overflow: hidden; }
+.jchip.rare::after, .joker.rare::after {
+  content: ""; position: absolute; inset: -60%; pointer-events: none; z-index: 3; mix-blend-mode: hard-light; opacity: .55;
+  background: linear-gradient(115deg, transparent 43%, rgba(255, 176, 0, .6) 43% 47%, rgba(255, 255, 255, .9) 47% 51%, transparent 51%);
+  transform: translate(-45%, 0); animation: holo-glint 6s ease-in-out infinite;
+}
+.jchip.rare.hot::after, .joker.rare.hot::after { animation: none; transform: translate(var(--hx, 0%), var(--hy, 0%)); }
+.jchip.rare em, .joker.rare em { background: linear-gradient(90deg, var(--mustard), #ffd45a 50%, var(--mustard)); }
+.jchip.rare.hot, .joker.rare.hot { transform: perspective(300px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: translate .12s, transform .1s; }
+
+/* Riflesso quando una carta viene comprata o potenziata: una diagonale di luce e basta. */
+.holo-sweep { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 6; border-radius: inherit; }
+.holo-sweep::before {
+  content: ""; position: absolute; inset: -20% -60%; transform: translate(-100%, 0); animation: holo-pass .7s ease-in forwards;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .55) 42% 46%, rgba(255, 255, 255, .95) 46% 52%, rgba(255, 176, 0, .6) 52% 56%, transparent 56%);
+}
+@keyframes holo-pass { to { transform: translate(100%, 0); } }
+/* Carta potenziata: appare al centro, brilla e sale via. */
+.holo-reveal { position: fixed; left: 50%; top: 42%; z-index: 80; margin: -91px 0 0 -65px; pointer-events: none; --cw: 130px; --ch: 182px; animation: holo-rise 1.3s cubic-bezier(.2, .9, .3, 1.2) forwards; }
+@keyframes holo-rise { 0% { opacity: 0; transform: scale(.6); } 18% { opacity: 1; transform: scale(1.12); } 30% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px); } }
+
+/* Vetrina per le schermate (?autotest=holo). */
+.holo-show { position: fixed; inset: 0; z-index: 90; display: flex; flex-wrap: wrap; gap: 14px; align-content: center; justify-content: center; padding: 16px; background: var(--ink); }
+.holo-show .cap { flex: 0 0 100%; text-align: center; font-family: var(--display); color: var(--bone); letter-spacing: .08em; }
+.holo-show .cell { display: grid; gap: 6px; justify-items: center; color: var(--bone); font-family: var(--display); font-size: .8rem; }
+.holo-show .jrow { flex: 0 0 100%; display: flex; gap: 12px; justify-content: center; }
+.holo-show .jrow .joker { max-width: 150px; font-size: .7rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .edfx::before, .edfx::after, .jchip.rare::after, .joker.rare::after, .ed-cert .edfx::after { animation: none; }
+  .edfx::before { transform: translate(0, 0); }
+  .ed-holo .edfx::after { transform: translate(0, 0); }
+  .ed-cert .edfx::before { transform: translate(8%, 0); }
+  .jchip.rare::after, .joker.rare::after { transform: translate(0, 0); }
+  .holo-sweep, .holo-reveal { display: none; }
+}
+
+/* Giroscopio: il riflesso segue l'inclinazione del telefono (--gx aggiornata una volta per frame). */
+.gyro .edfx:not(.hot)::before { animation: none; transform: translate(var(--gx, 0%), 0); }
+.gyro .ed-holo .edfx:not(.hot)::after { animation: none; transform: translate(calc(var(--gx, 0%) * -.6), 0); }
+.holo-off .edfx::before, .holo-off .edfx::after, .holo-off .rare::after { display: none; }
