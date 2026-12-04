@@ -41,6 +41,7 @@ Research in `docs/kb/` (01 cyber serious games, 02 deckbuilder, 03 card balancin
 ## Coding conventions
 
 - `js/game/*.js` are IIFEs sharing state in `G.st` and functions in `G.k` on `window.SLC` (`G`); UI helpers in `G.ui` (`U`). Script order in `index.html` matters.
+- Progression: tables in `G.PROG` (`js/data.js`), logic in `js/game/profile.js` (`G.prog`), screens in `js/game/profileui.js` + `css/progress.css`. Story scenes: `js/story.js` + `css/story.css`, text in `G.STORY`. Card simulations: pixel scenes in `js/pixscenes.js` and `js/pix/*.js` (kit `G.pix.kit`), captions attached to `G.SIMWIN`.
 - `css/mobile.css` loads last and holds the phone/touch layout. Reduced motion lives in `css/finale.css`.
 - Content changes go in `js/data.js` (`G.TECH`, `G.DEFS`, `G.JOKERS`, `G.FOES`, `G.STORY`); a new card also needs a simulation entry in `js/sims.js`.
 - Joker effects are coded in `js/game/` (search `has('`); keep one trigger and one effect per joker.
@@ -50,7 +51,7 @@ Research in `docs/kb/` (01 cyber serious games, 02 deckbuilder, 03 card balancin
 ## How to test
 
 - Open `index.html?autotest` in a browser (desktop and 360x740): it plays the full campaign and must end `COMPLETATO`.
-- Partial runs: `?autotest=prep`, `play`, `debrief`, `shop`, `cut`, `sim`, `cont`.
+- Partial runs: `?autotest=prep`, `play`, `debrief`, `shop`, `cut`, `sim`, `cont`, `reward`, `story`, `news`. Force progression with `?autotest&deck=zerotrust&threat=3&hq=max`.
 - `?playtest` exports a JSON log of a run.
 - `node tests/check-data.js` checks the content (must print `RESULT: OK`); `node tests/sim.js` prints SIMULATED win rates (see `tests/README.md`). Run both after any change to cards, jokers or missions.
 
