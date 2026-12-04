@@ -138,6 +138,7 @@
     check();
   });
   G.bus.on('mission:end', e => {
+    if (e.camp === 'tutorial') return;   // il turno di prova non assegna obiettivi
     const r = e.result || [], okAt = p => r[p] === 'ok';
     if (!e.win) return;
     S.n.wins++; save();
@@ -153,6 +154,7 @@
     check();
   });
   G.bus.on('campaign:end', e => {
+    if (e.camp === 'tutorial') return;
     if (!e.win) return;
     unlock('campagna');
     if (e.run && e.run.prog && e.run.prog.deck === 'zerotrust') unlock('zerotrust');
