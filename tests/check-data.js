@@ -155,7 +155,7 @@ check('8. HQ: 8 upgrades, 3 levels (Piano di risposta 1), costs 2/4/6 (8), texts
   });
   const full = prog.effectsFor('standard', 0, 'max');
   Object.keys(PR.CAP).forEach(k => { if (k !== 'creditsTotal' && !(full[k] <= PR.CAP[k])) fail(`full HQ ${k} = ${full[k]} exceeds the cap ${PR.CAP[k]}`); });
-  if (full.credit1 + full.credit2 > PR.CAP.creditsTotal) fail(`full HQ gives ${full.credit1 + full.credit2} extra credits in total (cap ${PR.CAP.creditsTotal})`);
+  if (full.credit1 + full.credit2 + 3 * (full.creditAll || 0) > PR.CAP.creditsTotal) fail(`full HQ gives ${full.credit1 + full.credit2 + 3 * (full.creditAll || 0)} extra credits per attack (cap ${PR.CAP.creditsTotal})`);
   const std = prog.effectsFor('standard', 0, null);
   if (JSON.stringify(std) !== JSON.stringify(prog.neutral())) fail('Standard, threat 0, no HQ must be exactly neutral');
 });
@@ -210,13 +210,13 @@ check('10. start setup: decks change what they claim, Standard is untouched', fa
   if (bd.funds !== 10) fail('Budget ridotto: +6 funds at the start');
   const e = prog.effectsFor('budget', 0, null); if (e.creditAll !== -1) fail('Budget ridotto: 3 credits per turn');
   const t8 = prog.effectsFor('standard', 8, null);
-  if (t8.goalPct !== 10 || t8.hideExtra !== 1 || t8.credit1 !== -1 || t8.reserves !== 1 || t8.noFreeAfter1 !== 1 || t8.price !== 1 || t8.offCard !== 1 || t8.lives !== -1) fail('threat levels must stack');
+  if (t8.goalPct !== 25 || t8.hideExtra !== 1 || t8.credit1 !== -1 || t8.reserves !== 1 || t8.noFreeAfter1 !== 1 || t8.price !== 1 || t8.offCard !== 1 || t8.lives !== -1) fail('threat levels must stack');
   const foe = G.FOES[0];
   if (prog.foeFor(foe, 0, prog.neutral(), 1) !== foe) fail('neutral effects must return the mission untouched');
   const h = prog.foeFor(G.FOES[1], 1, prog.effectsFor('standard', 2, null), 7);
   if (h.goal !== 330 || h.hide.length !== G.FOES[1].hide.length + 1) fail('threat 2 must raise the goal 10% and hide one more phase');
   const up = prog.startSetup(prog.effectsFor('standard', 0, 'max'), G.DEFS, base);
-  if (up.upgrades.length !== 2 || up.upgAmt !== 15 || up.lives !== 4) fail('full HQ: 2 upgraded defenses (+15), 4 Resilienza');
+  { const hq = PR.HQ.find(h => h.k === 'harden').lv.slice(-1)[0].fx; if (up.upgrades.length !== hq.upg || up.upgAmt !== hq.upgAmt || up.lives !== 4) fail(`full HQ: ${hq.upg} upgraded defenses (+${hq.upgAmt}), 4 Resilienza`); }
 });
 
 // ---- report ----

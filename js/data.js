@@ -94,6 +94,153 @@ window.SLC = window.SLC || {};
     ],
     win: 'All\'alba i risultati delle elezioni sono pubblicati e i sistemi di Calvera hanno retto. Eclissi non è sconfitta per sempre, ma stanotte la catena si è spezzata.',
     lose: 'Scudo non ha più le risorse per reggere un altro incidente e il governo scioglie la squadra. Ogni resoconto mostra dove la catena è passata: la prossima volta parti da lì.',
+    // Capitolo 6: personaggi e scene tra le missioni (js/story.js le riproduce).
+    // Battuta = [chi, testo, espressione]; espressione: n neutra (se manca), w tesa o preoccupata, s sorriso. Massimo due righe a battuta.
+    cast: {
+      alba: { n: "Alba Ferri", r: "Direttrice di Scudo" },
+      nico: { n: "Nico Sarti", r: "Analista, prima settimana" },
+      lince: { n: "Lince", r: "Cacciatore di minacce" },
+      eclissi: { n: "Eclissi", r: "Canale non autorizzato" },
+    },
+    // La chiamata: Alba al telefono, all'inizio di ogni missione (la prima fa anche da prologo).
+    calls: [
+      [["alba", "Valdoria. Qualcuno sta bussando al portale dell'acquedotto."], ["alba", "Nico, è il tuo primo giorno: guarda e impara. Lince, con noi.", "s"]],
+      [["alba", "San Brivio. All'ospedale girano email con finti referti in allegato."], ["alba", "In corsia nessuno può permettersi uno schermo nero. Muoviamoci.", "w"]],
+      [["alba", "Altamare. Il terminal rifornisce mezza Calvera: se si ferma, si ferma il paese."], ["alba", "Accessi remoti dimenticati e password riciclate. Chiudiamo prima che entrino."]],
+      [["alba", "Lumera. La banca è blindata: nessuno la attacca di fronte."], ["alba", "Guardate chi ha le chiavi: fornitori, manutentori. Stavolta si entra dal retro."]],
+      [["alba", "Monteluce. Qualcuno è nella rete della centrale da mesi e non ha toccato nulla."], ["alba", "Un ospite silenzioso è il peggiore. Cerchiamolo.", "w"]],
+      [["alba", "Rocca Ardenza. Notte delle elezioni, venerdì sera, uffici vuoti."], ["alba", "Hanno provato tutto sulle altre città. Stasera usano quello che hanno imparato.", "w"]],
+    ],
+    // Sala operativa: una scena per missione, con la variante per la vittoria e quella per la sconfitta.
+    room: [
+      { win: [
+        ["nico", "Hacktivisti con uno strumento fatto così bene? Strano.", "w"],
+        ["lince", "Non l'hanno scritto loro. Guarda la firma."],
+        ["alba", "Un cerchio nero nel codice. Lo appuntiamo alla bacheca."],
+        ["nico", "Un cerchio. Solo un cerchio. Perché mi mette i brividi?", "w"],
+      ], loss: [
+        ["alba", "I dati sono stati pubblicati. Valdoria lo sa, e lo sa anche la stampa."],
+        ["nico", "Ho guardato i log troppo tardi. Se me ne fossi accorto prima...", "w"],
+        ["lince", "Non è colpa tua. Tra i file rubati c'è una firma che non è loro: un cerchio nero."],
+        ["alba", "Ripartiamo da lì. Appuntalo, Nico."],
+      ] },
+      { win: [
+        ["nico", "I reparti sono tornati online. Un'infermiera mi ha anche ringraziato.", "s"],
+        ["lince", "Il malware della Ryvex è troppo raffinato per una banda di estorsori."],
+        ["lince", "Dentro c'è lo stesso cerchio nero di Valdoria."],
+        ["alba", "Qualcuno li rifornisce. Anche questo va sulla bacheca."],
+        ["nico", "Quindi non è rumore. Sono attacchi collegati.", "w"],
+      ], loss: [
+        ["alba", "Reparti fermi, procedure su carta, ambulanze deviate."],
+        ["nico", "Tutti quegli schermi neri. Non riesco a smettere di pensare ai pazienti.", "w"],
+        ["lince", "Guarda il codice: c'è lo stesso cerchio nero di Valdoria."],
+        ["alba", "Allora dietro non c'è una banda sola. Prima l'ospedale, poi il resto."],
+      ] },
+      { win: [
+        ["nico", "Il terminal è salvo. Ma una cosa mi sfugge: chi ha le password?", "w"],
+        ["lince", "Comprate tutte dallo stesso venditore. Pagato in anticipo."],
+        ["nico", "Pagato da chi?", "w"],
+        ["lince", "Un committente anonimo. Qualcuno finanzia i Vorago."],
+        ["alba", "Soldi, strumenti, una firma. C'è una regia."],
+      ], loss: [
+        ["alba", "Altamare è ferma. Code ai distributori fino a Lumera."],
+        ["nico", "Hanno comprato password in giro: ne bastava una buona.", "w"],
+        ["lince", "Tutte dallo stesso venditore, pagato in anticipo da un committente anonimo."],
+        ["alba", "Qualcuno finanzia gli attacchi. Pensiamo a chi, non solo a come."],
+      ] },
+      { win: [
+        ["nico", "La banca ha retto. Il rischio vero erano i fornitori, non la banca.", "s"],
+        ["lince", "La Mano Terza non voleva soldi. Cercava l'elenco dei fornitori dello Stato."],
+        ["alba", "Qualcuno studia come si entra nei ministeri."],
+        ["nico", "Ministeri. Allora il bersaglio è molto più grosso di una banca.", "w"],
+      ], loss: [
+        ["alba", "Lumera ha subito una violazione. La banca era solida: sono passati dalla filiera."],
+        ["lince", "Non volevano soldi. Hanno cercato l'elenco dei fornitori dello Stato."],
+        ["nico", "Perché? Lo Stato non ha casseforti.", "w"],
+        ["alba", "Perché in fondo a quell'elenco ci sono i ministeri. Teniamolo d'occhio."],
+      ] },
+      { win: [
+        ["nico", "La centrale è salva. Eppure erano dentro da mesi, e nessuno lo sapeva.", "w"],
+        ["lince", "Hanno aspettato. Chi aspetta ha una data in mente."],
+        ["alba", "Nei loro sistemi c'è un calendario. Una sola data cerchiata in nero."],
+        ["lince", "La notte delle elezioni. E il nome dell'operazione: Eclissi."],
+        ["nico", "Eclissi. Come la luna.", "w"],
+      ], loss: [
+        ["alba", "Monteluce è rimasta senza corrente. Gli ospedali vanno a generatori."],
+        ["nico", "Erano lì da mesi. Mesi! E non abbiamo visto niente.", "w"],
+        ["lince", "Nei loro sistemi c'è un calendario. Una sola data cerchiata in nero."],
+        ["lince", "La notte delle elezioni. L'operazione si chiama Eclissi."],
+        ["alba", "Allora abbiamo una data. Una sola notte per rimediare."],
+      ] },
+      { win: [
+        ["alba", "I voti sono al sicuro. I sistemi hanno retto fino all'ultimo."],
+        ["nico", "Ho smesso di respirare alle undici. Ora riprendo.", "s"],
+        ["lince", "Eclissi non è sparita per sempre. Ma stanotte la catena si è spezzata."],
+        ["alba", "Torniamo a casa. Poi si torna al lavoro."],
+      ], loss: [
+        ["alba", "Gli scrutini sono fermi. Il governo ci convoca."],
+        ["nico", "Abbiamo fatto tutto quello che potevamo, vero?", "w"],
+        ["lince", "No. Ma adesso sappiamo dove è passata la catena."],
+        ["alba", "Allora sappiamo da dove ripartire."],
+      ] },
+    ],
+    // Gazzetta di Calvera: titolo e sottotitolo con la lezione, per missione e per esito.
+    newsName: "Gazzetta di Calvera",
+    news: [
+      { win: ["Valdoria, l'acqua scorre: respinto l'attacco al portale", "Una patch installata in tempo chiude la porta prima che qualcuno bussi."],
+        loss: ["Valdoria, dati pubblicati: il portale era esposto", "Una correzione disponibile e non installata è una porta aperta con il cartello sopra."] },
+      { win: ["San Brivio, ospedale operativo: bloccata la finta email dei referti", "Tra il primo clic e il danno passano settimane: c'è tempo per fermare l'attacco."],
+        loss: ["San Brivio, ospedale al buio: reparti in emergenza", "Un solo allegato aperto per sbaglio può fermare un intero ospedale."] },
+      { win: ["Altamare, il terminal non si ferma: carburante regolare", "Con un secondo fattore, una password rubata da sola non basta."],
+        loss: ["Altamare, terminal fermo: code ai distributori", "Un account VPN senza secondo fattore ha aperto la porta."] },
+      { win: ["Lumera, la banca regge: fermato l'attacco dai fornitori", "La tua sicurezza vale quanto quella del fornitore più debole."],
+        loss: ["Lumera, banca violata dalla porta di servizio", "Chi ha un accesso alla tua rete è anche la tua superficie d'attacco."] },
+      { win: ["Monteluce, la luce non si spegne: scoperti gli intrusi", "Chi punta a un'infrastruttura non ha fretta: va trovato quando è ancora silenzioso."],
+        loss: ["Monteluce al buio: la centrale ferma per ore", "Gli intrusi erano in rete da mesi, e nessuno li stava cercando."] },
+      { win: ["Notte elettorale: i voti sono al sicuro, Calvera ha retto", "Patch, privilegi minimi, reti separate e backup offline limitano il danno."],
+        loss: ["Notte elettorale al buio: scrutinio sospeso a Rocca Ardenza", "Anche il software di cui ti fidi può portare l'attacco: servono reti separate e backup."] },
+    ],
+    // Canale cifrato: Eclissi scrive dopo la missione 2, la 4 e la 5 (chiave = indice della missione). Il ● è la firma.
+    channel: {
+      1: ["Bel lavoro a San Brivio. Gli ospedali sono fragili, vero?", "Ci vediamo alla prossima luna. ●"],
+      3: ["Avete trovato il filo.", "Peccato che il gomitolo sia così grande. ●"],
+      4: ["Avete una data cerchiata.", "Anche noi. ●"],
+    },
+    // Finale: titolo e riga sotto, per vittoria e sconfitta.
+    finale: {
+      win: ["La luna torna.", "Rocca Ardenza riaccende le luci, una finestra alla volta."],
+      lose: ["Buio.", "Rocca Ardenza si spegne, un isolato alla volta."],
+    },
+    // Titoli di coda.
+    credits: {
+      title: "Scudo",
+      sub: "Serious game sulla cybersecurity",
+      blocks: [
+        ["Un gioco di", ["Giuseppe Cannone", "Pietro De Giglio", "Tiziano Gadaleta", "Antonio Marco Giglietto", "Riccardo Zagaria"]],
+        ["Corso", ["Serious Games for Cyber-Security"]],
+        ["Docente", ["Prof. Veronica Rossano"]],
+        ["Università", ["Università degli Studi di Bari Aldo Moro"]],
+        ["Con", ["Alba Ferri", "Nico Sarti", "Lince", "e un'ombra sulla luna"]],
+      ],
+      end: "Calvera è un paese di fantasia. Gli incidenti raccontati sono veri.",
+    },
+    // Dopo i titoli di coda, solo dopo una vittoria.
+    postcredits: {
+      lines: ["Avete spento un'eclissi.", "Ne arriveranno altre. ●"],
+      hint: "[scudo-os] Livelli di minaccia disponibili: la prossima campagna può essere più dura.",
+    },
+    // Avvio di SCUDO-OS (solo al primo lancio).
+    boot: [
+      "SCUDO-BIOS v1.0  Repubblica di Calvera",
+      "Controllo memoria .......... 640K OK",
+      "Sala operativa ............. OK",
+      "scudo-os v1.0 .............. OK",
+      "Moduli: kill-chain, mitre-attack, soc .. OK",
+      "Modem: ATDT 0-800-SCUDO",
+      "CONNECT 9600/V.42",
+      "Accesso: squadra nazionale di risposta agli incidenti",
+      "Pronto.",
+    ],
   };
 
   // Missioni della campagna, in ordine.
@@ -373,7 +520,7 @@ window.SLC = window.SLC || {};
     FX_LIST: ['startJokers', 'startRemove'],
     // Tetto di potenza del QG completo (controllato da tests/check-data.js).
     CAP: { credit1: 1, credit2: 1, socHq: 3, shield: 2, shieldFunds: 2, lives: 1, redraw: 1, discards: 1, handFirst: 1, reveal: 2, showFallbacks: 1,
-      upg: 2, upgAmt: 15, shopCards: 1, shopJokers: 1, freeRefresh: 1, shopFunds: 2, creditsTotal: 2 },
+      upg: 3, upgAmt: 20, shopCards: 1, shopJokers: 1, freeRefresh: 1, shopFunds: 2, creditsTotal: 3 },
     // unlocks: cosa sblocca il grado. kind: deck | cosmetic | threat | badge. Ogni voce ha un testo in italiano.
     RANKS: [
       { n: 'Stagista', xp: 0, unlocks: [{ kind: 'deck', id: 'standard', text: 'Mazzo Standard' }], why: 'Si comincia da qui: nessun grado richiesto.' },
@@ -404,7 +551,7 @@ window.SLC = window.SLC || {};
       { lvl: 5, n: 'SOC sotto organico', e: 'Dal turno 2 nessuna analisi SOC gratuita di base.', cond: 'Completa la campagna al livello 4 con lo stesso mazzo.', fx: { noFreeAfter1: 1 } },
       { lvl: 6, n: 'Fornitori cari', e: 'Prezzi del negozio +1.', cond: 'Completa la campagna al livello 5 con lo stesso mazzo.', fx: { price: 1 } },
       { lvl: 7, n: 'Minaccia interna', e: 'Nel turno 1 una difesa a caso in mano non è disponibile.', cond: 'Completa la campagna al livello 6 con lo stesso mazzo.', fx: { offCard: 1 } },
-      { lvl: 8, n: 'Stato d\'emergenza', e: '1 Resilienza in meno (2 invece di 3).', cond: 'Completa la campagna al livello 7 con lo stesso mazzo.', fx: { lives: -1 } },
+      { lvl: 8, n: 'Stato d\'emergenza', e: '1 Resilienza in meno e soglie +15% in più.', cond: 'Completa la campagna al livello 7 con lo stesso mazzo.', fx: { lives: -1, goalPct: 15 } },
     ],
     // Quartier generale: 8 potenziamenti, fx di ogni livello = effetto totale a quel livello (non incrementale). Costo in Reputazione per livello.
     HQ: [
@@ -419,7 +566,7 @@ window.SLC = window.SLC || {};
       { k: 'budget', room: 'Ufficio budget', n: 'Budget sicurezza', real: 'La sicurezza ha bisogno di un budget.', lv: [
         { cost: 2, e: '+1 credito nel turno 1.', fx: { credit1: 1 } },
         { cost: 4, e: '+1 credito nei turni 1 e 2.', fx: { credit1: 1, credit2: 1 } },
-        { cost: 6, e: 'Come il livello 2, e +2 fondi a ogni negozio.', fx: { credit1: 1, credit2: 1, shopFunds: 2 } }] },
+        { cost: 6, e: '+1 credito in ogni turno e +2 fondi a ogni negozio.', fx: { creditAll: 1, shopFunds: 2 } }] },
       { k: 'train', room: 'Aula formazione', n: 'Formazione del personale', real: 'Persone formate sbagliano meno.', lv: [
         { cost: 2, e: 'Puoi ripescare la prima mano una volta.', fx: { redraw: 1 } },
         { cost: 4, e: 'Come il livello 1, e +1 scarto.', fx: { redraw: 1, discards: 1 } },
@@ -431,7 +578,7 @@ window.SLC = window.SLC || {};
       { k: 'harden', room: 'Laboratorio', n: 'Hardening di base', real: 'Configurazioni sicure fin dall\'inizio.', lv: [
         { cost: 2, e: 'Inizi la campagna con 1 difesa potenziata di +10 Copertura.', fx: { upg: 1, upgAmt: 10 } },
         { cost: 4, e: 'Inizi la campagna con 2 difese potenziate di +10 Copertura.', fx: { upg: 2, upgAmt: 10 } },
-        { cost: 6, e: 'Inizi la campagna con 2 difese potenziate di +15 Copertura.', fx: { upg: 2, upgAmt: 15 } }] },
+        { cost: 6, e: 'Inizi la campagna con 3 difese potenziate di +20 Copertura.', fx: { upg: 3, upgAmt: 20 } }] },
       { k: 'crisis', room: 'Sala crisi', n: 'Piano di risposta', real: 'Un piano di risposta provato limita i danni.', lv: [
         { cost: 8, e: '+1 Resilienza massima.', fx: { lives: 1 } }] },
       { k: 'isac', room: 'Rete partner (ISAC)', n: 'Condivisione informazioni', real: 'Le organizzazioni si scambiano informazioni sulle minacce.', lv: [
@@ -451,6 +598,16 @@ window.SLC = window.SLC || {};
       { k: 'sala', kind: 'theme', n: 'Sala server', src: 'rank', cond: 'Raggiungi il grado Incident manager (2500 XP).', e: 'Tavolo con luci di rack.' },
       { k: 'verde', kind: 'theme', n: 'Terminale verde', src: 'server', rare: false, w: 3, cond: 'Si trova nei server sequestrati.', e: 'Tavolo a fosfori verdi.' },
       { k: 'carta', kind: 'theme', n: 'Carta millimetrata', src: 'server', rare: false, w: 3, cond: 'Si trova nei server sequestrati.', e: 'Tavolo a carta millimetrata.' },
+      // Altri oggetti dei server (solo estetica). Il tema 'fosfori' è segreto: non è nel pool, lo concede G.prog.grant.
+      { k: 'scacchi', kind: 'back', n: 'Scacchiera', src: 'server', rare: false, w: 3, cond: 'Si trova nei server sequestrati.', e: 'Dorso a scacchi blu e ossa.' },
+      { k: 'radar', kind: 'back', n: 'Radar', src: 'server', rare: false, w: 3, cond: 'Si trova nei server sequestrati.', e: 'Dorso con cerchi di radar.' },
+      { k: 'qr', kind: 'back', n: 'Codice QR', src: 'server', rare: false, w: 2, cond: 'Si trova nei server sequestrati.', e: 'Dorso a quadratini di codice QR.' },
+      { k: 'fenice', kind: 'back', n: 'Fenice', src: 'server', rare: true, w: 2, cond: 'Si trova nei server a 3 stelle.', e: 'Dorso con la fenice che risorge dopo un incidente.' },
+      { k: 'alba', kind: 'theme', n: 'Alba su Calvera', src: 'server', rare: false, w: 3, cond: 'Si trova nei server sequestrati.', e: 'Tavolo con le luci di prima mattina.' },
+      { k: 'ambra', kind: 'theme', n: 'Terminale ambra', src: 'server', rare: false, w: 3, cond: 'Si trova nei server sequestrati.', e: 'Tavolo a fosfori ambra, come i vecchi monitor.' },
+      { k: 'rete', kind: 'theme', n: 'Rete di nodi', src: 'server', rare: false, w: 2, cond: 'Si trova nei server sequestrati.', e: 'Tavolo con una rete di nodi collegati.' },
+      { k: 'luna', kind: 'theme', n: 'Luna nera', src: 'server', rare: true, w: 2, cond: 'Si trova nei server a 3 stelle.', e: 'Tavolo con una eclissi sullo sfondo.' },
+      { k: 'fosfori', kind: 'theme', n: 'Fosfori', src: 'secret', cond: 'Segreto: nessuno ti dice dove si trova.', e: 'Tavolo a fosfori verdi di un CRT acceso da trenta anni.' },
     ],
   };
 

@@ -18,6 +18,7 @@
     for (let i = 0; i < 600; i++) {
       if (G.game.state().mode === m) return true;
       if (!byId('cut').hidden && !byId('cutSkip').hidden) byId('cutSkip').click();   // salta le cutscene
+      if (G.story.halted) { out.push('STORY ferma su: ' + G.story.halted); dump(); return false; }   // ?autotest=story|news
       await sleep(100);
     }
     out.push(`TIMEOUT in attesa di ${m}, fermo su ${G.game.state().mode}`); dump();
@@ -86,8 +87,9 @@
       if (!await waitMode('debrief')) return;
       if (stopAt === 'debrief') return;
       if (stopAt === 'reward') {   // si ferma quando compare la prima ricompensa (server sequestrato o esperienza sul campo)
-        const box = document.querySelector('#debrief .serverbox');
-        out.push(box ? 'REWARD ' + box.textContent.replace(/\s+/g, ' ').trim() : 'REWARD: nessun blocco ricompensa');
+        byId('nextBtn').click(); await sleep(400);   // lascia il resoconto: si apre la schermata del server, già nello stato finale
+        const box = document.querySelector('.rw[data-final]');
+        out.push(box ? 'REWARD ' + box.textContent.replace(/\s+/g, ' ').trim() : 'REWARD: nessuna schermata ricompensa');
         dump(); return;
       }
       const st = G.game.state();
@@ -96,6 +98,7 @@
       byId('nextBtn').click();
       for (let i = 0; i < 50 && !['over', 'shop'].includes(G.game.state().mode); i++) {
         if (!byId('cut').hidden && !byId('cutSkip').hidden) byId('cutSkip').click();
+        if (G.story.halted) { out.push('STORY ferma su: ' + G.story.halted); dump(); return; }
         await sleep(100);
       }
       const m = G.game.state().mode;

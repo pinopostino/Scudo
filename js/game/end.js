@@ -98,19 +98,23 @@
       ${PLAYTEST ? '<button class="btn" id="expBtn" type="button">Esporta dati partita</button>' : ''}`;
     if (PLAYTEST) $('expBtn').addEventListener('click', exportData);
     el.debrief.querySelectorAll('.see').forEach(b => b.addEventListener('click', () => openSim(techShots(G.T[b.dataset.k]))));
-    $('nextBtn').addEventListener('click', () => {
+    $('nextBtn').addEventListener('click', async () => {
       A.blip(380, .08, 'triangle', .06);
-      if (dead) return ending(false);
-      if (last) return ending(win);
+      // Progressione: il server sequestrato (G.ui.reward, js/game/profileui.js) si apre quando si lascia il resoconto, prima di Sala operativa e negozio.
+      if (S.mode === 'reward') return;
+      if (S.run.server || S.run.campaign) { const m0 = S.mode; S.mode = 'reward'; await G.ui.reward.play([S.run.server, S.run.campaign]); S.mode = m0; }
+      // Capitolo 6: sala operativa, finale, titoli di coda e messaggio dopo i titoli prima del riepilogo.
+      if (dead || last) { S.mode = 'cut'; return G.story.epilogue(S.run.enc, dead ? false : win).then(() => ending(dead ? false : win)); }
       if (S.mode !== 'debrief') return;
-      if (!win) { S.mode = 'leaving'; return fadeTo(el.arena, () => K.openShop()); }
+      if (!win) { S.mode = 'leaving'; return fadeTo(el.arena, () => G.story.between(S.run.enc, false).then(() => K.openShop())); }
       // Dopo una vittoria: il cerchio nero copre un altro pezzo di luna.
       S.mode = 'cut'; A.track('cut');
       const n = G.FOES.length;
-      G.cut.play([{ scene: 'eclipse', args: { from: S.run.enc / n, k: (S.run.enc + 1) / n }, cam: { z0: 1, z1: 1.18, dur: 8 }, place: `${foe.city} · cosa scopri`, lines: K.sentences(foe.after), hold: 3000 }], { cine: true }).then(() => K.openShop());
+      G.cut.play([{ scene: 'eclipse', args: { from: S.run.enc / n, k: (S.run.enc + 1) / n }, cam: { z0: 1, z1: 1.18, dur: 8 }, place: `${foe.city} · cosa scopri`, lines: K.sentences(foe.after), hold: 3000 }], { cine: true }).then(() => G.story.between(S.run.enc, true)).then(() => K.openShop());   // capitolo 6: sala operativa prima del negozio
     });
     await U.sleep(900);
     el.hand.hidden = true; el.debrief.hidden = false;
+    await G.story.news(S.run.enc, win);   // capitolo 6: la Gazzetta di Calvera in cima al riepilogo
     S.defaultInfo = U.touch ? 'Tocca le carte dell\'attaccante per rivederle in azione.' : 'Passa sopra le carte dell\'attaccante per rileggere ogni tecnica e le difese che la fermano.';
     say(S.defaultInfo);
     S.mode = 'debrief';

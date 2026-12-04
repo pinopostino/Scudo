@@ -19,7 +19,7 @@
   function enterMission() {
     S.mode = 'cut'; A.track('cut');
     el.arena.hidden = true; el.shop.hidden = true; el.prep.hidden = true;
-    G.cut.play(missionShots(S.run.enc), { cine: true }).then(K.openPrep);
+    G.story.call(S.run.enc).then(() => G.cut.play(missionShots(S.run.enc), { cine: true })).then(K.openPrep);   // capitolo 6: la chiamata di Alba prima della cutscene
   }
   // o = { deck, threat } scelti in K.chooseStart. Gli effetti di mazzo, minaccia e Quartier generale si fotografano qui (S.run.prog)
   // e restano quelli per tutta la campagna, anche dopo un ricaricamento: comprare QG a campagna in corso vale dalla prossima.
@@ -107,6 +107,7 @@
   if (AUTO) G.game.state = () => ({ run: S.run, enc: S.enc, mode: S.mode });
   syncAudio();
   title();
+  G.story.boot();   // capitolo 6: avvio di SCUDO-OS, solo al primo lancio
 
   // Esportati agli altri file.
   Object.assign(K, { enterMission, newRun, sentences });
