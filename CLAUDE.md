@@ -52,7 +52,7 @@ Research in `docs/kb/` (01 cyber serious games, 02 deckbuilder, 03 card balancin
 - Open `index.html?autotest` in a browser (desktop and 360x740): it plays the full campaign and must end `COMPLETATO`.
 - Partial runs: `?autotest=prep`, `play`, `debrief`, `shop`, `cut`, `sim`, `cont`.
 - `?playtest` exports a JSON log of a run.
-- Planned (roadmap R-01, R-02): `node tests/check-data.js` and `node tests/sim.js`, loading `js/data.js` in a `vm` context.
+- `node tests/check-data.js` checks the content (must print `RESULT: OK`); `node tests/sim.js` prints SIMULATED win rates (see `tests/README.md`). Run both after any change to cards, jokers or missions.
 
 ## Do not
 
