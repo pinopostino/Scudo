@@ -60,7 +60,7 @@ Cutscene  ->  Briefing and deck  ->  Attack in 3 turns  ->  Debrief  ->  Shop
 3. **Debrief.** The outcome of each phase, the controls that would have worked, the consequences for the next mission and the real incident behind the mission.
 4. **Shop.** New controls, jokers that change the rules (each one a real security practice), and upgrades.
 
-**Win and loss.** A mission is won by reaching the threshold. Each lost mission costs one of three points of Resilience. The campaign is won by holding until election night.
+**Win and loss.** A mission is won by reaching the threshold with phase 7 blocked. Each lost mission costs one of three points of Resilience. The campaign is won by holding until election night.
 
 ## How the game teaches
 
@@ -124,8 +124,7 @@ A playable prototype is complete: six missions with cutscenes, 22 techniques, 20
 
 - running the beta test described above;
 - tuning the mission thresholds on the results;
-- adding an in-game menu with a confirmed exit, and the credits on the title screen;
-- reviewing how a block followed by a successful fallback is scored.
+- adding an in-game menu with a confirmed exit, and the credits on the title screen.
 
 ## References
 

@@ -39,6 +39,7 @@
 @media (prefers-reduced-motion: reduce) {
   .slot.deal, .slot.land, .slot.strike, .enter { animation: none; }
   .chain i { transition: none; }
+  .box.total.reach::after { animation: reachflash 400ms ease-in-out; }
 }
 
 /* ---------- cutscene in modalità cinema ---------- */

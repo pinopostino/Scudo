@@ -149,5 +149,5 @@ The tree is taught from the bottom up and from left to right: reading the board 
 | 2. San Brivio | 4.2, 4.3, 6.1-6.3 | First reserve and first hidden phase: the attacker adapts, and visibility starts to cost credits. |
 | 3. Altamare | 3.4 | Two reserves; stolen credentials are stopped only by MFA, which is not in the starting collection: the player learns that some techniques have one specific answer, and that broad controls do not cover everything. |
 | 4. Lumera | consolidation of S4 and S6 | Two hidden phases and a supply-chain profile: the player must read the profile and the shop hint carefully. |
-| 5. Monteluce | consolidation of S4, S5 | First boss rule: SOC analysis costs 2 credits, so intelligence must be spent where it matters most. |
+| 5. Monteluce | consolidation of S4, S5 | First boss rule: no free SOC analysis, every analysis costs 1 credit, so intelligence must be spent where it matters most. |
 | 6. Rocca Ardenza | all skills | Five hidden phases, three reserves, one card and one credit fewer per turn: the final test of the whole tree. |

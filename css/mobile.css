@@ -23,6 +23,17 @@ body:has(#cut:not([hidden])) { overflow: hidden; }
     padding: 8px 10px; background: var(--ink); border: 3px solid var(--felt); border-radius: 8px;
   }
 
+  /* Joker: una striscia compatta sotto l'intestazione. */
+  .jokers { order: 3; flex: 1 1 100%; flex-wrap: nowrap; gap: 6px; justify-content: stretch; }
+  .jchip { flex: 1 1 0; width: auto; min-width: 0; }
+  .jchip em { padding: 0 4px; font-size: .52rem; }
+  .jbody { gap: 4px; padding: 3px 4px; min-height: 2.7em; }
+  .jico { width: 20px; height: 20px; }
+  .jbody strong { font-size: .64rem; }
+  .jempty { flex: 1; padding: 6px 10px; font-size: .75rem; text-align: center; }
+  .mid { grid-template-columns: minmax(0, 1fr); padding: 8px; }
+  .side { justify-content: center; max-width: none; }
+
   /* Nomi delle fasi più piccoli, così stanno nella colonna. */
   .ph { font-size: .72rem; }
 

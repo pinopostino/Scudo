@@ -1,7 +1,7 @@
 /* Scudo, carte in gioco: mano, schieramento, pesca e scarto. */
 (function (G) {
   const S = G.st, K = G.k, U = G.ui, A = G.audio;
-  const { HAND, bossIs, cols, credits, deny, el, fire, handInfo, has, hoverInfo, openSim, possText, saveAttack, say, scoutCost, slotCost, techInfo, techShots, ui } = K;
+  const { HAND, bossIs, cols, credits, deny, el, fire, fx, handInfo, has, hoverInfo, openSim, possText, saveAttack, say, scoutCost, slotCost, techInfo, techShots, ui } = K;
 
   /* ---------- carte in gioco ---------- */
   function makeBlue(card) {
@@ -28,6 +28,7 @@
     U.paintRed(r, t);
     r.classList.remove('down');
     r.setAttribute('aria-label', `Fase ${p + 1}: ${t.n}, ${t.id}`);
+    if (fx().showFallbacks) cols[p].poss.textContent = possText(p);
   }
   function scout(p, s) {
     if (S.mode !== 'plan' || S.enc.revealed[p]) return;
@@ -35,6 +36,7 @@
     if (S.enc.credits < c) return deny(s, 'Crediti insufficienti per l\'analisi del SOC.');
     S.enc.credits -= c;
     if (S.enc.freeScouts > 0) { S.enc.freeScouts--; if (has('soc247') && S.enc.turn === 0) fire('soc247'); }
+    if (S.run.tele) S.run.tele.scouts++;
     flipUp(p); A.blip(700, .08); ui();
     G.fx.burst(s, { colors: ['#ffb000', '#e4ebec'], n: 10, speed: 170 });
     say(techInfo(S.enc.chain[p]));
@@ -60,6 +62,7 @@
     if (S.enc.locked[p]) return deny(null, 'Shadow IT: questa fase non può ricevere difese.');
     if (!S.sel) return say('Scegli prima una carta dalla mano.');
     if (S.enc.placed[p].length >= 2) return deny(S.sel, 'Ogni fase accetta al massimo due difese.');
+    if (S.sel._off) return deny(S.sel, `Minaccia interna: <strong>${S.sel._c.d.n}</strong> non è disponibile in questo turno.`);
     const d = S.sel._c.d;
     if (!S.sel._ph.includes(p)) return deny(S.sel, `<strong>${d.n}</strong> non agisce nella fase ${p + 1}. I quadratini blu sulla carta indicano le fasi in cui funziona.`);
     const cost = slotCost(S.sel);
@@ -91,7 +94,8 @@
     if (!S.enc.draw.length) { S.enc.draw = U.shuffle(S.enc.pile); S.enc.pile = []; }
     return S.enc.draw.pop();
   }
-  function handSize() { return HAND + (has('tabletop') ? 1 : 0) - (bossIs('friday') ? 1 : 0); }
+  // QG, Formazione del personale livello 3: una carta in più nella prima mano.
+  function handSize() { return HAND + (has('tabletop') ? 1 : 0) - (bossIs('friday') ? 1 : 0) + (S.enc.turn === 0 ? fx().handFirst : 0); }
   // Una carta pescata entra in mano con l'animazione di distribuzione; k ne scagliona l'ingresso.
   function dealt(c, k) {
     const s = makeBlue(c);
@@ -110,6 +114,18 @@
       }
       U.fan(el.hand);
     });
+  }
+  // QG, Formazione del personale: nel turno 1, prima di schierare, la mano si può ripescare una volta (le carte tornano nel mazzo).
+  function redrawHand() {
+    if (S.mode !== 'plan' || !(S.enc.redraw > 0) || S.enc.turn !== 0 || S.enc.placed.some(a => a.length)) return;
+    S.enc.redraw--; S.sel = null;
+    [...el.hand.children].forEach(s => S.enc.pile.push(s._c));
+    el.hand.textContent = '';
+    S.enc.draw = U.shuffle(S.enc.draw.concat(S.enc.pile)); S.enc.pile = [];
+    drawUp(); K.applyOff();
+    A.blip(420, .08, 'triangle', .06);
+    ui(); say(S.defaultInfo);
+    saveAttack();
   }
   function discardSel() {
     if (S.mode !== 'plan' || !S.sel || S.enc.discards <= 0) return;
@@ -134,5 +150,5 @@
   }
 
   // Esportati agli altri file.
-  Object.assign(K, { discardSel, drawUp, dropOn, flipUp, makeBlue, makeRed, slotState });
+  Object.assign(K, { discardSel, drawUp, dropOn, flipUp, makeBlue, makeRed, redrawHand, slotState });
 })(window.SLC);

@@ -12,6 +12,15 @@
   ['table', 'track', 'hand', 'info', 'stamp', 'debrief', 'base', 'mult', 'total', 'goal', 'multBox', 'advanceBtn', 'discardBtn',
     'coins', 'credN', 'jokers', 'eyebrow', 'foeName', 'reserves', 'lives', 'funds', 'deckN', 'steps', 'arena', 'shop', 'prep', 'sfxBtn', 'musBtn', 'howBtn']
     .forEach(id => { el[id] = $(id); });
+  // «Ripesca la mano» (QG, Formazione del personale): compare solo nel turno 1, prima di schierare, se il QG lo concede.
+  el.redrawBtn = document.createElement('button');
+  Object.assign(el.redrawBtn, { type: 'button', className: 'btn', id: 'redrawBtn', hidden: true, textContent: 'Ripesca la mano' });
+  el.discardBtn.insertAdjacentElement('afterend', el.redrawBtn);
+  // Effetti di progressione della campagna in corso (fotografia presa all'avvio, S.run.prog.fx). Senza progressione: tutti a zero.
+  let NEUTRAL = null;
+  const fx = () => (S.run && S.run.prog ? S.run.prog.fx : (NEUTRAL = NEUTRAL || G.prog.neutral()));
+  // La missione com'è per questa campagna: soglia, riserve e fasi senza informazioni modificate da minaccia e QG. Con effetti a zero è G.FOES[i].
+  const foeNow = () => G.prog.foeFor(G.FOES[S.run.enc], S.run.enc, fx(), S.run.prog ? S.run.prog.seed : 0);
 
   // Dalla missione HINT_UNTIL in poi il gioco non dice più quali difese fermano una tecnica: lo dice solo nel debrief.
   const HINT_UNTIL = 2;
@@ -86,7 +95,13 @@
     const w = c.el.closest('.trackwrap');
     if (w && w.scrollWidth > w.clientWidth + 2) c.el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: U.calm ? 'auto' : 'smooth' });
   }
-  function fire(k) { const t = $('jk-' + k); if (t) U.retrigger(t, 'fire'); }
+  // Il joker scatta: la carta sul tavolo scuote e si accende, con una piccola etichetta che sale.
+  function fire(k, label) {
+    const t = $('jk-' + k);
+    if (!t) return;
+    U.retrigger(t, 'fire');
+    U.pop(t, label || JLABEL[k] || '');
+  }
   function quake() { U.retrigger(el.table, 'quake'); }
   function hoverInfo(node, htmlFn) {
     const show = () => say(htmlFn()), hide = () => say(S.defaultInfo);
@@ -130,15 +145,18 @@
   });
   // Sotto ogni carta coperta: le tecniche che il profilo dell'avversario prevede per quella fase.
   function possText(p) {
-    if (S.enc.foe.hide.includes(p)) return 'Possibili: nessuna informazione';
+    // QG, Threat intelligence livello 3: nelle fasi già note si vede anche la tecnica di ripiego.
+    const alt = fx().showFallbacks && S.enc.revealed[p] && S.enc.alts && S.enc.alts[p] && S.enc.alts[p] !== S.enc.chain[p].k && S.enc.reserves > 0 ? ` · Ripiego: ${G.T[S.enc.alts[p]].n}` : '';
+    if (S.enc.foe.hide.includes(p)) return 'Possibili: nessuna informazione' + alt;
     const pool = S.enc.foe.pool[p];
-    return `Possibili: ${pool.map(k => G.T[k].n).join(' / ')}`;
+    return `Possibili: ${pool.map(k => G.T[k].n).join(' / ')}${alt}`;
   }
 
   /* ---------- pannelli di stato ---------- */
   function renderStatus() {
-    el.lives.innerHTML = Array.from({ length: LIVES }, (_, i) => `<i class="${i < S.run.lives ? '' : 'off'}"></i>`).join('');
-    el.lives.setAttribute('aria-label', `${S.run.lives} su ${LIVES}`);
+    const maxLives = S.run.maxLives || LIVES;
+    el.lives.innerHTML = Array.from({ length: maxLives }, (_, i) => `<i class="${i < S.run.lives ? '' : 'off'}"></i>`).join('');
+    el.lives.setAttribute('aria-label', `${S.run.lives} su ${maxLives}`);
     el.funds.textContent = S.run.funds;
     el.deckN.textContent = S.run.coll.length;
   }
@@ -150,18 +168,41 @@
   function renderSteps() {
     el.steps.innerHTML = G.TURNS.map((T, i) => `<li class="${i === S.enc.turn ? 'cur' : i < S.enc.turn ? 'past' : ''}">${i + 1} ${T.n}</li>`).join('');
   }
+  // Joker sul tavolo: carte piccole con icona pixel. Il testo dell'effetto compare sotto la fila e nel riquadro info.
+  const JICON = { honey: 'bug', depth: 'wall', shadow: 'ghost', intern: 'person', bounty: 'dollar', legacy: 'disk', purple: 'arrows', zerotrust: 'lock', insurance: 'shield', soc247: 'radar', tabletop: 'doc' };
+  const JLABEL = { honey: 'Carta scoperta', depth: '×2 Molt', shadow: 'Fase chiusa', intern: 'Costo 0', bounty: 'Fase 4 nota', legacy: '−1 credito', purple: '+3 Molt', zerotrust: '+1 Molt', insurance: 'Polizza', soc247: 'Analisi gratis', tabletop: '+1 carta' };
+  function jokerChip(j) {
+    const t = document.createElement('div'), cv = document.createElement('canvas'), ic = G.ICONS[JICON[j.k] || 'shield'];
+    t.className = 'jchip' + (j.debt ? ' debt' : ''); t.tabIndex = 0; t.id = 'jk-' + j.k;
+    t.setAttribute('role', 'button'); t.setAttribute('aria-label', `${j.debt ? 'Debito' : 'Joker'} ${j.n}: ${j.e}`);
+    cv.width = 8; cv.height = 8; cv.className = 'jico'; cv.setAttribute('aria-hidden', 'true');
+    const cx = cv.getContext('2d');
+    ic.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') { cx.fillStyle = j.debt ? '#a82c1c' : '#2468c4'; cx.fillRect(x, y, 1, 1); } }));
+    t.innerHTML = `<em>${j.debt ? 'DEBITO' : 'JOKER'}</em>`;
+    const body = document.createElement('div'); body.className = 'jbody';
+    body.appendChild(cv); body.insertAdjacentHTML('beforeend', `<strong>${j.n}</strong>`);
+    t.appendChild(body);
+    return t;
+  }
   function renderJokers() {
     el.jokers.textContent = '';
+    const tip = document.createElement('div'); tip.className = 'jtip'; tip.setAttribute('aria-hidden', 'true');
+    el.jokers.classList.toggle('empty', !S.run || !S.run.jokers.length);
     if (!S.run || !S.run.jokers.length) {
-      el.jokers.innerHTML = '<p class="nojoker">Nessun joker attivo. Si comprano nel negozio tra una missione e l\'altra.</p>';
+      el.jokers.innerHTML = '<p class="jempty">Joker: si comprano nel negozio</p>';
       return;
     }
+    const showTip = j => { tip.innerHTML = `<strong>${j.n}</strong> ${j.e}`; tip.classList.add('on'); };
+    const hideTip = () => tip.classList.remove('on');
     S.run.jokers.forEach(k => {
-      const j = G.J[k], t = U.jokerEl(j, true);
+      const j = G.J[k], t = jokerChip(j);
       hoverInfo(t, () => jokerInfo(j));
-      t.addEventListener('click', () => say(jokerInfo(j)));
+      t.addEventListener('pointerenter', () => showTip(j)); t.addEventListener('focus', () => showTip(j));
+      t.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hideTip(); }); t.addEventListener('blur', hideTip);
+      t.addEventListener('click', () => { say(jokerInfo(j)); showTip(j); });
       el.jokers.appendChild(t);
     });
+    el.jokers.appendChild(tip);
   }
   function planInfo() {
     const t = S.enc.turn, T = G.TURNS[t], ph = T.ph;
@@ -189,6 +230,7 @@
     el.advanceBtn.disabled = !plan;
     el.discardBtn.disabled = !(plan && S.sel && S.enc.discards > 0);
     el.howBtn.disabled = !(plan && S.sel);
+    el.redrawBtn.hidden = !(plan && S.enc && S.enc.redraw > 0 && S.enc.turn === 0 && S.enc.placed.every(a => !a.length));
   }
 
   /* ---------- simulazioni: come funziona una tecnica, come la ferma una difesa ---------- */
@@ -223,9 +265,23 @@
      La campagna si salva al briefing, nel negozio (offerte comprese), a ogni turno dell'attacco e dopo ogni analisi o scarto.
      Così ricaricare la pagina non annulla una sconfitta e non rinnova le offerte del negozio. */
   const SAVE_KEY = 'spezza-la-catena-v1';
+  // Telemetria del playtest, nello stato della campagna: ms di campagna (c), ms della missione in corso dal briefing (m, null fuori missione),
+  // analisi del SOC della missione (scouts). Si salva a ogni save(), quindi sopravvive al ricaricamento; i salvataggi vecchi ripartono da zero.
+  function teleNew(saved, running) {
+    const n = v => (isFinite(v) && v > 0 ? +v : 0);
+    return { c: n(saved && saved.c), m: running ? n(saved && saved.m) : null, scouts: n(saved && saved.scouts), t: Date.now() };
+  }
+  function teleTick() {
+    const T = S.run && S.run.tele; if (!T) return null;
+    const now = Date.now(), d = Math.max(0, now - T.t); T.t = now; T.c += d; if (T.m !== null) T.m += d;
+    return T;
+  }
   function save(stage, extra) {
     try {
+      const T = teleTick();
       const s = {
+        tele: T ? { c: Math.round(T.c), m: T.m === null ? null : Math.round(T.m), scouts: T.scouts } : undefined,
+        prog: S.run.prog, maxLives: S.run.maxLives,
         v: 1, stage, enc: S.run.enc, lives: S.run.lives, funds: S.run.funds, jokers: S.run.jokers, flags: S.run.flags, seen: S.run.seen, missed: S.run.missed, stats: S.run.stats,
         coll: S.run.coll.map(c => ({ k: c.d.k, ed: c.ed, bonus: c.bonus })),
         deck: S.run.deck.map(c => S.run.coll.indexOf(c)).filter(i => i >= 0),
@@ -234,6 +290,7 @@
         s.shop = {
           cards: S.shopState.cards.map(o => ({ k: o.card.d.k, ed: o.card.ed, price: o.price, sold: o.sold })),
           jokers: S.shopState.jokers.map(o => ({ k: o.j.k, price: o.price, sold: o.sold })),
+          refreshed: S.shopState.refreshed || 0,
         };
       }
       localStorage.setItem(SAVE_KEY, JSON.stringify(Object.assign(s, extra)));
@@ -247,12 +304,13 @@
       resolving: !!resolving,
       chain: S.enc.chain.map(t => t.k), revealed: S.enc.revealed, result: S.enc.result, locked: S.enc.locked,
       placed: S.enc.placed.map(a => a.map(s => ({ i: ix(s._c), paid: s._paid, free: s._free }))),
-      hand: [...el.hand.children].map(s => ({ i: ix(s._c), free: s._free })),
+      hand: [...el.hand.children].map(s => ({ i: ix(s._c), free: s._free, off: !!s._off })),
       draw: S.enc.draw.map(ix), pile: S.enc.pile.map(ix),
       verdicts: cols.map(c => c.verdict.textContent),
       log: S.enc.log.map(l => Object.assign({}, l, { techs: l.techs.map(t => t.k) })),
       reserves: S.enc.reserves, reservesMax: S.enc.reservesMax, turn: S.enc.turn, credits: S.enc.credits, chips: S.enc.chips, mult: S.enc.mult,
       blocked: S.enc.blocked, layers: S.enc.layers, hits: S.enc.hits, discards: S.enc.discards, freeScouts: S.enc.freeScouts, notes: S.enc.notes, turnNote: S.enc.turnNote,
+      redraw: S.enc.redraw, alts: S.enc.alts || null,
     } });
   }
   function loadSave() {
@@ -267,5 +325,5 @@
   function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* niente da cancellare */ } }
 
   // Esportati agli altri file.
-  Object.assign(K, { AUTO, DISCARDS, HAND, INCOME, LIVES, MAX_JOKERS, PLAYTEST, SHOP_INFO, acts, announce, bossIs, clearSave, cols, credits, deckSize, defShots, deny, el, fadeTo, fire, focusCol, handInfo, has, hints, hoverInfo, jokerInfo, loadSave, mkBtn, multOf, newCard, openSim, possText, prepInfo, quake, renderJokers, renderReserves, renderStatus, renderSteps, save, saveAttack, say, scoutCost, setNum, slotCost, stopsWhere, techInfo, techShots, ui });
+  Object.assign(K, { AUTO, DISCARDS, HAND, INCOME, LIVES, MAX_JOKERS, PLAYTEST, SHOP_INFO, acts, announce, bossIs, clearSave, cols, credits, deckSize, defShots, deny, el, fadeTo, fire, focusCol, foeNow, fx, handInfo, has, hints, hoverInfo, jokerInfo, loadSave, mkBtn, multOf, newCard, openSim, possText, prepInfo, quake, renderJokers, renderReserves, renderStatus, renderSteps, save, saveAttack, say, scoutCost, setNum, slotCost, stopsWhere, teleNew, teleTick, techInfo, techShots, ui });
 })(window.SLC);

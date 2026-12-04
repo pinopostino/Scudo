@@ -351,6 +351,109 @@ window.SLC = window.SLC || {};
   G.TECH.forEach(list => list.forEach(t => { t.ind = IND[t.k]; }));
   G.DEFS.forEach(d => { d.lim = LIM[d.k]; });
 
+  /* Progressione (docs/design/05-progression-rewards.md): TUTTI i numeri sono PROPOSTE da tarare con tests/sim.js e, poi, con i giocatori.
+     Qui stanno solo i dati; la logica (profilo, server sequestrato, effetti) è in js/game/profile.js, che tests/sim.js carica nel vm.
+     fx = effetti numerici sommati tra loro (mazzo + minaccia + QG); la chiave è letta dal motore (vedi G.prog.effectsFor).
+       credit1 / credit2 / creditAll = crediti in più nel turno 1 / nel turno 2 / in ogni turno (negativi = meno)
+       socHq = analisi SOC gratuite in più: turni 1..socHq   noFreeAfter1 = dal turno 2 nessuna analisi gratuita di base
+       shield / shieldFunds = missioni perse che non costano Resilienza per campagna / fondi recuperati ogni volta   lives = Resilienza massima in più
+       redraw / discards / handFirst = riesce la mano iniziale / scarti in più / carte in più nella prima mano
+       reveal / showFallbacks = fasi senza informazioni svelate nel briefing / mostra il ripiego delle fasi note
+       upg / upgAmt = difese iniziali potenziate / Copertura aggiunta
+       shopCards / shopJokers / freeRefresh / shopFunds / price = carte e joker in più, primo rinnovo gratis, fondi in più a ogni negozio, prezzi in più
+       goalPct / hideExtra / reserves / offCard = soglia +%, fasi nascoste in più, riserve dell'attaccante, una difesa in mano non disponibile nel turno 1
+       startFunds / startJokers / startRemove = fondi iniziali in più, joker iniziali, difese tolte dalla collezione iniziale */
+  G.PROG = {
+    KEY: 'scudo-profilo-v1',
+    XP_STAR: 100, XP_LOSS: 25, XP_CAMPAIGN: 300,   // XP per stella del server, per missione persa, per campagna completata (proposte)
+    REP_STAR: 1, REP_LOSS: 1, REP_CAMPAIGN: 2,     // Reputazione: una per stella, una per missione persa, due per campagna completata (proposte)
+    HQ_RANK_MIN_THREAT: 3,                         // indice del grado che sblocca il livello di minaccia 1 (Threat hunter)
+    FX_NUM: ['credit1', 'credit2', 'creditAll', 'socHq', 'noFreeAfter1', 'shield', 'shieldFunds', 'lives', 'redraw', 'discards', 'handFirst', 'reveal', 'showFallbacks',
+      'upg', 'upgAmt', 'shopCards', 'shopJokers', 'freeRefresh', 'shopFunds', 'price', 'goalPct', 'hideExtra', 'reserves', 'offCard', 'startFunds'],
+    FX_LIST: ['startJokers', 'startRemove'],
+    // Tetto di potenza del QG completo (controllato da tests/check-data.js).
+    CAP: { credit1: 1, credit2: 1, socHq: 3, shield: 2, shieldFunds: 2, lives: 1, redraw: 1, discards: 1, handFirst: 1, reveal: 2, showFallbacks: 1,
+      upg: 2, upgAmt: 15, shopCards: 1, shopJokers: 1, freeRefresh: 1, shopFunds: 2, creditsTotal: 2 },
+    // unlocks: cosa sblocca il grado. kind: deck | cosmetic | threat | badge. Ogni voce ha un testo in italiano.
+    RANKS: [
+      { n: 'Stagista', xp: 0, unlocks: [{ kind: 'deck', id: 'standard', text: 'Mazzo Standard' }], why: 'Si comincia da qui: nessun grado richiesto.' },
+      { n: 'Analista SOC', xp: 100, unlocks: [{ kind: 'cosmetic', id: 'terminale', text: 'Dorso carte «Terminale»' }], why: 'Hai guadagnato 100 XP: il tuo primo server sequestrato.' },
+      { n: 'Analista senior', xp: 400, unlocks: [{ kind: 'deck', id: 'budget', text: 'Mazzo «Budget ridotto»' }], why: 'Con 400 XP hai esperienza per lavorare con meno risorse.' },
+      { n: 'Threat hunter', xp: 900, unlocks: [{ kind: 'threat', id: 1, text: 'Livelli di minaccia (livello 1)' }], why: 'Con 900 XP dai la caccia alle minacce: ora puoi alzare la difficoltà.' },
+      { n: 'Incident responder', xp: 1600, unlocks: [{ kind: 'deck', id: 'zerotrust', text: 'Mazzo «Zero Trust»' }], why: 'Con 1600 XP sai rispondere a un incidente senza fidarti di nessuno.' },
+      { n: 'Incident manager', xp: 2500, unlocks: [{ kind: 'cosmetic', id: 'sala', text: 'Tema tavolo «Sala server»' }], why: 'Con 2500 XP coordini la risposta: la sala server è tua.' },
+      { n: 'Responsabile CSIRT', xp: 3600, unlocks: [{ kind: 'deck', id: 'purple', text: 'Mazzo «Purple team»' }], why: 'Con 3600 XP guidi il CSIRT: attacco e difesa lavorano insieme.' },
+      { n: 'CISO', xp: 5000, unlocks: [{ kind: 'cosmetic', id: 'oro', text: 'Dorso carte «Oro»' }, { kind: 'badge', id: 'ciso', text: 'Distintivo CISO' }], why: 'Con 5000 XP sei al vertice della sicurezza.' },
+    ],
+    // Mazzi di partenza (sidegrade). rank = indice del grado che lo sblocca.
+    DECKS: [
+      { k: 'standard', n: 'Standard', rank: 0, cond: 'Disponibile dall\'inizio.', e: 'Le 14 difese iniziali di sempre.', lesson: 'Il punto di partenza.', fx: {} },
+      { k: 'budget', n: 'Budget ridotto', rank: 2, cond: 'Raggiungi il grado Analista senior (400 XP).', e: '3 crediti per turno invece di 4, ma 6 fondi in più all\'inizio.',
+        lesson: 'La sicurezza con poco budget: compra e schiera con attenzione.', fx: { creditAll: -1, startFunds: 6 } },
+      { k: 'zerotrust', n: 'Zero Trust', rank: 4, cond: 'Raggiungi il grado Incident responder (1600 XP).', e: 'Parte con il joker Zero Trust, ma senza Hardening perimetro nella collezione iniziale.',
+        lesson: 'Il perimetro non è l\'unica linea di difesa.', fx: { startJokers: ['zerotrust'], startRemove: ['hard'] } },
+      { k: 'purple', n: 'Purple team', rank: 6, cond: 'Raggiungi il grado Responsabile CSIRT (3600 XP).', e: 'Parte con il joker Purple team, ma con 2 Resilienza invece di 3.',
+        lesson: 'Red e blue team imparano insieme, con più rischio.', fx: { startJokers: ['purple'], lives: -1 } },
+    ],
+    // Livelli di minaccia: si sommano (il livello 3 include 1 e 2).
+    THREATS: [
+      { lvl: 1, n: 'Patch in ritardo', e: 'Soglie delle missioni +10%.', cond: 'Raggiungi il grado Threat hunter (900 XP).', fx: { goalPct: 10 } },
+      { lvl: 2, n: 'Visibilità ridotta', e: 'Una fase in più senza informazioni in ogni briefing.', cond: 'Completa la campagna al livello 1 con lo stesso mazzo.', fx: { hideExtra: 1 } },
+      { lvl: 3, n: 'Budget tagliato', e: '1 credito in meno nel primo turno di ogni attacco.', cond: 'Completa la campagna al livello 2 con lo stesso mazzo.', fx: { credit1: -1 } },
+      { lvl: 4, n: 'Avversario esperto', e: 'L\'attaccante ha 1 riserva in più.', cond: 'Completa la campagna al livello 3 con lo stesso mazzo.', fx: { reserves: 1 } },
+      { lvl: 5, n: 'SOC sotto organico', e: 'Dal turno 2 nessuna analisi SOC gratuita di base.', cond: 'Completa la campagna al livello 4 con lo stesso mazzo.', fx: { noFreeAfter1: 1 } },
+      { lvl: 6, n: 'Fornitori cari', e: 'Prezzi del negozio +1.', cond: 'Completa la campagna al livello 5 con lo stesso mazzo.', fx: { price: 1 } },
+      { lvl: 7, n: 'Minaccia interna', e: 'Nel turno 1 una difesa a caso in mano non è disponibile.', cond: 'Completa la campagna al livello 6 con lo stesso mazzo.', fx: { offCard: 1 } },
+      { lvl: 8, n: 'Stato d\'emergenza', e: '1 Resilienza in meno (2 invece di 3).', cond: 'Completa la campagna al livello 7 con lo stesso mazzo.', fx: { lives: -1 } },
+    ],
+    // Quartier generale: 8 potenziamenti, fx di ogni livello = effetto totale a quel livello (non incrementale). Costo in Reputazione per livello.
+    HQ: [
+      { k: 'soc', room: 'Sala SOC', n: 'Monitoraggio 24/7', real: 'Un SOC che sorveglia sempre vede gli attacchi prima.', lv: [
+        { cost: 2, e: '+1 analisi SOC gratuita nel turno 1.', fx: { socHq: 1 } },
+        { cost: 4, e: '+1 analisi SOC gratuita nei turni 1 e 2.', fx: { socHq: 2 } },
+        { cost: 6, e: '+1 analisi SOC gratuita in ogni turno.', fx: { socHq: 3 } }] },
+      { k: 'backup', room: 'Sala server', n: 'Backup offline', real: 'Con backup offline si ripristina senza pagare.', lv: [
+        { cost: 2, e: 'Una volta per campagna una missione persa non costa Resilienza.', fx: { shield: 1 } },
+        { cost: 4, e: 'Due volte per campagna una missione persa non costa Resilienza.', fx: { shield: 2 } },
+        { cost: 6, e: 'Come il livello 2, e ogni volta recuperi 2 fondi.', fx: { shield: 2, shieldFunds: 2 } }] },
+      { k: 'budget', room: 'Ufficio budget', n: 'Budget sicurezza', real: 'La sicurezza ha bisogno di un budget.', lv: [
+        { cost: 2, e: '+1 credito nel turno 1.', fx: { credit1: 1 } },
+        { cost: 4, e: '+1 credito nei turni 1 e 2.', fx: { credit1: 1, credit2: 1 } },
+        { cost: 6, e: 'Come il livello 2, e +2 fondi a ogni negozio.', fx: { credit1: 1, credit2: 1, shopFunds: 2 } }] },
+      { k: 'train', room: 'Aula formazione', n: 'Formazione del personale', real: 'Persone formate sbagliano meno.', lv: [
+        { cost: 2, e: 'Puoi ripescare la prima mano una volta.', fx: { redraw: 1 } },
+        { cost: 4, e: 'Come il livello 1, e +1 scarto.', fx: { redraw: 1, discards: 1 } },
+        { cost: 6, e: 'Come il livello 2, e una carta in più nella prima mano.', fx: { redraw: 1, discards: 1, handFirst: 1 } }] },
+      { k: 'intel', room: 'Ufficio intelligence', n: 'Threat intelligence', real: 'Conoscere l\'avversario aiuta a prepararsi.', lv: [
+        { cost: 2, e: 'Il briefing svela 1 fase senza informazioni.', fx: { reveal: 1 } },
+        { cost: 4, e: 'Il briefing svela 2 fasi senza informazioni.', fx: { reveal: 2 } },
+        { cost: 6, e: 'Come il livello 2, e mostra il ripiego delle fasi già note.', fx: { reveal: 2, showFallbacks: 1 } }] },
+      { k: 'harden', room: 'Laboratorio', n: 'Hardening di base', real: 'Configurazioni sicure fin dall\'inizio.', lv: [
+        { cost: 2, e: 'Inizi la campagna con 1 difesa potenziata di +10 Copertura.', fx: { upg: 1, upgAmt: 10 } },
+        { cost: 4, e: 'Inizi la campagna con 2 difese potenziate di +10 Copertura.', fx: { upg: 2, upgAmt: 10 } },
+        { cost: 6, e: 'Inizi la campagna con 2 difese potenziate di +15 Copertura.', fx: { upg: 2, upgAmt: 15 } }] },
+      { k: 'crisis', room: 'Sala crisi', n: 'Piano di risposta', real: 'Un piano di risposta provato limita i danni.', lv: [
+        { cost: 8, e: '+1 Resilienza massima.', fx: { lives: 1 } }] },
+      { k: 'isac', room: 'Rete partner (ISAC)', n: 'Condivisione informazioni', real: 'Le organizzazioni si scambiano informazioni sulle minacce.', lv: [
+        { cost: 2, e: 'Il negozio offre 1 carta in più.', fx: { shopCards: 1 } },
+        { cost: 4, e: 'Il negozio offre 1 carta e 1 joker in più.', fx: { shopCards: 1, shopJokers: 1 } },
+        { cost: 6, e: 'Come il livello 2, e il primo rinnovo delle offerte è gratis.', fx: { shopCards: 1, shopJokers: 1, freeRefresh: 1 } }] },
+    ],
+    // Cosmetici. kind: back (dorso delle carte difesa) | theme (tema del tavolo). src: start | rank | server. rare: pesca solo dai server a 3 stelle.
+    // w = peso nella pesca del server (visibile nel profilo). Nessun cosmetico cambia i numeri del gioco.
+    COSMETICS: [
+      { k: 'classico', kind: 'back', n: 'Classico', src: 'start', cond: 'Disponibile dall\'inizio.', e: 'Il dorso di sempre.' },
+      { k: 'terminale', kind: 'back', n: 'Terminale', src: 'rank', cond: 'Raggiungi il grado Analista SOC (100 XP).', e: 'Dorso a righe di terminale.' },
+      { k: 'circuito', kind: 'back', n: 'Circuito', src: 'server', rare: false, w: 3, cond: 'Si trova nei server sequestrati.', e: 'Dorso a piste di circuito.' },
+      { k: 'eclissi', kind: 'back', n: 'Eclissi', src: 'server', rare: true, w: 2, cond: 'Si trova nei server a 3 stelle.', e: 'Dorso con la luna nera di Eclissi.' },
+      { k: 'oro', kind: 'back', n: 'Oro (CISO)', src: 'rank', cond: 'Raggiungi il grado CISO (5000 XP).', e: 'Dorso dorato del CISO.' },
+      { k: 'notte', kind: 'theme', n: 'Notte', src: 'start', cond: 'Disponibile dall\'inizio.', e: 'Il tavolo scuro di sempre.' },
+      { k: 'sala', kind: 'theme', n: 'Sala server', src: 'rank', cond: 'Raggiungi il grado Incident manager (2500 XP).', e: 'Tavolo con luci di rack.' },
+      { k: 'verde', kind: 'theme', n: 'Terminale verde', src: 'server', rare: false, w: 3, cond: 'Si trova nei server sequestrati.', e: 'Tavolo a fosfori verdi.' },
+      { k: 'carta', kind: 'theme', n: 'Carta millimetrata', src: 'server', rare: false, w: 3, cond: 'Si trova nei server sequestrati.', e: 'Tavolo a carta millimetrata.' },
+    ],
+  };
+
   // Indici ricavati dai dati
   G.T = {}; G.D = {}; G.J = {};
   G.TECH.forEach((list, p) => list.forEach(t => { t.p = p; G.T[t.k] = t; }));

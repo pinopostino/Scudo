@@ -21,9 +21,13 @@
     el.arena.hidden = true; el.shop.hidden = true; el.prep.hidden = true;
     G.cut.play(missionShots(S.run.enc), { cine: true }).then(K.openPrep);
   }
-  function newRun() {
+  // o = { deck, threat } scelti in K.chooseStart. Gli effetti di mazzo, minaccia e Quartier generale si fotografano qui (S.run.prog)
+  // e restano quelli per tutta la campagna, anche dopo un ricaricamento: comprare QG a campagna in corso vale dalla prossima.
+  function newRun(o) {
     U.closeModal();
-    S.run = { enc: 0, lives: LIVES, funds: 4, coll: G.DEFS.filter(d => d.start).map(d => newCard(d.k)), deck: [], jokers: [], flags: {}, seen: {}, missed: {}, stats: [] };
+    const prog = G.prog.snapshot(o && o.deck, o && o.threat), setup = G.prog.startSetup(prog.fx, G.DEFS, { funds: 4, lives: LIVES });
+    S.run = { enc: 0, lives: setup.lives, maxLives: setup.lives, funds: setup.funds, coll: setup.keys.map(k => newCard(k)), deck: [], jokers: setup.jokers.filter(k => G.J[k]), flags: {}, seen: {}, missed: {}, stats: [], tele: K.teleNew(null, false), prog };
+    setup.upgrades.forEach(k => { S.run.coll.find(c => c.d.k === k).bonus += setup.upgAmt; });
     renderStatus();
     if (S.seenIntro) return enterMission();
     S.seenIntro = true; S.mode = 'cut'; A.track('cut');
@@ -60,10 +64,11 @@
   }
   const begin = fn => { A.music(true); syncAudio(); G.cut.closeTitle(); fn(); };
   $('startBtn').addEventListener('click', () => {
-    if (!loadSave()) return begin(newRun);
+    const go = () => K.chooseStart(o => begin(() => newRun(o)));
+    if (!loadSave()) return go();
     U.modal('<p class="kicker">Campagna salvata</p><h2>Ricominciare da capo?</h2><p>C\'è una campagna in corso. Iniziandone una nuova il salvataggio verrà sostituito.</p>', [
       { label: 'Annulla', fn: U.closeModal },
-      { label: 'Ricomincia', primary: true, fn: () => { U.closeModal(); clearSave(); begin(newRun); } },
+      { label: 'Ricomincia', primary: true, fn: () => { U.closeModal(); clearSave(); go(); } },
     ]);
   });
   $('contBtn').addEventListener('click', () => { const s = loadSave(); if (s) begin(() => K.resume(s)); });
@@ -92,6 +97,7 @@
 
   el.advanceBtn.addEventListener('click', K.advance);
   el.discardBtn.addEventListener('click', K.discardSel);
+  el.redrawBtn.addEventListener('click', K.redrawHand);
   el.howBtn.addEventListener('click', () => { if (S.mode === 'plan' && S.sel) openSim(defShots(S.sel._c.d)); });
   el.sfxBtn.addEventListener('click', () => { A.setSfx(!A.isSfx()); syncAudio(); });
   el.musBtn.addEventListener('click', () => { A.music(!A.isMusic()); syncAudio(); });

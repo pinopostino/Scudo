@@ -58,6 +58,8 @@ Question 1 checks Q3: an answer about phases and threats ("fermare l'attacco pri
 |---|---|
 | `missionReached`, `lives` | How far the campaign went and with how much Resilience |
 | `missions[]` | One entry per mission played: `win`, `total`, `goal`, `blocked`, `objectiveReached`, `seconds`, `discardsLeft`, and `phases[]` with the techniques used, whether the phase was blocked, the controls that blocked it (`by`) and the controls placed in the wrong place (`wrong`) |
+| `missions[]` (added fields) | `missionSeconds` (from the briefing shown to the debrief shown), `campaignSeconds` (running total at that debrief), `deck` (defenses in the chosen deck), `placed` (defenses placed on at least one phase), `blockedBy` (defenses that blocked at least one technique), `jokers` (jokers owned during the mission), `socAnalyses` (SOC analyses used, free or paid) |
+| `campaignSeconds`, `defenseUse` | Total campaign time so far; per defense, the number of missions in which it was in the deck, placed, and blocked something |
 | `missed` | Techniques that got through, with the number of times |
 | `quiz[]` | The six quiz answers: `kind` (`phase` or `control`), `technique`, `answer`, `right`, `ok` |
 

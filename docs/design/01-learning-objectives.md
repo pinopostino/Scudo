@@ -95,7 +95,7 @@ Objectives are written with the levels of Bloom's revised taxonomy. Each one nam
 - **Concepts:** C6, C7
 - **Mechanics:**
   - the briefing shows the adversary's techniques per phase, with some phases marked "No information" (*Nessuna informazione*) in later missions;
-  - a few attack cards are revealed at the start (known phases), the others can be revealed by the SOC for 1 credit;
+  - a few attack cards are revealed at the start (known phases), the others can be revealed by the SOC (the first analysis of each turn is free, the others cost 1 credit);
   - the shop gives a hint about the next adversary.
 - **Evidence in game:** the deck chosen in the briefing contains controls for the techniques of the profile, and the SOC is used on the hidden phases.
 

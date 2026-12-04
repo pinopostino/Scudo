@@ -14,7 +14,7 @@ Every mission follows the same five steps:
 4. **Debrief.** The outcome per phase, the consequences for the next mission, and the real-world case.
 5. **Shop.** Not shown after the last mission. The player buys controls, jokers and upgrades.
 
-A mission is won when the Defense score (Coverage × Mult) reaches the threshold. A lost mission costs one point of Resilience. The campaign ends after mission 6, or earlier if Resilience reaches zero.
+A mission is won when the Defense score (Coverage × Mult) reaches the threshold and phase 7 (Actions on Objectives) is blocked: if phase 7 gets through, the mission is lost whatever the score. The thresholds in `FOES` (`goal`) are used as they are, with no rescaling. A lost mission costs one point of Resilience. The campaign ends after mission 6, or earlier if Resilience reaches zero.
 
 ## 3.2 Difficulty progression
 
@@ -22,22 +22,24 @@ A mission is won when the Defense score (Coverage × Mult) reaches the threshold
 |---|---|---|---|---|---|---|
 | City | Valdoria | San Brivio | Altamare | Lumera | Monteluce | Rocca Ardenza |
 | Adversary type | Hacktivists | Ransomware | Organised crime | Supply chain | State group (boss) | Final boss |
-| Threshold | 250 | 400 | 550 | 700 | 850 | 1100 |
+| Threshold | 350 | 300 | 450 | 450 | 550 | 250 |
 | Reserves | 0 | 1 | 2 | 1 | 2 | 3 |
 | Known phases at start | 3 | 2 | 1 | 2 | 1 | 1 |
 | Phases with no information | none | 6 | 5 | 2, 6 | 3, 4, 6 | 1, 3, 4, 5, 6 |
 | Techniques per phase | 1-2 | 1-2 | 1-2 | 1-2 | 1-2 | 2-3 |
-| Boss rule | | | | | SOC costs 2 credits | 1 card and 1 credit fewer per turn |
+| Boss rule | | | | | No free SOC analysis: every analysis costs 1 credit | 1 card and 1 credit fewer per turn |
 | New controls offered before | | Application allowlisting | MFA, least privilege | Supplier vetting, domain monitoring | Network segmentation | |
 
 Difficulty grows along four independent axes, so that no mission raises all of them at once:
 
-- **Threshold:** the score to reach grows steadily, from 250 to 1100.
+- **Threshold:** the score to reach is 350, 300, 450, 450, 550 and 250: it grows overall, but not at every step (see the note below).
 - **Adaptation:** reserves make the attacker switch technique after a block.
 - **Uncertainty:** fewer known phases and more phases without information make the player rely on the SOC and on reading the profile.
-- **Resources:** the two boss rules make intelligence and credits more expensive.
+- **Resources:** the two boss rules make intelligence (no free SOC analysis) and credits and cards more scarce.
 
 Mission 4 lowers the reserves from 2 to 1 while hiding two phases: after the jump in mission 3, the player gets a breather on adaptation and a harder task on intelligence.
+
+The threshold alone does not order the missions. Mission 2 (300) is below mission 1 (350), missions 3 and 4 share 450, and mission 6 (250) is the lowest of all. Difficulty still rises, because the other axes grow where the threshold does not, as set in `FOES`: mission 1 has no reserves and 3 known phases, mission 2 adds a reserve and a hidden phase, and mission 6 has 3 reserves, only 1 known phase, 5 hidden phases, 2-3 possible techniques per phase and the *Friday night* rule (one card and one credit fewer per turn). In every mission a phase that gets through also has lasting consequences, and phase 7 must be blocked to win. The thresholds are set by design and will be reviewed after the playtest.
 
 Unblocked phases make the next mission harder, whatever its base parameters:
 
@@ -76,7 +78,7 @@ In the profile tables, controls marked with † are not in the starting collecti
 |---|---|
 | **Target** | Municipal aqueduct (*Acquedotto municipale*) |
 | **Adversary** | Nottola Collective (*Collettivo Nottola*), hacktivists |
-| **Parameters** | Threshold 250 · 0 reserves · 3 known phases · no hidden phases |
+| **Parameters** | Threshold 350 · 0 reserves · 3 known phases · no hidden phases |
 | **Real case** | Equifax, 2017 |
 | **Concepts introduced** | C1-C6, C10, C14 |
 
@@ -87,7 +89,7 @@ In the profile tables, controls marked with † are not in the starting collecti
 | Phase | Possible techniques | Stopped by |
 |---|---|---|
 | 1 Reconnaissance | Active Scanning (T1595) · Gather Victim Identity Information (T1589) | Perimeter hardening · Social media hygiene |
-| 2 Weaponization | Obtain Capabilities: Tool (T1588.002) · Develop Capabilities: Malware (T1587.001) | Threat intelligence |
+| 2 Weaponization | Obtain Capabilities: Tool (T1588.002) · Develop Capabilities: Malware (T1587.001) | Threat intelligence · EDR |
 | 3 Delivery | Spearphishing Attachment (T1566.001) | Email filter, security awareness training |
 | 4 Exploitation | Exploit Public-Facing Application (T1190) | Patch management |
 | 5 Installation | Create Account (T1136) · Boot or Logon Autostart Execution (T1547) | Account audit, least privilege† · EDR |
@@ -104,7 +106,7 @@ In the profile tables, controls marked with † are not in the starting collecti
 |---|---|
 | **Target** | Civil hospital (*Ospedale civile*) |
 | **Adversary** | Ryvex Gang (*Banda Ryvex*), ransomware |
-| **Parameters** | Threshold 400 · 1 reserve · 2 known phases · phase 6 hidden |
+| **Parameters** | Threshold 300 · 1 reserve · 2 known phases · phase 6 hidden |
 | **Real case** | Irish health service (HSE), 2021 |
 | **Concepts introduced** | C7, C8, C9 |
 
@@ -115,8 +117,8 @@ In the profile tables, controls marked with † are not in the starting collecti
 | Phase | Possible techniques | Stopped by |
 |---|---|---|
 | 1 Reconnaissance | Gather Victim Identity Information (T1589) · Phishing for Information (T1598) | Social media hygiene · Email filter, training |
-| 2 Weaponization | Develop Capabilities: Malware (T1587.001) · Obtain Capabilities: Tool (T1588.002) | Threat intelligence |
-| 3 Delivery | Spearphishing Attachment (T1566.001) · Replication Through Removable Media (T1091) | Email filter, training · USB port blocking, training |
+| 2 Weaponization | Develop Capabilities: Malware (T1587.001) · Obtain Capabilities: Tool (T1588.002) | EDR · Threat intelligence |
+| 3 Delivery | Spearphishing Attachment (T1566.001) · Replication Through Removable Media (T1091) | Email filter, training · USB port blocking, training, application allowlisting† |
 | 4 Exploitation | User Execution: Malicious File (T1204.002) | Macros disabled, application allowlisting† |
 | 5 Installation | Boot or Logon Autostart Execution (T1547) · Windows Service (T1543.003) | EDR · EDR, least privilege† |
 | 6 Command and Control | *hidden in the briefing:* Web Protocols (T1071.001) · DNS (T1071.004) | Inspecting proxy · DNS monitoring |
@@ -132,7 +134,7 @@ In the profile tables, controls marked with † are not in the starting collecti
 |---|---|
 | **Target** | Oil terminal (*Terminal petrolifero*) |
 | **Adversary** | Vorago Syndicate (*Sindacato Vorago*), organised crime |
-| **Parameters** | Threshold 550 · 2 reserves · 1 known phase · phase 5 hidden |
+| **Parameters** | Threshold 450 · 2 reserves · 1 known phase · phase 5 hidden |
 | **Real case** | Colonial Pipeline, 2021 |
 | **Concepts introduced** | C11 |
 
@@ -160,7 +162,7 @@ In the profile tables, controls marked with † are not in the starting collecti
 |---|---|
 | **Target** | Bank of Lumera (*Banca di Lumera*) |
 | **Adversary** | Mano Terza Consortium (*Consorzio Mano Terza*), supply-chain attack |
-| **Parameters** | Threshold 700 · 1 reserve · 2 known phases · phases 2 and 6 hidden |
+| **Parameters** | Threshold 450 · 1 reserve · 2 known phases · phases 2 and 6 hidden |
 | **Real case** | Target, 2013 |
 | **Concepts introduced** | C12 |
 
@@ -188,19 +190,19 @@ In the profile tables, controls marked with † are not in the starting collecti
 |---|---|
 | **Target** | Power plant (*Centrale elettrica*) |
 | **Adversary** | Gru Cenerina, state-sponsored group (boss) |
-| **Parameters** | Threshold 850 · 2 reserves · 1 known phase · phases 3, 4 and 6 hidden |
-| **Boss rule** | Silent (*Silenzioso*): every SOC analysis costs 2 credits |
+| **Parameters** | Threshold 550 · 2 reserves · 1 known phase · phases 3, 4 and 6 hidden |
+| **Boss rule** | Silent (*Silenzioso*): no free SOC analysis, every analysis costs 1 credit |
 | **Real case** | Ukrainian power grid, 2015 |
 | **Concepts introduced** | C13 |
 
-**Design intent.** A patient adversary that hides from the SOC: intelligence is twice as expensive and three phases are hidden. The goal is not money but disruption, so the final phase is Data destruction: no ransom to pay, only backups and segmentation limit the damage. Network segmentation is offered in the shop before the mission.
+**Design intent.** A patient adversary that hides from the SOC: the free analysis of each turn is removed, so intelligence costs credits, and three phases are hidden. The goal is not money but disruption, so the final phase is Data destruction: no ransom to pay, only backups and segmentation limit the damage. Network segmentation is offered in the shop before the mission.
 
 **Adversary profile**
 
 | Phase | Possible techniques | Stopped by |
 |---|---|---|
 | 1 Reconnaissance | Gather Victim Identity Information (T1589) · Phishing for Information (T1598) | Social media hygiene · Email filter, training |
-| 2 Weaponization | Develop Capabilities: Malware (T1587.001) | Threat intelligence |
+| 2 Weaponization | Develop Capabilities: Malware (T1587.001) | EDR |
 | 3 Delivery | *hidden in the briefing:* Spearphishing Attachment (T1566.001) · Compromise Software Supply Chain (T1195.002) | Email filter, training · Supplier vetting† |
 | 4 Exploitation | *hidden in the briefing:* User Execution: Malicious File (T1204.002) · Valid Accounts (T1078) | Macros disabled, application allowlisting† · MFA† |
 | 5 Installation | Windows Service (T1543.003) · Boot or Logon Autostart Execution (T1547) | EDR, least privilege† · EDR |
@@ -217,7 +219,7 @@ In the profile tables, controls marked with † are not in the starting collecti
 |---|---|
 | **Target** | Election night (*Notte delle elezioni*) in the capital |
 | **Adversary** | Operation Eclissi (*Operazione Eclissi*), final boss |
-| **Parameters** | Threshold 1100 · 3 reserves · 1 known phase · phases 1, 3, 4, 5 and 6 hidden |
+| **Parameters** | Threshold 250 · 3 reserves · 1 known phase · phases 1, 3, 4, 5 and 6 hidden |
 | **Boss rule** | Friday night (*Venerdì sera*): one card fewer in hand and 1 credit fewer each turn |
 | **Real case** | NotPetya, 2017 |
 | **Concepts introduced** | none: all concepts are tested together |
@@ -229,7 +231,7 @@ In the profile tables, controls marked with † are not in the starting collecti
 | Phase | Possible techniques | Stopped by |
 |---|---|---|
 | 1 Reconnaissance | *hidden:* Active Scanning (T1595) · Gather Victim Identity Information (T1589) · Phishing for Information (T1598) | Perimeter hardening · Social media hygiene · Email filter, training |
-| 2 Weaponization | Develop Capabilities: Malware (T1587.001) · Acquire Infrastructure: Domains (T1583.001) | Threat intelligence · Domain monitoring† |
+| 2 Weaponization | Develop Capabilities: Malware (T1587.001) · Acquire Infrastructure: Domains (T1583.001) | EDR · Domain monitoring† |
 | 3 Delivery | *hidden:* Compromise Software Supply Chain (T1195.002) · Spearphishing Attachment (T1566.001) · External Remote Services (T1133) | Supplier vetting† · Email filter, training · Perimeter hardening, MFA† |
 | 4 Exploitation | *hidden:* Valid Accounts (T1078) · Exploit Public-Facing Application (T1190) · User Execution: Malicious File (T1204.002) | MFA† · Patch management · Macros disabled, application allowlisting† |
 | 5 Installation | *hidden:* Boot or Logon Autostart Execution (T1547) · Create Account (T1136) · Windows Service (T1543.003) | EDR · Account audit, least privilege† · EDR, least privilege† |
@@ -275,24 +277,24 @@ Every one of the 22 techniques appears in at least one mission. Each technique e
 |---|---|---|---|---|---|---|
 | Perimeter hardening | *Hardening perimetro* | 2 | 30 | 1, 3 | T1595, T1133 | Start |
 | Social media hygiene | *Igiene social* | 1 | 20 | 1 | T1589 | Start |
-| Threat intelligence | *Threat intelligence* | 2 | 30 | 2 | T1587.001, T1588.002 | Start |
-| Email filter | *Filtro email* | 2 | 35 | 1, 3 | T1566.001, T1598 | Start |
+| Threat intelligence | *Threat intelligence* | 2 | 30 | 2 | T1588.002 | Start |
+| Email filter | *Filtro email* | 2 | 40 | 1, 3 | T1566.001, T1598 | Start |
 | USB port blocking | *Blocco porte USB* | 1 | 25 | 3 | T1091 | Start |
 | Security awareness training | *Formazione* | 2 | 30 | 1, 3 | T1566.001, T1598, T1091 | Start |
 | Patch management | *Patch management* | 2 | 40 | 4 | T1190 | Start |
 | Macros disabled | *Macro disattivate* | 1 | 25 | 4 | T1204.002 | Start |
-| EDR | *EDR* | 3 | 45 | 5, 7 | T1547, T1543.003, T1486 | Start |
+| EDR | *EDR* | 3 | 45 | 2, 5, 7 | T1587.001, T1547, T1543.003, T1486 | Start |
 | Account audit | *Audit account* | 1 | 25 | 5 | T1136 | Start |
 | Inspecting proxy | *Proxy con ispezione* | 2 | 35 | 6, 7 | T1071.001, T1041 | Start |
 | DNS monitoring | *Monitoraggio DNS* | 2 | 30 | 6 | T1071.004 | Start |
 | Offline backup | *Backup offline* | 2 | 40 | 7 | T1486, T1485 | Start |
-| DLP | *DLP* | 2 | 35 | 7 | T1041 | Start |
+| DLP | *DLP* | 1 | 35 | 7 | T1041 | Start |
 | MFA | *MFA* | 2 | 40 | 3, 4 | T1133, T1078 | Shop |
 | Domain monitoring | *Sorveglianza domini* | 1 | 25 | 2 | T1583.001 | Shop |
 | Supplier vetting | *Verifica fornitori* | 2 | 35 | 3 | T1195.002 | Shop |
 | Least privilege | *Privilegi minimi* | 2 | 35 | 5 | T1543.003, T1136 | Shop |
-| Application allowlisting | *Lista applicazioni* | 2 | 35 | 4, 6 | T1219, T1204.002 | Shop |
-| Network segmentation | *Segmentazione di rete* | 3 | 45 | 7 | T1485, T1486 | Shop |
+| Application allowlisting | *Lista applicazioni* | 2 | 35 | 3, 4, 6 | T1219, T1204.002, T1091 | Shop |
+| Network segmentation | *Segmentazione di rete* | 2 | 45 | 7 | T1485, T1486 | Shop |
 
 The starting collection (14 controls) covers every technique of mission 1, so the training mission never requires a purchase. The six shop-only controls are the answers to the concepts introduced later: identity (MFA, least privilege), supply chain (supplier vetting, domain monitoring), resilience (segmentation) and execution control (application allowlisting).
 
@@ -300,6 +302,6 @@ The starting collection (14 controls) covers every technique of mission 1, so th
 
 - **Mission 1 as training level.** There is no separate tutorial: mission 1 plays that role through its low difficulty and the step-by-step text shown in the first turn. The rules summary is available from the title screen (*Come si gioca*).
 - **Interpretation of the kill chain.** In the original Cyber Kill Chain model, disrupting any single phase stops the intrusion. The game resolves every phase, treating each one as a separate attempt that a layered defense should stop. This choice reinforces defense in depth (C9), but it should be explained to players and in the presentation.
-- **Blocks followed by a successful fallback.** When a block is followed by a fallback that gets through, the block still adds Coverage and Mult, but the phase counts as passed. As a result a mission can be won with few phases actually blocked: in an automated playthrough, mission 3 was won with one phase out of seven blocked (840 against a threshold of 550). The scoring rule may need to be reconsidered.
+- **Blocks followed by a successful fallback.** When a reserve is spent, a phase scores only if two different defenses stop the first technique and the fallback. If the fallback gets through, the phase adds no Coverage and no Mult and counts as passed (*Ripiego passato*). Two copies of the same defense do not count as two layers.
 - **Role of chance.** The actual technique of each phase is drawn at random from the profile, and so are the known phases. Randomness keeps every campaign different and models real uncertainty, while the briefing and the SOC give the player tools to reduce it.
-- **Balance.** Thresholds and rewards are set by design and have not been tuned with players yet. The beta test should record the Defense score and the phases blocked in every mission.
+- **Balance.** Thresholds and rewards have not been tuned with players yet; the thresholds will be reviewed after the playtest. The beta test will record the Defense score and the phases blocked in every mission.
