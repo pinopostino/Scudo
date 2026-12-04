@@ -1,4 +1,4 @@
-/* Scudo service worker: offline play. Cache-first app shell, stale-while-revalidate for Google Fonts.
+/* Scudo service worker: offline play. Network-first navigations, stale-while-revalidate assets, stale-while-revalidate for Google Fonts.
    The PRECACHE list and CACHE name are GENERATED: after adding files referenced by index.html
    (e.g. js/i18n/*.js) run  `python tools/make-icons.py --sw`  from the repo root and commit this file.
    Each entry is cached on its own with a catch, so a missing file never breaks the install. */
@@ -91,21 +91,32 @@ self.addEventListener('fetch', e => {
     e.respondWith((async () => {
       const c = await caches.open('scudo-fonts');
       const hit = await c.match(req);
-      const net = fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; }).catch(() => hit);
+      const net = fetch(req.url, { cache: 'no-cache' }).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; }).catch(() => hit);
       return hit || net;
     })());
     return;
   }
   if (url.origin !== location.origin) return;
+  const key = new Request(url.origin + url.pathname);   // ?autotest / ?playtest share one entry
+  if (req.mode === 'navigate') {
+    // network-first (3 s timeout) so players always get the latest build; cache when offline
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      const cached = async () => (await c.match('./index.html', { ignoreSearch: true })) || (await c.match(key));
+      try {
+        const r = await Promise.race([fetch(req.url, { cache: 'no-cache' }), new Promise((_, no) => setTimeout(no, 3000))]);
+        if (r && r.ok) { c.put(new Request(new URL('./index.html', self.registration.scope).href), r.clone()); return r; }
+        return (await cached()) || r;
+      } catch (err) { return (await cached()) || Response.error(); }
+    })());
+    return;
+  }
+  // local assets: stale-while-revalidate (serve cache now, refresh in the background)
   e.respondWith((async () => {
-    // ?autotest / ?playtest etc. must not create separate entries: ignore the query string
-    const hit = await caches.match(req, { ignoreSearch: true }) ||
-      (req.mode === 'navigate' ? await caches.match('./index.html', { ignoreSearch: true }) : null);
-    if (hit) return hit;
-    try {
-      const r = await fetch(req);
-      if (r.ok) { const c = await caches.open(CACHE); c.put(new Request(req.url.split('?')[0]), r.clone()); }
-      return r;
-    } catch (err) { return (await caches.match('./index.html', { ignoreSearch: true })) || Response.error(); }
+    const c = await caches.open(CACHE);
+    const hit = await c.match(key);
+    const net = fetch(req.url, { cache: 'no-cache' }).then(r => { if (r && r.ok) c.put(key, r.clone()); return r; });
+    if (hit) { net.catch(() => {}); return hit; }
+    try { return await net; } catch (err) { return Response.error(); }
   })());
 });

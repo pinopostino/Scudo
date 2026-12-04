@@ -21,12 +21,12 @@
   const onTitle = () => !G.st || G.st.mode === 'title';
 
   const css = document.createElement('style');
-  css.textContent = '#pwaBar{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));z-index:60;width:min(94vw,420px);box-sizing:border-box;' +
+  css.textContent = '#pwaBar{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));z-index:60;width:min(94vw,420px);box-sizing:border-box;' +
     'display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--ink,#0b1420);color:var(--bone,#e4ebec);border:3px solid var(--mustard,#ffb000);' +
     'border-radius:8px;box-shadow:0 4px 0 #000;font:700 .9rem/1.25 var(--body,sans-serif);transform:translate(-50%,0);animation:pwaIn .35s cubic-bezier(.2,.8,.2,1)}' +
     '#pwaBar p{margin:0;flex:1}#pwaBar b{font-family:var(--display,monospace);color:var(--mustard,#ffb000);font-weight:400;letter-spacing:.04em}' +
     '#pwaBar .btn{min-height:40px;min-width:40px;padding:6px 12px;white-space:nowrap}#pwaBar .pwaX{background:transparent;color:var(--muted,#93aab8);border:0;box-shadow:none}' +
-    '@keyframes pwaIn{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}' +
+    '@keyframes pwaIn{from{opacity:0;transform:translate(-50%,-24px)}to{opacity:1;transform:translate(-50%,0)}}' +
     '@media (prefers-reduced-motion:reduce){#pwaBar{animation:none}}';
   document.head.appendChild(css);
 
