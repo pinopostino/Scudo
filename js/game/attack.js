@@ -145,6 +145,7 @@
       }
     }
     applyOff();
+    if (K.boss) K.boss.turn(t);   // hook Scudo 3.0: boss (meccanica di firma, js/game/bosses.js)
     cols.forEach((c, p) => c.el.classList.toggle('now', G.TURNS[t].ph.includes(p)));
     S.mode = 'plan';
     renderSteps(); ui(); say(S.defaultInfo);

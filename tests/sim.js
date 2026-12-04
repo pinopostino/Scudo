@@ -61,6 +61,8 @@ vm.runInContext(fs.readFileSync(profileFile, 'utf8'), sandbox, { filename: profi
 const G = sandbox.window.SLC, PG = G.prog;
 // --act2: simulate Act II (G.FOES2, the 14 starters + G.ACT2.start, all defenses; the 5 Act II jokers are NOT modelled, so they are left out of the shop).
 const ACT2 = process.argv.indexOf('--act2') >= 0;
+// Scudo 3.0 boss signature mechanics (js/game/bosses.js) are ON by default; --no-bosses reproduces the old baseline.
+const BOSSES = process.argv.indexOf('--no-bosses') < 0;
 const FOES1 = G.FOES;
 if (ACT2) G.FOES = G.FOES2;
 const NEUTRAL = PG.neutral();
@@ -93,7 +95,7 @@ function newEnc(run, rng, o) {
   const foe = foeOf(run), fx = fxOf(run);
   const has = k => run.jokers.includes(k);
   const enc = {
-    run, rng, foe, has, fx, boss: foe.boss ? foe.boss.k : null,
+    run, rng, foe, has, fx, boss: foe.boss ? foe.boss.k : null, sig: BOSSES ? foe.k : null, dark: null,
     chain: o.chain ? o.chain.map(k => G.T[k]) : foe.pool.map(list => G.T[list[rng.int(list.length)]]),
     revealed: Array(7).fill(false), result: Array(7).fill(null),
     placed: Array.from({ length: 7 }, () => []), locked: Array(7).fill(false),
@@ -117,6 +119,22 @@ function drawCard(enc) {
 const handSize = enc => HAND + (enc.has('tabletop') ? 1 : 0) - (enc.boss === 'friday' ? 1 : 0) + (enc.turn === 0 ? enc.fx.handFirst : 0);
 // Minaccia interna (threat 7): one random card in the first hand cannot be placed this turn.
 function markOff(enc) { if (enc.fx.offCard && enc.turn === 0 && enc.hand.length) enc.hand[enc.rng.int(enc.hand.length)].off = true; }
+// Boss signature mechanics (js/game/bosses.js). Eclissi: one phase 1-6 without defenses is dark this turn (no new defenses).
+// Gru Cenerina: from turn 2, one revealed unresolved card is face-down again. Sussurri: one non-free card in hand costs +1 this turn.
+function bossTurn(enc, t) {
+  enc.dark = null;
+  [...enc.hand, ...enc.placed.flat()].forEach(s => { s.fat = false; });
+  if (enc.sig === 'eclissi') {
+    const ok = [0, 1, 2, 3, 4, 5].filter(p => enc.result[p] === null && !enc.locked[p] && !enc.placed[p].length);
+    if (ok.length) enc.dark = ok[enc.rng.int(ok.length)];
+  } else if (enc.sig === 'gru' && t >= 1) {
+    const ok = [0, 1, 2, 3, 4, 5, 6].filter(p => enc.revealed[p] && enc.result[p] === null);
+    if (ok.length) enc.revealed[ok[enc.rng.int(ok.length)]] = false;
+  } else if (enc.sig === 'sussurri') {
+    const h = enc.hand.filter(s => !s.free);
+    if (h.length) h[enc.rng.int(h.length)].fat = true;
+  }
+}
 function startTurn(enc, t) {
   const F = enc.fx;
   enc.turn = t;
@@ -137,6 +155,7 @@ function startTurn(enc, t) {
     }
   }
   markOff(enc);
+  bossTurn(enc, t);
 }
 // QG, Formazione del personale: redraw the first hand once (cards go back to the deck; the Stagista's free card is lost).
 function redrawHand(enc) {
@@ -146,9 +165,9 @@ function redrawHand(enc) {
   while (enc.hand.length < handSize(enc)) { const c = drawCard(enc); if (!c) break; enc.hand.push({ c, free: false }); }
   markOff(enc);
 }
-const slotCost = s => (s.free ? 0 : costOf(s.c));
+const slotCost = s => (s.free ? 0 : costOf(s.c) + (s.fat ? 1 : 0));
 function canPlace(enc, s, p) {
-  return enc.result[p] === null && !enc.locked[p] && enc.placed[p].length < 2 && !s.off && s.c.ph.includes(p) && slotCost(s) <= enc.credits;
+  return enc.result[p] === null && !enc.locked[p] && enc.dark !== p && enc.placed[p].length < 2 && !s.off && s.c.ph.includes(p) && slotCost(s) <= enc.credits;
 }
 function place(enc, s, p) {
   if (!canPlace(enc, s, p)) return false;
@@ -359,6 +378,7 @@ const greedyBot = {
       // Options: one card in a phase, or two cards together (a fallback needs a pair, so a single card can be worth 0 alone).
       let best = null, br = 0;
       phases.forEach(p => {
+        if (enc.dark === p) return;
         const base = phaseEV(enc, p, enc.placed[p]);
         enc.hand.forEach((s, i) => {
           if (!canPlace(enc, s, p)) return;
