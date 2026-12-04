@@ -63,12 +63,13 @@
   function dropOn(p) {
     if (S.mode !== 'plan' || S.enc.result[p] !== null) return;
     if (S.enc.locked[p]) return deny(null, 'Shadow IT: questa fase non può ricevere difese.');
+    if (K.boss && K.boss.blocked(p)) return deny(null, K.boss.blockMsg(p));   // hook Scudo 3.0: boss
     if (!S.sel) return say('Scegli prima una carta dalla mano.');
     if (S.enc.placed[p].length >= 2) return deny(S.sel, 'Ogni fase accetta al massimo due difese.');
     if (S.sel._off) return deny(S.sel, `Minaccia interna: <strong>${S.sel._c.d.n}</strong> non è disponibile in questo turno.`);
     const d = S.sel._c.d;
     if (!S.sel._ph.includes(p)) return deny(S.sel, `<strong>${d.n}</strong> non agisce nella fase ${p + 1}. I quadratini blu sulla carta indicano le fasi in cui funziona.`);
-    const cost = slotCost(S.sel);
+    const cost = slotCost(S.sel) + (K.boss ? K.boss.extra(S.sel) : 0);   // hook Scudo 3.0: boss (Sussurri: difesa stanca)
     if (cost > S.enc.credits) return deny(S.sel, 'Crediti insufficienti per questa difesa.');
     const s = S.sel; S.sel = null;
     U.fly(s, () => U.reflow(el.hand, () => {
