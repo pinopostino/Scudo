@@ -8,9 +8,9 @@ Research: [kb/08 rewards and retention](../kb/08-rewards-retention.md), [kb/02 d
 
 Players should want to play again after the campaign, and every win should feel rewarded.
 
-Rewards add **variety, collection and status, never permanent power**:
-- Unlocks do not change baseline scoring, hand size, deck size or card numbers (kb/08 rule 2).
-- There is no currency, no purchase, no key, no pity counter and no streak penalty (kb/08 rules 4, anti-patterns).
+Rewards add variety, collection and status, plus a **capped, visible power progression** (the HQ, section 5.10). The team decided this on 2026-12-04 so that every player, not only experts, can eventually beat the campaign, as in Hades (Mirror of Night) or Rogue Legacy:
+- Decks, cosmetics and threat levels do not change baseline scoring, hand size, deck size or card numbers (kb/08 rule 2). Only the HQ grants power, and its total is capped.
+- There is one earned-only currency, *Reputazione*: no purchase, no key, no pity counter, no streak penalty (kb/08 anti-patterns).
 - Every reward shows why it was earned (kb/08 rules 1, 11).
 - The reveal is cosmetic: the reward is decided before the animation starts, and one tap skips it (kb/08 rules 5, 6).
 - Losing never removes anything (kb/08 rule 7).
@@ -140,3 +140,34 @@ Each is a CSS class on the body or the card back, drawn in pixel art in code. Co
 - `node tests/sim.js` reports, labelled SIMULATED, the win rate of each deck at threat level 0 and each threat level with the Standard deck. No deck beats Standard by more than 10 points for the greedy bot (*proposal*).
 - `?autotest` reaches `COMPLETATO` on desktop and phone. `?playtest` shows no progression.
 - Old campaign saves still load. Deleting `scudo-profilo-v1` returns to a fresh profile with no errors.
+
+## 5.10 Quartier generale di Scudo (power progression)
+
+**What the player sees:** a pixel-art cross-section of Scudo's headquarters. It starts almost empty, with one desk and one screen. Each upgrade builds and lights up a room: the SOC with its wall of monitors, the server room, the training room, the crisis room. **Upgrade animation:** scaffolding, pixel bricks falling into place, cables connecting, lights on, the room starts to live (people typing, LEDs blinking), then a big "+" label with the effect.
+
+**Currency:** *Reputazione*, earned only by playing:
+- 1 per server star;
+- 2 for completing the campaign;
+- 1 for a lost mission ("hai imparato qualcosa").
+
+All amounts are *proposals*. Reputazione is shown in the HQ and the profile.
+
+**Upgrades:** 3 levels each, every level costs more (*proposal*: 2, 4, 6). The names are plain words with one line explaining the real practice.
+
+| Room | Upgrade | Effect per level (*proposal*) | Real practice |
+|---|---|---|---|
+| Sala SOC | Monitoraggio 24/7 | +1 free SOC analysis per attack (lv 1-3: in turn 1, turns 1-2, every turn) | A SOC that watches all the time sees attacks earlier |
+| Sala server | Backup offline | Once per campaign, a lost mission costs no Resilience (lv 2: twice; lv 3: also +2 funds) | Offline backups let you recover without paying |
+| Ufficio budget | Budget sicurezza | +1 credit in turn 1 (lv 2: +1 in turn 2; lv 3: +2 funds at each shop) | Security needs a budget |
+| Aula formazione | Formazione del personale | First hand: redraw once (lv 2: +1 discard; lv 3: one more card in the first hand) | Trained people make fewer mistakes |
+| Ufficio intelligence | Threat intelligence | Briefing reveals 1 hidden phase (lv 2: 2; lv 3: shows the fallback techniques too) | Knowing the adversary helps you prepare |
+| Laboratorio | Hardening di base | Start each campaign with 1 defense upgraded +10 Copertura (lv 2: 2; lv 3: +15) | Secure configurations by default |
+| Sala crisi | Piano di risposta | +1 max Resilience (lv 1 only, the most expensive: 8) | A rehearsed incident response plan limits the damage |
+| Rete partner (ISAC) | Condivisione informazioni | The shop offers 1 more card (lv 2: 1 more joker; lv 3: first refresh free) | Sharing threat information between organisations |
+
+**Limits that keep the game fair and the lesson intact:**
+- The HQ effects never remove a rule: phase 7 must still be blocked, placement still needs the right control, fallbacks still need a second defense.
+- `?playtest` disables the HQ.
+- The HQ can be toggled off for a "pure" run. Threat levels add difficulty on top, so experts still find a challenge.
+- `tests/sim.js` reports the win rate with the full HQ, labelled SIMULATED. Target (*proposal*): the greedy bot with the full HQ completes the campaign at threat level 0 in at least 80% of runs; at threat level 8 in at most 40%.
+
