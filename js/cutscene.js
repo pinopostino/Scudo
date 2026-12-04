@@ -22,6 +22,7 @@
   let shots = null, idx = 0, cur = null, cine = false, done = null;
   let t0 = 0, tAll = 0, raf = 0, leaving = 0;
   let lines = [], li = 0, curSpan = null, typing = null, lineTimer = null;
+  let bt0 = 0;   // inizio della battuta in corso (scene in pixel)
 
   const lerp = (a, b, p) => a + (b - a) * p;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -30,7 +31,8 @@
   /* ---------- scene sul canvas ---------- */
   function render(ms) {
     const t = (ms - t0) / 1000, c = cur.cam;
-    G.scenes[cur.scene || 'black'](bx, t, cur.args || {});
+    if (cur.pix) G.pix.draw(bx, cur.pix, li, U.calm ? 9 : (ms - bt0) / 1000, !U.calm);
+    else G.scenes[cur.scene || 'black'](bx, t, cur.args || {});
     cx.setTransform(SC, 0, 0, SC, 0, 0);
     cx.imageSmoothingEnabled = false;
     if (c) {      // camera: zoom e carrellata lenti, da (x0, y0, z0) a (x1, y1, z1)
@@ -130,7 +132,7 @@
   /* ---------- testo: le righe entrano una alla volta ---------- */
   function paintLines(upTo) {
     text.textContent = '';
-    lines.slice(0, upTo).forEach(s => { const p = document.createElement('span'); p.className = 'cl old'; p.textContent = s; text.appendChild(p); });
+    lines.slice(cur.pix ? upTo - 1 : 0, upTo).forEach(s => { const p = document.createElement('span'); p.className = 'cl old'; p.textContent = s; text.appendChild(p); });
   }
   function lastLineDone() {
     hint.hidden = false;
@@ -142,9 +144,17 @@
     if (li >= lines.length - 1) return lastLineDone();
     if (cine) lineTimer = setTimeout(() => { li++; typeLine(); }, 800 + lines[li].length * 16);
   }
+  function setBeat() {       // scene in pixel: una didascalia, una battuta
+    bt0 = performance.now(); G.pix.reset();
+    if (U.calm) render(bt0);
+  }
   function typeLine() {
     clearInterval(typing); clearTimeout(lineTimer);
-    paintLines(li);
+    if (cur.pix) {
+      setBeat();
+      if (U.calm) { paintLines(li + 1); text.lastChild.classList.remove('old'); hint.hidden = false; return; }
+    }
+    paintLines(cur.pix ? 0 : li);
     curSpan = document.createElement('span'); curSpan.className = 'cl';
     text.appendChild(curSpan);
     const s = lines[li];
@@ -163,13 +173,18 @@
       if (cine && !U.calm) lineTimer = setTimeout(advance, cur.hold || 3000); else hint.hidden = false;
       return;
     }
-    if (U.calm) { li = lines.length - 1; paintLines(lines.length); text.lastChild.classList.remove('old'); hint.hidden = false; return; }
+    if (U.calm && !cur.pix) { li = lines.length - 1; paintLines(lines.length); text.lastChild.classList.remove('old'); hint.hidden = false; return; }
     typeLine();
   }
 
   /* ---------- sequenza ---------- */
   function show(i) {
-    idx = i; cur = shots[i]; leaving = 0;
+    idx = i; cur = shots[i]; leaving = 0; li = 0; bt0 = performance.now();
+    if (cur.win && cur.win.pix) {      // finestra con scena in pixel: va sul canvas, una didascalia per battuta
+      const px = cur.win.pix;
+      cur = Object.assign({}, cur, { win: null, pix: px, scene: 'pix', lines: px.beats.map(b => b.cap) });
+      G.pix.reset();
+    }
     place.textContent = cur.place || '';
     lines = cur.lines || (cur.text ? [cur.text] : []);
     cap.classList.toggle('nocap', !lines.length && !cur.place);
@@ -256,7 +271,7 @@
   });
 
   // Per le prove: mostra l'inquadratura i ferma al secondo indicato.
-  function debugShow(i, sec) { show(i); cancelAnimationFrame(raf); render(t0 + sec * 1000); }
+  function debugShow(i, sec) { show(i); cancelAnimationFrame(raf); render(Math.max(t0, bt0) + sec * 1000); }
 
   G.cut = { play, title, closeTitle, debugShow };
 })(window.SLC);

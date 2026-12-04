@@ -3,7 +3,14 @@
    Nomi, domini e indirizzi sono inventati: i domini finiscono in .example e gli IP sono quelli riservati alla documentazione.
 
    Tipi di riga: cmd (comando battuto), out (testo), bad (rosso), good (blu), kv ("Etichetta|valore"), p (paragrafo),
-   file (allegato), btn (pulsante che viene premuto), swap (testo che si trasforma nel terzo valore), warn (indizio), stop (esito della difesa). */
+   file (allegato), btn (pulsante che viene premuto), swap (testo che si trasforma nel terzo valore), warn (indizio), stop (esito della difesa).
+
+   SCENE IN PIXEL (formato nuovo, per ora 4 carte pilota: phish, ransom, mailf, backup). Una finestra può avere anche
+     pix: { scene: 'nome-scena', beats: [{ cap: 'Una riga di didascalia.' }, ...] }
+   e allora cutscene.js, al posto della finestra di testo, anima la scena 'nome-scena' (definita in js/pixscenes.js, S['nome-scena'] = (battuta, secondi) => ...)
+   su un canvas 192x108. Una battuta per didascalia (3-5 in tutto): il clic passa alla successiva; con le animazioni ridotte si vede
+   un fotogramma fisso per battuta. Per convertire una carta: aggiungere pix alla finestra con P(finestra, {...}) e scrivere la scena;
+   le righe di testo restano come ripiego e documentazione. Le finestre senza pix funzionano come prima. */
 window.SLC = window.SLC || {};
 (function (G) {
   const T = (app, side, rows) => ({ app, kind: 't', side, rows });   // finestra tipo terminale
@@ -444,6 +451,31 @@ window.SLC = window.SLC || {};
       ['stop', 'Connessione rifiutata: il danno resta nella zona uffici.'],
     ]),
   };
+
+  // Pilota delle scene in pixel: l'attacco phish ha due finestre (consegna, clic), ransom due (cifratura, richiesta); mailf e backup una.
+  const P = (win, pix) => Object.assign(win, { pix });
+  P(tech.phish[0], { scene: 'mail-deliver', beats: [
+    { cap: 'Un\'email mirata arriva a Marta: sembra una fattura di un fornitore, con un allegato .xlsm.' },
+    { cap: 'È l\'esca: urgenza, un dominio quasi giusto e un allegato con macro.' } ] });
+  P(tech.phish[1], { scene: 'mail-click', beats: [
+    { cap: 'Marta apre l\'allegato e clicca «abilita contenuto»: la macro parte.' },
+    { cap: 'La macro scarica un programma da 198.51.100.77: l\'attaccante ha un piede nel PC.' } ] });
+  P(tech.ransom[0], { scene: 'files-lock', beats: [
+    { cap: 'Il malware è dentro la rete e raggiunge le cartelle condivise.' },
+    { cap: 'Cifra i file uno dopo l\'altro: senza la chiave non si aprono più.' } ] });
+  P(tech.ransom[1], { scene: 'ransom-note', beats: [
+    { cap: 'Compare la nota di riscatto: 40 bitcoin entro 72 ore.' },
+    { cap: 'Dopo la scadenza il prezzo raddoppia. Pagare non garantisce di riavere i dati.' } ] });
+  P(def.mailf, { scene: 'mail-filter', beats: [
+    { cap: 'Il filtro esamina ogni email prima che arrivi nella casella.' },
+    { cap: 'Dominio registrato 2 giorni fa, mittente mai visto, allegato con macro: tre indizi.' },
+    { cap: 'Messaggio in quarantena: non arriva nella casella di Marta.' },
+    { cap: 'Le email normali passano. Nessun filtro è perfetto: servono anche formazione e controlli sul PC.' } ] });
+  P(def.backup, { scene: 'backup-restore', beats: [
+    { cap: 'Ogni notte i dati si copiano su un supporto che poi si scollega dalla rete.' },
+    { cap: 'Il ransomware cifra i file in rete, ma non raggiunge la copia scollegata.' },
+    { cap: 'Si ripristina dalla copia di ieri notte: i file tornano uno a uno.' },
+    { cap: 'Niente riscatto: si perde un giorno di lavoro, non l\'archivio. Il ripristino va provato.' } ] });
 
   G.SIMWIN = { tech, def };
 })(window.SLC);
