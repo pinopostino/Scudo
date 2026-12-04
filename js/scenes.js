@@ -89,6 +89,7 @@
 
   // a.cur = indice della missione evidenziata, 'all' per tutte, -1 per nessuna.
   S.map = (c, t, a) => {
+    const CITY = G.CITY;   // Atto II: la mappa legge le città della campagna in corso (G.campaign.use)
     R(c, C.s1, 0, 0, W, H);
     grid(c, .06);
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => land(c, '#2b5a7a', dx, dy));
@@ -117,6 +118,7 @@
   // a.k = quanto l'eclissi copre la luna (0-1). Solo da guardare, nessuna scelta.
   const CRACK = [[0, 0], [1, 1], [0, 2], [1, 3], [2, 4], [1, 5], [2, 6]];
   S.calvera = (c, t, a) => {
+    const CITY = G.CITY, last = CITY.length - 1;   // Atto II: vedi S.map
     const res = a.res || [], k = a.k || 0, tt = a.still ? 0 : t;
     R(c, C.s1, 0, 0, W, H);
     grid(c, .06);
@@ -134,7 +136,7 @@
     }
     // luna che si oscura, con un filo di luce fino alla capitale
     const mx = 177, my = 17;
-    for (let q = 0; q < 20; q++) if (q % 2 === 0) R(c, 'rgba(255,176,0,.22)', mx + (CITY[5][0] - mx) * q / 20, my + (CITY[5][1] - my) * q / 20, 1, 1);
+    for (let q = 0; q < 20; q++) if (q % 2 === 0) R(c, 'rgba(255,176,0,.22)', mx + (CITY[last][0] - mx) * q / 20, my + (CITY[last][1] - my) * q / 20, 1, 1);
     if (k >= .98) disc(c, mx, my, 10, C.amber);
     disc(c, mx, my, 8, C.bone);
     disc(c, mx - 3, my - 2, 2, '#b4c4ca');
@@ -147,7 +149,7 @@
         R(c, ring, x - pr, y - pr, pr * 2 + 1, 1); R(c, ring, x - pr, y + pr, pr * 2 + 1, 1);
         R(c, ring, x - pr, y - pr, 1, pr * 2 + 1); R(c, ring, x + pr, y - pr, 1, pr * 2 + 1);
       }
-      if (i === 5) { R(c, C.bone, x - 1, y - 9, 1, 3); R(c, C.red, x, y - 9, 3, 2); }   // bandiera della capitale
+      if (i === 5 && last === 5) { R(c, C.bone, x - 1, y - 9, 1, 3); R(c, C.red, x, y - 9, 3, 2); }   // bandiera della capitale
       if (done && res[i]) {
         R(c, C.bone, x - 6, y - 6, 13, 13); R(c, C.blue, x - 5, y - 5, 11, 11);
         G.ICONS.shield.forEach((row, j) => { for (let q = 0; q < 8; q++) if (row[q] === '#') R(c, C.bone, x - 4 + q, y - 4 + j, 1, 1); });
@@ -395,6 +397,55 @@
       for (let i = 1; i <= 2; i++) { const qq = Math.max(0, q - i * .07); R(c, 'rgba(238,79,58,.45)', x0 + (x1 - x0) * qq - 1, y0 + (y1 - y0) * qq - 1, 3, 3); }
       R(c, C.bone, px - 3, py - 3, 7, 7); R(c, C.red, px - 2, py - 2, 5, 5);
     }
+  };
+
+  // Atto II: scene delle tre missioni nuove (sala server, porto, torre degli uffici).
+  S.datacenter = (c, t) => {
+    R(c, C.s1, 0, 0, W, H); R(c, C.s0, 0, 0, W, 6);
+    for (let x = 0; x < W; x += 16) R(c, C.s2, x, 6, 1, 54);                       // pannelli della parete
+    R(c, C.near, 0, 78, W, 30); for (let x = 0; x < W; x += 12) R(c, C.s3, x, 78, 1, 30);
+    const r = rnd(41);
+    for (let k = 0; k < 6; k++) {                                                   // sei armadi server, in fila
+      const x = 8 + k * 30, y = 18, h = 58;
+      R(c, C.black, x - 1, y - 1, 26, h + 2); R(c, C.steel2, x, y, 24, h);
+      for (let u = 0; u < 9; u++) {
+        const yy = y + 3 + u * 6; R(c, C.s0, x + 2, yy, 20, 4);
+        for (let q = 0; q < 4; q++) { const on = Math.sin(t * (2 + r() * 3) + r() * 9) > -.2; R(c, on ? (r() < .15 ? C.amber : C.water2) : C.s3, x + 3 + q * 3, yy + 1, 2, 2); }
+        R(c, C.steel, x + 14, yy + 1, 7, 2);
+      }
+      if (k === 3) { const on = Math.floor(t * 2) % 2; R(c, on ? C.red : '#5a1a12', x + 9, y - 6, 6, 4); R(c, 'rgba(238,79,58,.18)', x - 6, y, 36, h); }
+    }
+    for (let x = 14; x < W; x += 30) R(c, 'rgba(111,168,255,.12)', x, 80, 6, 28);  // riflessi sul pavimento
+    R(c, 'rgba(2,6,11,.35)', 0, 0, W, H);
+  };
+  S.porto = (c, t) => {
+    sky(c, NIGHT); stars(c, 51, t, 36, 40); disc(c, 40, 20, 7, C.bone);
+    R(c, C.water, 0, 74, W, 34);
+    const r = rnd(13);
+    for (let i = 0; i < 50; i++) { const x = r() * W, y = 75 + r() * 32, ph = r() * 6; if (Math.sin(t * 2 + ph) > .2) R(c, C.water2, (x + t * 3) % W, y, 3, 1); }
+    R(c, C.near, 0, 66, 150, 10);                                                   // banchina
+    const COL = ['#a82c1c', '#2468c4', '#c98a1a', '#3e5362'];
+    for (let k = 0; k < 4; k++) for (let j = 0; j <= (k % 3); j++) {                // pile di container
+      const x = 8 + k * 26, y = 58 - j * 8; R(c, C.black, x - 1, y - 1, 24, 9); R(c, COL[(k + j) % 4], x, y, 22, 7);
+      for (let q = 3; q < 22; q += 4) R(c, 'rgba(0,0,0,.25)', x + q, y, 1, 7);
+    }
+    R(c, C.steel2, 118, 20, 3, 46); R(c, C.steel2, 140, 20, 3, 46); R(c, C.steel2, 112, 18, 40, 3); R(c, C.steel, 100, 22, 26, 2);   // gru
+    const hx = 112 + Math.round(Math.sin(t * .5) * 8); R(c, C.steel, hx, 24, 1, 20); R(c, COL[0], hx - 4, 44, 9, 5);
+    R(c, C.red, 119, 16, 2, 2);
+    R(c, C.s4, 150, 44, 30, 30); R(c, C.steel2, 150, 44, 30, 2);                    // ufficio del fornitore
+    for (let y = 48; y < 70; y += 6) for (let x = 154; x < 178; x += 6) R(c, Math.sin(t * .6 + x + y) > -.8 ? C.amber : C.s2, x, y, 3, 3);
+    const sx = -40 + ((t * 4) % (W + 50)); R(c, C.black, sx, 82, 38, 5); R(c, C.red, sx, 86, 38, 2); R(c, C.steel, sx + 26, 77, 8, 5);
+  };
+  S.torre = (c, t) => {
+    sky(c, NIGHT); stars(c, 61, t, 40, 40); disc(c, 160, 20, 7, C.bone);
+    skyline(c, 8, 90, 26, C.far, t, .3);
+    R(c, C.mid, 62, 14, 68, 80); R(c, C.steel2, 62, 14, 68, 2); R(c, C.steel2, 90, 6, 12, 8); R(c, C.steel2, 95, 0, 2, 6);
+    const r = rnd(29);
+    for (let y = 20; y < 88; y += 6) for (let x = 66; x < 126; x += 6) { const on = r() < .55, ph = r() * 20; R(c, on && Math.sin(t * .5 + ph) > -.9 ? (r() < .2 ? C.bone : C.amber) : C.s2, x, y, 3, 3); }
+    R(c, C.bone, 78, 6, 36, 7); R(c, C.blue, 79, 7, 34, 5); R(c, C.bone, 83, 8, 4, 3); R(c, C.bone, 89, 8, 4, 3); R(c, C.bone, 95, 8, 10, 3);   // insegna dell'azienda
+    R(c, C.near, 0, 90, W, 18);
+    const cx = ((t * 20) % (W + 40)) - 20; R(c, C.black, cx, 98, 16, 5); R(c, C.amber, cx + 14, 99, 2, 2);                           // auto in strada
+    if (Math.floor(t * 1.5) % 2) { R(c, C.red, 126, 64, 3, 3); }
   };
 
   G.scenes = S;
