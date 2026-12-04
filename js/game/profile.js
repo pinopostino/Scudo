@@ -168,7 +168,17 @@
     const before = st.rank, unlocks = [];
     applyRank(unlocks);
     res.unlocks = res.unlocks.concat(unlocks);
+    if (st.rank > before && W.SLC && G.bus) G.bus.emit('rank:up', { rank: st.rank });
     if (st.rank > before) res.rankUp = { from: P.RANKS[before].n, to: P.RANKS[st.rank].n, index: st.rank, reason: `Hai raggiunto ${st.xp} XP: nuovo grado, ${P.RANKS[st.rank].n}.` };
+  }
+  // XP extra (obiettivi dell'Archivio). Aggiorna il grado, salva ed emette 'xp' e, se il grado sale, 'rank:up'. Senza progressione non fa nulla.
+  function addXp(n, reason) {
+    n = num(n);
+    if (!ENABLED || !n) return null;
+    const before = st.rank;
+    st.xp += n; applyRank(null); persist();
+    if (G.bus) { G.bus.emit('xp', { n, reason: reason || '' }); if (st.rank > before) G.bus.emit('rank:up', { rank: st.rank }); }
+    return { xp: st.xp, rank: st.rank, rankUp: st.rank > before };
   }
   const blank = () => ({ win: false, stars: 0, reasons: [], hints: [], xp: 0, reputazione: 0, item: null, rankUp: null, unlocks: [] });
   // Server sequestrato alla fine di una missione. result = { win, result: [7 x 'ok'|'ko'|null], log: [{ techs, ok }], mission }.
@@ -279,7 +289,7 @@
     get state() { return st; },
     RANKS: P.RANKS, DECKS: P.DECKS, THREATS: P.THREATS, HQ: P.HQ, COSMETICS: P.COSMETICS,
     rng, neutral, mergeFx, effectsFor, effects, foeFor, startSetup, snapshot, legacy, startOptions, maxThreat, rankInfo, rankOf,
-    serverFor, campaignBonus, serverHtml, grant, owns, owning: owns, buyHQ, hqLevel, hqList, setHq, equip, pool, applyCosmetics, reset, load, persist,
+    addXp, serverFor, campaignBonus, serverHtml, grant, owns, owning: owns, buyHQ, hqLevel, hqList, setHq, equip, pool, applyCosmetics, reset, load, persist,
   };
   applyCosmetics();
 })(window.SLC);
