@@ -1,1 +1,37 @@
-/* Scudo 3.0: segnaposto per tutorial. */
+/* Scudo 3.0, F7: coach del turno di prova (anello, freccia, nuvoletta di Nico). Si anima solo transform e opacity. */
+.tut { position: fixed; inset: 0; z-index: 95; pointer-events: none; }
+.tut-ring { position: absolute; left: 0; top: 0; border: 3px solid var(--mustard); border-radius: 10px; box-shadow: 0 0 0 2px var(--ink), 0 0 0 9999px rgba(5, 12, 20, .34); }
+.tut-ring::after { content: ""; position: absolute; inset: -3px; border: 3px solid var(--mustard); border-radius: 12px; animation: tutpulse 1.3s ease-out infinite; }
+@keyframes tutpulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.12); opacity: 0; } }
+.tut-arrow { position: absolute; left: 0; top: 0; width: 24px; height: 24px; }
+.tut-arrow i { display: block; width: 24px; height: 24px; background: var(--mustard); clip-path: polygon(50% 0, 100% 100%, 0 100%); filter: drop-shadow(0 2px 0 var(--ink)); animation: tutbob .6s steps(2) infinite; }
+.tut-arrow.down i { clip-path: polygon(0 0, 100% 0, 50% 100%); animation-name: tutbobd; }
+@keyframes tutbob { 50% { transform: translateY(5px); } }
+@keyframes tutbobd { 50% { transform: translateY(-5px); } }
+.tut-bubble {
+  position: absolute; left: 0; top: 0; right: 0; width: min(440px, calc(100vw - 16px)); margin-inline: auto; pointer-events: auto;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px;
+  background: var(--ink); color: var(--bone); border: 3px solid var(--mustard); border-radius: 10px; box-shadow: 0 5px 0 rgba(0, 0, 0, .45);
+}
+.tut-bubble.in { animation: tutin .22s ease-out; }
+@keyframes tutin { from { opacity: 0; } to { opacity: 1; } }
+.tut-port { width: 48px; height: 48px; image-rendering: pixelated; border: 3px solid var(--mustard); border-radius: 6px; background: var(--felt); }
+.tut-port.big { width: 84px; height: 84px; flex: none; }
+.tut-who { margin: 0 0 2px; font-family: var(--display); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--mustard); }
+.tut-text { margin: 0; font-size: 1rem; line-height: 1.38; }
+.tut-btns { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 6px; }
+.tut-btns .btn { min-height: 40px; }
+.tut-skip, .tut-pill { min-height: 40px; padding: 0 6px; background: none; border: 0; color: var(--muted); font: inherit; font-size: .86rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; pointer-events: auto; }
+.tut-skip { margin-left: auto; }
+.tut-pill { position: absolute; top: max(4px, env(safe-area-inset-top)); right: 4px; padding: 0 10px; background: rgba(11, 20, 32, .86); border-radius: 20px; }
+.tut-skip:hover, .tut-pill:hover, .tut-skip:focus-visible, .tut-pill:focus-visible { color: var(--bone); }
+.tut-bubble[hidden], .tut-ring[hidden], .tut-arrow[hidden] { display: none; }
+/* carte consigliate nel briefing del turno di prova */
+#coll .slot.tut-rec { outline: 3px dashed var(--mustard); outline-offset: 2px; }
+.tut-end { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
+.tut-end h2 { margin-bottom: 6px; }
+.tut-end p:last-child { margin-bottom: 0; }
+@media (max-width: 520px) { .tut-end { flex-direction: column; align-items: flex-start; } .tut-port.big { width: 64px; height: 64px; } }
+@media (prefers-reduced-motion: reduce) { .tut-ring::after, .tut-arrow i, .tut-bubble.in { animation: none; } }
+/* durante il turno di prova i riquadri degli obiettivi non coprono i suggerimenti */
+body.tut-on #cxToasts { display: none; }
