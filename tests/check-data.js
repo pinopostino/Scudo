@@ -96,6 +96,60 @@ check('extra. mission pools and shop wants reference real keys', fail => {
   });
 });
 
+// ---- Act II (docs/design/07-act2.md): G.FOES2, the cards marked act: 2, the start collection ----
+check('act2. FOES2: fields, pools, wants, boss key, pool pairs, coverage by cards obtainable in Act II', fail => {
+  if (!G.FOES2 || G.FOES2.length !== 4) { fail('expected G.FOES2 with 4 missions'); return; }
+  const need = ['k', 'scene', 'cut', 'city', 'site', 'n', 'tag', 'goal', 'reserves', 'intel', 'hide', 'pool', 'hint', 'brief', 'after', 'real'];
+  const stoppers = k => G.DEFS.filter(d => d.x.includes(k)).map(d => d.k);
+  const start = new Set([...G.DEFS.filter(d => d.start).map(d => d.k), ...((G.ACT2 && G.ACT2.start) || [])]);
+  G.ACT2.start.forEach(k => { if (!G.D[k]) fail(`ACT2.start: unknown defense "${k}"`); else if (G.D[k].start) fail(`ACT2.start "${k}" is already a starter`); });
+  const avail = new Set(start);
+  G.FOES2.forEach((foe, m) => {
+    need.forEach(f => { if (foe[f] === undefined) fail(`FOES2 M${m + 1} lacks "${f}"`); });
+    if (foe.cut.length !== 3) fail(`FOES2 M${m + 1}: cut must have 3 shots`);
+    if (!foe.real || !foe.real.t || !foe.real.d || !foe.real.l) fail(`FOES2 M${m + 1}: real {t, d, l} incomplete`);
+    if (!G.EMBLEMS[foe.k] || G.EMBLEMS[foe.k].rows.length !== 16 || G.EMBLEMS[foe.k].rows.some(r => r.length !== 16)) fail(`FOES2 M${m + 1}: emblem "${foe.k}" missing or not 16x16`);
+    if (!G.scenes && !['datacenter', 'porto', 'torre'].includes(foe.scene)) fail(`FOES2 M${m + 1}: unknown scene "${foe.scene}"`);
+    if (foe.boss && !['silent', 'friday'].includes(foe.boss.k)) fail(`FOES2 M${m + 1}: boss "${foe.boss.k}" has no engine code (only silent, friday)`);
+    if (m === G.FOES2.length - 1 && !foe.boss) fail('the last Act II mission must have a boss');
+    if (foe.pool.length !== 7) fail(`FOES2 M${m + 1} pool has ${foe.pool.length} phases`);
+    if (m > 0) (foe.wants || []).forEach(k => { if (!G.D[k]) fail(`FOES2 M${m + 1} wants unknown defense "${k}"`); else avail.add(k); });
+    foe.pool.forEach((pool, p) => {
+      pool.forEach(k => {
+        if (!G.T[k]) { fail(`FOES2 M${m + 1} phase ${p + 1}: unknown technique "${k}"`); return; }
+        if (G.T[k].p !== p) fail(`FOES2 M${m + 1} phase ${p + 1}: "${k}" belongs to phase ${G.T[k].p + 1}`);
+        if (!stoppers(k).length) fail(`FOES2 M${m + 1}: "${k}" is stopped by no defense`);
+        else if (!stoppers(k).some(d => avail.has(d))) fail(`FOES2 M${m + 1}: "${k}" has no stopper in the start collection or in the shop offers up to this mission (${stoppers(k).join(', ')})`);
+      });
+      for (const a of pool) for (const b of pool) {
+        if (a === b || !G.T[a] || !G.T[b]) continue;
+        const sa = stoppers(a), sb = stoppers(b);
+        if (!sa.some(x => sb.some(y => y !== x))) fail(`FOES2 M${m + 1}, phase ${p + 1}: ${a} then fallback ${b} cannot be stopped by two different defenses`);
+      }
+    });
+  });
+  if (new Set(G.FOES2.map(f => f.k)).size !== G.FOES2.length) fail('duplicated FOES2 key');
+  [...G.FOES.map(f => f.k), ...Object.keys(G.EMBLEMS)].forEach(() => {});
+});
+
+check('act2. cards marked act: 2: complete fields, unique keys across TECH/DEFS/JOKERS, every Act II technique used by a mission', fail => {
+  const all = [...techs.map(t => ['TECH', t]), ...G.DEFS.map(d => ['DEFS', d]), ...G.JOKERS.map(j => ['JOKERS', j])];
+  const seen = new Map();
+  all.forEach(([kind, c]) => { if (seen.has(c.k)) fail(`key "${c.k}" is used by ${seen.get(c.k)} and ${kind}`); seen.set(c.k, kind); });
+  techs.filter(t => t.act === 2).forEach(t => {
+    if (!Array.isArray(t.sim) || t.sim.length !== 2) fail(`technique "${t.k}": sim must have 2 steps`);
+    if (!t.ind || !t.n || !t.d || !G.ICONS[t.i]) fail(`technique "${t.k}": missing ind/n/d or unknown icon "${t.i}"`);
+    if (!G.FOES2.some(f => f.pool.some(p => p.includes(t.k)))) fail(`technique "${t.k}" is not in any FOES2 pool`);
+  });
+  G.DEFS.filter(d => d.act === 2).forEach(d => {
+    if (!d.lim || !G.ICONS[d.i] || d.start) fail(`defense "${d.k}": missing lim, unknown icon or marked start`);
+    if (d.p / d.c < 15 || d.p / d.c > 25) fail(`defense "${d.k}": p/c ${(d.p / d.c).toFixed(1)} outside the 15-25 band of existing cards`);
+  });
+  const j2 = G.JOKERS.filter(j => j.act === 2);
+  if (j2.length !== 5) fail(`expected 5 Act II jokers, found ${j2.length}`);
+  j2.forEach(j => { if (!j.e || !j.l || !j.price || j.debt) fail(`joker "${j.k}": needs e, l, price and no debt`); });
+});
+
 // ---- progression (docs/design/05-progression-rewards.md; numbers are PROPOSALS) ----
 // profile.js is loaded in the same vm: it has no DOM dependency and keeps the profile in memory when localStorage is missing.
 const profileFile = path.join(__dirname, '..', 'js', 'game', 'profile.js');
