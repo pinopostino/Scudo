@@ -1,7 +1,7 @@
 /* Scudo, attacco: turni, risoluzione delle fasi e debrief. */
 (function (G) {
   const S = G.st, K = G.k, U = G.ui, A = G.audio;
-  const { DISCARDS, INCOME, acts, announce, bossIs, cols, el, fire, focusCol, has, multOf, possText, quake, renderJokers, renderReserves, renderStatus, renderSteps, saveAttack, say, setNum, stopsWhere, ui } = K;
+  const { AUTO, DISCARDS, INCOME, acts, announce, bossIs, cols, el, fire, focusCol, has, multOf, possText, quake, renderJokers, renderReserves, renderStatus, renderSteps, saveAttack, say, setNum, stopsWhere, ui } = K;
 
   /* ---------- svolgimento di un attacco ---------- */
   function startEncounter() {
@@ -19,7 +19,7 @@
     if (has('shadow')) {
       // Mai la fase 7: un debito non deve rendere l'attacco impossibile da vincere.
       const p = Math.random() * 6 | 0;
-      S.enc.locked[p] = true;
+      S.enc.locked[p] = true; setTimeout(() => fire('shadow'), 400);
       notes.push(`Shadow IT: la fase ${p + 1} non può ricevere difese.`);
     }
     // Le fasi note si scelgono solo tra quelle incerte: una fase con un'unica tecnica possibile è già nota dal briefing.
@@ -27,7 +27,7 @@
     const intel = U.shuffle(unsure).slice(0, intelN);
     if (has('bounty') && !intel.includes(3)) {
       if (S.run.funds > 0) {
-        S.run.funds--; intel.push(3);
+        S.run.funds--; intel.push(3); setTimeout(() => fire('bounty'), 500);
         notes.push('Bug bounty: la fase 4, Exploit, è già nota. Hai pagato 1 fondo.');
       } else notes.push('Bug bounty: senza fondi il programma è sospeso per questo attacco.');
     }
@@ -159,19 +159,51 @@
   }
   async function swapRed(p, alt) {
     const c = cols[p], old = c.red;
-    old.classList.add('burn');
+    // Scambio rapido: la carta si richiude di taglio, poi la nuova si gira.
     A.blip(170, .2, 'sawtooth', .05);
-    await U.sleep(380);
+    if (!U.calm && old.animate) { const a = old.animate([{ scale: '1 1' }, { scale: '0 1.06' }], { duration: AUTO ? 40 : 160, easing: 'ease-in', fill: 'forwards' }); await a.finished; }
+    else { old.classList.add('burn'); await U.sleep(380); }
     old.remove();
     S.enc.chain[p] = alt; S.enc.revealed[p] = false;
     c.red = K.makeRed(p); c.rslot.appendChild(c.red);
-    await U.sleep(80);
+    await U.sleep(60);
     K.flipUp(p); A.blip(240, .08, 'triangle', .07);
-    await U.sleep(560);
+    await U.sleep(AUTO ? 150 : 460);
   }
   function strike(p) {
-    U.retrigger(cols[p].red, 'strike');
     setTimeout(() => G.fx.burst(cols[p].bslot, { colors: ['#ee4f3a', '#a82c1c'], n: 10, speed: 190 }), 140);
+  }
+  // Impatto di una fase: la carta d'attacco scatta verso la difesa. Solo transform e opacity, circa 400 ms.
+  // Con movimento ridotto resta un lampo di colore; in ?autotest i tempi si accorciano.
+  const pxCrack = '<svg viewBox="0 0 16 24" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 0h2v4H8zM6 4h2v4H6zM8 8h2v3H8zM10 11h2v4h-2zM8 15h2v3H8zM6 18h2v6H6z" fill="#ee4f3a"/><path d="M6 10h2v2H6zM4 14h2v2H4zM12 6h2v2h-2z" fill="#e4ebec"/></svg>';
+  async function impact(p, kind, def) {
+    const c = cols[p], atk = c.red, tgt = def || c.bslot, ms = t => Math.round(AUTO ? t / 4 : t);
+    const flash = document.createElement('i');
+    flash.className = 'hitfx ' + (kind === 'block' ? 'ok' : 'ko');
+    if (kind !== 'block') flash.innerHTML = pxCrack;
+    tgt.appendChild(flash);
+    if (U.calm || !atk.animate) {
+      flash.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 180 }).finished.then(() => flash.remove(), () => flash.remove());
+      await U.sleep(120); return;
+    }
+    const ar = atk.getBoundingClientRect(), tr = tgt.getBoundingClientRect();
+    const reach = tr.top - ar.bottom + ar.height * .4, ease = 'cubic-bezier(.5,0,.9,.6)';
+    atk.style.zIndex = 8;
+    const go = (to, d, e, extra) => atk.animate([{ translate: getComputedStyle(atk).translate === 'none' ? '0px 0px' : getComputedStyle(atk).translate }, Object.assign({ translate: `0 ${to}px` }, extra)], { duration: d, easing: e || 'ease-out', fill: 'forwards' });
+    const step = async (to, d, e, extra) => { const a = go(to, d, e, extra); await a.finished; a.commitStyles(); a.cancel(); };
+    atk.style.translate = '0 0';
+    await step(reach * (kind === 'block' ? 1 : .55), ms(130), ease);
+    // Il colpo: lampo sulla difesa (o crepa sullo slot), particelle, e una breve pausa.
+    flash.animate(kind === 'block' ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: ms(kind === 'block' ? 220 : 380), easing: 'steps(4)' }).finished.then(() => flash.remove(), () => flash.remove());
+    tgt.animate(kind === 'block'
+      ? [{ translate: '0 0' }, { translate: '0 5px' }, { translate: '0 0' }]
+      : [{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '-4px 0' }, { translate: '0 0' }], { duration: ms(260), easing: 'steps(6)' });
+    if (kind === 'block') G.fx.burst(tgt, { colors: ['#e4ebec', '#2468c4', '#ffb000'], n: 14, speed: 260, gravity: 300 });
+    A.blip(kind === 'block' ? 520 : 140, .07, kind === 'block' ? 'square' : 'sawtooth', .05);
+    await U.sleep(ms(kind === 'block' ? 100 : 70));
+    if (kind !== 'block') await step(reach * .9, ms(120), 'ease-in', { opacity: .35 });
+    await step(0, ms(130), 'ease-out', { opacity: 1 });
+    atk.style.translate = ''; atk.style.zIndex = ''; atk.style.opacity = '';
   }
   // Scopre la prima carta ancora coperta tra le fasi dei turni successivi. Restituisce la fase scoperta, o -1.
   async function exposeNext(p, why) {
@@ -204,6 +236,7 @@
       const first = !S.run.seen.fallback; S.run.seen.fallback = true;
       say(`<strong>Ripiego.</strong> ${tech.n} è bloccata da ${b1._c.d.n}, ma l'attaccante spende una riserva e cambia tecnica: ${alt.n}.${first ? ' Per fermare anche il ripiego serve una seconda difesa, indipendente dalla prima, in questa stessa fase.' : ''}`);
       if (first) await U.sleep(1800);
+      await impact(p, 'block', b1);
       await swapRed(p, alt);
       entry.techs.push(alt);
       // Due difese diverse: una per la tecnica iniziale, l'altra per il ripiego. Due copie della stessa difesa non contano.
@@ -218,6 +251,7 @@
         entry.by.push(b1._c.d.n); entry.byK.push(b1._c.d.k);
         const again = cards.find(s => stops(s, alt));
         if (again) entry.same = again._c.d.n;
+        await impact(p, 'pass', again || cards[0]);
         c.verdict.textContent = 'Ripiego passato'; strike(p);
         A.blip(150, .16, 'sawtooth', .05);
         why = again
@@ -225,16 +259,19 @@
           : `<strong>Ripiego passato.</strong> ${b1._c.d.n} ha fermato ${tech.n}, ma in questa fase nessuna difesa ferma ${alt.n}.`;
       }
     } else if (b1) {
+      await impact(p, 'block', b1);
       await award(b1, p);
       entry.by.push(b1._c.d.n); entry.byK.push(b1._c.d.k); entry.ok = true;
       c.verdict.textContent = 'Bloccata';
       why = `<strong>Bloccata.</strong> ${b1._c.d.n} ferma ${tech.n}. ${b1._c.d.d}${S.enc.reserves > 0 ? ' L\'attaccante non ha altre tecniche note in questa fase: niente ripiego.' : ''}`;
     } else if (cards.length) {
+      await impact(p, 'pass', cards[0]);
       c.verdict.textContent = 'Aggirata'; strike(p);
       entry.wrong = cards.map(s => s._c.d.n);
       A.blip(180, .14, 'sawtooth', .04);
       why = `<strong>Aggirata.</strong> ${cards.map(s => `${s._c.d.n} agisce su ${acts(s._c.d)}`).join('; ')}: qui l'attaccante ha usato ${tech.n}.`;
     } else {
+      await impact(p, 'pass');
       c.verdict.textContent = 'Passa'; strike(p);
       A.blip(120, .16, 'sawtooth', .05);
       why = `<strong>Passa.</strong> Nessuna difesa in questa fase: ${tech.n} passa indisturbata.`;

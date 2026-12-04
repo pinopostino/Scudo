@@ -86,7 +86,13 @@
     const w = c.el.closest('.trackwrap');
     if (w && w.scrollWidth > w.clientWidth + 2) c.el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: U.calm ? 'auto' : 'smooth' });
   }
-  function fire(k) { const t = $('jk-' + k); if (t) U.retrigger(t, 'fire'); }
+  // Il joker scatta: la carta sul tavolo scuote e si accende, con una piccola etichetta che sale.
+  function fire(k, label) {
+    const t = $('jk-' + k);
+    if (!t) return;
+    U.retrigger(t, 'fire');
+    U.pop(t, label || JLABEL[k] || '');
+  }
   function quake() { U.retrigger(el.table, 'quake'); }
   function hoverInfo(node, htmlFn) {
     const show = () => say(htmlFn()), hide = () => say(S.defaultInfo);
@@ -150,18 +156,41 @@
   function renderSteps() {
     el.steps.innerHTML = G.TURNS.map((T, i) => `<li class="${i === S.enc.turn ? 'cur' : i < S.enc.turn ? 'past' : ''}">${i + 1} ${T.n}</li>`).join('');
   }
+  // Joker sul tavolo: carte piccole con icona pixel. Il testo dell'effetto compare sotto la fila e nel riquadro info.
+  const JICON = { honey: 'bug', depth: 'wall', shadow: 'ghost', intern: 'person', bounty: 'dollar', legacy: 'disk', purple: 'arrows', zerotrust: 'lock', insurance: 'shield', soc247: 'radar', tabletop: 'doc' };
+  const JLABEL = { honey: 'Carta scoperta', depth: '×2 Molt', shadow: 'Fase chiusa', intern: 'Costo 0', bounty: 'Fase 4 nota', legacy: '−1 credito', purple: '+3 Molt', zerotrust: '+1 Molt', insurance: 'Polizza', soc247: 'Analisi gratis', tabletop: '+1 carta' };
+  function jokerChip(j) {
+    const t = document.createElement('div'), cv = document.createElement('canvas'), ic = G.ICONS[JICON[j.k] || 'shield'];
+    t.className = 'jchip' + (j.debt ? ' debt' : ''); t.tabIndex = 0; t.id = 'jk-' + j.k;
+    t.setAttribute('role', 'button'); t.setAttribute('aria-label', `${j.debt ? 'Debito' : 'Joker'} ${j.n}: ${j.e}`);
+    cv.width = 8; cv.height = 8; cv.className = 'jico'; cv.setAttribute('aria-hidden', 'true');
+    const cx = cv.getContext('2d');
+    ic.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') { cx.fillStyle = j.debt ? '#a82c1c' : '#2468c4'; cx.fillRect(x, y, 1, 1); } }));
+    t.innerHTML = `<em>${j.debt ? 'DEBITO' : 'JOKER'}</em>`;
+    const body = document.createElement('div'); body.className = 'jbody';
+    body.appendChild(cv); body.insertAdjacentHTML('beforeend', `<strong>${j.n}</strong>`);
+    t.appendChild(body);
+    return t;
+  }
   function renderJokers() {
     el.jokers.textContent = '';
+    const tip = document.createElement('div'); tip.className = 'jtip'; tip.setAttribute('aria-hidden', 'true');
+    el.jokers.classList.toggle('empty', !S.run || !S.run.jokers.length);
     if (!S.run || !S.run.jokers.length) {
-      el.jokers.innerHTML = '<p class="nojoker">Nessun joker attivo. Si comprano nel negozio tra una missione e l\'altra.</p>';
+      el.jokers.innerHTML = '<p class="jempty">Joker: si comprano nel negozio</p>';
       return;
     }
+    const showTip = j => { tip.innerHTML = `<strong>${j.n}</strong> ${j.e}`; tip.classList.add('on'); };
+    const hideTip = () => tip.classList.remove('on');
     S.run.jokers.forEach(k => {
-      const j = G.J[k], t = U.jokerEl(j, true);
+      const j = G.J[k], t = jokerChip(j);
       hoverInfo(t, () => jokerInfo(j));
-      t.addEventListener('click', () => say(jokerInfo(j)));
+      t.addEventListener('pointerenter', () => showTip(j)); t.addEventListener('focus', () => showTip(j));
+      t.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hideTip(); }); t.addEventListener('blur', hideTip);
+      t.addEventListener('click', () => { say(jokerInfo(j)); showTip(j); });
       el.jokers.appendChild(t);
     });
+    el.jokers.appendChild(tip);
   }
   function planInfo() {
     const t = S.enc.turn, T = G.TURNS[t], ph = T.ph;
