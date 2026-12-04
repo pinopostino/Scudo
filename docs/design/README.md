@@ -29,10 +29,10 @@ The documentation describes the current build of the game. The game interface is
 | Coverage | *Copertura* | Points earned by each successful block |
 | Mult | *Molt* | Multiplier increased by each successful block |
 | Defense score | *Difesa* | Coverage × Mult, compared with the mission threshold |
-| Threshold | *Soglia* | The Defense score needed to win the mission |
+| Threshold | *Soglia* | The Defense score needed to win the mission, together with a blocked phase 7 |
 | Reserves | *Riserve* | How many times the attacker can switch technique after being blocked |
 | Fallback | *Ripiego* | The new technique the attacker uses after spending a reserve |
-| SOC analysis | *Analisi del SOC* | Paying credits to reveal a face-down attack card |
+| SOC analysis | *Analisi del SOC* | Paying credits to reveal a face-down attack card (the first analysis of each turn is free, the others cost 1 credit) |
 | Known phases | *Fasi note* | Attack cards already revealed at the start of the mission |
 | Joker | *Joker* | A campaign-long rule modifier bought in the shop |
 | Debrief | *Resoconto* | The screen after each mission: outcome per phase, consequences, real case |

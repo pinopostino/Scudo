@@ -77,7 +77,7 @@ All game screens share the same frame, so that information is always in the same
 |                                                                          |
 |                  SERIOUS GAME SULLA CYBERSECURITY                        |
 |                                                                          |
-|                      S P E Z Z A   L A   C A T E N A                     |
+|                                S C U D O                                 |
 |                                                                          |
 |               Sei città. Sei attacchi. Una sola mano dietro.             |
 |                                                                          |
@@ -94,7 +94,7 @@ All game screens share the same frame, so that information is always in the same
 | Tagline | "Six cities. Six attacks. One hand behind them all." | Static |
 | *Continua · missione N* | Resume the saved campaign at mission N | Shown only when a save exists |
 | *Nuova campagna* | Start a new campaign | Asks for confirmation if a save exists |
-| *Come si gioca* | Open the rules modal | Modal with six rules: prepare, deploy, investigate, advance, watch the reserves, reinforce |
+| *Come si gioca* | Open the rules modal | Modal with ten rules: prepare, deploy, investigate, advance, break the chain, watch the reserves, win, consequences, reinforce, learn |
 
 **Navigation.** Intro cutscene (first new campaign), mission cutscene, briefing or shop (resume), rules modal.
 
@@ -119,7 +119,7 @@ All game screens share the same frame, so that information is always in the same
 |                                     | 2 Armamento     [chip] [chip]      |
 | +--------+ +--------+ +----------+  | 3 Consegna      [chip]             |
 | |SOGLIA  | |RISERVE | |FASI NOTE |  | 4 Exploit       [chip]             |
-| |  250   | |   0    | |    3     |  | 5 Installazione [chip] [chip]      |
+| |  350   | |   0    | |    3     |  | 5 Installazione [chip] [chip]      |
 | +--------+ +--------+ +----------+  | 6 Comando (C2)  [Nessuna informaz.]|
 | Boss rule / consequence notes       | 7 Obiettivo     [chip]             |
 +--------------------------------------------------------------------------+
@@ -156,8 +156,8 @@ All game screens share the same frame, so that information is always in the same
 +--------------------------------------------------------------------------+
 | MISSIONE 1 DI 6 · VALDORIA · HACKTIVISTI                                 |
 | Collettivo Nottola          +-----------+   +------+   +---------------+ |
-| Riserve del red team (o)(o) | COPERTURA | x | MOLT |   | DIFESA        | |
-|                             |    80     |   |  3   |   |  240 / 250    | |
+| Riserve dell'attaccante (o)(o) | COPERTURA | x | MOLT |   | DIFESA        | |
+|                             |    80     |   |  3   |   |  240 / 350    | |
 |                             +-----------+   +------+   +---------------+ |
 +--------------------------------------------------------------------------+
 | Resilienza [■][■][■]  Fondi 4  Collezione 14  [1 Prep] [2 Intr] [3 Imp]  |
@@ -184,11 +184,11 @@ All game screens share the same frame, so that information is always in the same
 
 | Element | Content | Behaviour |
 |---|---|---|
-| Score | Coverage × Mult = Defense, against the threshold | Numbers bounce when they change; the Defense box turns amber when the threshold is reached |
+| Score | Coverage × Mult = Defense, against the threshold | Numbers bounce when they change; the Defense box turns amber when the threshold is reached. The mission is won only if phase 7 is also blocked |
 | Reserves | One red pip per reserve left | A pip goes out when the attacker switches technique |
 | Turn tracker | Preparation, Intrusion, Impact | Current turn amber, past turns struck through |
 | Phase column | Number and name, chain icon, attack card, up to two defense slots, verdict | Columns of the current turn are framed in amber; framed blue once blocked, red once passed |
-| Attack card | Face down (pattern with the eclipse), or face up with icon, MITRE ID and name | Face down: click to pay the SOC. Face up: click to open the simulation |
+| Attack card | Face down (pattern with the eclipse), or face up with icon, MITRE ID and name | Face down: click to pay the SOC (the first analysis of each turn is free, the others cost 1 credit; none is free against the *Silenzioso* boss). Face up: click to open the simulation |
 | Defense slot | "+" when empty | Highlighted when the selected card can go there; click to drop the card |
 | Defense card | Cost, Coverage, icon, name, seven phase pips, optional edition | Click in hand to select; click on the board to take it back and recover the credits |
 | Verdict | *Bloccata* (blocked), *Doppio blocco* (double block), *Ripiego passato* (the fallback got through), *Aggirata* (bypassed: wrong control), *Passa* (no defense) | Appears during resolution |
@@ -291,6 +291,7 @@ All game screens share the same frame, so that information is always in the same
 | Cards | Up to two new controls at 3 funds, those the next mission needs first; one card with a special edition at 4 | Bought cards join the collection; the button becomes *Comprata* |
 | Jokers | Two jokers not owned yet | Disabled when 4 jokers are owned or funds are insufficient |
 | Your jokers | Owned jokers, up to 4 | *Vendi* gives back 2 funds |
+| Technical debts | *Shadow IT* and *Sistema legacy*: accepting one gives 4 funds at once and a weakness until it is paid off (6 funds) | Do not use a joker slot |
 | *Potenziamento* | +15 Coverage on one card for the rest of the campaign | Opens a picker with the collection |
 | *Nuove offerte* | Re-rolls cards and jokers | Costs 1 fund |
 | *Prossima missione* | Continue | Opens the next mission cutscene |
@@ -334,7 +335,7 @@ Window rows appear one at a time with a short sound; red rows are the attacker's
 
 | Modal | Opened from | Content | Buttons |
 |---|---|---|---|
-| Rules | Title screen | "How to play": six short rules | *Chiudi* |
+| Rules | Title screen | "How to play": ten short rules | *Chiudi* |
 | Restart confirmation | *Nuova campagna* with a save present | "Start over? The saved campaign will be replaced." | *Annulla*, *Ricomincia* |
 | Upgrade picker | Shop, *Potenziamento* | The whole collection | Click a card, or *Annulla* |
 | Final | End of the ending cutscene | Win: Resilience left and size of the collection. Loss: mission reached, and a reminder that missions change every campaign | *Nuova campagna* |
