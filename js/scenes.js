@@ -113,6 +113,58 @@
     });
   };
 
+  // Mappa del negozio: a.res = esito delle missioni già giocate (true = difesa, false = persa), a.cur = prossima città,
+  // a.k = quanto l'eclissi copre la luna (0-1). Solo da guardare, nessuna scelta.
+  const CRACK = [[0, 0], [1, 1], [0, 2], [1, 3], [2, 4], [1, 5], [2, 6]];
+  S.calvera = (c, t, a) => {
+    const res = a.res || [], k = a.k || 0, tt = a.still ? 0 : t;
+    R(c, C.s1, 0, 0, W, H);
+    grid(c, .06);
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => land(c, '#2b5a7a', dx, dy));
+    land(c, C.s4, 0, 0);
+    // monti attorno a Monteluce, nave davanti ad Altamare
+    [[38, 58, 6], [44, 55, 8], [52, 59, 6], [34, 62, 4]].forEach(([x, y, h]) => { for (let i = 0; i < h; i++) R(c, i < 2 ? C.bone : C.steel2, x - i, y + i, i * 2 + 1, 1); });
+    R(c, C.steel, 176, 60, 7, 2); R(c, C.bone, 179, 58, 2, 2);
+    // la rotta
+    const step = Math.floor(tt * 5);
+    for (let i = 0; i < CITY.length - 1; i++) {
+      const [x0, y0] = CITY[i], [x1, y1] = CITY[i + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+      const done = i < res.length, col = !done ? 'rgba(228,235,236,.3)' : res[i] ? C.blue : C.red;
+      for (let q = 0; q <= n; q++) if ((q + (done ? step : 0)) % 3 === 0) R(c, col, x0 + (x1 - x0) * q / n, y0 + (y1 - y0) * q / n, 1, 1);
+    }
+    // luna che si oscura, con un filo di luce fino alla capitale
+    const mx = 177, my = 17;
+    for (let q = 0; q < 20; q++) if (q % 2 === 0) R(c, 'rgba(255,176,0,.22)', mx + (CITY[5][0] - mx) * q / 20, my + (CITY[5][1] - my) * q / 20, 1, 1);
+    if (k >= .98) disc(c, mx, my, 10, C.amber);
+    disc(c, mx, my, 8, C.bone);
+    disc(c, mx - 3, my - 2, 2, '#b4c4ca');
+    if (k > 0) disc(c, mx + (1 - k) * 16, my - (1 - k) * 4, 8, C.black);
+    // città
+    CITY.forEach(([x, y], i) => {
+      const done = i < res.length, cur = a.cur === i;
+      if (cur) {
+        const pr = 4 + Math.floor((tt * 7) % 6), ring = 'rgba(255,176,0,.55)';
+        R(c, ring, x - pr, y - pr, pr * 2 + 1, 1); R(c, ring, x - pr, y + pr, pr * 2 + 1, 1);
+        R(c, ring, x - pr, y - pr, 1, pr * 2 + 1); R(c, ring, x + pr, y - pr, 1, pr * 2 + 1);
+      }
+      if (i === 5) { R(c, C.bone, x - 1, y - 9, 1, 3); R(c, C.red, x, y - 9, 3, 2); }   // bandiera della capitale
+      if (done && res[i]) {
+        R(c, C.bone, x - 6, y - 6, 13, 13); R(c, C.blue, x - 5, y - 5, 11, 11);
+        G.ICONS.shield.forEach((row, j) => { for (let q = 0; q < 8; q++) if (row[q] === '#') R(c, C.bone, x - 4 + q, y - 4 + j, 1, 1); });
+      } else if (done) {
+        R(c, C.black, x - 6, y - 6, 13, 13); R(c, C.red, x - 5, y - 5, 11, 11);
+        R(c, '#5a1a12', x - 3, y - 3, 7, 7);
+        CRACK.forEach(([cx, cy]) => R(c, C.bone, x - 2 + cx + 1, y - 3 + cy, 1, 1));
+        R(c, C.black, x - 2, y, 2, 1);
+      } else {
+        R(c, C.s0, x - 3, y - 3, 7, 7);
+        R(c, cur ? (Math.floor(tt * 3) % 2 ? C.amber : '#ffd27a') : C.steel, x - 2, y - 2, 5, 5);
+      }
+    });
+    // il cielo si abbassa con l'eclissi
+    if (k > 0) R(c, `rgba(2,6,11,${(k * .38).toFixed(2)})`, 0, 0, W, H);
+  };
+
   S.valdoria = (c, t) => {
     sky(c, NIGHT); stars(c, 11, t, 40, 48); disc(c, 162, 18, 7, C.bone);
     for (let x = 0; x < W; x++) { const y = 62 + Math.round(Math.sin(x / 23) * 5 + Math.sin(x / 9) * 2); R(c, C.far, x, y, 1, H - y); }
