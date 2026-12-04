@@ -10,15 +10,17 @@
     const next = G.FOES[S.run.enc + 1], eds = ['foil', 'holo', 'cert'], F = fx();
     // QG (Condivisione informazioni) aggiunge carte e joker; la minaccia 6 alza i prezzi. Senza effetti: 2 carte + 1 edizione + 2 joker, come prima.
     const owned = new Set(S.run.coll.map(c => c.d.k)), cards = [];
+    // Atto II: le carte e i joker con act: 2 si offrono solo in quella campagna (Atto I invariato).
+    const inAct = x => !x.act || S.run.camp === 'act2';
     // Prima le carte nuove che servono alla prossima missione, poi altre carte nuove, infine un'edizione speciale.
     (next.wants || []).forEach(k => { if (!owned.has(k) && cards.length < 2) cards.push({ card: newCard(k), price: 3 + F.price, sold: false }); });
-    U.shuffle(G.DEFS.filter(d => !owned.has(d.k) && !cards.some(o => o.card.d.k === d.k)))
+    U.shuffle(G.DEFS.filter(d => inAct(d) && !owned.has(d.k) && !cards.some(o => o.card.d.k === d.k)))
       .forEach(d => { if (cards.length < 2 + F.shopCards) cards.push({ card: newCard(d.k), price: 3 + F.price, sold: false }); });
-    U.shuffle(G.DEFS.filter(d => !cards.some(o => o.card.d.k === d.k)))
+    U.shuffle(G.DEFS.filter(d => inAct(d) && !cards.some(o => o.card.d.k === d.k)))
       .forEach(d => { if (cards.length < 3 + F.shopCards) cards.push({ card: newCard(d.k, eds[Math.random() * eds.length | 0]), price: 4 + F.price, sold: false }); });
     S.shopState = {
       cards,
-      jokers: U.shuffle(G.JOKERS.filter(j => !j.debt && !S.run.jokers.includes(j.k))).slice(0, 2 + F.shopJokers).map(j => ({ j, price: j.price + F.price, sold: false })),
+      jokers: U.shuffle(G.JOKERS.filter(j => inAct(j) && !j.debt && !S.run.jokers.includes(j.k))).slice(0, 2 + F.shopJokers).map(j => ({ j, price: j.price + F.price, sold: false })),
     };
   }
   function offer(item, button, sold) {
