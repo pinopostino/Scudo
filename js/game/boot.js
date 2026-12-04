@@ -56,7 +56,8 @@
         <li><strong>Rinforza.</strong> Tra una missione e l'altra spendi i fondi in carte nuove, joker e potenziamenti. Se vinci ricevi 5 fondi (7 contro un boss), più 1 per ogni credito avanzato (massimo 3); se perdi ne ricevi 2. I debiti tecnici danno fondi subito ma lasciano un punto debole finché non li estingui.</li>
         <li><strong>Impara.</strong> Nelle prime due missioni il gioco ti dice quali difese fermano ogni tecnica. Poi lo dice solo nel debrief: le simulazioni restano sempre a disposizione. Nel debrief trovi anche come riconoscere ogni tecnica e i limiti delle difese: nella realtà nessun controllo è infallibile.</li>
       </ul>`;
-  const showRules = () => U.modal(RULES, [{ label: 'Chiudi', primary: true, fn: U.closeModal }], { dismiss: true });
+  // hook Scudo 3.0: G.rulesButtons = [{ label, fn }] aggiunge pulsanti alla finestra delle regole (es. il tutorial).
+  const showRules = () => U.modal(RULES, (G.rulesButtons || []).concat([{ label: 'Chiudi', primary: true, fn: U.closeModal }]), { dismiss: true });
   function title() {
     S.mode = 'title';
     renderJokers(); ui();
@@ -70,7 +71,9 @@
   }
   const begin = fn => { A.music(true); syncAudio(); G.cut.closeTitle(); fn(); };
   $('startBtn').addEventListener('click', () => {
-    const go = () => K.chooseStart(o => begin(() => newRun(o)));
+    const start = () => K.chooseStart(o => begin(() => newRun(o)));
+    // hook Scudo 3.0: 'newCampaign' può proporre il tutorial prima della scelta del mazzo; chi restituisce true chiama ctx.start() quando ha finito.
+    const go = () => G.hooks.first('newCampaign', { start }).then(h => { if (!h) start(); });
     if (!loadSave()) return go();
     U.modal('<p class="kicker">Campagna salvata</p><h2>Ricominciare da capo?</h2><p>C\'è una campagna in corso. Iniziandone una nuova il salvataggio verrà sostituito.</p>', [
       { label: 'Annulla', fn: U.closeModal },

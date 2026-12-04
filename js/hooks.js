@@ -27,6 +27,7 @@
      'afterDebrief'   { enc, win, closing, camp }               al clic su "Vai al negozio/Fine"; un gestore che restituisce true prende il controllo
      'ending'         { win, camp }                             finale di campagna; true = finale gestito altrove (es. Atto II)
      'runIntro'       { camp, o }                               intro di una nuova campagna; true = intro gestita (salta quella dell'Atto I) */
+     'newCampaign'    { start }                                 clic su Nuova campagna; true = gestito (chiamare ctx.start() dopo), es. tutorial
 (function (G) {
   const L = {};
   G.bus = {
