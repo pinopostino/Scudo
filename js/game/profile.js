@@ -133,6 +133,15 @@
     if (!ENABLED || !c || !st.cos.owned.includes(id)) return false;
     st.cos.equipped[kind] = id; persist(); applyCosmetics(); return true;
   }
+  // Concede un oggetto in modo programmatico (ad esempio un uovo di Pasqua). Restituisce l'oggetto (con isNew) o null se sconosciuto o spento.
+  function grant(kind, id, reason) {
+    const c = P.COSMETICS.find(x => x.k === id && (!kind || x.kind === kind));
+    if (!ENABLED || !c) return null;
+    const isNew = !st.cos.owned.includes(id);
+    if (isNew) { st.cos.owned.push(id); persist(); }
+    return Object.assign(itemOf(c, reason || 'Sbloccato.'), { isNew });
+  }
+  const owns = id => !!ENABLED && st.cos.owned.includes(id);
   // Pool dei server con i pesi visibili: pct = probabilità tra gli oggetti non ancora posseduti dello stesso pool.
   function pool() {
     const srv = P.COSMETICS.filter(c => c.src === 'server');
@@ -270,7 +279,7 @@
     get state() { return st; },
     RANKS: P.RANKS, DECKS: P.DECKS, THREATS: P.THREATS, HQ: P.HQ, COSMETICS: P.COSMETICS,
     rng, neutral, mergeFx, effectsFor, effects, foeFor, startSetup, snapshot, legacy, startOptions, maxThreat, rankInfo, rankOf,
-    serverFor, campaignBonus, serverHtml, buyHQ, hqLevel, hqList, setHq, equip, pool, applyCosmetics, reset, load, persist,
+    serverFor, campaignBonus, serverHtml, grant, owns, owning: owns, buyHQ, hqLevel, hqList, setHq, equip, pool, applyCosmetics, reset, load, persist,
   };
   applyCosmetics();
 })(window.SLC);
