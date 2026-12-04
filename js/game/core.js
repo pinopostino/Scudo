@@ -277,11 +277,12 @@
     return T;
   }
   function save(stage, extra) {
+    if (S.run && S.run.ephemeral) return;   // hook Scudo 3.0: partite senza salvataggio (Operazione del giorno)
     try {
       const T = teleTick();
       const s = {
         tele: T ? { c: Math.round(T.c), m: T.m === null ? null : Math.round(T.m), scouts: T.scouts } : undefined,
-        prog: S.run.prog, maxLives: S.run.maxLives,
+        prog: S.run.prog, maxLives: S.run.maxLives, camp: S.run.camp || 'act1',   // hook Scudo 3.0: campagna (Atto I/II)
         v: 1, stage, enc: S.run.enc, lives: S.run.lives, funds: S.run.funds, jokers: S.run.jokers, flags: S.run.flags, seen: S.run.seen, missed: S.run.missed, stats: S.run.stats,
         coll: S.run.coll.map(c => ({ k: c.d.k, ed: c.ed, bonus: c.bonus })),
         deck: S.run.deck.map(c => S.run.coll.indexOf(c)).filter(i => i >= 0),
@@ -316,13 +317,14 @@
   function loadSave() {
     try {
       const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if (s && s.v === 1) G.campaign.use(s.camp || 'act1');   // hook Scudo 3.0: i salvataggi vecchi sono dell'Atto I
       if (!s || s.v !== 1 || !G.FOES[s.enc] || !Array.isArray(s.coll) || s.coll.some(c => !G.D[c.k])) return null;
       if (s.stage === 'shop' && !G.FOES[s.enc + 1]) return null;
       if (s.stage === 'attack' && (!s.att || !Array.isArray(s.att.chain) || s.att.chain.some(k => !G.T[k]))) return null;
       return s;
     } catch (e) { return null; }
   }
-  function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* niente da cancellare */ } }
+  function clearSave() { if (S.run && S.run.ephemeral) return; try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* niente da cancellare */ } }
 
   // Esportati agli altri file.
   Object.assign(K, { AUTO, DISCARDS, HAND, INCOME, LIVES, MAX_JOKERS, PLAYTEST, SHOP_INFO, acts, announce, bossIs, clearSave, cols, credits, deckSize, defShots, deny, el, fadeTo, fire, focusCol, foeNow, fx, handInfo, has, hints, hoverInfo, jokerInfo, loadSave, mkBtn, multOf, newCard, openSim, possText, prepInfo, quake, renderJokers, renderReserves, renderStatus, renderSteps, save, saveAttack, say, scoutCost, setNum, slotCost, stopsWhere, teleNew, teleTick, techInfo, techShots, ui });

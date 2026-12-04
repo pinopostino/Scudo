@@ -11,6 +11,7 @@
       // Progressione: fotografia degli effetti presa all'avvio della campagna. I salvataggi vecchi (e ?playtest) non hanno effetti.
       prog: G.prog.enabled && s.prog && s.prog.fx ? Object.assign({}, s.prog, { fx: Object.assign(G.prog.neutral(), s.prog.fx) }) : G.prog.legacy(),
       maxLives: G.prog.enabled && s.maxLives ? s.maxLives : K.LIVES,
+      camp: G.campaign.use(s.camp || 'act1'),   // hook Scudo 3.0: Atto I o Atto II
     };
     S.run.deck = (s.deck || []).map(i => S.run.coll[i]).filter(Boolean);
     S.run.tele = K.teleNew(s.tele, s.stage !== 'shop');

@@ -28,6 +28,7 @@
     U.paintRed(r, t);
     r.classList.remove('down');
     r.setAttribute('aria-label', `Fase ${p + 1}: ${t.n}, ${t.id}`);
+    G.bus.emit('tech:seen', { k: t.k, p });   // hook Scudo 3.0
     if (fx().showFallbacks) cols[p].poss.textContent = possText(p);
   }
   function scout(p, s) {
@@ -37,7 +38,9 @@
     S.enc.credits -= c;
     if (S.enc.freeScouts > 0) { S.enc.freeScouts--; if (has('soc247') && S.enc.turn === 0) fire('soc247'); }
     if (S.run.tele) S.run.tele.scouts++;
+    S.enc.scoutsUsed = (S.enc.scoutsUsed || 0) + 1;   // hook Scudo 3.0: per obiettivi e Operazione del giorno
     flipUp(p); A.blip(700, .08); ui();
+    G.bus.emit('scout', { p, k: S.enc.chain[p].k });   // hook Scudo 3.0
     G.fx.burst(s, { colors: ['#ffb000', '#e4ebec'], n: 10, speed: 170 });
     say(techInfo(S.enc.chain[p]));
     saveAttack();
@@ -75,6 +78,7 @@
       U.fan(el.hand);
     }));
     s._at = p; s._paid = cost; S.enc.placed[p].push(s); S.enc.credits -= cost;
+    G.bus.emit('def:placed', { k: d.k, p });   // hook Scudo 3.0
     slotState(p);
     A.blip(260, .1, 'triangle', .07);
     setTimeout(() => { U.retrigger(s, 'land'); G.fx.burst(s, { colors: ['#e4ebec', '#93aab8'], n: 8, speed: 150 }); }, 340);

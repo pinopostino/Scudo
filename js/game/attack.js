@@ -307,6 +307,7 @@
     if (entry.ok) { S.enc.blocked++; if (cards.length >= 2) S.enc.layers++; }
     S.enc.result[p] = entry.ok ? 'ok' : 'ko';
     S.enc.log.push(entry);
+    G.bus.emit('phase', { p, ok: entry.ok, techs: entry.techs.map(t => t.k), byK: entry.byK.slice(), placedK: entry.placedK, fallback: entry.techs.length > 1, fallbackStopped: entry.techs.length > 1 && entry.ok });   // hook Scudo 3.0
     // Un fallimento resta sullo schermo un po' più a lungo: è lì che c'è da capire.
     await U.sleep(entry.ok ? 800 : 1300);
     c.el.classList.remove('active', 'now');

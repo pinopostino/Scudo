@@ -19,16 +19,20 @@
   function enterMission() {
     S.mode = 'cut'; A.track('cut');
     el.arena.hidden = true; el.shop.hidden = true; el.prep.hidden = true;
-    G.story.call(S.run.enc).then(() => G.cut.play(missionShots(S.run.enc), { cine: true })).then(K.openPrep);   // capitolo 6: la chiamata di Alba prima della cutscene
+    (S.run.ephemeral ? Promise.resolve() : G.story.call(S.run.enc)).then(() => G.cut.play(missionShots(S.run.enc), { cine: true })).then(K.openPrep);   // capitolo 6: la chiamata di Alba prima della cutscene
   }
   // o = { deck, threat } scelti in K.chooseStart. Gli effetti di mazzo, minaccia e Quartier generale si fotografano qui (S.run.prog)
   // e restano quelli per tutta la campagna, anche dopo un ricaricamento: comprare QG a campagna in corso vale dalla prossima.
   function newRun(o) {
     U.closeModal();
-    const prog = G.prog.snapshot(o && o.deck, o && o.threat), setup = G.prog.startSetup(prog.fx, G.DEFS, { funds: 4, lives: LIVES });
-    S.run = { enc: 0, lives: setup.lives, maxLives: setup.lives, funds: setup.funds, coll: setup.keys.map(k => newCard(k)), deck: [], jokers: setup.jokers.filter(k => G.J[k]), flags: {}, seen: {}, missed: {}, stats: [], tele: K.teleNew(null, false), prog };
+    // hook Scudo 3.0: o.camp sceglie la campagna (js/hooks.js), o.neutral = mazzo Standard senza QG né minaccia, o.ephemeral = niente salvataggio.
+    const camp = G.campaign.use(o && o.camp || 'act1');
+    const prog = o && o.neutral ? G.prog.legacy() : G.prog.snapshot(o && o.deck, o && o.threat), setup = G.prog.startSetup(prog.fx, G.DEFS, { funds: 4, lives: LIVES });
+    S.run = { enc: 0, lives: setup.lives, maxLives: setup.lives, funds: setup.funds, coll: setup.keys.map(k => newCard(k)), deck: [], jokers: setup.jokers.filter(k => G.J[k]), flags: {}, seen: {}, missed: {}, stats: [], tele: K.teleNew(null, false), prog, camp, ephemeral: !!(o && o.ephemeral) };
     setup.upgrades.forEach(k => { S.run.coll.find(c => c.d.k === k).bonus += setup.upgAmt; });
     renderStatus();
+    G.bus.emit('run:start', { camp, run: S.run, o: o || {} });   // hook Scudo 3.0
+    if (camp !== 'act1') { S.mode = 'cut'; A.track('cut'); return G.hooks.first('runIntro', { camp, o: o || {} }).then(enterMission); }
     if (S.seenIntro) return enterMission();
     S.seenIntro = true; S.mode = 'cut'; A.track('cut');
     G.cut.play([
@@ -58,9 +62,11 @@
     renderJokers(); ui();
     A.track('cut');
     const s = loadSave();
+    if (!s) G.campaign.use('act1');   // hook Scudo 3.0
     $('contBtn').hidden = !s;
     if (s) $('contBtn').textContent = `Continua · missione ${s.enc + (s.stage === 'shop' ? 2 : 1)}`;
     G.cut.title();
+    G.bus.emit('title', {});   // hook Scudo 3.0
   }
   const begin = fn => { A.music(true); syncAudio(); G.cut.closeTitle(); fn(); };
   $('startBtn').addEventListener('click', () => {

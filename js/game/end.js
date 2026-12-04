@@ -69,10 +69,12 @@
     });
     if (T) T.m = null;
     const dead = S.run.lives <= 0, closing = dead || last;
+    // hook Scudo 3.0: notifica a Archivio, obiettivi, Operazione del giorno (js/hooks.js)
+    G.bus.emit('mission:end', { win, total, goal: foe.goal, reached, enc: S.run.enc, camp: S.run.camp || 'act1', foe, result: S.enc.result.slice(), log: S.enc.log, blocked: S.enc.blocked, scouts: S.enc.scoutsUsed || 0, credits: S.enc.credits, jokers: S.run.jokers.slice(), lives: S.run.lives, dead, last, ephemeral: !!S.run.ephemeral });
     // Nell'ultima missione non c'è un negozio dopo: niente ricompensa da mostrare.
     // Server sequestrato e bonus di campagna: decisi e applicati al profilo subito, prima di qualunque animazione. Senza progressione sono null.
-    S.run.server = G.prog.serverFor({ win, result: S.enc.result, log: S.enc.log, mission: S.run.enc });
-    S.run.campaign = closing && win ? G.prog.campaignBonus({ win: true, deck: P.deck, threat: P.threat }) : null;
+    S.run.server = S.run.ephemeral ? null : G.prog.serverFor({ win, result: S.enc.result, log: S.enc.log, mission: S.run.enc });
+    S.run.campaign = closing && win && !S.run.ephemeral ? G.prog.campaignBonus({ win: true, deck: P.deck, threat: P.threat }) : null;
     if (!closing) hqFunds += F.shopFunds;
     const reward = (closing ? 0 : win ? 5 + Math.min(3, S.enc.credits) + (foe.boss ? 2 : 0) : 2) + hqFunds;
     S.run.funds += reward;
@@ -104,23 +106,25 @@
       if (S.mode === 'reward') return;
       if (S.run.server || S.run.campaign) { const m0 = S.mode; S.mode = 'reward'; await G.ui.reward.play([S.run.server, S.run.campaign]); S.mode = m0; }
       // Capitolo 6: sala operativa, finale, titoli di coda e messaggio dopo i titoli prima del riepilogo.
+      if (await G.hooks.first('afterDebrief', { enc: S.run.enc, win, closing, dead, camp: S.run.camp || 'act1' })) return;   // hook Scudo 3.0 (Operazione del giorno)
       if (dead || last) { S.mode = 'cut'; return G.story.epilogue(S.run.enc, dead ? false : win).then(() => ending(dead ? false : win)); }
       if (S.mode !== 'debrief') return;
-      if (!win) { S.mode = 'leaving'; return fadeTo(el.arena, () => G.story.between(S.run.enc, false).then(() => K.openShop())); }
+      if (!win) { S.mode = 'leaving'; return fadeTo(el.arena, () => G.story.between(S.run.enc, false).then(() => G.hooks.run('beforeShop', { enc: S.run.enc, win: false, camp: S.run.camp || 'act1' })).then(() => K.openShop())); }   // hook Scudo 3.0: eventi tra missioni
       // Dopo una vittoria: il cerchio nero copre un altro pezzo di luna.
       S.mode = 'cut'; A.track('cut');
       const n = G.FOES.length;
-      G.cut.play([{ scene: 'eclipse', args: { from: S.run.enc / n, k: (S.run.enc + 1) / n }, cam: { z0: 1, z1: 1.18, dur: 8 }, place: `${foe.city} · cosa scopri`, lines: K.sentences(foe.after), hold: 3000 }], { cine: true }).then(() => G.story.between(S.run.enc, true)).then(() => K.openShop());   // capitolo 6: sala operativa prima del negozio
+      G.cut.play([{ scene: 'eclipse', args: { from: S.run.enc / n, k: (S.run.enc + 1) / n }, cam: { z0: 1, z1: 1.18, dur: 8 }, place: `${foe.city} · cosa scopri`, lines: K.sentences(foe.after), hold: 3000 }], { cine: true }).then(() => G.story.between(S.run.enc, true)).then(() => G.hooks.run('beforeShop', { enc: S.run.enc, win: true, camp: S.run.camp || 'act1' })).then(() => K.openShop());   // hook Scudo 3.0: eventi tra missioni   // capitolo 6: sala operativa prima del negozio
     });
     await U.sleep(900);
     el.hand.hidden = true; el.debrief.hidden = false;
-    await G.story.news(S.run.enc, win);   // capitolo 6: la Gazzetta di Calvera in cima al riepilogo
+    if (!S.run.ephemeral) await G.story.news(S.run.enc, win);   // hook Scudo 3.0: niente Gazzetta nelle partite singole   // capitolo 6: la Gazzetta di Calvera in cima al riepilogo
     S.defaultInfo = U.touch ? 'Tocca le carte dell\'attaccante per rivederle in azione.' : 'Passa sopra le carte dell\'attaccante per rileggere ogni tecnica e le difese che la fermano.';
     say(S.defaultInfo);
     S.mode = 'debrief';
   }
-  function ending(win) {
+  async function ending(win) {
     S.mode = 'cut'; A.track('cut');
+    if (await G.hooks.first('ending', { win, camp: S.run.camp || 'act1' })) return over(win);   // hook Scudo 3.0: finale dell'Atto II
     G.cut.play(win ? [
       { card: { big: 'Alba', sub: 'Rocca Ardenza · il giorno dopo il voto' }, hold: 2800 },
       { scene: 'rocca', args: { dawn: true }, cam: { z0: 1.3, z1: 1, y0: 70, y1: 54, dur: 12 }, place: 'Rocca Ardenza · alba', lines: K.sentences(G.STORY.win), hold: 3200 },
@@ -132,6 +136,7 @@
   }
   function over(win) {
     S.mode = 'over'; clearSave();
+    G.bus.emit('campaign:end', { win, camp: S.run.camp || 'act1', run: S.run });   // hook Scudo 3.0
     U.modal((win
       ? `<p class="kicker">Campagna completata</p><h2>La catena si è spezzata</h2>
          <p>Hai chiuso con ${S.run.lives} Resilienza su ${S.run.maxLives || LIVES} e una collezione di ${S.run.coll.length} carte.</p>`
