@@ -4,6 +4,9 @@
   const cv = document.getElementById('fx'), cx = cv.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let parts = [], raf = 0, last = 0;
+  // hook Scudo 3.0: holo, meno particelle su schermi piccoli o telefoni lenti
+  const lite = () => innerWidth < 480 || (navigator.hardwareConcurrency || 8) <= 4;
+  const CAP = () => lite() ? 90 : 220;
 
   function size() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
   size(); window.addEventListener('resize', size);
@@ -30,7 +33,7 @@
     let x, y;
     if (target instanceof Element) { const r = target.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
     else [x, y] = target;
-    const cols = o.colors || ['#ffb000'], n = o.n || 12;
+    const cols = o.colors || ['#ffb000'], n = Math.max(3, Math.round((o.n || 12) * (lite() ? .5 : 1))); if (parts.length > CAP()) return;
     for (let i = 0; i < n; i++) {
       const a = o.up ? -Math.PI / 2 + (Math.random() - .5) * 1.7 : Math.random() * Math.PI * 2;
       const v = (o.speed || 230) * (.4 + Math.random() * .8);
@@ -41,7 +44,7 @@
   function confetti() {
     if (calm) return;
     const cols = ['#ffb000', '#2468c4', '#e4ebec', '#ee4f3a'];
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0, N = lite() ? 45 : 90; i < N; i++) {
       parts.push({ x: Math.random() * cv.width, y: -10 - Math.random() * 120, vx: (Math.random() - .5) * 120, vy: 120 + Math.random() * 260, g: 220, life: 1.8 + Math.random() * 1.2, col: cols[i % cols.length], s: Math.random() < .5 ? 4 : 6 });
     }
     start();
