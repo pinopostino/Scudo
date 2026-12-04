@@ -2,6 +2,8 @@
 (function (G) {
   const $ = id => document.getElementById(id);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Schermo touch senza mouse: i testi dicono "tocca" invece di "clicca" e "passa sopra".
+  const touch = matchMedia('(hover: none)').matches, tap = touch ? 'Tocca' : 'Clicca';
   const sleep = ms => new Promise(r => setTimeout(r, calm ? Math.min(ms, 100) : ms));
   const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   const retrigger = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
@@ -229,5 +231,5 @@
     else if (!$('sheet').contains(document.activeElement)) { e.preventDefault(); first.focus(); }
   });
 
-  G.ui = { $, calm, sleep, shuffle, retrigger, costOf, ptsOf, describe, paintBlue, paintRed, blueEl, redEl, jokerEl, fly, fan, reflow, pop, countTo, modal, closeModal };
+  G.ui = { $, calm, touch, tap, sleep, shuffle, retrigger, costOf, ptsOf, describe, paintBlue, paintRed, blueEl, redEl, jokerEl, fly, fan, reflow, pop, countTo, modal, closeModal };
 })(window.SLC);

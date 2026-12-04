@@ -13,8 +13,8 @@
   function makeRed(p) {
     const s = U.redEl(p);
     hoverInfo(s, () => S.enc.revealed[p]
-      ? `${techInfo(S.enc.chain[p], S.mode === 'debrief')} Clicca per vederla in azione.`
-      : S.mode === 'plan' ? `Carta coperta. ${possText(p)}. Clicca per farla analizzare dal SOC: costa ${credits(scoutCost())}.` : `Carta coperta. ${possText(p)}.`);
+      ? `${techInfo(S.enc.chain[p], S.mode === 'debrief')} ${U.tap} per vederla in azione.`
+      : S.mode === 'plan' ? `Carta coperta. ${possText(p)}. ${U.tap} per farla analizzare dal SOC: costa ${credits(scoutCost())}.` : `Carta coperta. ${possText(p)}.`);
     s.addEventListener('click', () => {
       if (S.enc.revealed[p] && (S.mode === 'plan' || S.mode === 'debrief')) return openSim(techShots(S.enc.chain[p]));
       scout(p, s);
