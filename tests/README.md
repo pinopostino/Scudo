@@ -37,3 +37,9 @@ Output:
 - Leave-one-out deltas have noise (see z) and depend on the bots' deck choice: a removed card can show a small positive delta because the bot built a different deck, not because the card hurts.
 - UI behaviour (hints, save/resume, sounds, quiz) is not modelled. If `js/game/` rules change, `tests/sim.js` must be updated by hand; the 4 sanity cases will catch scoring drift only for the covered rules.
 - SIMULATED figures must never be reported as player results and justify no change to scoring, goals or card numbers before the 5-8 student playtest (CLAUDE.md, "after playtest" rule).
+
+## Progression (docs/design/05-progression-rewards.md)
+
+`check-data.js` also loads `js/game/profile.js` (no DOM needed, the profile stays in memory) and checks the progression tables (ranks, decks, threat levels, HQ, cosmetics: every unlock has a condition text, every reward a reason, the full HQ stays under `G.PROG.CAP`) plus a few functional cases (stars, XP, rank-up, determinism, HQ purchase).
+
+`sim.js` takes `--deck standard|budget|zerotrust|purple`, `--threat 0..8` and `--hq none|max|soc=2,backup=1,...` and uses the same `G.prog.effectsFor/foeFor/startSetup` as the game. `node tests/sim.js --matrix --n 1000` prints the SIMULATED completion rate per deck, threat level and HQ level (about 3 minutes). Without flags the output is identical to the version before progression. The bots ignore the HQ fallback display, and the greedy bot redraws its first hand when fewer than 3 cards can stop anything (a proposal).

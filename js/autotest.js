@@ -85,6 +85,11 @@
       }
       if (!await waitMode('debrief')) return;
       if (stopAt === 'debrief') return;
+      if (stopAt === 'reward') {   // si ferma quando compare la prima ricompensa (server sequestrato o esperienza sul campo)
+        const box = document.querySelector('#debrief .serverbox');
+        out.push(box ? 'REWARD ' + box.textContent.replace(/\s+/g, ' ').trim() : 'REWARD: nessun blocco ricompensa');
+        dump(); return;
+      }
       const st = G.game.state();
       out.push(`missione ${st.run.enc + 1} ${st.enc.foe.city}: ${st.enc.chips} x ${st.enc.mult} = ${st.enc.chips * st.enc.mult} su ${st.enc.foe.goal} | bloccate ${st.enc.blocked} resilienza ${st.run.lives} fondi ${st.run.funds} joker ${st.run.jokers.join(',')}`);
       dump();
@@ -105,6 +110,7 @@
       out.push(`  negozio: collezione ${G.game.state().run.coll.length}, joker ${G.game.state().run.jokers.join(',')}`);
       byId('shopNext').click();
     }
+    if (G.prog.enabled) { const s = G.prog.state, r = G.prog.rankInfo(); out.push(`profilo (in memoria): grado ${r.n}, ${s.xp} XP, reputazione ${s.rep}, server ${s.servers}, mazzo ${G.game.state().run.prog.deck}, minaccia ${G.game.state().run.prog.threat}`); }
     out.push('COMPLETATO'); dump();
   }
   window.addEventListener('load', () => play().catch(e => { out.push('ECCEZIONE ' + (e.stack || e)); dump(); }));

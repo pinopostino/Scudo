@@ -1,19 +1,21 @@
 /* Scudo, attacco: turni, risoluzione delle fasi e debrief. */
 (function (G) {
   const S = G.st, K = G.k, U = G.ui, A = G.audio;
-  const { AUTO, DISCARDS, INCOME, acts, announce, bossIs, cols, el, fire, focusCol, has, multOf, possText, quake, renderJokers, renderReserves, renderStatus, renderSteps, saveAttack, say, setNum, stopsWhere, ui } = K;
+  const { AUTO, DISCARDS, INCOME, acts, announce, bossIs, cols, el, fire, focusCol, foeNow, fx, has, multOf, possText, quake, renderJokers, renderReserves, renderStatus, renderSteps, saveAttack, say, setNum, stopsWhere, ui } = K;
 
   /* ---------- svolgimento di un attacco ---------- */
   function startEncounter() {
-    const foe = G.FOES[S.run.enc], notes = [];
+    const foe = foeNow(), notes = [], F = fx();
     S.enc = {
       foe, chain: foe.pool.map(list => G.T[list[Math.random() * list.length | 0]]),
       revealed: Array(7).fill(false), result: Array(7).fill(null),
       placed: Array.from({ length: 7 }, () => []), locked: Array(7).fill(false),
       reserves: foe.reserves, reservesMax: foe.reserves, turn: -1, credits: 0, chips: 0, mult: 1, blocked: 0, layers: 0, hits: 0,
-      draw: U.shuffle(S.run.deck.slice()), pile: [], discards: DISCARDS, freeScouts: 0, log: [], notes, turnNote: '', t0: Date.now(),
+      draw: U.shuffle(S.run.deck.slice()), pile: [], discards: DISCARDS + F.discards, redraw: F.redraw, freeScouts: 0, log: [], notes, turnNote: '', t0: Date.now(),
     };
     if (S.run.flags.backdoor) { S.enc.reserves++; S.enc.reservesMax++; }
+    // QG, Threat intelligence livello 3: il ripiego di ogni fase si decide subito, così si può mostrare nelle fasi già note.
+    if (F.showFallbacks) S.enc.alts = S.enc.chain.map((t, p) => { const l = foe.pool[p].filter(k => k !== t.k); return l.length ? l[Math.random() * l.length | 0] : null; });
     const intelN = S.run.flags.noIntel ? 0 : foe.intel;
     S.run.flags = {};
     if (has('shadow')) {
@@ -68,7 +70,7 @@
   }
   // Riprende un attacco salvato esattamente dove era: stesso turno, stessa mano, stesse carte coperte.
   function resumeEncounter(a) {
-    const foe = G.FOES[S.run.enc], C = i => S.run.coll[i];
+    const foe = foeNow(), C = i => S.run.coll[i];
     const card = o => { const c = C(o.i); if (!c) throw new Error('carta mancante'); return c; };
     S.enc = {
       foe, chain: a.chain.map(k => G.T[k]), revealed: a.revealed.slice(), result: a.result.slice(), locked: a.locked.slice(),
@@ -76,6 +78,7 @@
       log: a.log.map(l => Object.assign({}, l, { techs: l.techs.map(k => G.T[k]) })),
       reserves: a.reserves, reservesMax: a.reservesMax, turn: a.turn, credits: a.credits, chips: a.chips, mult: a.mult,
       blocked: a.blocked, layers: a.layers || 0, hits: a.hits, discards: a.discards, freeScouts: a.freeScouts || 0, notes: a.notes || [], turnNote: a.turnNote || '', t0: Date.now(),
+      redraw: a.redraw || 0, alts: Array.isArray(a.alts) ? a.alts : null,
     };
     showArena();
     cols.forEach((c, p) => {
@@ -94,6 +97,7 @@
     a.hand.forEach(o => {
       const s = K.makeBlue(card(o));
       if (o.free) { s._free = true; U.paintBlue(s); }
+      if (o.off) markOff(s);
       el.hand.appendChild(s);
     });
     U.fan(el.hand);
@@ -102,14 +106,31 @@
     // Se la pagina è stata chiusa durante la risoluzione, le difese erano già schierate: si risolve subito.
     if (a.resolving) advance();
   }
+  // Minaccia interna (livello 7): una difesa in mano non si può schierare nel turno 1.
+  function markOff(s) {
+    s._off = true; s.classList.add('unavail'); s.style.opacity = '.45'; s.setAttribute('aria-disabled', 'true');
+  }
+  function applyOff() {
+    const hand = [...el.hand.children];
+    if (!fx().offCard || S.enc.turn !== 0 || !hand.length) return;
+    const s = hand[Math.random() * hand.length | 0];
+    markOff(s);
+    S.enc.turnNote = `${S.enc.turnNote} Minaccia interna: ${s._c.d.n} non è disponibile in questo turno.`.trim();
+  }
   function startTurn(t) {
+    const F = fx();
     S.enc.turn = t; S.enc.turnNote = t === 0 ? S.enc.notes.join(' ') : '';
-    S.enc.credits += INCOME - (has('legacy') ? 1 : 0) - (bossIs('friday') ? 1 : 0);
-    // Una analisi gratuita a ogni turno; SOC 24/7 le rende tutte gratuite nel primo turno; la regola Silenzioso le toglie.
-    S.enc.freeScouts = bossIs('silent') ? 0 : has('soc247') && t === 0 ? 7 : 1;
+    // Crediti: 4 a turno, meno joker/boss/mazzo, più o meno per QG e minaccia nei primi due turni.
+    S.enc.credits += Math.max(0, INCOME - (has('legacy') ? 1 : 0) - (bossIs('friday') ? 1 : 0) + F.creditAll + (t === 0 ? F.credit1 : 0) + (t === 1 ? F.credit2 : 0));
+    // Una analisi gratuita a ogni turno (nessuna dal turno 2 con la minaccia 5); SOC 24/7 le rende tutte gratuite nel primo turno; la regola Silenzioso le toglie.
+    // Il QG (Monitoraggio 24/7) ne aggiunge una nei primi `socHq` turni.
+    S.enc.freeScouts = bossIs('silent') ? 0 : (has('soc247') && t === 0 ? 7 : (F.noFreeAfter1 && t > 0 ? 0 : 1)) + (t < F.socHq ? 1 : 0);
     if (has('legacy')) fire('legacy');
     // La gratuità dello Stagista vale un turno solo, anche per le carte già schierate su fasi future.
-    [...el.hand.children, ...S.enc.placed.flat()].forEach(s => { if (s._free) { s._free = false; U.paintBlue(s); } });
+    [...el.hand.children, ...S.enc.placed.flat()].forEach(s => {
+      if (s._free) { s._free = false; U.paintBlue(s); }
+      if (s._off) { s._off = false; s.classList.remove('unavail'); s.style.opacity = ''; s.removeAttribute('aria-disabled'); }
+    });
     K.drawUp();
     if (has('intern')) {
       const slots = U.shuffle([...el.hand.children]);
@@ -121,6 +142,7 @@
         S.enc.turnNote = `${S.enc.turnNote} Stagista: ${free._c.d.n} costa 0, ${lost._c.d.n} è stata scartata.`.trim();
       }
     }
+    applyOff();
     cols.forEach((c, p) => c.el.classList.toggle('now', G.TURNS[t].ph.includes(p)));
     S.mode = 'plan';
     renderSteps(); ui(); say(S.defaultInfo);
@@ -154,6 +176,8 @@
   // Tecnica di ripiego: un'altra del profilo per quella fase. Se il profilo ne prevede una sola, non c'è ripiego:
   // il giocatore può sempre prevedere il ripiego leggendo il profilo.
   function altOf(p, cur) {
+    const planned = S.enc.alts && S.enc.alts[p];
+    if (planned && planned !== cur.k) return G.T[planned];
     const list = S.enc.foe.pool[p].filter(k => k !== cur.k).map(k => G.T[k]);
     return list.length ? list[Math.random() * list.length | 0] : null;
   }
@@ -317,5 +341,5 @@
   }
 
   // Esportati agli altri file.
-  Object.assign(K, { advance, logLine, resumeEncounter, startEncounter });
+  Object.assign(K, { advance, applyOff, logLine, resumeEncounter, startEncounter });
 })(window.SLC);

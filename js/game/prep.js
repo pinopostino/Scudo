@@ -1,13 +1,16 @@
 /* Scudo, ripresa dal salvataggio, briefing e scelta del mazzo. */
 (function (G) {
   const S = G.st, K = G.k, U = G.ui, A = G.audio, $ = U.$;
-  const { AUTO, deckSize, defShots, deny, el, fadeTo, hints, hoverInfo, mkBtn, newCard, openSim, prepInfo, renderStatus, save, say, techInfo, techShots } = K;
+  const { AUTO, deckSize, defShots, deny, el, fadeTo, foeNow, hints, hoverInfo, mkBtn, newCard, openSim, prepInfo, renderStatus, save, say, techInfo, techShots } = K;
 
   function resume(s) {
     S.run = {
       enc: s.enc, lives: s.lives, funds: s.funds, jokers: (s.jokers || []).filter(k => G.J[k]), flags: s.flags || {}, deck: [],
       seen: s.seen || {}, missed: s.missed || {}, stats: s.stats || [],
       coll: s.coll.map(c => { const n = newCard(c.k, c.ed); n.bonus = c.bonus || 0; return n; }),
+      // Progressione: fotografia degli effetti presa all'avvio della campagna. I salvataggi vecchi (e ?playtest) non hanno effetti.
+      prog: G.prog.enabled && s.prog && s.prog.fx ? Object.assign({}, s.prog, { fx: Object.assign(G.prog.neutral(), s.prog.fx) }) : G.prog.legacy(),
+      maxLives: G.prog.enabled && s.maxLives ? s.maxLives : K.LIVES,
     };
     S.run.deck = (s.deck || []).map(i => S.run.coll[i]).filter(Boolean);
     S.run.tele = K.teleNew(s.tele, s.stage !== 'shop');
@@ -17,6 +20,7 @@
       S.shopState = s.shop ? {
         cards: s.shop.cards.filter(o => G.D[o.k]).map(o => ({ card: newCard(o.k, o.ed), price: o.price, sold: o.sold })),
         jokers: s.shop.jokers.filter(o => G.J[o.k]).map(o => ({ j: G.J[o.k], price: o.price, sold: o.sold })),
+        refreshed: s.shop.refreshed || 0,
       } : null;
       K.openShop(true);
     } else if (s.stage === 'attack') {
@@ -26,7 +30,7 @@
 
   /* ---------- briefing e scelta del mazzo ---------- */
   function openPrep() {
-    const foe = G.FOES[S.run.enc];
+    const foe = foeNow();
     S.mode = 'prep'; S.sel = null; S.prepFocus = null; S.defaultInfo = prepInfo();
     A.track('prep');
     el.arena.hidden = true; el.shop.hidden = true; el.prep.hidden = false;
@@ -47,7 +51,7 @@
     window.scrollTo(0, 0);
   }
   function renderPrep() {
-    const foe = G.FOES[S.run.enc], notes = [];
+    const foe = foeNow(), notes = [];
     if (S.run.flags.backdoor) notes.push('Una backdoor rimasta dall\'attacco precedente dà all\'attaccante 1 riserva in più.');
     if (S.run.flags.noIntel) notes.push('I dati esfiltrati nell\'attacco precedente ti lasciano senza fasi note all\'inizio.');
     notes.push('Ferma la fase 7, Obiettivo: se passa, l\'attacco è perso anche con la Difesa sopra la soglia.');

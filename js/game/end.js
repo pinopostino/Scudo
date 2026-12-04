@@ -38,9 +38,15 @@
         cons.push(`Fase 7 passata: ${S.enc.chain[6].k === 'ransom' ? 'il ransomware cifra i dati' : 'i dati vengono distrutti'}. Il ripristino ti costa ${lost} fondi.`);
       }
     }
+    const F = K.fx(), P = S.run.prog;
+    let hqFunds = 0;
     if (!win) {
       const why = reached ? 'L\'attaccante ha raggiunto l\'obiettivo' : 'Soglia non raggiunta';
-      if (has('insurance') && !last) {
+      // QG, Backup offline: poche volte per campagna una missione persa non costa Resilienza (non nell'ultima missione).
+      if (F.shield > P.shielded && !last) {
+        P.shielded++; hqFunds += F.shieldFunds;
+        cons.push(`${why}. Il backup offline ti fa ripristinare senza pagare: non perdi Resilienza${F.shieldFunds ? ` e recuperi ${F.shieldFunds} fondi` : ''} (usato ${P.shielded} su ${F.shield}).`);
+      } else if (has('insurance') && !last) {
         S.run.jokers = S.run.jokers.filter(k => k !== 'insurance'); renderJokers();
         cons.push(`${why}. La polizza cyber copre il danno e si esaurisce: non perdi Resilienza.`);
       } else {
@@ -64,7 +70,11 @@
     if (T) T.m = null;
     const dead = S.run.lives <= 0, closing = dead || last;
     // Nell'ultima missione non c'è un negozio dopo: niente ricompensa da mostrare.
-    const reward = closing ? 0 : win ? 5 + Math.min(3, S.enc.credits) + (foe.boss ? 2 : 0) : 2;
+    // Server sequestrato e bonus di campagna: decisi e applicati al profilo subito, prima di qualunque animazione. Senza progressione sono null.
+    S.run.server = G.prog.serverFor({ win, result: S.enc.result, log: S.enc.log, mission: S.run.enc });
+    S.run.campaign = closing && win ? G.prog.campaignBonus({ win: true, deck: P.deck, threat: P.threat }) : null;
+    if (!closing) hqFunds += F.shopFunds;
+    const reward = (closing ? 0 : win ? 5 + Math.min(3, S.enc.credits) + (foe.boss ? 2 : 0) : 2) + hqFunds;
     S.run.funds += reward;
     renderStatus();
     // Il salvataggio passa subito al negozio: ricaricare la pagina non annulla l'esito.
@@ -82,7 +92,8 @@
       <ol>${S.enc.log.map(K.logLine).join('')}</ol>
       ${cons.length ? `<h3>Conseguenze</h3><ul class="cons">${cons.map(c => `<li>${c}</li>`).join('')}</ul>` : ''}
       <div class="realcase"><h3>Caso reale · ${foe.real.t}</h3><p>${foe.real.d}</p><p><strong>Lezione.</strong> ${foe.real.l}</p></div>
-      ${closing ? '' : `<p class="reward">Ricompensa: +${reward} fondi${win && S.enc.credits ? ` (di cui ${Math.min(3, S.enc.credits)} per i crediti risparmiati)` : ''}.</p>`}
+      ${closing ? '' : `<p class="reward">Ricompensa: +${reward} fondi${win && S.enc.credits ? ` (di cui ${Math.min(3, S.enc.credits)} per i crediti risparmiati)` : ''}${hqFunds ? `${win && S.enc.credits ? ',' : ' (di cui'} ${hqFunds} dal Quartier generale${win && S.enc.credits ? '' : ')'}` : ''}.</p>`}
+      ${G.prog.serverHtml(S.run.server)}${G.prog.serverHtml(S.run.campaign)}
       <button class="btn primary" id="nextBtn" type="button">${closing ? 'Fine della campagna' : 'Vai al negozio'}</button>
       ${PLAYTEST ? '<button class="btn" id="expBtn" type="button">Esporta dati partita</button>' : ''}`;
     if (PLAYTEST) $('expBtn').addEventListener('click', exportData);
@@ -119,9 +130,15 @@
     S.mode = 'over'; clearSave();
     U.modal((win
       ? `<p class="kicker">Campagna completata</p><h2>La catena si è spezzata</h2>
-         <p>Hai chiuso con ${S.run.lives} Resilienza su ${LIVES} e una collezione di ${S.run.coll.length} carte.</p>`
-      : `<p class="kicker">Campagna terminata · missione ${S.run.enc + 1} di ${G.FOES.length}</p><h2>Calvera è al buio</h2><p>Puoi riprovare: le missioni restano le stesse, ma le tecniche che gli avversari usano cambiano a ogni campagna.</p>`) + recapHtml(),
-      [{ label: 'Quiz finale · 6 domande', fn: quiz }, { label: 'Esporta dati partita', fn: exportData }, { label: 'Nuova campagna', primary: true, fn: K.newRun }]);
+         <p>Hai chiuso con ${S.run.lives} Resilienza su ${S.run.maxLives || LIVES} e una collezione di ${S.run.coll.length} carte.</p>`
+      : `<p class="kicker">Campagna terminata · missione ${S.run.enc + 1} di ${G.FOES.length}</p><h2>Calvera è al buio</h2><p>Puoi riprovare: le missioni restano le stesse, ma le tecniche che gli avversari usano cambiano a ogni campagna.</p>`) + G.prog.serverHtml(S.run.campaign) + profLine() + recapHtml(),
+      [{ label: 'Quiz finale · 6 domande', fn: quiz }, { label: 'Esporta dati partita', fn: exportData }, { label: 'Nuova campagna', primary: true, fn: () => K.startNew() }]);
+  }
+  // Grado, XP e Reputazione del profilo (niente con ?playtest).
+  function profLine() {
+    if (!G.prog.enabled) return '';
+    const r = G.prog.rankInfo();
+    return `<p class="profline">Grado: <strong>${r.n}</strong> · ${r.xp} XP${r.next ? ` (prossimo: ${r.next.n}, a ${r.next.xp} XP)` : ''} · Reputazione: ${G.prog.state.rep}</p>`;
   }
   // Scarica un file JSON con i dati della campagna: nessun dato personale, solo scelte ed esiti.
   function exportData() {
@@ -169,7 +186,7 @@
     const done = () => U.modal(`<p class="kicker">Quiz finale</p><h2>${score} su ${N}</h2>
       <p>${score === N ? 'Tutte giuste: conosci la catena e le difese che la spezzano.' : 'Per ripassare, le sette fasi nell\'ordine in cui l\'attaccante le percorre:'}</p>
       <ol class="phaselist">${G.PHASES.map(n => `<li>${n}</li>`).join('')}</ol>`,
-      [{ label: 'Esporta dati partita', fn: exportData }, { label: 'Nuova campagna', primary: true, fn: K.newRun }]);
+      [{ label: 'Esporta dati partita', fn: exportData }, { label: 'Nuova campagna', primary: true, fn: () => K.startNew() }]);
     const ask = () => {
       const q = qs[i], t = q.t;
       let opts, right, question, feedback;

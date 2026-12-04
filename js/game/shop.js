@@ -1,23 +1,24 @@
 /* Scudo, negozio tra una missione e l'altra. */
 (function (G) {
   const S = G.st, K = G.k, U = G.ui, A = G.audio, $ = U.$;
-  const { MAX_JOKERS, SHOP_INFO, deny, el, fadeTo, hoverInfo, jokerInfo, mkBtn, newCard, renderStatus, save, say } = K;
+  const { MAX_JOKERS, SHOP_INFO, deny, el, fadeTo, fx, hoverInfo, jokerInfo, mkBtn, newCard, renderStatus, save, say } = K;
 
   /* ---------- negozio ---------- */
   // I debiti tecnici non occupano posti joker: sono un rischio accettato, non un potenziamento.
   const jokerCount = () => S.run.jokers.filter(k => !G.J[k].debt).length;
   function rollShop() {
-    const next = G.FOES[S.run.enc + 1], eds = ['foil', 'holo', 'cert'];
+    const next = G.FOES[S.run.enc + 1], eds = ['foil', 'holo', 'cert'], F = fx();
+    // QG (Condivisione informazioni) aggiunge carte e joker; la minaccia 6 alza i prezzi. Senza effetti: 2 carte + 1 edizione + 2 joker, come prima.
     const owned = new Set(S.run.coll.map(c => c.d.k)), cards = [];
     // Prima le carte nuove che servono alla prossima missione, poi altre carte nuove, infine un'edizione speciale.
-    (next.wants || []).forEach(k => { if (!owned.has(k) && cards.length < 2) cards.push({ card: newCard(k), price: 3, sold: false }); });
+    (next.wants || []).forEach(k => { if (!owned.has(k) && cards.length < 2) cards.push({ card: newCard(k), price: 3 + F.price, sold: false }); });
     U.shuffle(G.DEFS.filter(d => !owned.has(d.k) && !cards.some(o => o.card.d.k === d.k)))
-      .forEach(d => { if (cards.length < 2) cards.push({ card: newCard(d.k), price: 3, sold: false }); });
+      .forEach(d => { if (cards.length < 2 + F.shopCards) cards.push({ card: newCard(d.k), price: 3 + F.price, sold: false }); });
     U.shuffle(G.DEFS.filter(d => !cards.some(o => o.card.d.k === d.k)))
-      .forEach(d => { if (cards.length < 3) cards.push({ card: newCard(d.k, eds[Math.random() * eds.length | 0]), price: 4, sold: false }); });
+      .forEach(d => { if (cards.length < 3 + F.shopCards) cards.push({ card: newCard(d.k, eds[Math.random() * eds.length | 0]), price: 4 + F.price, sold: false }); });
     S.shopState = {
       cards,
-      jokers: U.shuffle(G.JOKERS.filter(j => !j.debt && !S.run.jokers.includes(j.k))).slice(0, 2).map(j => ({ j, price: j.price, sold: false })),
+      jokers: U.shuffle(G.JOKERS.filter(j => !j.debt && !S.run.jokers.includes(j.k))).slice(0, 2 + F.shopJokers).map(j => ({ j, price: j.price + F.price, sold: false })),
     };
   }
   function offer(item, button, sold) {
@@ -198,16 +199,18 @@
       d.innerHTML = `<strong>${name}</strong><span>${text}</span>`;
       $('services').appendChild(offer(d, mkBtn(label, fn, { cls: 'buy', off })));
     };
-    service('Potenziamento', 'Una carta a tua scelta vale +15 Copertura per il resto della campagna.', 'Scegli · 3', () => {
+    const upCost = 3 + fx().price, freeRoll = fx().freeRefresh && !S.shopState.refreshed, rollCost = freeRoll ? 0 : 1;
+    service('Potenziamento', 'Una carta a tua scelta vale +15 Copertura per il resto della campagna.', `Scegli · ${upCost}`, () => {
       picker('Potenzia una carta', 'La carta scelta vale +15 Copertura.', c => {
-        if (!spend(3)) return;
+        if (!spend(upCost)) return;
         c.bonus += 15;
       });
-    }, S.run.funds < 3);
-    service('Nuove offerte', 'Cambia le carte e i joker in vendita.', 'Rinnova · 1', () => {
-      if (!spend(1)) return;
-      rollShop(); renderShop();
-    }, S.run.funds < 1);
+    }, S.run.funds < upCost);
+    service('Nuove offerte', 'Cambia le carte e i joker in vendita.' + (freeRoll ? ' Il primo rinnovo è gratis (Condivisione informazioni).' : ''), freeRoll ? 'Rinnova · gratis' : 'Rinnova · 1', () => {
+      if (!spend(rollCost)) return;
+      const n = (S.shopState.refreshed || 0) + 1;
+      rollShop(); S.shopState.refreshed = n; renderShop();
+    }, S.run.funds < rollCost);
 
     $('shopFoot').appendChild(mkBtn('Prossima missione', () => {
       if (S.mode !== 'shop') return;

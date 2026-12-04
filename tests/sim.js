@@ -2,6 +2,8 @@
 /* R-02: headless balance simulator for Scudo (Break-The-Chain). ALL OUTPUT IS SIMULATED, never player data.
 
    Usage: node tests/sim.js [--n 1000] [--seed 20260101] [--no-loo]
+          [--deck standard|budget|zerotrust|purple] [--threat 0..8] [--hq none|max|soc=2,backup=1,...]   (progression, see below)
+          [--matrix]   prints only the progression table: completion rate per deck, threat level and HQ level (SIMULATED)
    Loads js/data.js in a vm context (fake window), re-implements the rules of js/game/{core,cards,attack,end,shop}.js
    with a seeded RNG (mulberry32; Math.random is never used), plays games with two bots and prints:
      - mission-by-mission win rates (isolated mission and inside a campaign)
@@ -28,6 +30,11 @@
      - all 11 jokers are implemented in the engine (honey, depth, shadow, intern, bounty, legacy, purple, zerotrust,
        insurance, soc247, tabletop) plus the bosses Silenzioso and Venerdi sera.
 
+   PROGRESSION (docs/design/05-progression-rewards.md; all numbers are proposals). js/game/profile.js is loaded in the same vm and gives the
+   same effects as the game (G.prog.effectsFor, foeFor, startSetup): starting deck and jokers, threat levels, HQ upgrades. With no flags the output is
+   identical to the version without progression (Standard, threat 0, no HQ). Not modelled: the HQ fallback display (it is information, the bots ignore it).
+   The greedy bot redraws its first hand (HQ, Formazione livello 1+) when fewer than 3 cards can stop anything: that threshold is a proposal.
+
    SIMPLIFICATIONS (also printed in the output)
      - Bots never accept debt jokers (Shadow IT, Sistema legacy), never sell jokers, never pay for "Nuove offerte". The engine supports them.
      - Placement is final (the player can take a card back in the real game, a bot never does) and bots only place on the phases of the current turn.
@@ -49,7 +56,13 @@ const file = path.join(__dirname, '..', 'js', 'data.js');
 const sandbox = { window: {} };
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
-const G = sandbox.window.SLC;
+const profileFile = path.join(__dirname, '..', 'js', 'game', 'profile.js');
+vm.runInContext(fs.readFileSync(profileFile, 'utf8'), sandbox, { filename: profileFile });
+const G = sandbox.window.SLC, PG = G.prog;
+const NEUTRAL = PG.neutral();
+const fxOf = run => run.fx || NEUTRAL;
+// Mission as the campaign sees it (threat and HQ change goal, reserves and hidden phases).
+const foeOf = (run, i) => PG.foeFor(G.FOES[i === undefined ? run.enc : i], i === undefined ? run.enc : i, fxOf(run), run.pseed || 0);
 
 /* ---------- constants (core.js) ---------- */
 const HAND = 5, INCOME = 4, MAX_JOKERS = 4, LIVES = 3, DISCARDS = 3, DECK_SIZE = 10, START_FUNDS = 4;
@@ -73,15 +86,15 @@ const multOf = p => (p < 3 ? 2 : 1);
 /* ---------- encounter engine (attack.js, cards.js, end.js) ---------- */
 function newEnc(run, rng, o) {
   o = o || {};
-  const foe = G.FOES[run.enc];
+  const foe = foeOf(run), fx = fxOf(run);
   const has = k => run.jokers.includes(k);
   const enc = {
-    run, rng, foe, has, boss: foe.boss ? foe.boss.k : null,
+    run, rng, foe, has, fx, boss: foe.boss ? foe.boss.k : null,
     chain: o.chain ? o.chain.map(k => G.T[k]) : foe.pool.map(list => G.T[list[rng.int(list.length)]]),
     revealed: Array(7).fill(false), result: Array(7).fill(null),
     placed: Array.from({ length: 7 }, () => []), locked: Array(7).fill(false),
     reserves: foe.reserves, turn: -1, credits: 0, chips: 0, mult: 1, blocked: 0, layers: 0,
-    discards: DISCARDS, freeScouts: 0, draw: rng.shuffle(run.deck), pile: [], hand: [],
+    discards: DISCARDS + fx.discards, redraw: fx.redraw, freeScouts: 0, draw: rng.shuffle(run.deck), pile: [], hand: [],
   };
   if (run.flags.backdoor) enc.reserves++;
   const intelN = run.flags.noIntel ? 0 : foe.intel;
@@ -97,12 +110,15 @@ function drawCard(enc) {
   if (!enc.draw.length) { enc.draw = enc.rng.shuffle(enc.pile); enc.pile = []; }
   return enc.draw.pop();
 }
-const handSize = enc => HAND + (enc.has('tabletop') ? 1 : 0) - (enc.boss === 'friday' ? 1 : 0);
+const handSize = enc => HAND + (enc.has('tabletop') ? 1 : 0) - (enc.boss === 'friday' ? 1 : 0) + (enc.turn === 0 ? enc.fx.handFirst : 0);
+// Minaccia interna (threat 7): one random card in the first hand cannot be placed this turn.
+function markOff(enc) { if (enc.fx.offCard && enc.turn === 0 && enc.hand.length) enc.hand[enc.rng.int(enc.hand.length)].off = true; }
 function startTurn(enc, t) {
+  const F = enc.fx;
   enc.turn = t;
-  enc.credits += INCOME - (enc.has('legacy') ? 1 : 0) - (enc.boss === 'friday' ? 1 : 0);
-  enc.freeScouts = enc.boss === 'silent' ? 0 : enc.has('soc247') && t === 0 ? 7 : 1;
-  [...enc.hand, ...enc.placed.flat()].forEach(s => { s.free = false; });
+  enc.credits += Math.max(0, INCOME - (enc.has('legacy') ? 1 : 0) - (enc.boss === 'friday' ? 1 : 0) + F.creditAll + (t === 0 ? F.credit1 : 0) + (t === 1 ? F.credit2 : 0));
+  enc.freeScouts = enc.boss === 'silent' ? 0 : (enc.has('soc247') && t === 0 ? 7 : (F.noFreeAfter1 && t > 0 ? 0 : 1)) + (t < F.socHq ? 1 : 0);
+  [...enc.hand, ...enc.placed.flat()].forEach(s => { s.free = false; s.off = false; });
   while (enc.hand.length < handSize(enc)) {
     const c = drawCard(enc);
     if (!c) break;
@@ -116,10 +132,19 @@ function startTurn(enc, t) {
       free.free = true;
     }
   }
+  markOff(enc);
+}
+// QG, Formazione del personale: redraw the first hand once (cards go back to the deck; the Stagista's free card is lost).
+function redrawHand(enc) {
+  enc.redraw--;
+  enc.hand.forEach(s => enc.pile.push(s.c)); enc.hand = [];
+  enc.draw = enc.rng.shuffle(enc.draw.concat(enc.pile)); enc.pile = [];
+  while (enc.hand.length < handSize(enc)) { const c = drawCard(enc); if (!c) break; enc.hand.push({ c, free: false }); }
+  markOff(enc);
 }
 const slotCost = s => (s.free ? 0 : costOf(s.c));
 function canPlace(enc, s, p) {
-  return enc.result[p] === null && !enc.locked[p] && enc.placed[p].length < 2 && s.c.ph.includes(p) && slotCost(s) <= enc.credits;
+  return enc.result[p] === null && !enc.locked[p] && enc.placed[p].length < 2 && !s.off && s.c.ph.includes(p) && slotCost(s) <= enc.credits;
 }
 function place(enc, s, p) {
   if (!canPlace(enc, s, p)) return false;
@@ -186,18 +211,20 @@ function finishEnc(enc) {
 }
 // Run-level consequences and reward (end.js endEncounter). Returns { dead, closing }.
 function applyConsequences(run, enc, res) {
-  const last = run.enc === NMISSIONS - 1;
+  const last = run.enc === NMISSIONS - 1, F = fxOf(run);
+  let hqFunds = 0;
   if (enc.result[4] === 'ko') run.flags.backdoor = true;
   if (res.reached) {
     if (enc.chain[6].k === 'exfil') run.flags.noIntel = true;
     else run.funds -= Math.min(3, run.funds);
   }
   if (!res.win) {
-    if (run.jokers.includes('insurance') && !last) run.jokers = run.jokers.filter(k => k !== 'insurance');
+    if (F.shield > (run.shielded | 0) && !last) { run.shielded = (run.shielded | 0) + 1; hqFunds += F.shieldFunds; }
+    else if (run.jokers.includes('insurance') && !last) run.jokers = run.jokers.filter(k => k !== 'insurance');
     else run.lives--;
   }
   const dead = run.lives <= 0, closing = dead || last;
-  run.funds += closing ? 0 : res.win ? 5 + Math.min(3, enc.credits) + (enc.foe.boss ? 2 : 0) : 2;
+  run.funds += (closing ? 0 : res.win ? 5 + Math.min(3, enc.credits) + (enc.foe.boss ? 2 : 0) : 2) + (closing ? 0 : F.shopFunds) + hqFunds;
   return { dead, closing };
 }
 function playEncounter(run, bot, rng, o) {
@@ -214,18 +241,19 @@ function playEncounter(run, bot, rng, o) {
 /* ---------- shop (shop.js) ---------- */
 const nonDebt = run => run.jokers.filter(k => !G.J[k].debt).length;
 function rollShop(run, rng, defs) {
-  const next = G.FOES[run.enc + 1], eds = ['foil', 'holo', 'cert'], inDefs = k => defs.some(d => d.k === k);
+  const next = G.FOES[run.enc + 1], eds = ['foil', 'holo', 'cert'], inDefs = k => defs.some(d => d.k === k), F = fxOf(run);
   const owned = new Set(run.coll.map(c => c.d.k)), cards = [];
-  (next.wants || []).forEach(k => { if (inDefs(k) && !owned.has(k) && cards.length < 2) cards.push({ card: mkCard(k), price: 3, sold: false }); });
+  (next.wants || []).forEach(k => { if (inDefs(k) && !owned.has(k) && cards.length < 2) cards.push({ card: mkCard(k), price: 3 + F.price, sold: false }); });
   rng.shuffle(defs.filter(d => !owned.has(d.k) && !cards.some(o => o.card.d.k === d.k)))
-    .forEach(d => { if (cards.length < 2) cards.push({ card: mkCard(d.k), price: 3, sold: false }); });
+    .forEach(d => { if (cards.length < 2 + F.shopCards) cards.push({ card: mkCard(d.k), price: 3 + F.price, sold: false }); });
   rng.shuffle(defs.filter(d => !cards.some(o => o.card.d.k === d.k)))
-    .forEach(d => { if (cards.length < 3) cards.push({ card: mkCard(d.k, eds[rng.int(eds.length)]), price: 4, sold: false }); });
-  return { cards, jokers: rng.shuffle(G.JOKERS.filter(j => !j.debt && !run.jokers.includes(j.k))).slice(0, 2).map(j => ({ j, price: j.price, sold: false })) };
+    .forEach(d => { if (cards.length < 3 + F.shopCards) cards.push({ card: mkCard(d.k, eds[rng.int(eds.length)]), price: 4 + F.price, sold: false }); });
+  return { cards, jokers: rng.shuffle(G.JOKERS.filter(j => !j.debt && !run.jokers.includes(j.k))).slice(0, 2 + F.shopJokers).map(j => ({ j, price: j.price + F.price, sold: false })) };
 }
 function buyCard(run, o) { if (o.sold || run.funds < o.price) return false; run.funds -= o.price; run.coll.push(o.card); o.sold = true; return true; }
 function buyJoker(run, o) { if (o.sold || run.funds < o.price || nonDebt(run) >= MAX_JOKERS) return false; run.funds -= o.price; run.jokers.push(o.j.k); o.sold = true; return true; }
-function upgrade(run, card) { if (run.funds < 3) return false; run.funds -= 3; card.bonus += 15; return true; }
+const upCost = run => 3 + fxOf(run).price;
+function upgrade(run, card) { if (run.funds < upCost(run)) return false; run.funds -= upCost(run); card.bonus += 15; return true; }
 
 /* ---------- bots ---------- */
 const deckSize = run => Math.min(DECK_SIZE, run.coll.length);
@@ -307,10 +335,12 @@ const deckGain = (coll, foe, extra) => {
 const JOKER_PRIORITY = ['tabletop', 'zerotrust', 'depth', 'purple', 'honey', 'soc247', 'insurance', 'bounty'];
 const greedyBot = {
   name: 'greedy',
-  chooseDeck: (run) => buildDeck(run.coll, G.FOES[run.enc], deckSize(run)),
+  chooseDeck: (run) => buildDeck(run.coll, foeOf(run), deckSize(run)),
   plan(enc) {
     const phases = G.TURNS[enc.turn].ph;
     const open = p => enc.result[p] === null && !enc.locked[p];
+    // 0. HQ redraw of the first hand when fewer than 3 cards can stop anything (threshold: proposal)
+    if (enc.turn === 0 && enc.redraw > 0 && enc.hand.filter(s => [0, 1, 2, 3, 4, 5, 6].some(p => open(p) && s.c.ph.includes(p) && phaseEV(enc, p, [s]) > 0)).length < 3) redrawHand(enc);
     // 1. free SOC analyses on uncertain phases, phase 7 first
     const unsure = () => [6, 5, 4, 3, 2, 1, 0].filter(p => open(p) && !enc.revealed[p] && (belief(enc.foe, p).length > 1));
     while (enc.freeScouts > 0) { const l = unsure(); if (!l.length) break; scout(enc, l[0]); }
@@ -343,12 +373,12 @@ const greedyBot = {
     }
   },
   shop(run, shop) {
-    const next = G.FOES[run.enc + 1];
+    const next = foeOf(run, run.enc + 1);
     // cards: biggest gain for the next mission first
     const offers = shop.cards.map(o => ({ o, g: deckGain(run.coll, next, o.card) / o.price })).sort((a, b) => b.g - a.g);
     offers.forEach(x => { if (x.g > 0.02) buyCard(run, x.o); });
     JOKER_PRIORITY.forEach(k => { const o = shop.jokers.find(j => j.j.k === k); if (o) buyJoker(run, o); });
-    while (run.funds >= 3) {   // upgrade the highest-value deck card
+    while (run.funds >= upCost(run)) {   // upgrade the highest-value deck card
       const deck = buildDeck(run.coll, next, deckSize(run));
       upgrade(run, deck.slice().sort((a, b) => ptsOf(b) - ptsOf(a))[0]);
     }
@@ -356,10 +386,15 @@ const greedyBot = {
 };
 
 /* ---------- campaign and isolated-mission drivers ---------- */
-const startColl = defs => defs.filter(d => d.start).map(d => mkCard(d.k));
-function runCampaign(seed, bot, defs) {
+// cfg = { fx } from makeCfg: starting deck/jokers/funds/Resilienza and the upgraded defenses come from the same G.prog.startSetup as the game.
+function newRunFor(seed, defs, cfg) {
+  const fx = cfg.fx, S0 = PG.startSetup(fx, defs, { funds: START_FUNDS, lives: LIVES }), coll = S0.keys.map(k => mkCard(k));
+  S0.upgrades.forEach(k => { coll.find(c => c.d.k === k).bonus += S0.upgAmt; });
+  return { enc: 0, lives: S0.lives, funds: S0.funds, coll, deck: [], jokers: S0.jokers.slice(), flags: {}, fx, pseed: (seed * 2654435761) >>> 0, shielded: 0 };
+}
+function runCampaign(seed, bot, defs, cfg) {
   const rng = makeRng(seed);
-  const run = { enc: 0, lives: LIVES, funds: START_FUNDS, coll: startColl(defs), deck: [], jokers: [], flags: {} };
+  const run = newRunFor(seed, defs, cfg || CFG);
   const missions = Array(NMISSIONS).fill(null);
   for (;;) {
     const { enc, res } = playEncounter(run, bot, rng);
@@ -373,9 +408,9 @@ function runCampaign(seed, bot, defs) {
   return { missions, won, completed: !!(missions[NMISSIONS - 1] && missions[NMISSIONS - 1].win), jokers: run.jokers.slice() };
 }
 function runIsolated(m, seed, bot, defs) {
-  const rng = makeRng(seed), coll = startColl(defs), have = new Set(coll.map(c => c.d.k));
+  const rng = makeRng(seed), base = newRunFor(seed, defs, CFG), coll = base.coll, have = new Set(coll.map(c => c.d.k));
   G.FOES.slice(1, m + 1).forEach(f => (f.wants || []).forEach(k => { if (!have.has(k) && defs.some(d => d.k === k)) { have.add(k); coll.push(mkCard(k)); } }));
-  const run = { enc: m, lives: LIVES, funds: START_FUNDS, coll, deck: [], jokers: [], flags: {} };
+  const run = Object.assign(base, { enc: m, coll });
   const { res } = playEncounter(run, bot, rng);
   return res;
 }
@@ -439,11 +474,54 @@ const pct = x => (100 * x).toFixed(1).padStart(5) + '%';
 /* ---------- main ---------- */
 function arg(name, def) { const i = process.argv.indexOf('--' + name); return i >= 0 ? process.argv[i + 1] : def; }
 const N = +arg('n', 1000), SEED = +arg('seed', 20260101), LOO = process.argv.indexOf('--no-loo') < 0;
+// Progression config: --hq none | max | key=level,key=level (keys: soc backup budget train intel harden crisis isac).
+function parseHq(s) {
+  if (!s || s === 'none') return null;
+  if (s === 'max') return 'max';
+  const o = {}; s.split(',').forEach(kv => { const [k, v] = kv.split('='); if (!G.PROG.HQ.some(h => h.k === k)) throw new Error('unknown HQ key ' + k); o[k] = +v; });
+  return o;
+}
+function makeCfg(deck, threat, hq) {
+  if (!G.PROG.DECKS.some(d => d.k === deck)) throw new Error('unknown deck ' + deck);
+  return { deck, threat, hq, fx: PG.effectsFor(deck, threat, hq) };
+}
+const hqName = hq => (!hq ? 'none' : hq === 'max' ? 'max' : JSON.stringify(hq));
+const CFG = makeCfg(arg('deck', 'standard'), +arg('threat', 0), parseHq(arg('hq', 'none')));
+const MATRIX = process.argv.indexOf('--matrix') >= 0;
 const bots = [randomBot, greedyBot];
 const nSanity = runSanity();
 
 console.log('=== SCUDO BALANCE SIMULATION (R-02) - ALL NUMBERS ARE SIMULATED, NOT PLAYER RESULTS ===');
 console.log(`games per mission and bot: ${N}, seed: ${SEED}, sanity cases passed: ${nSanity} (4 hand-computed, asserted at startup)`);
+if (CFG.deck !== 'standard' || CFG.threat || CFG.hq) console.log(`PROGRESSION (SIMULATED): deck ${CFG.deck}, threat level ${CFG.threat}, HQ ${hqName(CFG.hq)}`);
+
+// --matrix: completion rate of the campaign per configuration, both bots, same seeds. Deltas are against Standard, threat 0, no HQ.
+if (MATRIX) {
+  const rows = [], add = (label, deck, threat, hq) => rows.push({ label, cfg: makeCfg(deck, threat, hq) });
+  add('Standard threat 0 no HQ', 'standard', 0, null);
+  add('Standard threat 0 full HQ', 'standard', 0, 'max');
+  add('Standard threat 8 full HQ', 'standard', 8, 'max');
+  G.PROG.DECKS.filter(d => d.k !== 'standard').forEach(d => add(`${d.n} threat 0 no HQ`, d.k, 0, null));
+  G.PROG.DECKS.filter(d => d.k !== 'standard').forEach(d => add(`${d.n} threat 0 full HQ`, d.k, 0, 'max'));
+  for (let t = 1; t <= 8; t++) add(`Standard threat ${t} no HQ`, 'standard', t, null);
+  for (let t = 1; t <= 7; t++) add(`Standard threat ${t} full HQ`, 'standard', t, 'max');
+  G.PROG.HQ.forEach(h => add(`Standard threat 0, HQ only ${h.k} ${h.lv.length}`, 'standard', 0, { [h.k]: h.lv.length }));
+  console.log('\nTABLE P (SIMULATED) campaign completed | mean missions won, per bot (N campaigns each, same seeds)');
+  console.log('configuration'.padEnd(44) + bots.map(b => b.name.padEnd(26)).join(''));
+  const base = {};
+  rows.forEach(r => {
+    const cells = bots.map(bot => {
+      const cs = []; for (let i = 0; i < N; i++) cs.push(runCampaign(SEED + i, bot, G.DEFS, r.cfg));
+      const comp = mean(cs.map(c => (c.completed ? 1 : 0))), won = mean(cs.map(c => c.won));
+      if (!base[bot.name]) base[bot.name] = comp;
+      const d = (100 * (comp - base[bot.name])).toFixed(1);
+      return `${pct(comp)} | ${won.toFixed(2)} (${d >= 0 ? '+' : ''}${d})`.padEnd(26);
+    });
+    console.log(r.label.padEnd(44) + cells.join(''));
+  });
+  console.log('\n(+x.x) = change in completion rate, in points, against Standard threat 0 no HQ. Bots ignore the HQ fallback display; SIMULATED, not player results.');
+  process.exit(0);
+}
 console.log('Simplifications: bots never take debt jokers, sell jokers or refresh the shop; placement is final and only on the current turn;');
 console.log('  random bot = random deck, random legal placements, random shop; greedy bot = coverage deck + expected-value placement (a heuristic, not an optimal player);');
 console.log('  isolated mode = 14 starter cards + the shop cards offered as `wants` up to that mission, no jokers (optimistic). UI, hints, save/resume are not modelled.\n');
