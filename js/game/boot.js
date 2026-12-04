@@ -108,7 +108,8 @@
   el.sfxBtn.addEventListener('click', () => { A.setSfx(!A.isSfx()); syncAudio(); });
   el.musBtn.addEventListener('click', () => { A.music(!A.isMusic()); syncAudio(); });
 
-  G.game = { newRun, simTech: k => openSim(techShots(G.T[k])), simDef: k => openSim(defShots(G.D[k])) };
+  G.game = { newRun, title,   // hook Scudo 3.0: title() per tornare al titolo dalle funzioni nuove
+    simTech: k => openSim(techShots(G.T[k])), simDef: k => openSim(defShots(G.D[k])) };
   // Lo stato interno (carte coperte comprese) è visibile solo allo strumento di sviluppo ?autotest.
   if (AUTO) G.game.state = () => ({ run: S.run, enc: S.enc, mode: S.mode });
   syncAudio();

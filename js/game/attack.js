@@ -34,6 +34,8 @@
       } else notes.push('Bug bounty: senza fondi il programma è sospeso per questo attacco.');
     }
 
+    // hook Scudo 3.0: chi ascolta può modificare S.enc prima del primo turno (modificatori di eventi, Operazione del giorno, boss).
+    G.bus.emit('mission:start', { foe, enc: S.run.enc, camp: S.run.camp || 'act1', st: S.enc, run: S.run, intel, notes });
     showArena();
     intel.forEach((p, i) => {
       S.enc.revealed[p] = true;
@@ -307,7 +309,7 @@
     if (entry.ok) { S.enc.blocked++; if (cards.length >= 2) S.enc.layers++; }
     S.enc.result[p] = entry.ok ? 'ok' : 'ko';
     S.enc.log.push(entry);
-    G.bus.emit('phase', { p, ok: entry.ok, techs: entry.techs.map(t => t.k), byK: entry.byK.slice(), placedK: entry.placedK, fallback: entry.techs.length > 1, fallbackStopped: entry.techs.length > 1 && entry.ok });   // hook Scudo 3.0
+    G.bus.emit('phase', { p, ok: entry.ok, techs: entry.techs.map(t => t.k), byK: entry.byK.slice(), placedK: entry.placedK, fallback: entry.techs.length > 1, fallbackStopped: entry.techs.length > 1 && entry.ok, total: S.enc.chips * S.enc.mult, goal: S.enc.foe.goal });   // hook Scudo 3.0
     // Un fallimento resta sullo schermo un po' più a lungo: è lì che c'è da capire.
     await U.sleep(entry.ok ? 800 : 1300);
     c.el.classList.remove('active', 'now');

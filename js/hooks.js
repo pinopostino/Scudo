@@ -17,9 +17,11 @@
      'tech:seen'      { k, p, how: 'scout'|'flip'|'resolve' }  una tecnica è scoperta in partita
      'def:placed'     { k, p }                                  una difesa è schierata su una fase
      'scout'          { p, k }                                  analisi del SOC
-     'phase'          { p, ok, techs: [k...], byK: [k...], fallback: bool, fallbackStopped: bool, placedK }
+     'mission:start'  { foe, enc, camp, st: S.enc, run, intel: [fasi note], notes: [testi] }  prima del primo turno; si può modificare st
+     'phase'          { p, ok, techs: [k...], byK: [k...], fallback: bool, fallbackStopped: bool, placedK, total, goal }
      'mission:end'    { win, total, goal, reached, enc, camp, foe, result, log, blocked, scouts, credits, jokers, ephemeral }
      'campaign:end'   { win, camp, run }                        dopo il finale, quando appare il riepilogo
+     'rank:up', 'achievement', 'xp'                           emessi da profile.js / codex.js (Scudo 3.0), ascoltati da audio.js
    Passaggi (G.hooks):
      'beforeShop'     { enc, win, camp }                        dopo la sala operativa, prima del negozio
      'afterDebrief'   { enc, win, closing, camp }               al clic su "Vai al negozio/Fine"; un gestore che restituisce true prende il controllo
