@@ -235,7 +235,7 @@
     document.getElementById('dlyRes') && document.getElementById('dlyRes').remove();
     const ov = document.createElement('div');
     ov.id = 'dlyRes'; ov.className = 'dly-screen'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Risultato dell\'operazione del giorno');
-    const grid = r.result.map((x, i) => `<li class="${x === 'ok' ? 'ok' : 'ko'}"><b>${i + 1}</b><span>${G.PHASES[i]}</span><i>${x === 'ok' ? 'Bloccata' : 'Passata'}</i></li>`).join('');
+    const grid = r.result.map((x, i) => `<li class="${x === 'ok' ? 'ok' : 'ko'}" title="Fase ${i + 1}, ${G.PHASES[i]}: ${x === 'ok' ? 'bloccata' : 'passata'}" aria-label="Fase ${i + 1}, ${G.PHASES[i]}: ${x === 'ok' ? 'bloccata' : 'passata'}"><b>${i + 1}</b><span>${G.PHASES[i]}</span><i>${x === 'ok' ? 'Bloccata' : 'Passata'}</i></li>`).join('');
     ov.innerHTML = `<div class="dly-in"><header><p class="kicker">Operazione del giorno · ${longDate(d)}${official ? '' : ' · allenamento'}</p>
       <h2 class="${r.win ? 'w' : 'l'}">${r.win ? 'Attacco respinto' : 'La catena ha tenuto, stavolta'}</h2></header>
       <div class="dly-cols"><div class="dly-l">
