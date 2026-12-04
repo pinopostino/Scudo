@@ -34,5 +34,5 @@ Sorted by impact/effort (gap ids refer to docs/GAP_ANALYSIS.md). Tag `now` = no 
 | R-21 | p/c outlier review (DLP) | card-designer | js/data.js | Cards outside the median p/c band (set in docs) reviewed with leave-one-out delta from R-02 and playtest use rate | G16 | after playtest |
 | R-22 | Hint with score penalty | gameplay-engineer | js/game/ | Optional hint costs points, each use logged in the export | G20 | after playtest |
 | R-23 | Lighter mission 1 | game-designer | js/data.js | M1 winnable with one card per phase and no joker (simulated and observed); at most one new mechanic shown | G7 | after playtest |
-| R-24 | Story/standard difficulty and replay screen | game-designer | js/game/ | Optional separate screen; campaign unchanged; no meta-progression | G20 | after playtest |
+| R-24 | Story/standard difficulty and replay screen | game-designer | js/game/ | Optional separate screen; campaign unchanged; no permanent power boosts | G20 | after playtest |
 | R-25 | itch.io page, capsule, single CTA | game-designer | docs/ | Capsule readable at about 120x45 px; CTA shown once after mission 1; no login or payment | G22 | after playtest |

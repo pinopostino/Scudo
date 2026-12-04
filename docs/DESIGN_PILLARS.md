@@ -27,7 +27,7 @@ Assumed player: general computer literacy, no security training, reads Italian, 
 
 - Not a technical simulator, CTF or pen-test trainer: no offensive how-to, no real exploit steps.
 - Not a lecture with a game on top: no wall of text before play, and the quiz must never gate the campaign (kb/01 rule 4).
-- Not a power-grind roguelike: no meta-progression, ascension or endless mode in the campaign (kb/02 rule 10).
+- Not a power-grind roguelike: no permanent power boosts (kb/02 rule 10). Progression gives variety, collection and status instead: rewards after a win, career ranks, unlockable sidegrade decks and jokers, threat levels for replay, cosmetics (team decision, 2026-12-04).
 - Not multiplayer or cooperative, and not a node map: the linear 6-mission story is the structure.
 - Not a proof of learning: until a pilot and a control group exist, no learning-gain claims; results are future-tense and, when self-reported, labelled so (kb/01 rule 10).
 - Not a place for invented balance numbers: thresholds change only after the playtest.

@@ -9,7 +9,7 @@ Hard constraints: no build, no deps, file://-safe (data in js/data.js as JS obje
 
 ## Campaign loop (as built)
 
-Cutscene -> Briefing + pick 10 defenses -> Attack in 3 turns (phases 1-3, 4-5, 6-7) -> Debrief -> Shop (not after M6). Linear 6 missions, 3 Resilience, final summary + 6-question quiz. No node map, no meta-progression, no branching (kb/02 rules 1, 10). Each mission = one sitting (kb/02 rule 2). Losing costs 1 Resilience, never progress (kb/02 rule 8).
+Cutscene -> Briefing + pick 10 defenses -> Attack in 3 turns (phases 1-3, 4-5, 6-7) -> Debrief -> Shop (not after M6). Linear 6 missions, 3 Resilience, final summary + 6-question quiz. No node map, no power meta-progression (rewards that add variety are wanted: see CLAUDE.md), no branching (kb/02 rules 1, 10). Each mission = one sitting (kb/02 rule 2). Losing costs 1 Resilience, never progress (kb/02 rule 8).
 
 Carry-over consequences (design/03): unblocked Installazione -> next adversary +1 reserve; unblocked exfiltration -> next mission starts with no known phases; unblocked ransom/wipe -> recovery cost up to 3 funds.
 
@@ -34,7 +34,7 @@ Carry-over consequences (design/03): unblocked Installazione -> next adversary +
 - Shop: at least 3 distinct options and at least one that changes the next mission (kb/02 rule 7); `wants` lists the controls the next mission needs (M2 allow, M3 mfa+least, M4 vendor+domwatch, M5 segm).
 - Teaser/hint of the next adversary stays; never hide the control that the next mission strictly needs.
 
-## Replayability ideas (proposals; all "after playtest", separate optional screen, no meta-progression)
+## Replayability ideas (proposals; the playtest build stays frozen; progression gives variety/collection/status, never permanent power, see CLAUDE.md)
 
 - Random draw of techniques from `pool` already varies each run: keep pools at 1-3 techniques per phase.
 - Daily/seeded attack as an optional screen (same seed, shareable score).

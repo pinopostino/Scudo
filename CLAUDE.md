@@ -57,5 +57,6 @@ Research in `docs/kb/` (01 cyber serious games, 02 deckbuilder, 03 card balancin
 ## Do not
 
 - Do not list shipped features as gaps (cutscenes, clues, debrief, quiz, `?playtest`, simulations, phone layout, save/resume, autotest).
-- Do not add meta-progression, a node map, or a quiz gate on the ending.
+- Do not add power meta-progression (permanent stat boosts that make later runs easier), a node map, or a quiz gate on the ending.
+- Rewards and progression ARE wanted (decision of the team, 2026-12-04), as long as they add variety, collection or status, never raw power: a cyber-themed reward after a win ("server sequestrato"), CSIRT career ranks, unlockable starting decks and jokers (sidegrades), threat levels for replay, cosmetics (card backs, table themes). Deterministic, no paid or gambling mechanics. Design: `docs/design/05-progression-rewards.md` (when it exists). The playtest build stays frozen: progression must be off or neutral in `?playtest`.
 - Do not adopt numbers from the KB that it marks unverified or proposal; keep the label.
