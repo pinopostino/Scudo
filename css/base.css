@@ -65,6 +65,17 @@ h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(
 .box.hot { animation: hot .5s ease-in-out 3; }
 @keyframes hot { 25% { rotate: -2deg; } 75% { rotate: 2deg; } }
 @keyframes bump { 40% { scale: 1.16; } }
+/* Obiettivo raggiunto: anello che si espande dal totale (solo transform e opacity). */
+:root { --dur-count: 600ms; --ease-out: cubic-bezier(.2, .8, .2, 1); }
+.box.total { position: relative; }
+.box.total::after {
+  content: ''; position: absolute; inset: -3px; border: 3px solid var(--mustard); border-radius: 8px;
+  opacity: 0; pointer-events: none;
+}
+.box.total.reached::after { opacity: .9; }
+.box.total.reach::after { animation: reach var(--dur-count) var(--ease-out); }
+@keyframes reach { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.35); } }
+@keyframes reachflash { 0%, 100% { opacity: .9; } 50% { opacity: 0; } }
 
 .status {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 6px 12px;

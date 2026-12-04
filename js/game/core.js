@@ -223,9 +223,22 @@
      La campagna si salva al briefing, nel negozio (offerte comprese), a ogni turno dell'attacco e dopo ogni analisi o scarto.
      Così ricaricare la pagina non annulla una sconfitta e non rinnova le offerte del negozio. */
   const SAVE_KEY = 'spezza-la-catena-v1';
+  // Telemetria del playtest, nello stato della campagna: ms di campagna (c), ms della missione in corso dal briefing (m, null fuori missione),
+  // analisi del SOC della missione (scouts). Si salva a ogni save(), quindi sopravvive al ricaricamento; i salvataggi vecchi ripartono da zero.
+  function teleNew(saved, running) {
+    const n = v => (isFinite(v) && v > 0 ? +v : 0);
+    return { c: n(saved && saved.c), m: running ? n(saved && saved.m) : null, scouts: n(saved && saved.scouts), t: Date.now() };
+  }
+  function teleTick() {
+    const T = S.run && S.run.tele; if (!T) return null;
+    const now = Date.now(), d = Math.max(0, now - T.t); T.t = now; T.c += d; if (T.m !== null) T.m += d;
+    return T;
+  }
   function save(stage, extra) {
     try {
+      const T = teleTick();
       const s = {
+        tele: T ? { c: Math.round(T.c), m: T.m === null ? null : Math.round(T.m), scouts: T.scouts } : undefined,
         v: 1, stage, enc: S.run.enc, lives: S.run.lives, funds: S.run.funds, jokers: S.run.jokers, flags: S.run.flags, seen: S.run.seen, missed: S.run.missed, stats: S.run.stats,
         coll: S.run.coll.map(c => ({ k: c.d.k, ed: c.ed, bonus: c.bonus })),
         deck: S.run.deck.map(c => S.run.coll.indexOf(c)).filter(i => i >= 0),
@@ -267,5 +280,5 @@
   function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* niente da cancellare */ } }
 
   // Esportati agli altri file.
-  Object.assign(K, { AUTO, DISCARDS, HAND, INCOME, LIVES, MAX_JOKERS, PLAYTEST, SHOP_INFO, acts, announce, bossIs, clearSave, cols, credits, deckSize, defShots, deny, el, fadeTo, fire, focusCol, handInfo, has, hints, hoverInfo, jokerInfo, loadSave, mkBtn, multOf, newCard, openSim, possText, prepInfo, quake, renderJokers, renderReserves, renderStatus, renderSteps, save, saveAttack, say, scoutCost, setNum, slotCost, stopsWhere, techInfo, techShots, ui });
+  Object.assign(K, { AUTO, DISCARDS, HAND, INCOME, LIVES, MAX_JOKERS, PLAYTEST, SHOP_INFO, acts, announce, bossIs, clearSave, cols, credits, deckSize, defShots, deny, el, fadeTo, fire, focusCol, handInfo, has, hints, hoverInfo, jokerInfo, loadSave, mkBtn, multOf, newCard, openSim, possText, prepInfo, quake, renderJokers, renderReserves, renderStatus, renderSteps, save, saveAttack, say, scoutCost, setNum, slotCost, stopsWhere, teleNew, teleTick, techInfo, techShots, ui });
 })(window.SLC);

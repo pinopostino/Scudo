@@ -23,7 +23,7 @@
   }
   function newRun() {
     U.closeModal();
-    S.run = { enc: 0, lives: LIVES, funds: 4, coll: G.DEFS.filter(d => d.start).map(d => newCard(d.k)), deck: [], jokers: [], flags: {}, seen: {}, missed: {}, stats: [] };
+    S.run = { enc: 0, lives: LIVES, funds: 4, coll: G.DEFS.filter(d => d.start).map(d => newCard(d.k)), deck: [], jokers: [], flags: {}, seen: {}, missed: {}, stats: [], tele: K.teleNew(null, false) };
     renderStatus();
     if (S.seenIntro) return enterMission();
     S.seenIntro = true; S.mode = 'cut'; A.track('cut');

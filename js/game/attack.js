@@ -52,7 +52,7 @@
     el.foeName.textContent = foe.n;
     el.goal.textContent = foe.goal;
     el.base.textContent = S.enc.chips; el.mult.textContent = S.enc.mult; el.total.textContent = S.enc.chips * S.enc.mult;
-    el.multBox.classList.toggle('hot', S.enc.mult >= 6); el.total.closest('.box').classList.remove('won');
+    el.multBox.classList.toggle('hot', S.enc.mult >= 6); el.total.closest('.box').classList.remove('won', 'reached');
     U.retrigger(el.arena, 'enter');
     cols.forEach((c, p) => {
       c.el.className = 'col'; c.verdict.textContent = '';
@@ -128,7 +128,7 @@
   }
 
   async function award(s, p) {
-    const pts = U.ptsOf(s._c);
+    const pts = U.ptsOf(s._c), before = S.enc.chips * S.enc.mult;
     S.enc.chips += pts;
     S.enc.mult += multOf(p) + (s._c.ed === 'holo' ? 1 : 0) + (has('zerotrust') && p >= 3 ? 1 : 0);
     U.retrigger(s, 'bump'); U.pop(s, '+' + pts);
@@ -142,6 +142,13 @@
     if (p < 3) quake();
     // Il totale non diventa «vinto» prima della fine: la vittoria si decide anche sulla fase 7.
     U.countTo(el.total, S.enc.chips * S.enc.mult, 260);
+    // Soglia dell'obiettivo superata per la prima volta: un solo momento forte per missione.
+    const tb = el.total.closest('.box');
+    const goal = S.enc.foe.goal;
+    if (before < goal && S.enc.chips * S.enc.mult >= goal &&!tb.classList.contains('reached')) {
+      tb.classList.add('reached'); U.retrigger(tb, 'reach');
+      A.blip(988, .12, 'triangle', .05);
+    }
     await U.sleep(280);
   }
   // Tecnica di ripiego: un'altra del profilo per quella fase. Se il profilo ne prevede una sola, non c'è ripiego:
@@ -179,7 +186,7 @@
   }
   async function resolvePhase(p) {
     const c = cols[p], cards = S.enc.placed[p], tech = S.enc.chain[p];
-    const entry = { p, techs: [tech], ok: false, by: [], byK: [], wrong: [], same: '' };
+    const entry = { p, techs: [tech], ok: false, by: [], byK: [], wrong: [], same: '', placedK: cards.map(s => s._c.d.k) };
     const stops = (s, t) => s._c.d.x.includes(t.k);
     let why;
     c.el.classList.add('active');

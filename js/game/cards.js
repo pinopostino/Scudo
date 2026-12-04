@@ -35,6 +35,7 @@
     if (S.enc.credits < c) return deny(s, 'Crediti insufficienti per l\'analisi del SOC.');
     S.enc.credits -= c;
     if (S.enc.freeScouts > 0) { S.enc.freeScouts--; if (has('soc247') && S.enc.turn === 0) fire('soc247'); }
+    if (S.run.tele) S.run.tele.scouts++;
     flipUp(p); A.blip(700, .08); ui();
     G.fx.burst(s, { colors: ['#ffb000', '#e4ebec'], n: 10, speed: 170 });
     say(techInfo(S.enc.chain[p]));

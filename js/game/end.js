@@ -51,11 +51,17 @@
     // Le tecniche passate restano annotate per il riepilogo di fine campagna.
     S.enc.log.forEach(l => { if (!l.ok) { const k = (l.techs[1] || l.techs[0]).k; S.run.missed[k] = (S.run.missed[k] || 0) + 1; } });
     // Dati anonimi per il playtest: esito e scelte di ogni missione (i secondi ripartono se la pagina è stata ricaricata).
+    const T = K.teleTick(), uniq = a => [...new Set(a)];
     (S.run.stats = S.run.stats || []).push({
       mission: S.run.enc + 1, city: foe.city, win, total, goal: foe.goal, blocked: S.enc.blocked, objectiveReached: reached,
       seconds: Math.round((Date.now() - S.enc.t0) / 1000), discardsLeft: S.enc.discards,
       phases: S.enc.log.map(l => ({ phase: l.p + 1, techniques: l.techs.map(t => t.k), blocked: l.ok, by: l.byK, wrong: l.wrong })),
+      // Aggiunte per il playtest: tempo dal briefing al debrief, scelte sul mazzo, uso delle difese, jokers, analisi del SOC.
+      missionSeconds: T && T.m !== null ? Math.round(T.m / 1000) : null, campaignSeconds: T ? Math.round(T.c / 1000) : null,
+      deck: S.run.deck.map(c => c.d.k), placed: uniq(S.enc.log.flatMap(l => l.placedK || [])), blockedBy: uniq(S.enc.log.flatMap(l => l.byK || [])),
+      jokers: S.run.jokers.slice(), socAnalyses: T ? T.scouts : null,
     });
+    if (T) T.m = null;
     const dead = S.run.lives <= 0, closing = dead || last;
     // Nell'ultima missione non c'è un negozio dopo: niente ricompensa da mostrare.
     const reward = closing ? 0 : win ? 5 + Math.min(3, S.enc.credits) + (foe.boss ? 2 : 0) : 2;
@@ -119,10 +125,19 @@
   }
   // Scarica un file JSON con i dati della campagna: nessun dato personale, solo scelte ed esiti.
   function exportData() {
+    const stats = S.run.stats || [], T = K.teleTick(), last = stats[stats.length - 1];
+    // Per ogni difesa: in quante missioni era nel mazzo, in quante è stata schierata, in quante ha bloccato qualcosa.
+    const defenseUse = {};
+    stats.forEach(m => {
+      [['deck', m.deck], ['placed', m.placed], ['blocked', m.blockedBy]].forEach(([f, ks]) => (ks || []).forEach(k => {
+        const u = defenseUse[k] || (defenseUse[k] = { deck: 0, placed: 0, blocked: 0 }); u[f]++;
+      }));
+    });
     const data = {
       game: 'Scudo', format: 1, exported: new Date().toISOString(),
       missionReached: S.run.enc + 1, lives: S.run.lives, jokers: S.run.jokers, collection: S.run.coll.map(c => c.d.k),
-      missions: S.run.stats || [], missed: S.run.missed || {}, quiz: S.run.quiz || null,
+      missions: stats, missed: S.run.missed || {}, quiz: S.run.quiz || null,
+      campaignSeconds: last && last.campaignSeconds != null ? last.campaignSeconds : T ? Math.round(T.c / 1000) : null, defenseUse,
     };
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));

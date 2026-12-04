@@ -10,6 +10,7 @@
       coll: s.coll.map(c => { const n = newCard(c.k, c.ed); n.bonus = c.bonus || 0; return n; }),
     };
     S.run.deck = (s.deck || []).map(i => S.run.coll[i]).filter(Boolean);
+    S.run.tele = K.teleNew(s.tele, s.stage !== 'shop');
     S.seenIntro = true;
     renderStatus();
     if (s.stage === 'shop') {
@@ -40,6 +41,8 @@
     renderStatus(); renderPrep();
     U.retrigger(el.prep, 'enter');
     newRules(foe);
+    // Il cronometro della missione parte dal briefing (se non è già in corso dopo un ricaricamento).
+    const T = K.teleTick(); if (T && T.m === null) { T.m = 0; T.scouts = 0; }
     save('prep');
     window.scrollTo(0, 0);
   }
