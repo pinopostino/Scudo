@@ -394,7 +394,8 @@
     });
   }
   const channel = enc => (ST.channel || {})[enc] ? channelScene(ST.channel[enc]) : Promise.resolve();
-  const post = () => ST.postcredits ? channelScene(ST.postcredits.lines, G.prog && G.prog.enabled ? ST.postcredits.hint : '') : Promise.resolve();
+  const act2 = () => G.campaign && G.campaign.current === 'act2' && ST.act2;   // Atto II: finale, titoli e messaggio finale propri
+  const post = () => { const P = act2() ? ST.act2.postcredits : ST.postcredits; return P ? channelScene(P.lines, G.prog && G.prog.enabled ? P.hint : '') : Promise.resolve(); };
 
   /* ---------- avvio di SCUDO-OS (solo al primo lancio) ---------- */
   const BOOT_KEY = 'scudo-boot-v1';
@@ -448,7 +449,7 @@
     });
   }
   function finale(win) {
-    const F = ST.finale && ST.finale[win ? 'win' : 'lose'];
+    const FS = act2() ? ST.act2.finale : ST.finale, F = FS && FS[win ? 'win' : 'lose'];
     return run('finale', ctx => {
       const cv = mk(W, H, 'stfull'); ctx.body.appendChild(cv); const c = cv.getContext('2d');
       const cap = ctx.el('div', 'stcap', `<h2>${F ? F[0] : ''}</h2><p>${F ? F[1] : ''}</p>`);
@@ -462,7 +463,7 @@
   }
   function credits(win) {
     win = win !== false;
-    const D = ST.credits; if (!D) return Promise.resolve();
+    const D = act2() ? ST.act2.credits : ST.credits; if (!D) return Promise.resolve();
     return run('credits', ctx => {
       const cv = mk(W, H, 'stfull'); ctx.body.appendChild(cv); const c = cv.getContext('2d');
       const blocks = D.blocks.map(([h, ls]) => `<section><h3>${h}</h3>${ls.map(l => `<p>${l}</p>`).join('')}</section>`).join('');

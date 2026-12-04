@@ -59,6 +59,10 @@ vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
 const profileFile = path.join(__dirname, '..', 'js', 'game', 'profile.js');
 vm.runInContext(fs.readFileSync(profileFile, 'utf8'), sandbox, { filename: profileFile });
 const G = sandbox.window.SLC, PG = G.prog;
+// --act2: simulate Act II (G.FOES2, the 14 starters + G.ACT2.start, all defenses; the 5 Act II jokers are NOT modelled, so they are left out of the shop).
+const ACT2 = process.argv.indexOf('--act2') >= 0;
+const FOES1 = G.FOES;
+if (ACT2) G.FOES = G.FOES2;
 const NEUTRAL = PG.neutral();
 const fxOf = run => run.fx || NEUTRAL;
 // Mission as the campaign sees it (threat and HQ change goal, reserves and hidden phases).
@@ -248,7 +252,7 @@ function rollShop(run, rng, defs) {
     .forEach(d => { if (cards.length < 2 + F.shopCards) cards.push({ card: mkCard(d.k), price: 3 + F.price, sold: false }); });
   rng.shuffle(defs.filter(d => !cards.some(o => o.card.d.k === d.k)))
     .forEach(d => { if (cards.length < 3 + F.shopCards) cards.push({ card: mkCard(d.k, eds[rng.int(eds.length)]), price: 4 + F.price, sold: false }); });
-  return { cards, jokers: rng.shuffle(G.JOKERS.filter(j => !j.debt && !run.jokers.includes(j.k))).slice(0, 2 + F.shopJokers).map(j => ({ j, price: j.price + F.price, sold: false })) };
+  return { cards, jokers: rng.shuffle(G.JOKERS.filter(j => !j.act && !j.debt && !run.jokers.includes(j.k))).slice(0, 2 + F.shopJokers).map(j => ({ j, price: j.price + F.price, sold: false })) };
 }
 function buyCard(run, o) { if (o.sold || run.funds < o.price) return false; run.funds -= o.price; run.coll.push(o.card); o.sold = true; return true; }
 function buyJoker(run, o) { if (o.sold || run.funds < o.price || nonDebt(run) >= MAX_JOKERS) return false; run.funds -= o.price; run.jokers.push(o.j.k); o.sold = true; return true; }
@@ -278,7 +282,7 @@ const randomBot = {
 };
 
 // What the player believes about a phase: the briefing pool, or every technique of the phase if the briefing hides it.
-const belief = (foe, p) => (foe.hide.includes(p) ? G.TECH[p].map(t => t.k) : foe.pool[p]);
+const belief = (foe, p) => (foe.hide.includes(p) ? G.TECH[p].filter(t => ACT2 || !t.act).map(t => t.k) : foe.pool[p]);
 const W = p => (p === 6 ? 3 : 1);   // phase 7 decides the win
 const blockVal = (c, p, enc) => ptsOf(c) + 25 * (multOf(p) + (c.ed === 'holo' ? 1 : 0) + (enc && enc.has('zerotrust') && p >= 3 ? 1 : 0));
 // Expected value of a set of cards (slots) placed in phase p, over the techniques the bot thinks possible.
@@ -389,6 +393,7 @@ const greedyBot = {
 // cfg = { fx } from makeCfg: starting deck/jokers/funds/Resilienza and the upgraded defenses come from the same G.prog.startSetup as the game.
 function newRunFor(seed, defs, cfg) {
   const fx = cfg.fx, S0 = PG.startSetup(fx, defs, { funds: START_FUNDS, lives: LIVES }), coll = S0.keys.map(k => mkCard(k));
+  if (ACT2) G.ACT2.start.forEach(k => { if (!S0.keys.includes(k)) coll.push(mkCard(k)); });
   S0.upgrades.forEach(k => { coll.find(c => c.d.k === k).bonus += S0.upgAmt; });
   return { enc: 0, lives: S0.lives, funds: S0.funds, coll, deck: [], jokers: S0.jokers.slice(), flags: {}, fx, pseed: (seed * 2654435761) >>> 0, shielded: 0 };
 }
@@ -489,7 +494,7 @@ const hqName = hq => (!hq ? 'none' : hq === 'max' ? 'max' : JSON.stringify(hq));
 const CFG = makeCfg(arg('deck', 'standard'), +arg('threat', 0), parseHq(arg('hq', 'none')));
 const MATRIX = process.argv.indexOf('--matrix') >= 0;
 const bots = [randomBot, greedyBot];
-const nSanity = runSanity();
+G.FOES = FOES1; const nSanity = runSanity(); if (ACT2) G.FOES = G.FOES2;   // the hand-computed cases use Act I missions
 
 console.log('=== SCUDO BALANCE SIMULATION (R-02) - ALL NUMBERS ARE SIMULATED, NOT PLAYER RESULTS ===');
 console.log(`games per mission and bot: ${N}, seed: ${SEED}, sanity cases passed: ${nSanity} (4 hand-computed, asserted at startup)`);
@@ -526,7 +531,7 @@ console.log('Simplifications: bots never take debt jokers, sell jokers or refres
 console.log('  random bot = random deck, random legal placements, random shop; greedy bot = coverage deck + expected-value placement (a heuristic, not an optimal player);');
 console.log('  isolated mode = 14 starter cards + the shop cards offered as `wants` up to that mission, no jokers (optimistic). UI, hints, save/resume are not modelled.\n');
 
-const allDefs = G.DEFS;
+const allDefs = G.DEFS.filter(d => ACT2 || !d.act);
 // 1. isolated mission
 console.log('TABLE 1 (SIMULATED) isolated mission: win rate | mean Difesa/goal | mean phases blocked');
 console.log('mission'.padEnd(42) + 'goal'.padStart(5) + '   ' + bots.map(b => b.name.padEnd(30)).join(''));

@@ -477,5 +477,182 @@ window.SLC = window.SLC || {};
     { cap: 'Si ripristina dalla copia di ieri notte: i file tornano uno a uno.' },
     { cap: 'Niente riscatto: si perde un giorno di lavoro, non l\'archivio. Il ripristino va provato.' } ] });
 
+  /* ---------- Atto II: simulazioni delle carte nuove (scene in js/pix/act2.js) ---------- */
+  Object.assign(tech, {
+    mfafat: [
+      T("Terminale dell'attaccante", 'atk', [
+        ['cmd', 'accedi --utente l.brandi --password ••••••••'],
+        ['out', 'Password corretta (comprata in una fuga di dati).'],
+        ['out', 'Il sistema chiede conferma sul telefono di Luca.'],
+        ['cmd', 'ripeti 30'],
+      ]),
+      A('Telefono di Luca · notte', 'org', [
+        ['warn', 'Richiesta di accesso. Approvi?'],
+        ['out', '23 richieste in 40 minuti'],
+        ['bad', 'Luca vuole solo dormire e tocca «Approva».'],
+        ['bad', 'L\'attaccante è dentro con l\'account di Luca.'],
+      ]),
+    ],
+    cloud: [
+      T('Archivio di codice · vecchio script', 'atk', [
+        ['out', 'deploy.sh  (2 anni fa)'],
+        ['bad', 'CLOUD_KEY = AKIA••••••••••••'],
+        ['out', 'La chiave non è mai stata cambiata.'],
+      ]),
+      A('Console cloud · accesso', 'atk', [
+        ['kv', 'Utente|servizio-backup'],
+        ['out', 'Accesso riuscito da un paese nuovo'],
+        ['bad', 'Per il fornitore cloud è un accesso normale.'],
+      ]),
+    ],
+    bucket: [
+      T("Terminale dell'attaccante", 'atk', [
+        ['cmd', 'cloud elenca-archivi'],
+        ['out', 'contratti-2024     privato'],
+        ['bad', 'scambio-documenti  lettura per chiunque abbia il link'],
+        ['out', '12.300 oggetti'],
+      ]),
+      T("Terminale dell'attaccante", 'atk', [
+        ['cmd', 'cloud copia scambio-documenti → locale'],
+        ['out', '12.300 file · 8,4 GB'],
+        ['bad', 'Per il fornitore è un utente che legge dei file.'],
+      ]),
+    ],
+    quish: [
+      A('Posta in arrivo · Marta Ferri', 'org', [
+        ['kv', 'Oggetto|Riattiva l\'accesso entro oggi'],
+        ['p', 'Scansiona il codice con il telefono per confermare la tua identità.'],
+        ['file', '[codice QR]'],
+        ['warn', 'Il testo è un\'immagine: i filtri non leggono dove porta.'],
+      ]),
+      A('Browser del telefono · pagina di accesso', 'org', [
+        ['kv', 'Indirizzo|accesso-servizi-valdorla.example'],
+        ['kv', 'Utente|m.ferri'],
+        ['kv', 'Password|••••••••'],
+        ['bad', 'Pagina falsa: le credenziali arrivano all\'attaccante.'],
+      ]),
+    ],
+    vishing: [
+      A('Telefono di Luca · chiamata in arrivo', 'org', [
+        ['out', 'Assistenza IT · numero interno'],
+        ['p', '«Sono Davide dell\'assistenza. Abbiamo un guasto sul tuo account.»'],
+        ['warn', 'La voce è sintetica, costruita su pochi secondi di audio.'],
+      ]),
+      A('Telefono di Luca · SMS', 'org', [
+        ['out', 'Codice di accesso: 482 913'],
+        ['p', '«Mi leggi il codice che ti è appena arrivato? È urgente.»'],
+        ['bad', 'Luca lo legge ad alta voce: l\'attaccante entra.'],
+      ]),
+    ],
+    deploy: [
+      T("Terminale dell'attaccante", 'atk', [
+        ['cmd', 'console-gestione accedi gestione-clienti.example'],
+        ['out', 'Accesso amministratore ottenuto'],
+        ['bad', '40 aziende gestite da questa console.'],
+      ]),
+      T('Console di gestione · nuova attività', 'atk', [
+        ['cmd', 'esegui --su tutti aggiornamento_agente.exe'],
+        ['out', 'Inviato a 1.200 computer'],
+        ['bad', 'Per ogni computer è un comando del fornitore: nessun allarme.'],
+      ]),
+    ],
+  });
+  Object.assign(def, {
+    fido: T('Accesso · verifica con chiave di sicurezza', 'def', [
+      ['out', 'Utente: l.brandi · password corretta'],
+      ['out', 'Richiesta da portale-accesso-valdorla.example'],
+      ['bad', 'La chiave non riconosce il sito: nessuna risposta.'],
+      ['stop', 'Accesso negato: nessun codice da leggere, nessun tocco da dare per stanchezza.'],
+    ]),
+    sbom: T('Verifica dell\'aggiornamento · ControlloPompe 4.2', 'def', [
+      ['out', 'Componenti dichiarati: 41'],
+      ['out', 'Componenti trovati nel pacchetto: 42'],
+      ['bad', 'Libreria non prevista, firmata ma mai dichiarata'],
+      ['stop', 'Installazione sospesa: il pacchetto non corrisponde alla sua lista.'],
+    ]),
+    waf: T('WAF · filtro davanti al sito', 'def', [
+      ['out', 'GET /file?id=1 OR 1=1; --'],
+      ['bad', 'Schema di iniezione SQL: regola di patch virtuale'],
+      ['stop', 'Richiesta bloccata, la falla resta nel programma ma non è raggiungibile.'],
+      ['out', 'In attesa della correzione del produttore.'],
+    ]),
+    casb: T('CASB · controllo del cloud', 'def', [
+      ['out', 'Accesso: servizio-backup · paese insolito'],
+      ['bad', 'Archivio scambio-documenti: lettura per chiunque abbia il link'],
+      ['stop', 'Accesso sospeso e archivio reso privato: serve una nuova autenticazione.'],
+    ]),
+    honeytok: T('Honeytoken · allarme', 'def', [
+      ['out', 'Chiave esca «backup-finanza» nello script vecchio'],
+      ['bad', 'La chiave esca è stata usata da un indirizzo esterno'],
+      ['stop', 'Nessun utente vero la usa: allarme immediato e account bloccato.'],
+    ]),
+    mgmt: T('Console di gestione · regole di accesso', 'def', [
+      ['out', 'Da Internet: nessun accesso'],
+      ['out', 'Dalla VPN con secondo fattore: consentito'],
+      ['bad', 'Richiesta dall\'esterno alla console di gestione'],
+      ['stop', 'Connessione rifiutata: la console non si vede da fuori.'],
+    ]),
+  });
+  P(tech.mfafat[0], { scene: 'mfabomb-ask', beats: [
+    { cap: 'L\'attaccante ha la password di Luca, comprata in una fuga di dati, ma il login chiede una conferma sul telefono.' },
+    { cap: 'Prova e riprova: la richiesta arriva di nuovo, a notte fonda.' } ] });
+  P(tech.mfafat[1], { scene: 'mfabomb-ok', beats: [
+    { cap: 'Ventitré richieste in quaranta minuti: Luca vuole solo dormire.' },
+    { cap: 'Tocca «Approva» e l\'attaccante entra con il suo account.' } ] });
+  P(tech.cloud[0], { scene: 'cloud-keys', beats: [
+    { cap: 'In un vecchio script, in un archivio di codice, c\'è una chiave di accesso al cloud mai cambiata.' },
+    { cap: 'L\'attaccante la copia: nessuno si accorge che era lì.' } ] });
+  P(tech.cloud[1], { scene: 'cloud-login', beats: [
+    { cap: 'Con la chiave accede alla console cloud come «servizio-backup».' },
+    { cap: 'Il fornitore vede un accesso valido: nessun allarme scatta da solo.' } ] });
+  P(tech.bucket[0], { scene: 'bucket-list', beats: [
+    { cap: 'L\'attaccante elenca gli archivi cloud raggiungibili con l\'account rubato.' },
+    { cap: 'Uno è pubblico: chiunque abbia il link può leggerlo.' } ] });
+  P(tech.bucket[1], { scene: 'bucket-dump', beats: [
+    { cap: 'Copia tutti i file dell\'archivio sul proprio computer, in blocco.' },
+    { cap: 'Per il fornitore è solo un utente che legge: i dati sono fuori.' } ] });
+  P(tech.quish[0], { scene: 'qr-mail', beats: [
+    { cap: 'Arriva un\'email con un codice QR e un\'urgenza: «riattiva l\'accesso».' },
+    { cap: 'È un\'immagine: il filtro non legge dove porta il codice.' } ] });
+  P(tech.quish[1], { scene: 'qr-page', beats: [
+    { cap: 'Marta inquadra il codice con il telefono personale e si apre una pagina identica a quella vera.' },
+    { cap: 'Inserisce utente e password: arrivano all\'attaccante.' } ] });
+  P(tech.vishing[0], { scene: 'voice-call', beats: [
+    { cap: 'Il telefono di Luca squilla: «Assistenza IT», numero interno.' },
+    { cap: 'La voce è sintetica, imitata da pochi secondi di audio vero.' } ] });
+  P(tech.vishing[1], { scene: 'voice-code', beats: [
+    { cap: 'Con voce calma e un po\' di fretta, chiede il codice appena arrivato per SMS.' },
+    { cap: 'Luca lo legge: con quel codice l\'attaccante entra.' } ] });
+  P(tech.deploy[0], { scene: 'console-take', beats: [
+    { cap: 'L\'attaccante ottiene l\'accesso alla console con cui il fornitore gestisce i computer dei clienti.' },
+    { cap: 'Da lì vede quaranta aziende, tutte insieme.' } ] });
+  P(tech.deploy[1], { scene: 'console-push', beats: [
+    { cap: 'Dalla console lancia un\'attività su tutti i computer: un programma da eseguire.' },
+    { cap: 'Per ogni computer è un comando del fornitore: parte ovunque nello stesso momento.' } ] });
+  P(def.fido, { scene: 'fido-key', beats: [
+    { cap: 'L\'attaccante ha la password giusta, ma l\'accesso richiede una chiave fisica.' },
+    { cap: 'La chiave controlla l\'indirizzo del sito: quello falso non è nell\'elenco, e non risponde.' },
+    { cap: 'Accesso negato: non c\'è nulla da approvare per stanchezza né da leggere al telefono.' } ] });
+  P(def.sbom, { scene: 'sbom-check', beats: [
+    { cap: 'Ogni aggiornamento arriva con la lista dei suoi componenti: 41 dichiarati.' },
+    { cap: 'Il controllo ne trova 42: una libreria non prevista, anche se la firma è valida.' },
+    { cap: 'Installazione sospesa. La lista vale se anche la compilazione è controllata.' } ] });
+  P(def.waf, { scene: 'waf-filter', beats: [
+    { cap: 'Una richiesta costruita per sfruttare la falla del programma arriva al sito.' },
+    { cap: 'Il filtro riconosce lo schema e la ferma prima che raggiunga il programma.' },
+    { cap: 'La falla c\'è ancora: il filtro guadagna tempo finché arriva la correzione.' } ] });
+  P(def.casb, { scene: 'casb-cloud', beats: [
+    { cap: 'Il controllo cloud segnala un accesso da un paese insolito.' },
+    { cap: 'Trova anche un archivio leggibile da chiunque abbia il link.' },
+    { cap: 'Sospende l\'accesso e rende privato l\'archivio.' } ] });
+  P(def.honeytok, { scene: 'honey-token', beats: [
+    { cap: 'Nel vecchio script è stata lasciata apposta una chiave esca: nessun utente vero la usa.' },
+    { cap: 'L\'attaccante la prova: l\'allarme scatta nel momento stesso.' },
+    { cap: 'L\'account esca viene bloccato e il team sa dove cercare.' } ] });
+  P(def.mgmt, { scene: 'mgmt-lock', beats: [
+    { cap: 'La console di gestione si raggiunge solo dalla rete interna o dalla VPN.' },
+    { cap: 'L\'attaccante prova da Internet: la porta non risponde.' },
+    { cap: 'Anche chi è dentro deve passare dal secondo fattore.' } ] });
+
   G.SIMWIN = { tech, def };
 })(window.SLC);
