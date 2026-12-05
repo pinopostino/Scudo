@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /* Scudo i18n coverage: every G.t("...") key used in js/ and every Italian text in js/data.js must have an English entry.
-   Loads js/i18n/it.js and en.js in a vm. Prints "I18N: OK" when complete, exit 1 otherwise. */
+   Loads js/i18n/it.js, en.js and the extra en-*.js tables (not en-data.js) in a vm. Prints "I18N: OK" when complete, exit 1 otherwise. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const sb = { window: {} }; vm.createContext(sb);
 ['it', 'en'].forEach(l => vm.runInContext(fs.readFileSync(path.join(root, 'js/i18n', l + '.js'), 'utf8'), sb));
+fs.readdirSync(path.join(root, 'js/i18n')).filter(n => /^en-.+\.js$/.test(n) && n !== 'en-data.js').sort().forEach(n => vm.runInContext(fs.readFileSync(path.join(root, 'js/i18n', n), 'utf8'), sb));
 const G = sb.window.SLC, en = G.I18N.en, it = G.I18N.it;
 const files = [];
 (function walk(d) { fs.readdirSync(d, { withFileTypes: true }).forEach(e => { const p = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== 'i18n') walk(p); } else if (e.name.endsWith('.js') && e.name !== 'autotest.js') files.push(p); }); })(path.join(root, 'js'));
