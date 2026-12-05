@@ -159,10 +159,10 @@
   // Sotto ogni carta coperta: le tecniche che il profilo dell'avversario prevede per quella fase.
   function possText(p) {
     // QG, Threat intelligence livello 3: nelle fasi già note si vede anche la tecnica di ripiego.
-    const alt = fx().showFallbacks && S.enc.revealed[p] && S.enc.alts && S.enc.alts[p] && S.enc.alts[p] !== S.enc.chain[p].k && S.enc.reserves > 0 ? ` ${G.t("· Ripiego: {0}", [G.T[S.enc.alts[p]].n])}` : '';
+    const alt = fx().showFallbacks && S.enc.revealed[p] && S.enc.alts && S.enc.alts[p] && S.enc.alts[p] !== S.enc.chain[p].k && S.enc.reserves > 0 ? ` ${G.t("· Ripiego: {0}", [G.t(G.T[S.enc.alts[p]].pl)])}` : '';
     if (S.enc.foe.hide.includes(p)) return G.t("Possibili: nessuna informazione") + alt;
     const pool = S.enc.foe.pool[p];
-    return G.t("Possibili: {0}{1}", [pool.map(k => G.T[k].n).join(' / '), alt]);
+    return G.t("Possibili: {0}{1}", [pool.map(k => G.t(G.T[k].pl)).join(' / '), alt]);
   }
 
   /* ---------- pannelli di stato ---------- */
