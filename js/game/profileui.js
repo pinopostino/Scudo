@@ -90,7 +90,7 @@
 
   /* ---------- anteprime dei cosmetici (stesse regole CSS del gioco, vedi css/progress.css) ---------- */
   const prevHtml = c => c.kind === 'back' ? `<span class="bkprev bk-${c.k}"><b>?</b></span>` : `<span class="thprev th-${c.k}"></span>`;
-  const kindLabel = c => (c.kind === 'back' ? 'Dorso carte' : 'Tema tavolo');
+  const kindLabel = c => (c.kind === 'back' ? G.t("Dorso carte") : G.t("Tema tavolo"));
 
   /* ---------- server sequestrato: scena del rack su canvas 192x108 ---------- */
   const T_SLIDE = .55, T_DEC0 = .55, T_DEC1 = 1.75, T_OPEN = 1.75;
@@ -197,34 +197,34 @@
       const nextOf = r => P.RANKS[r + 1];
       const ov = h('div', `rw rw-${kind}`);
       ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-      ov.setAttribute('aria-label', gold ? 'Server dorato' : res.win ? 'Server sequestrato' : 'Esperienza sul campo');
+      ov.setAttribute('aria-label', gold ? G.t("Server dorato") : res.win ? G.t("Server sequestrato") : G.t("Esperienza sul campo"));
       const starLines = gold
-        ? [res.reasons[0], 'Server dorato: un oggetto dal pool raro.', (res.unlocks.find(u => u.kind === 'threat') || {}).name || 'Tutta Calvera è al sicuro.']
+        ? [res.reasons[0], G.t("Server dorato: un oggetto dal pool raro."), (res.unlocks.find(u => u.kind === 'threat') || {}).name || G.t("Tutta Calvera è al sicuro.")]
         : [0, 1, 2].map(i => (i < res.stars ? stripStar(res.reasons[i]) : i === res.stars ? (res.hints[0] || '') : ''));
       const nStars = gold ? 3 : res.win ? res.stars : 0;
       const it = res.item ? P.COSMETICS.find(c => c.k === res.item.k) : null;
       const unlocksOther = res.rankUp ? res.unlocks.filter(u => u.kind !== 'threat' || true) : res.unlocks;
       ov.innerHTML = `<div class="rw-in">
-        <p class="rw-kick">${gold ? 'Campagna completata' : res.win ? 'Server sequestrato' : 'Esperienza sul campo'}</p>
+        <p class="rw-kick">${gold ? G.t("Campagna completata") : res.win ? G.t("Server sequestrato") : G.t("Esperienza sul campo")}</p>
         ${rack ? `<div class="rw-stage"><canvas class="px rw-cv" width="192" height="108" aria-hidden="true"></canvas>
-          <div class="rw-dec"><span class="rw-decl">DECIFRATURA…</span><span class="xpbar rw-decbar"><i></i></span></div></div>` : ''}
+          <div class="rw-dec"><span class="rw-decl">${G.t("DECIFRATURA…")}</span><span class="xpbar rw-decbar"><i></i></span></div></div>` : ''}
         ${rack ? `<ol class="rw-stars">${[0, 1, 2].map(i => `<li class="${i < nStars ? 'earn' : 'ghost'}"><span class="st">${i < nStars ? '★' : '☆'}</span><span class="why">${starLines[i] || ''}</span></li>`).join('')}</ol>`
           : `<p class="rw-lossmsg">${res.reasons[0]}</p>`}
         <div class="rw-stats">
           <div class="rw-xp"><span class="rw-badge"></span><div class="rw-xpin">
-            <div class="rw-rankn"><b class="rw-rname">${P.RANKS[rkB].n}</b><em>+<span class="rw-xpn">0</span> XP</em></div>
+            <div class="rw-rankn"><b class="rw-rname">${P.RANKS[rkB].n}</b><em>+<span class="rw-xpn">0</span> ${G.t("XP")}</em></div>
             <span class="xpbar"><i></i></span><small class="rw-xpt"></small></div></div>
-          <div class="rw-rep">${coinHtml}<span class="rw-repl">Reputazione</span><b class="rw-repn">${rep - res.reputazione}</b><em class="rw-repp">+${res.reputazione}</em></div>
+          <div class="rw-rep">${coinHtml}<span class="rw-repl">${G.t("Reputazione")}</span><b class="rw-repn">${rep - res.reputazione}</b><em class="rw-repp">+${res.reputazione}</em></div>
         </div>
         ${it ? `<div class="rw-itemwrap${it.rare ? ' rare' : ''}"><div class="rw-card"><div class="rw-front"><b>?</b></div>
             <div class="rw-faceb"><span class="rw-prev">${prevHtml(it)}</span><div class="rw-itext"><small>${it.rare ? 'Raro · ' : ''}${kindLabel(it)}</small><b>${it.n}</b>
-            <span>${res.item.reason}</span><button type="button" class="btn small rw-equip">Equipaggia ora</button></div></div></div></div>` : (res.win && !res.item ? `<p class="rw-lossmsg">${res.reasons[res.reasons.length - 1]}</p>` : '')}
-        <div class="rw-rank" hidden><div class="rw-rbadge"></div><div class="rw-rtext"><p class="rw-ru">RANK UP</p>
+            <span>${res.item.reason}</span><button type="button" class="btn small rw-equip">${G.t("Equipaggia ora")}</button></div></div></div></div>` : (res.win && !res.item ? `<p class="rw-lossmsg">${res.reasons[res.reasons.length - 1]}</p>` : '')}
+        <div class="rw-rank" hidden><div class="rw-rbadge"></div><div class="rw-rtext"><p class="rw-ru">${G.t("RANK UP")}</p>
           <p class="rw-rto">${res.rankUp ? res.rankUp.from : ''} <span>→</span> <b>${res.rankUp ? res.rankUp.to : ''}</b></p>
           <p class="rw-rwhy">${res.rankUp ? res.rankUp.reason : ''}</p></div></div>
-        ${unlocksOther.length ? `<ul class="rw-unl" hidden>${unlocksOther.map(u => `<li><b>Sbloccato</b> ${u.name}<span>${u.reason}</span></li>`).join('')}</ul>` : ''}
-        <button type="button" class="btn primary rw-go" hidden>Continua</button>
-        <p class="rw-hint">${U.tap} per saltare</p></div>`;
+        ${unlocksOther.length ? `<ul class="rw-unl" hidden>${unlocksOther.map(u => `<li><b>${G.t("Sbloccato")}</b> ${u.name}<span>${u.reason}</span></li>`).join('')}</ul>` : ''}
+        <button type="button" class="btn primary rw-go" hidden>${G.t("Continua")}</button>
+        <p class="rw-hint">${G.t("{0} per saltare", [U.tap])}</p></div>`;
       document.body.appendChild(ov);
       layer(true, ov);
       const q = s => ov.querySelector(s);
@@ -236,9 +236,9 @@
       const nap = ms => new Promise(r => { if (skipped) return r(); const to = setTimeout(fin, ms); function fin() { clearTimeout(to); r(); } wakers.push(fin); });
       const setBadge = r => { bslot.innerHTML = ''; bslot.appendChild(badge(r, 44)); };
       const setBar = (p, ms) => { bar.style.transition = ms ? `transform ${ms}ms cubic-bezier(.2,.8,.2,1)` : 'none'; bar.style.transform = `scaleX(${clamp(p, 0, 1)})`; };
-      const xpText = (xp, r) => { xpt.textContent = nextOf(r) ? `${xp} / ${nextOf(r).xp} XP · prossimo grado: ${nextOf(r).n}` : `${xp} XP · grado massimo`; };
+      const xpText = (xp, r) => { xpt.textContent = nextOf(r) ? G.t("{0} / {1} XP · prossimo grado: {2}", [xp, nextOf(r).xp, nextOf(r).n]) : G.t("{0} XP · grado massimo", [xp]); };
       setBadge(rkB); setBar(segPct(xpBefore, rkB)); xpText(xpBefore, rkB);
-      if (it) { const eq = q('.rw-equip'); eq.addEventListener('click', e => { e.stopPropagation(); if (Pg.equip(it.kind, it.k)) { eq.textContent = 'Equipaggiato'; eq.disabled = true; blip(660, .08, 'square', .04); } }); }
+      if (it) { const eq = q('.rw-equip'); eq.addEventListener('click', e => { e.stopPropagation(); if (Pg.equip(it.kind, it.k)) { eq.textContent = G.t("Equipaggiato"); eq.disabled = true; blip(660, .08, 'square', .04); } }); }
 
       function frame(ms) {
         if (closed) return;
@@ -248,7 +248,7 @@
             drawRack(g, t, gold);
             const p = decProgress(t);
             decbar.style.transform = `scaleX(${p})`;
-            decl.textContent = p >= 1 ? 'SERVER APERTO' : t < T_DEC0 ? 'CONNESSIONE…' : `DECIFRATURA… ${Math.round(p * 100)}%`;
+            decl.textContent = p >= 1 ? G.t("SERVER APERTO") : t < T_DEC0 ? 'CONNESSIONE…' : `DECIFRATURA… ${Math.round(p * 100)}%`;
             if (p >= 1) ov.classList.add('dec-ok');
           }
         }
@@ -261,7 +261,7 @@
         if (finished) return; finished = true; skipped = true;
         wakers.splice(0).forEach(f => f()); ivs.forEach(clearInterval);
         ov.classList.add('final', 'stats-on', 'no-anim');
-        if (g) { T0 = performance.now() - 20000; drawRack(g, 20, gold); decbar.style.transform = 'scaleX(1)'; decl.textContent = 'SERVER APERTO'; ov.classList.add('dec-ok'); if (calm) cancelAnimationFrame(raf); }
+        if (g) { T0 = performance.now() - 20000; drawRack(g, 20, gold); decbar.style.transform = 'scaleX(1)'; decl.textContent = G.t("SERVER APERTO"); ov.classList.add('dec-ok'); if (calm) cancelAnimationFrame(raf); }
         stars.forEach(s => s.classList.add('on'));
         setBadge(rkA); setBar(segPct(xpAfter, rkA)); xpText(xpAfter, rkA);
         xpn.textContent = res.xp; repn.textContent = rep; rname.textContent = P.RANKS[rkA].n;
@@ -357,8 +357,8 @@
   Pg.serverHtml = res => {
     if (!res || !res.shown) return '';
     const st = n => '★'.repeat(n);
-    const head = res.campaign ? 'Server dorato' : res.win ? `Server sequestrato ${st(res.stars)}` : 'Esperienza sul campo';
-    return `<div class="serverbox"><h3>${head}</h3><p>+${res.xp} XP · +${res.reputazione} Reputazione${res.item ? ` · Oggetto: ${res.item.n}` : ''}${res.rankUp ? ` · Nuovo grado: ${res.rankUp.to}` : ''}</p></div>`;
+    const head = res.campaign ? G.t("Server dorato") : res.win ? G.t("Server sequestrato {0}", [st(res.stars)]) : G.t("Esperienza sul campo");
+    return `<div class="serverbox"><h3>${head}</h3><p>${G.t("+{0} XP · +{1} Reputazione{2}{3}", [res.xp, res.reputazione, res.item ? ` ${G.t("· Oggetto: {0}", [res.item.n])}` : '', res.rankUp ? ` ${G.t("· Nuovo grado: {0}", [res.rankUp.to])}` : ''])}</p></div>`;
   };
 
   /* ---------- Quartier generale: sezione dell'edificio su canvas 256x152 ---------- */
@@ -537,13 +537,13 @@
   /* ---------- schermata del Quartier generale ---------- */
   function openHQ() {
     if (!Pg.enabled || document.querySelector('.hq')) return;
-    const ov = h('div', 'pg-screen hq'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Quartier generale');
-    ov.innerHTML = `<div class="pg-in"><header class="pg-top"><button type="button" class="btn small pg-back">‹ Indietro</button>
-      <div class="pg-title"><p class="kicker">Scudo · sede centrale</p><h2>Quartier generale</h2></div>
-      <div class="hq-rep" title="Reputazione">${coinHtml}<b class="hq-repn">0</b><span>Reputazione</span></div></header>
+    const ov = h('div', 'pg-screen hq'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', G.t("Quartier generale"));
+    ov.innerHTML = `<div class="pg-in"><header class="pg-top"><button type="button" class="btn small pg-back">${G.t("‹ Indietro")}</button>
+      <div class="pg-title"><p class="kicker">${G.t("Scudo · sede centrale")}</p><h2>${G.t("Quartier generale")}</h2></div>
+      <div class="hq-rep" title="${G.t("Reputazione")}">${coinHtml}<b class="hq-repn">0</b><span>${G.t("Reputazione")}</span></div></header>
       <div class="hq-body"><div class="hq-view"><canvas class="px hq-cv" width="${HW}" height="${HH}" aria-hidden="true"></canvas><div class="hq-plus" hidden></div></div>
         <aside class="hq-panel" aria-live="polite"></aside></div>
-      <div class="hq-rooms" role="group" aria-label="Stanze"></div>
+      <div class="hq-rooms" role="group" aria-label="${G.t("Stanze")}"></div>
       <footer class="hq-foot"></footer></div>`;
     document.body.appendChild(ov); layer(true, ov);
     const q = s => ov.querySelector(s), cv = q('.hq-cv'), g = cv.getContext('2d'), panel = q('.hq-panel'), foot = q('.hq-foot'), repn = q('.hq-repn'), view = q('.hq-view'), plus = q('.hq-plus');
@@ -567,15 +567,15 @@
     function renderPanel() {
       const x = list[sel], st = Pg.state, pips = Array.from({ length: x.max }, (_, i) => `<i class="${i < x.level ? 'on' : ''}"></i>`).join('');
       const need = x.next ? Math.max(0, x.next.cost - st.rep) : 0;
-      panel.innerHTML = `<p class="kicker">${x.room} · ${x.level ? `livello ${x.level} di ${x.max}` : 'da costruire'}</p><h3>${x.n}</h3>
+      panel.innerHTML = `<p class="kicker">${x.room} · ${x.level ? G.t("livello {0} di {1}", [x.level, x.max]) : G.t("da costruire")}</p><h3>${x.n}</h3>
         <div class="lvpips" aria-hidden="true">${pips}</div>
-        <p class="real"><b>Nella realtà.</b> ${x.real}</p>
-        <p class="now">${x.now ? `<b>Ora.</b> ${x.now}` : '<b>Ora.</b> Stanza non ancora costruita: nessun effetto.'}</p>
-        ${x.next ? `<p class="nxt"><b>${x.level ? 'Prossimo livello' : 'Primo livello'}.</b> ${x.next.e}</p>
-          <button type="button" class="btn primary hq-buy"${x.canBuy && !busy ? '' : ' disabled'}>${x.level ? 'Potenzia' : 'Costruisci'} · ${coinHtml} ${x.next.cost}</button>
-          ${x.canBuy ? '' : `<p class="hq-need">${need ? `Mancano ${need} Reputazione.` : ''}</p>`}` : '<p class="nxt"><b>Livello massimo.</b> Questa stanza è completa.</p>'}
+        <p class="real"><b>${G.t("Nella realtà.")}</b> ${x.real}</p>
+        <p class="now">${x.now ? `<b>${G.t("Ora.")}</b> ${x.now}` : `<b>${G.t("Ora.")}</b> ${G.t("Stanza non ancora costruita: nessun effetto.")}`}</p>
+        ${x.next ? `<p class="nxt"><b>${x.level ? G.t("Prossimo livello") : G.t("Primo livello")}.</b> ${x.next.e}</p>
+          <button type="button" class="btn primary hq-buy"${x.canBuy && !busy ? '' : ' disabled'}>${x.level ? G.t("Potenzia") : G.t("Costruisci")} · ${coinHtml} ${x.next.cost}</button>
+          ${x.canBuy ? '' : `<p class="hq-need">${need ? G.t("Mancano {0} Reputazione.", [need]) : ''}</p>`}` : `<p class="nxt"><b>${G.t("Livello massimo.")}</b> ${G.t("Questa stanza è completa.")}</p>`}
         <p class="hq-msg">${note}</p>
-        <p class="hq-how">Si guadagna giocando: 1 Reputazione per ogni stella del server, 1 per una missione persa, 2 per una campagna completata. I potenziamenti valgono dalla prossima campagna.</p>`;
+        <p class="hq-how">${G.t("Si guadagna giocando: 1 Reputazione per ogni stella del server, 1 per una missione persa, 2 per una campagna completata. I potenziamenti valgono dalla prossima campagna.")}</p>`;
       const b = panel.querySelector('.hq-buy'); if (b) b.addEventListener('click', buy);
       ov.querySelectorAll('.hq-rooms button').forEach((bt, i) => { bt.classList.toggle('sel', i === sel); bt.setAttribute('aria-pressed', String(i === sel)); bt.classList.toggle('can', list[i].canBuy); });
     }
@@ -590,19 +590,19 @@
     function renderFoot() {
       const on = Pg.state.settings.hqEnabled;
       if (confirmReset) {
-        foot.innerHTML = `<p class="note"><strong>Azzerare il profilo?</strong> Grado, XP, Reputazione, Quartier generale e cosmetici tornano allo stato iniziale. Non si può annullare. La campagna salvata non cambia.</p>
-          <button type="button" class="btn primary" data-a="no">Annulla</button><button type="button" class="btn" data-a="yes">Sì, azzera il profilo</button>`;
+        foot.innerHTML = `<p class="note"><strong>${G.t("Azzerare il profilo?")}</strong> ${G.t("Grado, XP, Reputazione, Quartier generale e cosmetici tornano allo stato iniziale. Non si può annullare. La campagna salvata non cambia.")}</p>
+          <button type="button" class="btn primary" data-a="no">${G.t("Annulla")}</button><button type="button" class="btn" data-a="yes">${G.t("Sì, azzera il profilo")}</button>`;
       } else {
-        foot.innerHTML = `<button type="button" class="btn" data-a="tog" aria-pressed="${on}">Quartier generale ${on ? 'attivo' : 'spento'}</button>
-          <small>${on ? 'I potenziamenti valgono nella prossima campagna.' : 'Spento: la prossima campagna parte senza potenziamenti.'}</small>
-          <button type="button" class="btn" data-a="pf">Profilo e carriera</button><button type="button" class="btn small" data-a="rst">Azzera profilo</button>`;
+        foot.innerHTML = `<button type="button" class="btn" data-a="tog" aria-pressed="${on}">${G.t("Quartier generale {0}", [on ? G.t("attivo") : G.t("spento")])}</button>
+          <small>${on ? G.t("I potenziamenti valgono nella prossima campagna.") : G.t("Spento: la prossima campagna parte senza potenziamenti.")}</small>
+          <button type="button" class="btn" data-a="pf">${G.t("Profilo e carriera")}</button><button type="button" class="btn small" data-a="rst">${G.t("Azzera profilo")}</button>`;
       }
       foot.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => {
         const a = b.dataset.a;
         if (a === 'tog') { Pg.setHq(!Pg.state.settings.hqEnabled); blip(500, .06, 'square', .03); }
         else if (a === 'rst') confirmReset = true;
         else if (a === 'no') confirmReset = false;
-        else if (a === 'yes') { Pg.reset(); confirmReset = false; list = Pg.hqList(); sel = 0; note = 'Profilo azzerato.'; repn.textContent = Pg.state.rep; renderPanel(); paint(); }
+        else if (a === 'yes') { Pg.reset(); confirmReset = false; list = Pg.hqList(); sel = 0; note = G.t("Profilo azzerato."); repn.textContent = Pg.state.rep; renderPanel(); paint(); }
         else if (a === 'pf') { closeHQ(); return openProfile(); }
         renderFoot();
       }));
@@ -621,7 +621,7 @@
       const cr = cv.getBoundingClientRect(), target = { x: cr.left + (ps.x + RW / 2) / HW * cr.width, y: cr.top + (ps.y + RH / 2) / HH * cr.height };
       flyCoins(repn, target, Math.min(8, Math.max(3, res.cost)));
       list = Pg.hqList(); note = ''; U.countTo(repn, Pg.state.rep, 500);
-      if (calm) { note = `${x.n}, livello ${res.level}: ${label}`; floatLabel(label, i); renderPanel(); renderRooms(); paint(); renderPanel(); return; }
+      if (calm) { note = G.t("{0}, livello {1}: {2}", [x.n, res.level, label]); floatLabel(label, i); renderPanel(); renderRooms(); paint(); renderPanel(); return; }
       busy = true; const dur = 2600;
       anim = { i, Lold: res.level - 1, Lnew: res.level, t0: performance.now(), dur };
       renderPanel();
@@ -634,7 +634,7 @@
         const c = cv.getBoundingClientRect(); G.fx.burst([c.left + (ps.x + RW / 2) / HW * c.width, c.top + (ps.y + RH / 2) / HH * c.height], { n: 36, speed: 260, colors: ['#ffb000', '#e4ebec', '#6fa8ff'] });
         floatLabel(label, i);
       }, dur * .85);
-      setTimeout(() => { anim = null; busy = false; note = `${x.n}, livello ${res.level}: ${label}`; renderRooms(); renderPanel(); paint(); }, dur + 60);
+      setTimeout(() => { anim = null; busy = false; note = G.t("{0}, livello {1}: {2}", [x.n, res.level, label]); renderRooms(); renderPanel(); paint(); }, dur + 60);
     }
     cv.addEventListener('click', e => {
       if (busy) return;
@@ -656,7 +656,7 @@
   /* ---------- Profilo e carriera ---------- */
   function openProfile() {
     if (!Pg.enabled || document.querySelector('.pf')) return;
-    const ov = h('div', 'pg-screen pf'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Profilo e carriera');
+    const ov = h('div', 'pg-screen pf'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', G.t("Profilo e carriera"));
     let closed = false;
     const closeP = () => { if (closed) return; closed = true; document.removeEventListener('keydown', onKey, true); ov.remove(); layer(false, ov); };
     function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeP(); } }
@@ -664,36 +664,36 @@
     function render() {
       const st = Pg.state, ri = Pg.rankInfo(), so = Pg.startOptions(), pool = Pg.pool(), owned = k => st.cos.owned.includes(k);
       const eq = st.cos.equipped;
-      const ladder = P.RANKS.map((r, i) => `<li class="${i <= ri.index ? 'got' : ''}${i === ri.index ? ' cur' : ''}" title="${r.n}: ${r.xp} XP"><span class="lb" data-r="${i}"></span><b>${r.n}</b><small>${r.xp} XP</small>
+      const ladder = P.RANKS.map((r, i) => `<li class="${i <= ri.index ? 'got' : ''}${i === ri.index ? ' cur' : ''}" title="${G.t("{0}: {1} XP", [r.n, r.xp])}"><span class="lb" data-r="${i}"></span><b>${r.n}</b><small>${G.t("{0} XP", [r.xp])}</small>
           <em>${r.unlocks.map(u => u.text).join(' · ')}</em></li>`).join('');
-      const decks = so.decks.map(d => `<li class="${d.unlocked ? '' : 'locked'}"><b>${d.n}</b>${d.unlocked ? '<span class="tag">Sbloccato</span>' : '<span class="tag lock">Bloccato</span>'}
+      const decks = so.decks.map(d => `<li class="${d.unlocked ? '' : 'locked'}"><b>${d.n}</b>${d.unlocked ? `<span class="tag">${G.t("Sbloccato")}</span>` : `<span class="tag lock">${G.t("Bloccato")}</span>`}
           <p>${d.e}</p><p class="les">${d.lesson}</p>${d.unlocked ? '' : `<p class="cond">${d.cond}</p>`}</li>`).join('');
-      const threats = so.decks.filter(d => d.unlocked).map(d => `<li><b>${d.n}</b><span class="tpips" aria-label="Livello massimo ${d.maxThreat} su 8">${Array.from({ length: 8 }, (_, i) => `<i class="${i < d.maxThreat ? 'on' : ''}" style="--c:${GAUGE[i]}"></i>`).join('')}</span><em>${d.maxThreat ? `fino al livello ${d.maxThreat}` : 'nessun livello sbloccato'}</em></li>`).join('');
+      const threats = so.decks.filter(d => d.unlocked).map(d => `<li><b>${d.n}</b><span class="tpips" aria-label="${G.t("Livello massimo {0} su 8", [d.maxThreat])}">${Array.from({ length: 8 }, (_, i) => `<i class="${i < d.maxThreat ? 'on' : ''}" style="--c:${GAUGE[i]}"></i>`).join('')}</span><em>${d.maxThreat ? G.t("fino al livello {0}", [d.maxThreat]) : G.t("nessun livello sbloccato")}</em></li>`).join('');
       const cosCard = c => {
         if (c.src === 'secret' && !owned(c.k)) return '';
         const has = owned(c.k), on = eq[c.kind] === c.k;
         return `<li class="${has ? '' : 'locked'}${on ? ' on' : ''}">${prevHtml(c)}<b>${has ? c.n : '???'}</b>
-          <small>${has ? c.e : c.cond}</small>${has ? `<button type="button" class="btn small" data-eq="${c.kind}:${c.k}"${on ? ' disabled' : ''}>${on ? 'Equipaggiato' : 'Equipaggia'}</button>` : ''}</li>`;
+          <small>${has ? c.e : c.cond}</small>${has ? `<button type="button" class="btn small" data-eq="${c.kind}:${c.k}"${on ? ' disabled' : ''}>${on ? G.t("Equipaggiato") : G.t("Equipaggia")}</button>` : ''}</li>`;
       };
-      const poolRow = p => `<tr class="${p.owned ? 'own' : ''}"><td>${p.n}</td><td>${p.kind === 'back' ? 'Dorso' : 'Tema'}</td><td>${p.rare ? 'Raro (3 stelle)' : 'Comune'}</td><td>${p.w}</td><td>${p.owned ? 'Posseduto' : p.pct + '%'}</td></tr>`;
-      ov.innerHTML = `<div class="pg-in"><header class="pg-top"><button type="button" class="btn small pg-back">‹ Indietro</button>
-        <div class="pg-title"><p class="kicker">Scudo · CSIRT di Calvera</p><h2>Profilo e carriera</h2></div></header>
+      const poolRow = p => `<tr class="${p.owned ? 'own' : ''}"><td>${p.n}</td><td>${p.kind === 'back' ? G.t("Dorso") : G.t("Tema")}</td><td>${p.rare ? 'Raro (3 stelle)' : G.t("Comune")}</td><td>${p.w}</td><td>${p.owned ? G.t("Posseduto") : p.pct + '%'}</td></tr>`;
+      ov.innerHTML = `<div class="pg-in"><header class="pg-top"><button type="button" class="btn small pg-back">${G.t("‹ Indietro")}</button>
+        <div class="pg-title"><p class="kicker">${G.t("Scudo · CSIRT di Calvera")}</p><h2>${G.t("Profilo e carriera")}</h2></div></header>
         <section class="pf-hero"><span class="pf-big"></span><div><b class="pf-rank">${ri.n}</b>
           <span class="xpbar"><i style="transform:scaleX(${ri.pct / 100})"></i></span>
-          <p>${ri.next ? `${ri.xp} / ${ri.next.xp} XP · mancano ${ri.next.need} XP per <b>${ri.next.n}</b>.` : `${ri.xp} XP · grado massimo raggiunto.`}</p>
-          ${ri.next ? `<p class="pf-unl">Al prossimo grado: ${ri.next.unlocks.join(', ')}.</p>` : ''}</div>
-          <dl class="pf-stats"><div><dt>Server aperti</dt><dd>${st.servers}</dd></div><div><dt>Campagne</dt><dd>${st.campaigns}</dd></div><div><dt>Reputazione</dt><dd>${st.rep}</dd></div></dl></section>
+          <p>${ri.next ? `${G.t("{0} / {1} XP · mancano {2} XP per", [ri.xp, ri.next.xp, ri.next.need])} <b>${ri.next.n}</b>.` : G.t("{0} XP · grado massimo raggiunto.", [ri.xp])}</p>
+          ${ri.next ? `<p class="pf-unl">${G.t("Al prossimo grado: {0}.", [ri.next.unlocks.join(', ')])}</p>` : ''}</div>
+          <dl class="pf-stats"><div><dt>${G.t("Server aperti")}</dt><dd>${st.servers}</dd></div><div><dt>${G.t("Campagne")}</dt><dd>${st.campaigns}</dd></div><div><dt>${G.t("Reputazione")}</dt><dd>${st.rep}</dd></div></dl></section>
         <div class="pf-grid">
-          <section class="pf-card wide"><h3>Gradi</h3><ol class="pf-ladder">${ladder}</ol></section>
-          <section class="pf-card"><h3>Mazzi di partenza</h3><ul class="pf-decks">${decks}</ul></section>
-          <section class="pf-card"><h3>Livelli di minaccia</h3><p class="note">Si sbloccano per mazzo: completa la campagna a un livello per aprire il successivo.</p><ul class="pf-thr">${threats || '<li><em>Nessun mazzo sbloccato.</em></li>'}</ul></section>
-          <section class="pf-card wide"><h3>Dorsi delle carte</h3><ul class="pf-cos">${P.COSMETICS.filter(c => c.kind === 'back').map(cosCard).join('')}</ul></section>
-          <section class="pf-card wide"><h3>Temi del tavolo</h3><ul class="pf-cos">${P.COSMETICS.filter(c => c.kind === 'theme').map(cosCard).join('')}</ul></section>
-          <section class="pf-card wide"><h3>Che cosa può uscire da un server</h3>
-            <p class="note">Server a 1 o 2 stelle: oggetto dal pool comune. Server a 3 stelle e campagne completate: dal pool raro (se è vuoto, dal comune). La probabilità è tra gli oggetti non ancora posseduti dello stesso pool; nessun acquisto, nessun caso nascosto.</p>
-            <div class="pf-tab"><table><thead><tr><th>Oggetto</th><th>Tipo</th><th>Pool</th><th>Peso</th><th>Probabilità</th></tr></thead><tbody>${pool.map(poolRow).join('')}</tbody></table></div></section>
+          <section class="pf-card wide"><h3>${G.t("Gradi")}</h3><ol class="pf-ladder">${ladder}</ol></section>
+          <section class="pf-card"><h3>${G.t("Mazzi di partenza")}</h3><ul class="pf-decks">${decks}</ul></section>
+          <section class="pf-card"><h3>${G.t("Livelli di minaccia")}</h3><p class="note">${G.t("Si sbloccano per mazzo: completa la campagna a un livello per aprire il successivo.")}</p><ul class="pf-thr">${threats || `<li><em>${G.t("Nessun mazzo sbloccato.")}</em></li>`}</ul></section>
+          <section class="pf-card wide"><h3>${G.t("Dorsi delle carte")}</h3><ul class="pf-cos">${P.COSMETICS.filter(c => c.kind === 'back').map(cosCard).join('')}</ul></section>
+          <section class="pf-card wide"><h3>${G.t("Temi del tavolo")}</h3><ul class="pf-cos">${P.COSMETICS.filter(c => c.kind === 'theme').map(cosCard).join('')}</ul></section>
+          <section class="pf-card wide"><h3>${G.t("Che cosa può uscire da un server")}</h3>
+            <p class="note">${G.t("Server a 1 o 2 stelle: oggetto dal pool comune. Server a 3 stelle e campagne completate: dal pool raro (se è vuoto, dal comune). La probabilità è tra gli oggetti non ancora posseduti dello stesso pool; nessun acquisto, nessun caso nascosto.")}</p>
+            <div class="pf-tab"><table><thead><tr><th>${G.t("Oggetto")}</th><th>${G.t("Tipo")}</th><th>${G.t("Pool")}</th><th>${G.t("Peso")}</th><th>${G.t("Probabilità")}</th></tr></thead><tbody>${pool.map(poolRow).join('')}</tbody></table></div></section>
         </div>
-        <footer class="pg-foot"><button type="button" class="btn primary" data-a="hq">Quartier generale</button><button type="button" class="btn" data-a="close">Chiudi</button></footer></div>`;
+        <footer class="pg-foot"><button type="button" class="btn primary" data-a="hq">${G.t("Quartier generale")}</button><button type="button" class="btn" data-a="close">${G.t("Chiudi")}</button></footer></div>`;
       ov.querySelectorAll('.lb').forEach(s => { s.appendChild(badge(+s.dataset.r, 40)); });
       ov.querySelector('.pf-big').appendChild(badge(ri.index, 88));
       ov.querySelectorAll('[data-eq]').forEach(b => b.addEventListener('click', () => { const [k, id] = b.dataset.eq.split(':'); if (Pg.equip(k, id)) { blip(660, .08, 'square', .04); const sc = ov.scrollTop; render(); ov.scrollTop = sc; } }));
@@ -731,13 +731,13 @@
     if (!o.needsChoice) return cb(Object.assign({}, o.sel));
     if (document.querySelector('.nc')) return;
     let deck = o.decks.some(d => d.k === o.sel.deck && d.unlocked) ? o.sel.deck : 'standard', threat = o.sel.threat;
-    const ov = h('div', 'pg-screen nc'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Nuova campagna');
-    ov.innerHTML = `<div class="pg-in"><header class="pg-top"><div class="pg-title"><p class="kicker">Nuova campagna</p><h2>Scegli mazzo e minaccia</h2></div></header>
-      <h3 class="nc-h">Mazzo di partenza</h3><div class="nc-decks" role="radiogroup" aria-label="Mazzo"></div>
-      <h3 class="nc-h">Livello di minaccia</h3>
-      <div class="nc-thr"><div class="gauge" role="radiogroup" aria-label="Livello di minaccia"></div><div class="gauge-read"></div><ol class="nc-mods"></ol></div>
+    const ov = h('div', 'pg-screen nc'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', G.t("Nuova campagna"));
+    ov.innerHTML = `<div class="pg-in"><header class="pg-top"><div class="pg-title"><p class="kicker">${G.t("Nuova campagna")}</p><h2>${G.t("Scegli mazzo e minaccia")}</h2></div></header>
+      <h3 class="nc-h">${G.t("Mazzo di partenza")}</h3><div class="nc-decks" role="radiogroup" aria-label="${G.t("Mazzo")}"></div>
+      <h3 class="nc-h">${G.t("Livello di minaccia")}</h3>
+      <div class="nc-thr"><div class="gauge" role="radiogroup" aria-label="${G.t("Livello di minaccia")}"></div><div class="gauge-read"></div><ol class="nc-mods"></ol></div>
       <p class="note nc-hq"></p>
-      <footer class="pg-foot"><button type="button" class="btn" data-a="x">Annulla</button><button type="button" class="btn primary" data-a="go">Inizia la campagna</button></footer></div>`;
+      <footer class="pg-foot"><button type="button" class="btn" data-a="x">${G.t("Annulla")}</button><button type="button" class="btn primary" data-a="go">${G.t("Inizia la campagna")}</button></footer></div>`;
     document.body.appendChild(ov); layer(true, ov);
     const q = s => ov.querySelector(s);
     let closed = false;
@@ -750,7 +750,7 @@
       o.decks.forEach(x => {
         const b = h('button', `nc-deck${x.k === deck ? ' sel' : ''}${x.unlocked ? '' : ' locked'}`); b.type = 'button'; b.disabled = !x.unlocked;
         b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(x.k === deck));
-        b.innerHTML = `<span class="art"></span><span class="tx"><b>${x.n}</b><span class="e">${x.e}</span><em>${x.lesson}</em>${x.unlocked ? '' : `<span class="cond">Bloccato: ${x.cond}</span>`}</span>`;
+        b.innerHTML = `<span class="art"></span><span class="tx"><b>${x.n}</b><span class="e">${x.e}</span><em>${x.lesson}</em>${x.unlocked ? '' : `<span class="cond">${G.t("Bloccato: {0}", [x.cond])}</span>`}</span>`;
         b.querySelector('.art').appendChild(deckArt(x.k));
         b.addEventListener('click', () => { deck = x.k; blip(520, .05, 'square', .03); draw(); });
         box.appendChild(b);
@@ -760,14 +760,14 @@
         const b = h('button', `gcell${l <= threat ? ' on' : ''}${l > d.maxThreat ? ' lock' : ''}${l === threat ? ' cur' : ''}`, `<b>${l}</b>`); b.type = 'button';
         b.style.setProperty('--c', l ? GAUGE[l - 1] : C.mut); b.disabled = l > d.maxThreat;
         b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(l === threat));
-        b.setAttribute('aria-label', l ? `Livello ${l}: ${o.threats[l - 1].n}` : 'Livello 0: nessuna minaccia'); b.title = l > d.maxThreat ? o.threats[l - 1].cond : (l ? o.threats[l - 1].e : 'Le regole di sempre.');
+        b.setAttribute('aria-label', l ? G.t("Livello {0}: {1}", [l, o.threats[l - 1].n]) : G.t("Livello 0: nessuna minaccia")); b.title = l > d.maxThreat ? o.threats[l - 1].cond : (l ? o.threats[l - 1].e : G.t("Le regole di sempre."));
         b.addEventListener('click', () => { threat = l; blip(300 + l * 70, .06, 'square', .035); draw(); });
         gz.appendChild(b);
       }
       const th = threat ? o.threats[threat - 1] : null;
-      q('.gauge-read').innerHTML = `<b class="gn" style="--c:${threat ? GAUGE[threat - 1] : C.mut}">${threat}</b><div><strong>${th ? th.n : 'Nessuna minaccia'}</strong><span>${th ? 'I livelli precedenti restano attivi.' : 'Nessun modificatore: le regole di sempre.'}</span></div>`;
-      q('.nc-mods').innerHTML = o.threats.map(t => `<li class="${t.lvl <= threat ? 'act' : ''}${t.lvl > d.maxThreat ? ' lk' : ''}"><i style="--c:${GAUGE[t.lvl - 1]}">${t.lvl}</i><span><b>${t.n}</b> ${t.e}${t.lvl > d.maxThreat ? ` <em>Bloccato: ${t.cond}</em>` : ''}</span></li>`).join('');
-      q('.nc-hq').textContent = o.hqEnabled ? 'Il Quartier generale è attivo: i suoi potenziamenti valgono in questa campagna.' : 'Il Quartier generale è spento: campagna «pura».';
+      q('.gauge-read').innerHTML = `<b class="gn" style="--c:${threat ? GAUGE[threat - 1] : C.mut}">${threat}</b><div><strong>${th ? th.n : G.t("Nessuna minaccia")}</strong><span>${th ? G.t("I livelli precedenti restano attivi.") : G.t("Nessun modificatore: le regole di sempre.")}</span></div>`;
+      q('.nc-mods').innerHTML = o.threats.map(t => `<li class="${t.lvl <= threat ? 'act' : ''}${t.lvl > d.maxThreat ? ' lk' : ''}"><i style="--c:${GAUGE[t.lvl - 1]}">${t.lvl}</i><span><b>${t.n}</b> ${t.e}${t.lvl > d.maxThreat ? ` <em>${G.t("Bloccato: {0}", [t.cond])}</em>` : ''}</span></li>`).join('');
+      q('.nc-hq').textContent = o.hqEnabled ? G.t("Il Quartier generale è attivo: i suoi potenziamenti valgono in questa campagna.") : G.t("Il Quartier generale è spento: campagna «pura».");
     }
     q('[data-a=x]').addEventListener('click', closeN);
     q('[data-a=go]').addEventListener('click', () => { const r = { deck, threat }; closeN(); cb(r); });
@@ -780,19 +780,19 @@
   /* ---------- titolo: grado con barra XP e pulsanti ---------- */
   if (Pg.enabled) {
     const t = $('cutTitle'), box = h('div', 'rankbox');
-    box.innerHTML = '<button type="button" class="rb-badge" aria-label="Apri il profilo"></button><div class="rb-tx"><b class="rb-name"></b><span class="xpbar"><i></i></span><small class="rb-xp"></small></div>';
+    box.innerHTML = `<button type="button" class="rb-badge" aria-label="${G.t("Apri il profilo")}"></button><div class="rb-tx"><b class="rb-name"></b><span class="xpbar"><i></i></span><small class="rb-xp"></small></div>`;
     t.insertBefore(box, t.querySelector('.btns'));
     const refresh = () => {
       const ri = Pg.rankInfo(), slot = box.querySelector('.rb-badge'); slot.innerHTML = ''; slot.appendChild(badge(ri.index, 48));
       box.querySelector('.rb-name').textContent = ri.n;
       box.querySelector('.xpbar i').style.transform = `scaleX(${ri.pct / 100})`;
-      box.querySelector('.rb-xp').textContent = ri.next ? `${ri.xp} / ${ri.next.xp} XP` : `${ri.xp} XP · grado massimo`;
+      box.querySelector('.rb-xp').textContent = ri.next ? G.t("{0} / {1} XP", [ri.xp, ri.next.xp]) : G.t("{0} XP · grado massimo", [ri.xp]);
     };
     box.querySelector('.rb-badge').addEventListener('click', openProfile);
     new MutationObserver(() => { if (!t.hidden) refresh(); }).observe(t, { attributes: true, attributeFilter: ['hidden'] });
     refresh();
     const mk = (id, label, fn) => { const b = h('button', 'btn'); Object.assign(b, { type: 'button', id, textContent: label }); b.addEventListener('click', fn); return b; };
-    const hb = mk('hqBtn', 'Quartier generale', () => openHQ()), pb = mk('pfBtn', 'Profilo', openProfile);
+    const hb = mk('hqBtn', G.t("Quartier generale"), () => openHQ()), pb = mk('pfBtn', G.t("Profilo"), openProfile);
     $('helpBtn').insertAdjacentElement('afterend', hb); hb.insertAdjacentElement('afterend', pb);
   }
 })(window.SLC);

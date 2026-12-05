@@ -4,7 +4,7 @@
   const PLAYTEST = /playtest/.test(location.search);
   const U = G.ui, K = G.k, S = G.st;
   const KEY = 'scudo-daily-v1', URL_GAME = 'https://pinopostino.github.io/Scudo/';
-  const MONTHS = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  const MONTHS = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'].map(m => G.t(m));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* ---------- data e seme ---------- */
@@ -14,8 +14,8 @@
   const fake = G.prog.auto ? (location.search.match(/[?&]date=(\d{4}-\d{2}-\d{2})/) || [])[1] : null;
   const today = () => fake || ymd(new Date());
   const addDays = (s, n) => { const [y, m, d] = s.split('-').map(Number); return ymd(new Date(y, m - 1, d + n)); };
-  const longDate = s => { const [y, m, d] = s.split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
-  const shortDate = s => { const [, m, d] = s.split('-').map(Number); return `${d} ${MONTHS[m - 1]}`; };
+  const longDate = s => { const [y, m, d] = s.split('-').map(Number); return G.lang === 'en' ? `${MONTHS[m - 1]} ${d}, ${y}` : `${d} ${MONTHS[m - 1]} ${y}`; };
+  const shortDate = s => { const [, m, d] = s.split('-').map(Number); return G.lang === 'en' ? `${MONTHS[m - 1]} ${d}` : `${d} ${MONTHS[m - 1]}`; };
   // FNV-1a a 32 bit sulla stringa AAAA-MM-GG: lo stesso giorno dà lo stesso seme a tutti.
   function seedOf(s) { let h = 0x811C9DC5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 
@@ -59,7 +59,7 @@
       return c.slice(0, n);
     });
     const foe = Object.assign({}, base, {
-      n: 'Operazione del ' + shortDate(d), tag: base.n + ' · ' + base.tag, pool,
+      n: G.t("Operazione del ") + shortDate(d), tag: base.n + ' · ' + base.tag, pool,
       hide: base.hide.filter(p => pool[p].length > 1), wants: undefined,
     });
     delete foe.wants;
@@ -68,17 +68,17 @@
 
   /* ---------- modificatori: ognuno è un'idea di sicurezza reale ---------- */
   const MODS = [
-    { k: 'night', n: 'Turno di notte', e: 'Di notte il SOC è in organico ridotto: all\'inizio nessuna fase è già nota.',
-      tip: 'Il SOC, il centro che sorveglia la rete, di notte ha meno persone: gli attacchi si scelgono spesso quell\'ora.',
+    { k: 'night', n: G.t("Turno di notte"), e: G.t("Di notte il SOC è in organico ridotto: all'inizio nessuna fase è già nota."),
+      tip: G.t("Il SOC, il centro che sorveglia la rete, di notte ha meno persone: gli attacchi si scelgono spesso quell'ora."),
       fn: e => { e.intel.length = 0; } },
-    { k: 'persist', n: 'Attaccante insistente', e: 'Una minaccia persistente non si ferma al primo no: l\'attaccante ha 1 riserva in più.',
-      tip: 'Un attaccante determinato prova un\'altra tecnica quando una viene fermata: per questo servono più livelli di difesa.',
+    { k: 'persist', n: G.t("Attaccante insistente"), e: G.t("Una minaccia persistente non si ferma al primo no: l'attaccante ha 1 riserva in più."),
+      tip: G.t("Un attaccante determinato prova un'altra tecnica quando una viene fermata: per questo servono più livelli di difesa."),
       fn: e => { e.st.reserves++; e.st.reservesMax++; } },
-    { k: 'playbook', n: 'Playbook collaudato', e: 'Un piano di risposta già provato fa risparmiare tempo: hai 1 scarto in più.',
-      tip: 'Un playbook è la procedura scritta per un tipo di incidente, provata in esercitazione prima che serva.',
+    { k: 'playbook', n: G.t("Playbook collaudato"), e: G.t("Un piano di risposta già provato fa risparmiare tempo: hai 1 scarto in più."),
+      tip: G.t("Un playbook è la procedura scritta per un tipo di incidente, provata in esercitazione prima che serva."),
       fn: e => { e.st.discards++; } },
-    { k: 'isac', n: 'Intelligence condivisa', e: 'Un centro di scambio di indicatori (ISAC) ti avvisa: una fase in più è nota dall\'inizio.',
-      tip: 'Gli ISAC sono gruppi di organizzazioni dello stesso settore che si scambiano indicatori di attacco.',
+    { k: 'isac', n: G.t("Intelligence condivisa"), e: G.t("Un centro di scambio di indicatori (ISAC) ti avvisa: una fase in più è nota dall'inizio."),
+      tip: G.t("Gli ISAC sono gruppi di organizzazioni dello stesso settore che si scambiano indicatori di attacco."),
       fn: e => {
         const c = [0, 1, 2, 3, 4, 5, 6].filter(p => !e.intel.includes(p) && (e.foe.pool[p].length > 1 || e.foe.hide.includes(p)));
         if (c.length) e.intel.push(c[G.prog.rng(seedOf(today()) ^ 0x1234).int(c.length)]);
@@ -117,29 +117,29 @@
   /* ---------- pannello ---------- */
   function openPanel() {
     const d = today(), b = buildFoe(d), o = load(), done = o.days[d], sn = streakNow(o, d);
-    const status = !done ? 'Da giocare' : done.res ? `Fatta · Difesa ${done.res.total}/${done.res.goal} ${done.res.win ? '✅' : '❌'}` : 'Tentativo usato';
+    const status = !done ? G.t("Da giocare") : done.res ? G.t("Fatta · Difesa {0}/{1} {2}", [done.res.total, done.res.goal, done.res.win ? '✅' : '❌']) : G.t("Tentativo usato");
     const friendly = sn === 0
-      ? (o.last ? 'La serie riparte da qui: nessun problema, si ricomincia oggi.' : 'Gioca oggi e inizia la tua serie.')
-      : (done ? 'Torna domani per continuare la serie.' : 'Gioca oggi per continuare la serie.');
-    U.modal(`<div class="dly"><p class="kicker">Operazione del giorno</p><h2>${longDate(d)}</h2>
-      <p class="dly-m"><b>${esc(b.foe.city)}</b> · ${esc(b.foe.site)}<br><span>Soglia di Difesa: ${b.foe.goal}</span></p>
-      <div class="dly-mod"><small>Modificatore di oggi</small><strong>${esc(b.mod.n)}</strong><p>${esc(b.mod.e)}</p></div>
-      <div class="dly-row"><div class="dly-st"><small>Serie</small><b>${sn}</b><span>${sn === 1 ? 'giorno' : 'giorni'}</span></div>
-        <div class="dly-stat"><small>Oggi</small><strong class="${done && done.res ? (done.res.win ? 'w' : 'l') : ''}">${status}</strong></div></div>
-      <p class="dly-note">${friendly} La serie conta i giorni di fila con un tentativo ufficiale, vinto o perso. Se salti un giorno riparte da zero, senza penalità.</p>
-      <p class="dly-note">Stessa missione per tutti, nessun server. L'allenamento è libero e non conta.</p></div>`,
-      [{ label: 'Chiudi', fn: U.closeModal },
-        { label: 'Allenamento', fn: () => start(false) },
-        done && done.res ? { label: 'Rivedi risultato', primary: true, fn: () => { U.closeModal(); showResult(done.res, true, d, { review: true }); } }
-          : done ? { label: 'Tentativo usato', fn: U.closeModal }
-            : { label: 'Gioca (1 tentativo)', primary: true, fn: () => start(true) }], { dismiss: true });
+      ? (o.last ? G.t("La serie riparte da qui: nessun problema, si ricomincia oggi.") : G.t("Gioca oggi e inizia la tua serie."))
+      : (done ? G.t("Torna domani per continuare la serie.") : G.t("Gioca oggi per continuare la serie."));
+    U.modal(`<div class="dly"><p class="kicker">${G.t("Operazione del giorno")}</p><h2>${longDate(d)}</h2>
+      <p class="dly-m"><b>${esc(b.foe.city)}</b> · ${esc(b.foe.site)}<br><span>${G.t("Soglia di Difesa: {0}", [b.foe.goal])}</span></p>
+      <div class="dly-mod"><small>${G.t("Modificatore di oggi")}</small><strong>${esc(b.mod.n)}</strong><p>${esc(b.mod.e)}</p></div>
+      <div class="dly-row"><div class="dly-st"><small>${G.t("Serie")}</small><b>${sn}</b><span>${sn === 1 ? G.t("giorno") : G.t("giorni")}</span></div>
+        <div class="dly-stat"><small>${G.t("Oggi")}</small><strong class="${done && done.res ? (done.res.win ? 'w' : 'l') : ''}">${status}</strong></div></div>
+      <p class="dly-note">${G.t("{0} La serie conta i giorni di fila con un tentativo ufficiale, vinto o perso. Se salti un giorno riparte da zero, senza penalità.", [friendly])}</p>
+      <p class="dly-note">${G.t("Stessa missione per tutti, nessun server. L'allenamento è libero e non conta.")}</p></div>`,
+      [{ label: G.t("Chiudi"), fn: U.closeModal },
+        { label: G.t("Allenamento"), fn: () => start(false) },
+        done && done.res ? { label: G.t("Rivedi risultato"), primary: true, fn: () => { U.closeModal(); showResult(done.res, true, d, { review: true }); } }
+          : done ? { label: G.t("Tentativo usato"), fn: U.closeModal }
+            : { label: G.t("Gioca (1 tentativo)"), primary: true, fn: () => start(true) }], { dismiss: true });
   }
 
   /* ---------- testo da condividere ---------- */
   function shareText(r, d, streak) {
-    return ['Scudo · Operazione del giorno ' + d,
+    return [G.t("Scudo · Operazione del giorno ") + d,
       r.result.map(x => (x === 'ok' ? '🟦' : '🟥')).join(''),
-      `Difesa ${r.total}/${r.goal} ${r.win ? '✅' : '❌'}`,
+      G.t("Difesa {0}/{1} {2}", [r.total, r.goal, r.win ? '✅' : '❌']),
       'Serie: ' + streak, URL_GAME].join('\n');
   }
   async function copyText(txt) {
@@ -203,7 +203,7 @@
       R(X + 2, by + bw - 4, bw - 4, 2, ok ? '#173f7a' : '#6b1b11'); R(X + bw - 4, by + 4, 2, bw - 6, ok ? '#173f7a' : '#6b1b11');
       T(String(i + 1), X + bw / 2 + 1, by + 3, 16, C.bone);
     });
-    T(`BLOCCATE ${r.blocked}/7`, W / 2, 133, 16, C.bone);
+    T(G.t("BLOCCATE {0}/7", [r.blocked]), W / 2, 133, 16, C.bone);
     // punteggio
     c.font = '40px ' + FONT; const a = c.measureText(String(r.total)).width; c.font = '16px ' + FONT; const b = c.measureText(' DIFESA').width, b2 = c.measureText('/' + r.goal).width;
     const sx = Math.round((W - a - Math.max(b, b2) - 6) / 2);
@@ -211,7 +211,7 @@
     // esito
     const col = r.win ? C.mustard : C.redHi;
     R(24, 202, W - 48, 22, C.ink); R(26, 204, W - 52, 18, col);
-    T(r.win ? 'ATTACCO RESPINTO' : 'ATTACCO RIUSCITO', W / 2, 206, 16, C.ink);
+    T(r.win ? G.t("ATTACCO RESPINTO") : G.t("ATTACCO RIUSCITO"), W / 2, 206, 16, C.ink);
     const rank = G.prog.enabled ? G.prog.rankInfo().n.toUpperCase() : '';
     tc.font = '16px ' + FONT;
     const line = rank && tc.measureText(rank + ' · SERIE ' + streak).width < 176 ? rank + ' · SERIE ' + streak : 'SERIE ' + streak;
@@ -234,22 +234,22 @@
     await fontsReady();
     document.getElementById('dlyRes') && document.getElementById('dlyRes').remove();
     const ov = document.createElement('div');
-    ov.id = 'dlyRes'; ov.className = 'dly-screen'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Risultato dell\'operazione del giorno');
-    const grid = r.result.map((x, i) => `<li class="${x === 'ok' ? 'ok' : 'ko'}" title="Fase ${i + 1}, ${G.PHASES[i]}: ${x === 'ok' ? 'bloccata' : 'passata'}" aria-label="Fase ${i + 1}, ${G.PHASES[i]}: ${x === 'ok' ? 'bloccata' : 'passata'}"><b>${i + 1}</b><span>${G.PHASES[i]}</span><i>${x === 'ok' ? 'Bloccata' : 'Passata'}</i></li>`).join('');
-    ov.innerHTML = `<div class="dly-in"><header><p class="kicker">Operazione del giorno · ${longDate(d)}${official ? '' : ' · allenamento'}</p>
-      <h2 class="${r.win ? 'w' : 'l'}">${r.win ? 'Attacco respinto' : 'La catena ha tenuto, stavolta'}</h2></header>
+    ov.id = 'dlyRes'; ov.className = 'dly-screen'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', G.t("Risultato dell'operazione del giorno"));
+    const grid = r.result.map((x, i) => `<li class="${x === 'ok' ? 'ok' : 'ko'}" title="${G.t("Fase {0}, {1}: {2}", [i + 1, G.PHASES[i], x === 'ok' ? G.t("bloccata") : G.t("passata")])}" aria-label="${G.t("Fase {0}, {1}: {2}", [i + 1, G.PHASES[i], x === 'ok' ? G.t("bloccata") : G.t("passata")])}"><b>${i + 1}</b><span>${G.PHASES[i]}</span><i>${x === 'ok' ? G.t("Bloccata") : G.t("Passata")}</i></li>`).join('');
+    ov.innerHTML = `<div class="dly-in"><header><p class="kicker">${G.t("Operazione del giorno · {0}{1}", [longDate(d), official ? '' : G.t(' · allenamento')])}</p>
+      <h2 class="${r.win ? 'w' : 'l'}">${r.win ? G.t("Attacco respinto") : G.t("La catena ha tenuto, stavolta")}</h2></header>
       <div class="dly-cols"><div class="dly-l">
         <ol class="dly-grid">${grid}</ol>
-        <p class="dly-score"><span>Difesa</span><b>${r.total}</b><em>/ ${r.goal}</em></p>
-        <p class="dly-sub">${r.blocked} fasi bloccate su 7${official ? ` · Serie: <b>${streak}</b> ${streak === 1 ? 'giorno' : 'giorni'}` : ' · L\'allenamento non conta per la serie'}</p>
-        ${official ? '' : '<p class="dly-sub">Il risultato da condividere arriva dal tentativo ufficiale.</p>'}
+        <p class="dly-score"><span>${G.t("Difesa")}</span><b>${r.total}</b><em>/ ${r.goal}</em></p>
+        <p class="dly-sub">${G.t("{0} fasi bloccate su 7{1}", [r.blocked, official ? ` ${G.t("· Serie:")} <b>${streak}</b> ${streak === 1 ? G.t("giorno") : G.t("giorni")}` : G.t(" · L'allenamento non conta per la serie")])}</p>
+        ${official ? '' : `<p class="dly-sub">${G.t("Il risultato da condividere arriva dal tentativo ufficiale.")}</p>`}
       </div>
-      <div class="dly-r">${official ? '<div class="dly-prev"><canvas id="dlyCv" aria-label="Anteprima dell\'immagine da condividere"></canvas></div>' : ''}</div></div>
+      <div class="dly-r">${official ? `<div class="dly-prev"><canvas id="dlyCv" aria-label="${G.t("Anteprima dell'immagine da condividere")}"></canvas></div>` : ''}</div></div>
       ${official ? `<p class="dly-ok" id="dlyOk" role="status" aria-live="polite">&nbsp;</p>
-      <div class="dly-btns"><button type="button" class="btn primary" id="dlyCopy">Copia risultato</button>
-        ${navigator.share ? '<button type="button" class="btn" id="dlyShare">Condividi</button>' : ''}
-        <button type="button" class="btn" id="dlyPng">Scarica immagine</button></div>` : ''}
-      <div class="dly-btns dly-end">${official ? '' : '<button type="button" class="btn" id="dlyAgain">Riprova allenamento</button>'}<button type="button" class="btn ${official ? '' : 'primary'}" id="dlyBack" data-autopick>Torna al titolo</button></div></div>`;
+      <div class="dly-btns"><button type="button" class="btn primary" id="dlyCopy">${G.t("Copia risultato")}</button>
+        ${navigator.share ? `<button type="button" class="btn" id="dlyShare">${G.t("Condividi")}</button>` : ''}
+        <button type="button" class="btn" id="dlyPng">${G.t("Scarica immagine")}</button></div>` : ''}
+      <div class="dly-btns dly-end">${official ? '' : `<button type="button" class="btn" id="dlyAgain">${G.t("Riprova allenamento")}</button>`}<button type="button" class="btn ${official ? '' : 'primary'}" id="dlyBack" data-autopick>${G.t("Torna al titolo")}</button></div></div>`;
     document.body.appendChild(ov);
     ov.scrollTop = 0;
     const say = t => { const e = document.getElementById('dlyOk'); if (!e) return; e.textContent = t; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); };
@@ -258,10 +258,10 @@
       cv.width = card.width; cv.height = card.height; cv.getContext('2d').drawImage(card, 0, 0);
       cur.card = card;
       const txt = shareText(r, d, streak);
-      document.getElementById('dlyCopy').addEventListener('click', async () => { say(await copyText(txt) ? 'Copiato negli appunti' : 'Copia non riuscita: seleziona e copia a mano'); });
+      document.getElementById('dlyCopy').addEventListener('click', async () => { say(await copyText(txt) ? G.t("Copiato negli appunti") : G.t("Copia non riuscita: seleziona e copia a mano")); });
       document.getElementById('dlyPng').addEventListener('click', () => {
         const a = document.createElement('a'); a.download = `scudo-${d}.png`; a.href = card.toDataURL('image/png');
-        document.body.appendChild(a); a.click(); a.remove(); say('Immagine scaricata');
+        document.body.appendChild(a); a.click(); a.remove(); say(G.t("Immagine scaricata"));
       });
       const sb = document.getElementById('dlyShare');
       if (sb) sb.addEventListener('click', async () => {
@@ -290,7 +290,7 @@
 
   G.daily = { today, seedOf, buildFoe, openPanel, start, showResult, drawCard, shareText, mods: MODS };
   if (PLAYTEST) return;
-  G.titleButton('dailyBtn', 'Operazione del giorno', openPanel);
+  G.titleButton('dailyBtn', G.t("Operazione del giorno"), openPanel);
 
   /* ---------- fermate di ?autotest ---------- */
   G.autoStops.daily = async t => {
@@ -304,7 +304,7 @@
     const ov = await showResult(r, true, d, { fake: true, streak: 3 });
     await t.sleep(300);
     const cv = document.getElementById('dlyCv');
-    const ok = ov && cv && cv.width === 1080 && cv.height === 1350 && /Difesa \d+\/\d+/.test(shareText(r, d, 3)) && !/[a-z]{4}/.test(shareText(r, d, 3).split('\n')[1]);
+    const ok = ov && cv && cv.width === 1080 && cv.height === 1350 && /(Difesa|Defense) \d+\/\d+/.test(shareText(r, d, 3)) && !/[a-z]{4}/.test(shareText(r, d, 3).split('\n')[1]);
     t.log(`DAILY ${d} ${b.foe.n} ${b.mod.n} ${ok ? 'OK' : 'ERRORE'}`);
   };
   G.autoStops.dailyplay = async t => {

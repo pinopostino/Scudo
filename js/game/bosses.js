@@ -12,22 +12,22 @@
 
   const DEFS = {
     eclissi: {
-      n: 'Operazione Eclissi', tag: 'Boss finale', camp: 'act1', mission: 5, emblem: 'eclissi', sig: 'Eclissi',
-      rule: 'A ogni turno una fase si spegne: non può ricevere nuove difese fino al turno dopo. Non succede mai alla fase 7 né a una fase che ha già una difesa.',
-      real: 'Prima di colpire, gli attaccanti spengono o accecano i controlli di sicurezza (MITRE T1562, Impair Defenses): per un po\' una parte della rete resta senza protezione.',
-      bar: d => d == null ? 'Eclissi: nessuna fase spenta' : `Eclissi: la fase ${d + 1} è spenta`,
+      n: G.t("Operazione Eclissi"), tag: G.t("Boss finale"), camp: 'act1', mission: 5, emblem: 'eclissi', sig: G.t("Eclissi"),
+      rule: G.t("A ogni turno una fase si spegne: non può ricevere nuove difese fino al turno dopo. Non succede mai alla fase 7 né a una fase che ha già una difesa."),
+      real: G.t("Prima di colpire, gli attaccanti spengono o accecano i controlli di sicurezza (MITRE T1562, Impair Defenses): per un po' una parte della rete resta senza protezione."),
+      bar: d => d == null ? G.t("Eclissi: nessuna fase spenta") : G.t("Eclissi: la fase {0} è spenta", [d + 1]),
     },
     gru: {
-      n: 'Gru Cenerina', tag: 'Boss · gruppo statale', camp: 'act1', mission: 4, emblem: 'gru', sig: 'Passo silenzioso',
-      rule: 'All\'inizio di ogni turno dopo il primo, una carta già scoperta di una fase non ancora risolta torna coperta: va analizzata di nuovo.',
-      real: 'Un gruppo sostenuto da uno Stato usa gli strumenti già presenti nel sistema e cancella le tracce (MITRE T1070, Indicator Removal): quello che avevi capito torna incerto.',
-      bar: () => 'Passo silenzioso: una carta scoperta si richiude a ogni turno',
+      n: G.t("Gru Cenerina"), tag: G.t("Boss · gruppo statale"), camp: 'act1', mission: 4, emblem: 'gru', sig: G.t("Passo silenzioso"),
+      rule: G.t("All'inizio di ogni turno dopo il primo, una carta già scoperta di una fase non ancora risolta torna coperta: va analizzata di nuovo."),
+      real: G.t("Un gruppo sostenuto da uno Stato usa gli strumenti già presenti nel sistema e cancella le tracce (MITRE T1070, Indicator Removal): quello che avevi capito torna incerto."),
+      bar: () => G.t("Passo silenzioso: una carta scoperta si richiude a ogni turno"),
     },
     sussurri: {
-      n: 'I Sussurri', tag: 'Boss · ingegneria sociale', camp: 'act2', mission: 3, emblem: 'sussurri', sig: 'Notifiche a raffica',
-      rule: 'A ogni turno una difesa in mano è «stanca» e costa 1 credito in più, solo per quel turno. Il segno +1 sulla carta la indica.',
-      real: 'Nel 2022 un intruso mandò richieste di approvazione a un collaboratore Uber finché una venne accettata (MITRE T1621, MFA Request Generation): un controllo che chiede troppo si logora.',
-      bar: () => 'Notifiche a raffica: la difesa con il +1 costa un credito in più',
+      n: 'I Sussurri', tag: G.t("Boss · ingegneria sociale"), camp: 'act2', mission: 3, emblem: 'sussurri', sig: G.t("Notifiche a raffica"),
+      rule: G.t("A ogni turno una difesa in mano è «stanca» e costa 1 credito in più, solo per quel turno. Il segno +1 sulla carta la indica."),
+      real: G.t("Nel 2022 un intruso mandò richieste di approvazione a un collaboratore Uber finché una venne accettata (MITRE T1621, MFA Request Generation): un controllo che chiede troppo si logora."),
+      bar: () => G.t("Notifiche a raffica: la difesa con il +1 costa un credito in più"),
     },
   };
   const defOf = () => (!PLAYTEST && S.enc && S.enc.foe && DEFS[S.enc.foe.k]) || null;
@@ -75,8 +75,8 @@
       <h2>${d.n}</h2>
       <p class="bosssig">${d.sig}</p>
       <p class="bossrule">${d.rule}</p>
-      <p class="bossreal"><strong>Nella realtà.</strong> ${d.real}</p>
-      <button type="button" class="btn primary" data-autopick="boss">Ho capito, si parte</button>
+      <p class="bossreal"><strong>${G.t("Nella realtà.")}</strong> ${d.real}</p>
+      <button type="button" class="btn primary" data-autopick="boss">${G.t("Ho capito, si parte")}</button>
     </div>`;
     o.querySelector('.bossart').appendChild(emblem(d.emblem, 72));
     const ok = o.querySelector('button');
@@ -130,14 +130,14 @@
     S.enc.dark = p; (S.enc.bossLog = S.enc.bossLog || []).push(p + 1);
     const b = K.cols[p].bslot, e = document.createElement('div');
     e.className = 'eclipse'; e.setAttribute('aria-hidden', 'true');
-    e.innerHTML = '<i class="sun"></i><i class="moon"></i><b>ECLISSI</b>';
+    e.innerHTML = `<i class="sun"></i><i class="moon"></i><b>${G.t("ECLISSI")}</b>`;
     b.appendChild(e); b.classList.add('eclipsed');
     const m = e.querySelector('.moon');
     if (!calm() && m.animate) m.animate([{ translate: '-110% 0', opacity: .4 }, { translate: '0 0', opacity: 1 }], { duration: K.AUTO ? 120 : 1100, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' });
     else e.classList.add('still');
     A.blip(110, .35, 'sawtooth', .05);
-    S.enc.turnNote = `${S.enc.turnNote} Eclissi: la fase ${p + 1} è spenta in questo turno, non riceve nuove difese.`.trim();
-    K.announce && K.announce(`Eclissi: la fase ${p + 1}, ${G.PHASES[p]}, è spenta in questo turno.`);
+    S.enc.turnNote = G.t("{0} Eclissi: la fase {1} è spenta in questo turno, non riceve nuove difese.", [S.enc.turnNote, p + 1]).trim();
+    K.announce && K.announce(G.t("Eclissi: la fase {0}, {1}, è spenta in questo turno.", [p + 1, G.PHASES[p]]));
     paintBar(d);
   }
 
@@ -146,7 +146,7 @@
     const r = K.cols[p].red;
     S.enc.revealed[p] = false;
     r.classList.add('down');
-    r.setAttribute('aria-label', `Fase ${p + 1}: carta coperta dell'attaccante`);
+    r.setAttribute('aria-label', G.t("Fase {0}: carta coperta dell'attaccante", [p + 1]));
     const f = r.querySelector('.front'); if (f && !calm()) setTimeout(() => { if (S.enc && !S.enc.revealed[p]) f.textContent = ''; }, 520); else if (f) f.textContent = '';
     K.cols[p].poss.textContent = K.possText(p);
   }
@@ -158,8 +158,8 @@
       flipDown(p); (S.enc.bossLog = S.enc.bossLog || []).push(p + 1);
       G.fx.burst(K.cols[p].red, { colors: ['#93aab8', '#10283a'], n: 10, speed: 120 });
       A.blip(180, .18, 'triangle', .05);
-      S.enc.turnNote = `${S.enc.turnNote} Passo silenzioso: la carta della fase ${p + 1} è tornata coperta.`.trim();
-      K.announce && K.announce(`Gru Cenerina: la carta della fase ${p + 1} è tornata coperta.`);
+      S.enc.turnNote = G.t("{0} Passo silenzioso: la carta della fase {1} è tornata coperta.", [S.enc.turnNote, p + 1]).trim();
+      K.announce && K.announce(G.t("Gru Cenerina: la carta della fase {0} è tornata coperta.", [p + 1]));
     }
     paintBar(d);
   }
@@ -178,8 +178,8 @@
       const i = document.createElement('i'); i.className = 'fatigue'; i.textContent = '+1'; i.setAttribute('aria-hidden', 'true');
       s.appendChild(i);
       (S.enc.bossLog = S.enc.bossLog || []).push(s._c.d.n);
-      S.enc.turnNote = `${S.enc.turnNote} Notifiche a raffica: ${s._c.d.n} è stanca e costa 1 credito in più.`.trim();
-      K.announce && K.announce(`I Sussurri: ${s._c.d.n} è stanca e costa 1 credito in più in questo turno.`);
+      S.enc.turnNote = G.t("{0} Notifiche a raffica: {1} è stanca e costa 1 credito in più.", [S.enc.turnNote, s._c.d.n]).trim();
+      K.announce && K.announce(G.t("I Sussurri: {0} è stanca e costa 1 credito in più in questo turno.", [s._c.d.n]));
       A.blip(880, .05, 'square', .04); setTimeout(() => A.blip(880, .05, 'square', .04), 120);
     }
     paintBar(d);
@@ -192,7 +192,7 @@
     turn(t) { const d = defOf(); if (d && S.enc.turn === t) TURN[S.enc.foe.k](t, d); },
     // dropOn: la fase spenta rifiuta la difesa; la carta stanca costa un credito in più
     blocked: p => !!defOf() && S.enc.dark === p,
-    blockMsg: p => `<strong>Eclissi:</strong> la fase ${p + 1} è spenta in questo turno e non riceve nuove difese. Torna disponibile dal turno dopo.`,
+    blockMsg: p => `<strong>${G.t("Eclissi:")}</strong> ${G.t("la fase {0} è spenta in questo turno e non riceve nuove difese. Torna disponibile dal turno dopo.", [p + 1])}`,
     extra: s => (defOf() && s._fat && !s._free) ? 1 : 0,
     flipDown, showIntro,
   };
@@ -209,11 +209,11 @@
   function sigHtml(d, done) {
     const log = S.enc && S.enc.bossLog && S.enc.bossLog.length ? S.enc.bossLog : null;
     const did = !done || !log ? '' : ({
-      eclissi: ` In questa missione ha spento le fasi: ${log.join(', ')}.`,
-      gru: ` In questa missione ha richiuso ${log.length} ${log.length === 1 ? 'carta' : 'carte'}.`,
-      sussurri: ` In questa missione ha reso stanche: ${log.join(', ')}.`,
+      eclissi: ` ${G.t("In questa missione ha spento le fasi: {0}.", [log.join(', ')])}`,
+      gru: ` ${G.t("In questa missione ha richiuso {0} {1}.", [log.length, log.length === 1 ? G.t("carta") : G.t("carte")])}`,
+      sussurri: ` ${G.t("In questa missione ha reso stanche: {0}.", [log.join(', ')])}`,
     })[S.enc.foe.k];
-    return `<p class="rule bosssigline"><strong>Firma · ${d.sig}.</strong> ${d.rule}${did || ''} <em>Nella realtà:</em> ${d.real}</p>`;
+    return `<p class="rule bosssigline"><strong>${G.t("Firma · {0}.", [d.sig])}</strong> ${d.rule}${did || ''} <em>${G.t("Nella realtà:")}</em> ${d.real}</p>`;
   }
   function watch(node, find, done) {
     if (!node) return;
@@ -244,17 +244,17 @@
     if (!await t.waitMode('plan')) return;
     await t.sleep(400);
     const o = document.querySelector('.bossintro'), st = G.game.state();
-    if (!o) return t.log('BOSS ' + d.n + ' FALLITO: scheda assente');
+    if (!o) return t.log('BOSS ' + d.n + G.t(" FALLITO: scheda assente"));
     t.log('BOSS scheda: ' + o.querySelector('h2').textContent + ' | ' + o.querySelector('.bosssig').textContent);
     if (b === 'gru') {   // la meccanica scatta dal secondo turno: si prova a mano
       const p = [5, 6].find(q => !st.enc.revealed[q]) ;
       K.flipUp(p); const t0 = st.enc.turn; st.enc.turn = 1; K.boss.turn(1); st.enc.turn = t0;
-      t.log(`BOSS gru: fase ${p + 1} ${st.enc.revealed[p] ? 'ancora scoperta' : 'richiusa'}`);
+      t.log(`BOSS gru: fase ${p + 1} ${st.enc.revealed[p] ? G.t("ancora scoperta") : 'richiusa'}`);
       if (st.enc.revealed[p]) return t.log('BOSS ' + d.n + ' FALLITO');
     }
     const bad = ({
-      eclissi: () => st.enc.dark == null || !document.querySelector('.eclipsed') ? 'nessuna fase spenta' : '',
-      sussurri: () => !document.querySelector('#hand .fatigued') ? 'nessuna carta stanca' : '',
+      eclissi: () => st.enc.dark == null || !document.querySelector('.eclipsed') ? G.t("nessuna fase spenta") : '',
+      sussurri: () => !document.querySelector('#hand .fatigued') ? G.t("nessuna carta stanca") : '',
       gru: () => '',
     })[b]();
     if (bad) return t.log('BOSS ' + d.n + ' FALLITO: ' + bad);

@@ -167,7 +167,7 @@
       env(72, 44 + bob - up, 3, C.bone);
       R(106, 70 + bob - up, 28, 9, C.mus); T('.XLSM', 109, 72 + bob - up, C.ink, 1);
       if ((t * 3 | 0) % 2 === 0 || t < .4) TC('URGENTE!', 96, 14, C.mus, 2);
-      T('DA: IDROTEC-PAGAMENTI.EXAMPLE', 96 - tw('DA: IDROTEC-PAGAMENTI.EXAMPLE') / 2, 92, C.bone);
+      T(G.t("DA: IDROTEC-PAGAMENTI.EXAMPLE"), 96 - tw(G.t("DA: IDROTEC-PAGAMENTI.EXAMPLE")) / 2, 92, C.bone);
       const x = 96;
       R(x, 0, 1, Math.max(0, hy), C.mut);
       spr(['XXX', 'X.X', '..X', '..X', '..X', 'X.X', 'XXX', '.X.'], x - 1, hy, C.mut, 1);
@@ -188,7 +188,7 @@
       for (let i = 1; i < 5; i++) R(m.x + i * 22, m.y + 22, 1, 42, C.mut);
       const done = t >= 1.7;
       R(m.x, m.y + 9, m.w, 11, done ? C.rh : C.mus);
-      T(done ? 'MACRO IN ESECUZIONE' : 'MACRO DISATTIVATE', m.x + 3, m.y + 12, C.ink);
+      T(done ? G.t("MACRO IN ESECUZIONE") : G.t("MACRO DISATTIVATE"), m.x + 3, m.y + 12, C.ink);
       const bx = m.x + m.w - 38, by = m.y + 23;
       if (!done) {
         R(bx, by, 38, 11, C.ink); R(bx + 1, by + 1, 36, 9, t >= 1.45 ? C.mut : C.bone);
@@ -208,7 +208,7 @@
       R(m.x, m.y, m.w, m.h, hit ? C.red : '#0e2236');
       if (!hit) { R(m.x + 3, m.y + 3, 26, 14, C.bd); R(m.x + 3, m.y + 3, 26, 3, C.blue); R(m.x + 3, m.y + m.h - 4, m.w - 6, 2, C.mud); }
       else spr(SKULL, m.x + m.w / 2 - 9, m.y + 6, C.bone, 2);
-      T('PC DI MARTA', 45 - tw('PC DI MARTA') / 2, 74, C.mut);
+      T(G.t("PC DI MARTA"), 45 - tw(G.t("PC DI MARTA")) / 2, 74, C.mut);
       // server dell'attaccante
       R(138, 22, 40, 50, C.ink); R(139, 23, 38, 48, C.mud);
       for (let i = 0; i < 3; i++) { R(142, 27 + i * 14, 32, 10, C.ink); R(144, 30 + i * 14, 4, 4, (t * 5 + i | 0) % 2 ? C.rh : C.red); R(152, 31 + i * 14, 18, 2, C.mut); }
@@ -270,8 +270,8 @@
       spr(SKULL, x + 8, y + 18, C.rh, 3);
       const tx = x + 42;
       const l1 = b === 0 ? clamp((t - .7) / .5, 0, 1) : 1;
-      if (l1 > 0) T('I FILE SONO CIFRATI', tx, y + 16, C.bone);
-      if (b === 1 || t > 1.2) T('PER RIAVERLI:', tx, y + 25, C.mut);
+      if (l1 > 0) T(G.t("I FILE SONO CIFRATI"), tx, y + 16, C.bone);
+      if (b === 1 || t > 1.2) T(G.t("PER RIAVERLI:"), tx, y + 25, C.mut);
       if (b === 1 || t > 1.6) T('40 BTC', tx, y + 33, C.mus, 3);
       if (b === 1 || t > 2.0) T('ENTRO 72 ORE', tx, y + 52, C.bone);
       const tt = b === 0 ? 72 * 3600 : Math.max(0, 72 * 3600 - Math.floor(t * 9000));
@@ -306,13 +306,13 @@
     if (open) R(76, 84, 40, 2, C.floor);
     return { open };
   }
-  const flags = ['DOMINIO NUOVO', 'MITT. NUOVO', 'MACRO .XLSM'];
+  const flags = [G.t("DOMINIO NUOVO"), G.t("MITT. NUOVO"), G.t("MACRO .XLSM")];
   S['mail-filter'] = (b, t) => {
     const { open } = filterScene(b, t);
     if (b === 0) {
       const x = lerp(-16, 60, ease(t / 1.9));
       env(x, 62, 1, C.bone);
-      TC('POSTA IN ARRIVO', 36, 40, C.mut);
+      TC(G.t("POSTA IN ARRIVO"), 36, 40, C.mut);
       ping('go', .1, t, 330, .06, 'triangle', .02);
     } else if (b === 1) {
       env(88, 62, 1, t > 2.1 ? C.rh : C.bone);
@@ -377,7 +377,7 @@
         ping('c' + i, st, t, 600 + i * 40, .03, 'square', .015);
       }
       cable(plug); tape(t, spin);
-      if (t > 2.2) TC('SCOLLEGATO DALLA RETE', 96, 99, C.bh);
+      if (t > 2.2) TC(G.t("SCOLLEGATO DALLA RETE"), 96, 99, C.bh);
       ping('pull', 1.9, t, 260, .1, 'triangle', .03);
     } else if (b === 1) {
       plug = 38;
@@ -387,7 +387,7 @@
       cable(plug); tape(t, 0);
       bug(bxp, 60, t);
       if (t > 2.2) { T('X', 40, 62, C.rh, 3); ping('x', 2.2, t, 140, .12, 'sawtooth', .03); }
-      TC('SCOLLEGATO DALLA RETE', 96, 99, C.bh);
+      TC(G.t("SCOLLEGATO DALLA RETE"), 96, 99, C.bh);
     } else if (b === 2) {
       plug = 53;
       const pl = steps(t / .4, 4);
@@ -409,7 +409,7 @@
       cable(plug); tape(t, 0);
       R(70, 55, 52, 11, C.bh); TC('BACKUP', 96, 58, C.ink);
       check(116, 44, C.bone, 2);
-      TC('NIENTE RISCATTO', 96, 97, C.mus, 2);
+      TC(G.t("NIENTE RISCATTO"), 96, 97, C.mus, 2);
       for (let i = 0; i < 6; i++) { const a = (t * 2 + i) % 2; if (a < .5) P(BX[i] + 3 + (i * 5) % 9, 10 + Math.round(a * 20), C.bh); }
       ping('ok', .1, t, 880, .12, 'square', .03);
     }

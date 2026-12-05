@@ -188,7 +188,7 @@
     place.textContent = cur.place || '';
     lines = cur.lines || (cur.text ? [cur.text] : []);
     cap.classList.toggle('nocap', !lines.length && !cur.place);
-    hint.textContent = `${U.tap} per ${i < shots.length - 1 ? 'continuare' : 'chiudere'}`;
+    hint.textContent = G.t("{0} per {1}", [U.tap, i < shots.length - 1 ? G.t("continuare") : G.t("chiudere")]);
     if (cur.card) {
       cardBig.textContent = cur.card.big; cardSub.textContent = cur.card.sub || '';
       card.hidden = false; U.retrigger(card, 'in');

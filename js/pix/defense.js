@@ -95,15 +95,15 @@ window.SLC = window.SLC || {};
     }
   };
   Object.assign(G.SIMWIN.def.hard, { pix: { scene: 'fw-ports', beats: [
-    { cap: 'Lo scanner dell\'attaccante bussa a ogni porta del firewall.' },
-    { cap: 'Le regole chiudono la 80 e il desktop remoto (3389); resta aperto solo il portale (443).' },
-    { cap: 'Dalla rete esterna la scansione non trova più nessun accesso remoto da attaccare.' } ] } });
+    { cap: G.t("Lo scanner dell'attaccante bussa a ogni porta del firewall.") },
+    { cap: G.t("Le regole chiudono la 80 e il desktop remoto (3389); resta aperto solo il portale (443).") },
+    { cap: G.t("Dalla rete esterna la scansione non trova più nessun accesso remoto da attaccare.") } ] } });
 
   /* ---------- social: profilo ripulito ---------- */
-  const PROF = [['NOME', 'MARTA FERRI', 0], ['RUOLO', 'CONTABILITA', 0], ['SISTEMI', 'POMPE E VPN', 1], ['FORNITORI', 'IDROTEC', 1], ['CAPO', 'P. SARTI', 1]];
+  const PROF = [['NOME', G.t("MARTA FERRI"), 0], ['RUOLO', 'CONTABILITA', 0], ['SISTEMI', 'POMPE E VPN', 1], ['FORNITORI', 'IDROTEC', 1], ['CAPO', 'P. SARTI', 1]];
   S['profile-clean'] = (b, t) => {
     bg();
-    R(8, 8, 108, 90, C.ink); R(9, 9, 106, 88, '#14202e'); R(9, 9, 106, 9, C.blue); T('PROFILO PUBBLICO', 13, 12, C.bone);
+    R(8, 8, 108, 90, C.ink); R(9, 9, 106, 88, '#14202e'); R(9, 9, 106, 9, C.blue); T(G.t("PROFILO PUBBLICO"), 13, 12, C.bone);
     R(13, 22, 12, 12, C.mud); R(16, 24, 6, 6, '#e8b98a'); R(14, 31, 10, 3, C.bd);
     PROF.forEach(([l, v, s], i) => {
       const y = 38 + i * 11, hot = s && ((b === 0 && t > .8 + i * .1) || false);
@@ -124,9 +124,9 @@ window.SLC = window.SLC || {};
     if (b === 1) ping('cn', .6, t, 220, .08, 'square', .03);
   };
   Object.assign(G.SIMWIN.def.social, { pix: { scene: 'profile-clean', beats: [
-    { cap: 'Dal profilo pubblico di Marta l\'attaccante ricava sistemi, fornitori e capi.' },
-    { cap: 'Le regole sui social tolgono dal profilo tutto ciò che indica dove colpire.' },
-    { cap: 'Restano nome e ruolo generico: l\'attaccante non capisce più chi vale la pena colpire.' } ] } });
+    { cap: G.t("Dal profilo pubblico di Marta l'attaccante ricava sistemi, fornitori e capi.") },
+    { cap: G.t("Le regole sui social tolgono dal profilo tutto ciò che indica dove colpire.") },
+    { cap: G.t("Restano nome e ruolo generico: l'attaccante non capisce più chi vale la pena colpire.") } ] } });
 
   /* ---------- ti: il bollettino riconosce il kit ---------- */
   function board(t, full) {
@@ -164,9 +164,9 @@ window.SLC = window.SLC || {};
     }
   };
   Object.assign(G.SIMWIN.def.ti, { pix: { scene: 'ti-ioc', beats: [
-    { cap: 'Il bollettino descrive un kit venduto sul mercato nero e il suo server di comando.' },
-    { cap: 'Gli indicatori del kit finiscono su antivirus e firewall.' },
-    { cap: 'Quando il kit si presenta, viene riconosciuto e fermato al primo tentativo.' } ] } });
+    { cap: G.t("Il bollettino descrive un kit venduto sul mercato nero e il suo server di comando.") },
+    { cap: G.t("Gli indicatori del kit finiscono su antivirus e firewall.") },
+    { cap: G.t("Quando il kit si presenta, viene riconosciuto e fermato al primo tentativo.") } ] } });
 
   /* ---------- usbb: chiavetta sconosciuta ---------- */
   function usb(x, y) {
@@ -190,28 +190,28 @@ window.SLC = window.SLC || {};
     } else if (b === 1) {
       tower(t, blink(t, 3) ? C.mus : C.felt2);
       usb(124, 54);
-      R(m.x, m.y, m.w, m.h, '#14202e'); R(m.x, m.y, m.w, 6, C.bd); T('REGOLA USB', m.x + 3, m.y + 1, C.bone);
+      R(m.x, m.y, m.w, m.h, '#14202e'); R(m.x, m.y, m.w, 6, C.bd); T(G.t("REGOLA USB"), m.x + 3, m.y + 1, C.bone);
       ['IT-01', 'IT-02'].forEach((s, i) => { if (t > .3 + i * .4) { T(s, m.x + 3, m.y + 9 + i * 8, C.mut); check(m.x + 44, m.y + 9 + i * 8, C.bh, 1); ping('r' + i, .3 + i * .4, t, 600, .04, 'square', .02); } });
       if (t > 1.3) { R(m.x + 1, m.y + 25, m.w - 2, 8, blink(t, 4) ? C.rh : C.red); T('SCONOSCIUTA', m.x + 3, m.y + 27, C.bone); ping('u', 1.3, t, 180, .1, 'sawtooth', .03); }
     } else {
       tower(t, C.rh);
       const x = mv(t, .5, 1.3, 124, 90); usb(x, 54); if (t > .4) xmark(x + 10, 58, 6, C.rh);
       R(m.x, m.y, m.w, m.h, '#2a1417'); xmark(m.x + m.w / 2, m.y + 12, 8, C.rh);
-      if (t > 1.2) { const ex = mv(t, 1.2, 2, 100, 40); env(ex, 20, 1, C.bone); TC('AL REPARTO IT', 50, 40, C.bh); ping('al', 1.2, t, 760, .08, 'square', .03); }
+      if (t > 1.2) { const ex = mv(t, 1.2, 2, 100, 40); env(ex, 20, 1, C.bone); TC(G.t("AL REPARTO IT"), 50, 40, C.bh); ping('al', 1.2, t, 760, .08, 'square', .03); }
       stamp(t, 1.9, 60, 96, 'BLOCCATO');
     }
   };
   Object.assign(G.SIMWIN.def.usbb, { pix: { scene: 'usb-block', beats: [
-    { cap: 'Una chiavetta trovata nel parcheggio, con l\'etichetta «STIPENDI», viene infilata in un PC.' },
-    { cap: 'Il criterio sui dispositivi ammette solo chiavette aziendali registrate: questa non lo è.' },
-    { cap: 'Il dispositivo è bloccato e una segnalazione arriva al reparto IT.' } ] } });
+    { cap: G.t("Una chiavetta trovata nel parcheggio, con l'etichetta «STIPENDI», viene infilata in un PC.") },
+    { cap: G.t("Il criterio sui dispositivi ammette solo chiavette aziendali registrate: questa non lo è.") },
+    { cap: G.t("Il dispositivo è bloccato e una segnalazione arriva al reparto IT.") } ] } });
 
   /* ---------- train: Marta riconosce e segnala ---------- */
   function mailview(t, clues, btn) {
     const m = mon(60, 6, 100, 66, C.ink);
     R(m.x, m.y, m.w, m.h, C.bone); R(m.x, m.y, m.w, 7, C.bd); T('POSTA', m.x + 3, m.y + 1, C.bone);
     T('DA:', m.x + 3, m.y + 11, C.mud); T('IDROTEC-PAG.EXAMPLE', m.x + 16, m.y + 11, C.ink);
-    T('ENTRO OGGI!', m.x + 3, m.y + 21, C.ink);
+    T(G.t("ENTRO OGGI!"), m.x + 3, m.y + 21, C.ink);
     R(m.x + 3, m.y + 31, 34, 9, C.mus); T('.XLSM', m.x + 6, m.y + 33, C.ink);
     R(m.x + 3, m.y + 44, m.w - 6, 1, C.mut);
     const spots = [[m.x + 14, m.y + 8, 80, 9], [m.x + 1, m.y + 18, 54, 9], [m.x + 1, m.y + 28, 38, 14]];
@@ -247,9 +247,9 @@ window.SLC = window.SLC || {};
     }
   };
   Object.assign(G.SIMWIN.def.train, { pix: { scene: 'train-report', beats: [
-    { cap: 'Dopo la formazione, Marta nota tre indizi: dominio sbagliato, fretta, allegato inatteso.' },
-    { cap: 'Non apre l\'allegato: usa il pulsante «Segnala come phishing».' },
-    { cap: 'L\'IT riceve la segnalazione e blocca quel mittente per tutti i colleghi.' } ] } });
+    { cap: G.t("Dopo la formazione, Marta nota tre indizi: dominio sbagliato, fretta, allegato inatteso.") },
+    { cap: G.t("Non apre l'allegato: usa il pulsante «Segnala come phishing».") },
+    { cap: G.t("L'IT riceve la segnalazione e blocca quel mittente per tutti i colleghi.") } ] } });
 
   /* ---------- patch: la falla si chiude ---------- */
   function crack(x, y, h, c) { const pts = [[0, 0], [-3, 8], [3, 14], [-2, 22], [2, 30], [0, h]]; for (let i = 0; i < pts.length - 1; i++) line(x + pts[i][0], y + pts[i][1], x + pts[i + 1][0], y + pts[i + 1][1], c); }
@@ -285,9 +285,9 @@ window.SLC = window.SLC || {};
     }
   };
   Object.assign(G.SIMWIN.def.patch, { pix: { scene: 'patch-fix', beats: [
-    { cap: 'Il portale usa Struts 2.3.31, con una falla nota (CVE-2017-5638).' },
-    { cap: 'La correzione 2.3.32 viene installata a 3 giorni dalla pubblicazione.' },
-    { cap: 'La richiesta manipolata dell\'attaccante non trova più la falla e viene respinta.' } ] } });
+    { cap: G.t("Il portale usa Struts 2.3.31, con una falla nota (CVE-2017-5638).") },
+    { cap: G.t("La correzione 2.3.32 viene installata a 3 giorni dalla pubblicazione.") },
+    { cap: G.t("La richiesta manipolata dell'attaccante non trova più la falla e viene respinta.") } ] } });
 
   /* ---------- nomacro: il pulsante non c'e' ---------- */
   S['macro-off'] = (b, t) => {
@@ -299,13 +299,13 @@ window.SLC = window.SLC || {};
     for (let i = 1; i < 5; i++) R(m.x + i * 22, m.y + 22, 1, 42, C.mut);
     const bx = m.x + m.w - 38, by = m.y + 23;
     if (b === 0) {
-      R(m.x, m.y + 9, m.w, 11, C.mus); T('MACRO DISATTIVATE', m.x + 3, m.y + 12, C.ink);
+      R(m.x, m.y + 9, m.w, 11, C.mus); T(G.t("MACRO DISATTIVATE"), m.x + 3, m.y + 12, C.ink);
       R(bx, by, 38, 11, C.ink); R(bx + 1, by + 1, 36, 9, C.bone); TC('ABILITA', bx + 19, by + 3, C.ink);
-      const x = mv(t, .2, 1.8, -34, 10); R(x, 82, 34, 9, C.mus); T('DA INTERNET', x + 2, 84, C.ink, 1);
-      TC('FILE ARRIVATO DA INTERNET', 96, 96, C.mut);
+      const x = mv(t, .2, 1.8, -34, 10); R(x, 82, 34, 9, C.mus); T(G.t("DA INTERNET"), x + 2, 84, C.ink, 1);
+      TC(G.t("FILE ARRIVATO DA INTERNET"), 96, 96, C.mut);
       ping('a', .3, t, 400, .06, 'triangle', .02);
     } else {
-      R(m.x, m.y + 9, m.w, 11, C.bd); lock(m.x + 3, m.y + 11, C.mus); T('MACRO BLOCCATE DAL CRITERIO', m.x + 13, m.y + 12, C.bone);
+      R(m.x, m.y + 9, m.w, 11, C.bd); lock(m.x + 3, m.y + 11, C.mus); T(G.t("MACRO BLOCCATE DAL CRITERIO"), m.x + 13, m.y + 12, C.bone);
       for (let i = 0; i < 36; i += 6) R(bx + i, by, 3, 1, C.mud), R(bx + i, by + 10, 3, 1, C.mud);
       R(bx, by, 1, 11, C.mud); R(bx + 37, by, 1, 11, C.mud);
       spr(SKULL, m.x + 6, m.y + 30, C.rh, 3);
@@ -318,9 +318,9 @@ window.SLC = window.SLC || {};
     }
   };
   Object.assign(G.SIMWIN.def.nomacro, { pix: { scene: 'macro-off', beats: [
-    { cap: 'Il file .xlsm arriva da Internet con una macro dentro.' },
-    { cap: 'Il criterio di Office blocca le macro e non mostra «Abilita contenuto».' },
-    { cap: 'Anche se Marta volesse cliccare, la macro non può partire.' } ] } });
+    { cap: G.t("Il file .xlsm arriva da Internet con una macro dentro.") },
+    { cap: G.t("Il criterio di Office blocca le macro e non mostra «Abilita contenuto».") },
+    { cap: G.t("Anche se Marta volesse cliccare, la macro non può partire.") } ] } });
 
   /* ---------- edr: il comportamento tradisce il programma ---------- */
   function node(x, y, w, lbl, col, t) {
@@ -333,8 +333,8 @@ window.SLC = window.SLC || {};
     const n2 = b === 0 ? t > .8 : true;
     if (n2) node(72, 24, 52, 'NUOVO.EXE', killed ? C.mud : C.red, t);
     if (n2) { R(52, 31, 20, 2, C.mut); T('>', 60, 28, C.mus); }
-    if (b === 0 ? t > 1.6 : true) { R(124, 31, 8, 2, C.mut); R(132, 20, 56, 24, C.ink); R(133, 21, 54, 22, killed ? C.felt2 : '#4a1d1d'); T('300 FILE', 138, 25, C.bone); T('AL MINUTO', 138, 33, killed ? C.mut : C.rh); }
-    if (b === 0) { T('AVVIO AUTOMATICO', 6, 54, C.mut); if (t > 1.2) { check(6, 62, C.rh, 1); T('SI AGGIUNGE', 18, 62, C.rh); } }
+    if (b === 0 ? t > 1.6 : true) { R(124, 31, 8, 2, C.mut); R(132, 20, 56, 24, C.ink); R(133, 21, 54, 22, killed ? C.felt2 : '#4a1d1d'); T('300 FILE', 138, 25, C.bone); T(G.t("AL MINUTO"), 138, 33, killed ? C.mut : C.rh); }
+    if (b === 0) { T(G.t("AVVIO AUTOMATICO"), 6, 54, C.mut); if (t > 1.2) { check(6, 62, C.rh, 1); T(G.t("SI AGGIUNGE"), 18, 62, C.rh); } }
     if (b >= 1) {
       // l'occhio dell'EDR
       const ex = b === 1 ? mv(t, .2, 1.8, 20, 150) : 96;
@@ -355,15 +355,15 @@ window.SLC = window.SLC || {};
     }
   };
   Object.assign(G.SIMWIN.def.edr, { pix: { scene: 'edr-kill', beats: [
-    { cap: 'Excel avvia un programma appena scaricato, che si mette nell\'avvio automatico.' },
-    { cap: 'L\'EDR guarda il comportamento: poi il programma modifica 300 file al minuto.' },
-    { cap: 'Processo terminato e computer isolato dalla rete: il file era sconosciuto, non il comportamento.' } ] } });
+    { cap: G.t("Excel avvia un programma appena scaricato, che si mette nell'avvio automatico.") },
+    { cap: G.t("L'EDR guarda il comportamento: poi il programma modifica 300 file al minuto.") },
+    { cap: G.t("Processo terminato e computer isolato dalla rete: il file era sconosciuto, non il comportamento.") } ] } });
 
   /* ---------- audit: l'account senza richiesta ---------- */
   const ACC = [['M.FERRI', 1], ['L.BRANDI', 1], ['P.SARTI', 1], ['SVC_BACKUP2', 0], ['S.COSTA', 1]];
   S['audit-list'] = (b, t) => {
     bg();
-    R(6, 6, 180, 98, C.ink); R(7, 7, 178, 96, '#14202e'); R(7, 7, 178, 9, C.bd); T('ACCOUNT ATTIVI: 214', 11, 10, C.bone); T('RICHIESTA', 128, 10, C.bh);
+    R(6, 6, 180, 98, C.ink); R(7, 7, 178, 96, '#14202e'); R(7, 7, 178, 9, C.bd); T(G.t("ACCOUNT ATTIVI: 214"), 11, 10, C.bone); T('RICHIESTA', 128, 10, C.bh);
     ACC.forEach(([n, ok], i) => {
       const y = 22 + i * 14;
       const checked = b === 0 ? false : b === 1 ? t > .3 + i * .45 : true;
@@ -381,9 +381,9 @@ window.SLC = window.SLC || {};
     if (b === 2) { ping('l', .8, t, 300, .1, 'square', .03); stamp(t, 1.3, 96, 98, 'BLOCCATO'); }
   };
   Object.assign(G.SIMWIN.def.audit, { pix: { scene: 'audit-list', beats: [
-    { cap: 'Ogni settimana l\'audit elenca gli account attivi: 214.' },
-    { cap: 'Li confronta con le richieste approvate: uno solo non ce l\'ha, creato alle 03:12 come amministratore.' },
-    { cap: 'L\'account svc_backup2 viene disattivato e parte l\'indagine.' } ] } });
+    { cap: G.t("Ogni settimana l'audit elenca gli account attivi: 214.") },
+    { cap: G.t("Li confronta con le richieste approvate: uno solo non ce l'ha, creato alle 03:12 come amministratore.") },
+    { cap: G.t("L'account svc_backup2 viene disattivato e parte l'indagine.") } ] } });
 
   /* ---------- proxy: il beacon non esce ---------- */
   S['proxy-beacon'] = (b, t) => {
@@ -414,14 +414,14 @@ window.SLC = window.SLC || {};
   function g_scan(t) { const y = 30 + Math.abs(((t * 30) % 40) - 20); g_line(y); }
   function g_line(y) { R(88, Math.round(y), 16, 1, C.bh); }
   Object.assign(G.SIMWIN.def.proxy, { pix: { scene: 'proxy-beacon', beats: [
-    { cap: 'Il malware chiama il suo server di comando a intervalli regolari, ogni 60 secondi.' },
-    { cap: 'Il proxy ispeziona le destinazioni: la posta è nota, cdn-update.example ha categoria sconosciuta.' },
-    { cap: 'Connessione bloccata: il malware resta senza ordini e i dati non escono.' } ] } });
+    { cap: G.t("Il malware chiama il suo server di comando a intervalli regolari, ogni 60 secondi.") },
+    { cap: G.t("Il proxy ispeziona le destinazioni: la posta è nota, cdn-update.example ha categoria sconosciuta.") },
+    { cap: G.t("Connessione bloccata: il malware resta senza ordini e i dati non escono.") } ] } });
 
   /* ---------- dnsmon: il picco di richieste ---------- */
   S['dns-spike'] = (b, t) => {
     bg();
-    R(6, 6, 150, 78, C.ink); R(7, 7, 148, 76, '#14202e'); T('RICHIESTE DNS ALL\'ORA', 11, 10, C.mut);
+    R(6, 6, 150, 78, C.ink); R(7, 7, 148, 76, '#14202e'); T(G.t("RICHIESTE DNS ALL'ORA"), 11, 10, C.mut);
     R(12, 76, 140, 1, C.mud); R(12, 20, 1, 56, C.mud);
     const hs = [3, 4, 3, 3, 4, 3, 50, 54, 52, 56];
     const blocked = b === 2 && t > 1.0;
@@ -441,13 +441,13 @@ window.SLC = window.SLC || {};
     const names = ['X7QK2', 'A9F3Z', 'Q0W8L', 'M4T1R'];
     if (b >= 1) names.forEach((n, i) => { const y = (i * 18 + Math.round(t * 20)) % 72 + 8; if (!blocked) T(n, 163, y, C.mus); });
     if (b === 2 && blocked) { xmark(173, 45, 8, C.rh); ping('x', 1.0, t, 150, .12, 'sawtooth', .03); }
-    if (b >= 1) T('NOMI CASUALI', 6, 90, C.rh);
+    if (b >= 1) T(G.t("NOMI CASUALI"), 6, 90, C.rh);
     if (b === 2) stamp(t, 1.4, 96, 98, 'BLOCCATO');
   };
   Object.assign(G.SIMWIN.def.dnsmon, { pix: { scene: 'dns-spike', beats: [
-    { cap: 'Un PC normale fa circa 40 richieste DNS all\'ora.' },
-    { cap: 'PC-FERRI ne fa 2.900 verso nomi lunghi e casuali di cdn-update.example: i dati escono dentro le query.' },
-    { cap: 'Il monitoraggio supera la soglia, blocca il dominio e segnala il computer.' } ] } });
+    { cap: G.t("Un PC normale fa circa 40 richieste DNS all'ora.") },
+    { cap: G.t("PC-FERRI ne fa 2.900 verso nomi lunghi e casuali di cdn-update.example: i dati escono dentro le query.") },
+    { cap: G.t("Il monitoraggio supera la soglia, blocca il dominio e segnala il computer.") } ] } });
 
   /* ---------- dlp: il flusso si ferma al varco ---------- */
   function docs(x, y, c) { R(x, y, 8, 10, C.ink); R(x + 1, y + 1, 6, 8, c || C.bone); R(x + 2, y + 3, 4, 1, C.mud); R(x + 2, y + 5, 4, 1, C.mud); }
@@ -467,7 +467,7 @@ window.SLC = window.SLC || {};
       docs(46, 40, C.bone);
       const s = c01(t / .7);
       R(60, 36, 52 * s, 1, C.bh);
-      T('CODICI FISCALI', 36, 88, t > .8 ? C.rh : C.mut); if (t > .8) T('4.000', 100, 88, C.rh);
+      T(G.t("CODICI FISCALI"), 36, 88, t > .8 ? C.rh : C.mut); if (t > .8) T('4.000', 100, 88, C.rh);
       T('IBAN', 36, 95, t > 1.4 ? C.rh : C.mut); if (t > 1.4) T('1.200', 100, 95, C.rh);
       ping('a', .8, t, 220, .08, 'sawtooth', .03); ping('b', 1.4, t, 200, .08, 'sawtooth', .03);
       if (t > 1.5) T('!', 98, 22, C.rh, 3);
@@ -482,9 +482,9 @@ window.SLC = window.SLC || {};
     }
   };
   Object.assign(G.SIMWIN.def.dlp, { pix: { scene: 'dlp-gate', beats: [
-    { cap: 'Il server inizia a inviare 20 MB verso un sito esterno.' },
-    { cap: 'Il DLP guarda dentro i file: 4.000 codici fiscali e 1.200 IBAN.' },
-    { cap: 'Regola: i dati personali non escono senza autorizzazione. Trasferimento bloccato.' } ] } });
+    { cap: G.t("Il server inizia a inviare 20 MB verso un sito esterno.") },
+    { cap: G.t("Il DLP guarda dentro i file: 4.000 codici fiscali e 1.200 IBAN.") },
+    { cap: G.t("Regola: i dati personali non escono senza autorizzazione. Trasferimento bloccato.") } ] } });
 
   /* ---------- mfa: password giusta, telefono no ---------- */
   function phone(x, y, scr) { R(x, y, 30, 56, C.ink); R(x + 1, y + 1, 28, 54, C.mut); R(x + 3, y + 4, 24, 46, scr || C.floor); }
@@ -499,7 +499,7 @@ window.SLC = window.SLC || {};
     if (b === 0 && n > 0 && n < 11) ping('k' + n, .2 + n * .15, t, 600 + n * 10, .02, 'square', .015);
     if (b >= 0 && (b > 0 || t > 2)) { R(m.x + 2, m.y + 28, m.w - 4, 10, C.bd); T(b === 2 ? 'NEGATO' : '2 FATTORE?', m.x + 4, m.y + 31, b === 2 ? C.rh : C.mus); }
     if (b === 0 && t > 2) check(m.x + 40, m.y + 12, C.bh, 1);
-    if (b === 0) { TC('PASSWORD RUBATA', 36, 56, C.rh); }
+    if (b === 0) { TC(G.t("PASSWORD RUBATA"), 36, 56, C.rh); }
     phone(146, 20, b === 0 ? C.floor : '#14202e');
     TC('LUCA', 161, 80, C.mut);
     if (b >= 1) {
@@ -514,19 +514,19 @@ window.SLC = window.SLC || {};
       if (t > .6 && t < 1) R(159, 38, 16, 12, 'rgba(255,255,255,.35)');
       ping('n', .7, t, 170, .1, 'sawtooth', .03);
       if (t > 1) xmark(m.x + m.w / 2, m.y + 20, 0, C.rh);
-      stamp(t, 1.2, 96, 96, 'ACCESSO NEGATO');
+      stamp(t, 1.2, 96, 96, G.t("ACCESSO NEGATO"));
     }
   };
   Object.assign(G.SIMWIN.def.mfa, { pix: { scene: 'mfa-push', beats: [
-    { cap: 'L\'attaccante ha la password giusta di Luca, ma il login chiede un secondo fattore.' },
-    { cap: 'Una richiesta di conferma parte verso il telefono di Luca, che non ha fatto nessun accesso.' },
-    { cap: 'Luca rifiuta e avvisa l\'IT: accesso negato.' } ] } });
+    { cap: G.t("L'attaccante ha la password giusta di Luca, ma il login chiede un secondo fattore.") },
+    { cap: G.t("Una richiesta di conferma parte verso il telefono di Luca, che non ha fatto nessun accesso.") },
+    { cap: G.t("Luca rifiuta e avvisa l'IT: accesso negato.") } ] } });
 
   /* ---------- domwatch: il sosia viene bloccato prima ---------- */
   S['dom-watch'] = (b, t) => {
     bg();
     if (b === 0) {
-      R(6, 6, 180, 20, C.ink); R(7, 7, 178, 18, '#14202e'); T('NUOVI DOMINI OGGI', 11, 10, C.mut);
+      R(6, 6, 180, 20, C.ink); R(7, 7, 178, 18, '#14202e'); T(G.t("NUOVI DOMINI OGGI"), 11, 10, C.mut);
       const sc = steps(t / .8, 6); T('...', 11, 18, C.mud);
       if (t > .8) { T('VALDORLA.EXAMPLE', 11 + 80, 18, C.rh); }
       T('REALE', 14, 36, C.mut); T('VALDORIA.EXAMPLE', 14, 44, C.bh, 2);
@@ -546,7 +546,7 @@ window.SLC = window.SLC || {};
         if (p > 0 && p < 1) { const e = steps(p, 8); R(Math.round(lerp(56, x + 6, e)), Math.round(lerp(28, y + 14, e)), 14, 6, C.rh); }
         if (p >= 1) { R(x + 6, y + 14, 38, 10, C.red); T('BLOCCATO', x + 8, y + 17, C.bone); ping('b' + i, st + .6, t, 200, .08, 'square', .03); }
       });
-      TC('ELENCO DI BLOCCO', 70, 50, C.mus);
+      TC(G.t("ELENCO DI BLOCCO"), 70, 50, C.mus);
     } else {
       hacker(6, 40); TC('ATTACCANTE', 24, 62, C.rh);
       R(104, 14, 8, 80, C.ink); R(105, 14, 6, 80, C.bd); R(98, 6, 20, 9, C.bd); TC('POSTA', 108, 8, C.bone);
@@ -556,9 +556,9 @@ window.SLC = window.SLC || {};
     }
   };
   Object.assign(G.SIMWIN.def.domwatch, { pix: { scene: 'dom-watch', beats: [
-    { cap: 'La sorveglianza nota un dominio nuovo, registrato oggi: somiglia al tuo al 96%.' },
-    { cap: 'Il dominio sosia finisce subito nell\'elenco di blocco di posta e proxy.' },
-    { cap: 'Quando parte la prima email, la trappola è già nota e non arriva a Marta.' } ] } });
+    { cap: G.t("La sorveglianza nota un dominio nuovo, registrato oggi: somiglia al tuo al 96%.") },
+    { cap: G.t("Il dominio sosia finisce subito nell'elenco di blocco di posta e proxy.") },
+    { cap: G.t("Quando parte la prima email, la trappola è già nota e non arriva a Marta.") } ] } });
 
   /* ---------- vendor: l'aggiornamento provato in laboratorio ---------- */
   function box(x, y, lbl, col) { R(x, y, 40, 26, C.ink); R(x + 1, y + 1, 38, 24, col || C.mus); R(x + 17, y + 1, 6, 24, C.bone); TC(lbl, x + 20, y + 9, C.ink); }
@@ -568,30 +568,30 @@ window.SLC = window.SLC || {};
       R(0, 70, 130, 4, C.ink);
       const x = mv(t, .2, 2, -40, 70); box(x, 44, 'IDROTEC', C.mus);
       T('CONTROLLOPOMPE_4.2.MSI', 10, 84, C.mut);
-      if (t > 1) { disc(154, 36, 9, C.ink); disc(154, 36, 8, C.bh); check(150, 33, C.bone, 1); TC('FIRMA VALIDA', 154, 50, C.bh); ping('f', 1, t, 800, .08, 'square', .03); }
+      if (t > 1) { disc(154, 36, 9, C.ink); disc(154, 36, 8, C.bh); check(150, 33, C.bone, 1); TC(G.t("FIRMA VALIDA"), 154, 50, C.bh); ping('f', 1, t, 800, .08, 'square', .03); }
     } else if (b === 1) {
-      R(30, 14, 100, 68, C.ink); R(31, 15, 98, 66, '#0e2236'); R(31, 15, 98, 8, C.bd); T('AMBIENTE DI PROVA', 36, 17, C.bone);
+      R(30, 14, 100, 68, C.ink); R(31, 15, 98, 66, '#0e2236'); R(31, 15, 98, 8, C.bd); T(G.t("AMBIENTE DI PROVA"), 36, 17, C.bone);
       for (let k = 0; k < 98; k += 8) R(31 + k, 23, 4, 1, C.bh);
       box(40, 36, 'MSI', C.mus);
       const open = t > .5;
       if (open) { bug(mv(t, .5, 1.5, 86, 100), 44, t); }
       if (t > 1.5) { for (let x = 112; x < 152; x += 6) P(x + Math.round((t * 12) % 6), 47, C.rh); }
       R(150, 30, 38, 30, C.ink); R(151, 31, 36, 28, C.mud); spr(SKULL, 156, 36, C.rh); T('CDN-UPDATE', 152, 62, C.rh);
-      if (t > 1.6) { R(70, 62, 56, 9, C.rh); T('CONTATTA CDN-UPDATE', 72, 64, C.bone); ping('a', 1.6, t, 200, .1, 'sawtooth', .03); }
+      if (t > 1.6) { R(70, 62, 56, 9, C.rh); T(G.t("CONTATTA CDN-UPDATE"), 72, 64, C.bone); ping('a', 1.6, t, 200, .1, 'sawtooth', .03); }
     } else {
       const x = mv(t, .6, 1.8, 74, 4);
       box(x, 40, 'MSI', C.mus); xmark(x + 20, 53, 8, C.rh);
       R(100, 30, 52, 44, C.ink); R(101, 31, 50, 42, C.felt2);
       R(110, 56, 12, 16, C.bd); R(126, 56, 14, 16, C.bd); R(106, 40, 40, 16, C.blue); disc(126, 38, 5, C.bh);
       TC('IMPIANTO', 126, 76, C.mut); check(120, 42, C.bone, 1);
-      T('IDROTEC AVVISATA', 6, 20, C.bh);
+      T(G.t("IDROTEC AVVISATA"), 6, 20, C.bh);
       stamp(t, 1.6, 96, 94, 'RESPINTO');
     }
   };
   Object.assign(G.SIMWIN.def.vendor, { pix: { scene: 'vendor-sandbox', beats: [
-    { cap: 'L\'aggiornamento di Idrotec ha una firma valida: ma una firma non garantisce che sia pulito.' },
-    { cap: 'In un ambiente di prova il programma contatta cdn-update.example, cosa non prevista dalle note.' },
-    { cap: 'Aggiornamento respinto, Idrotec avvisata: l\'impianto non lo riceve.' } ] } });
+    { cap: G.t("L'aggiornamento di Idrotec ha una firma valida: ma una firma non garantisce che sia pulito.") },
+    { cap: G.t("In un ambiente di prova il programma contatta cdn-update.example, cosa non prevista dalle note.") },
+    { cap: G.t("Aggiornamento respinto, Idrotec avvisata: l'impianto non lo riceve.") } ] } });
 
   /* ---------- least: nessun permesso per mettere radici ---------- */
   S['least-priv'] = (b, t) => {
@@ -608,7 +608,7 @@ window.SLC = window.SLC || {};
       bug(94, 52, t);
       R(92, 36, 38, 9, C.ink); R(93, 37, 36, 7, C.mus); TC('INSTALLA', 111, 38, C.ink);
       const p = steps(t / 1.2, 8); const x = lerp(100, 136, p); pkt(x, 52, C.mus);
-      if (t > 1.3) { R(60, 70, 74, 12, C.ink); R(61, 71, 72, 10, C.red); TC('SERVE UN ADMIN', 97, 74, C.bone); ping('d', 1.3, t, 180, .1, 'sawtooth', .03); }
+      if (t > 1.3) { R(60, 70, 74, 12, C.ink); R(61, 71, 72, 10, C.red); TC(G.t("SERVE UN ADMIN"), 97, 74, C.bone); ping('d', 1.3, t, 180, .1, 'sawtooth', .03); }
     } else {
       const bx = mv(t, .3, 1, 134, 100); bug(bx, 52, t);
       xmark(136, 52, 6, C.rh); lock(155, 44, C.rh);
@@ -618,9 +618,9 @@ window.SLC = window.SLC || {};
     }
   };
   Object.assign(G.SIMWIN.def.least, { pix: { scene: 'least-priv', beats: [
-    { cap: 'Il malware gira con i permessi di Marta, un utente standard, e vuole installare un servizio.' },
-    { cap: 'Per installare un servizio di sistema serve un amministratore.' },
-    { cap: 'Operazione negata: il malware resta senza i permessi per mettere radici.' } ] } });
+    { cap: G.t("Il malware gira con i permessi di Marta, un utente standard, e vuole installare un servizio.") },
+    { cap: G.t("Per installare un servizio di sistema serve un amministratore.") },
+    { cap: G.t("Operazione negata: il malware resta senza i permessi per mettere radici.") } ] } });
 
   /* ---------- allow: non e' nella lista ---------- */
   const APPS = ['EXCEL', 'WORD', 'POSTA', 'PDF', 'CAD', 'ERP', 'VPN', 'WEB'];
@@ -640,26 +640,26 @@ window.SLC = window.SLC || {};
     if (b === 0) {
       R(126, 8, 10, 92, C.ink);
       const x = mv(t, .2, 1.8, -50, 134 - 40);
-      R(x, 40, 44, 22, C.ink); R(x + 1, 41, 42, 20, C.blue); TC('ASSISTENZA', x + 22, 44, C.bone); TC('REMOTA PRO', x + 22, 52, C.bone);
+      R(x, 40, 44, 22, C.ink); R(x + 1, 41, 42, 20, C.blue); TC('ASSISTENZA', x + 22, 44, C.bone); TC(G.t("REMOTA PRO"), x + 22, 52, C.bone);
       ping('a', .2, t, 400, .06, 'triangle', .02);
     } else if (b === 1) {
-      const x = 94 - 0; R(x - 4, 40, 44, 22, C.ink); R(x - 3, 41, 42, 20, C.blue); TC('ASSISTENZA', x + 18, 44, C.bone); TC('REMOTA PRO', x + 18, 52, C.bone);
+      const x = 94 - 0; R(x - 4, 40, 44, 22, C.ink); R(x - 3, 41, 42, 20, C.blue); TC('ASSISTENZA', x + 18, 44, C.bone); TC(G.t("REMOTA PRO"), x + 18, 52, C.bone);
       const my = mv(t, .2, 1.6, 24, 90); magn(60, my);
       T('?', 110, 20, C.mus, 3);
-      if (t > 1.6) { R(60, 90, 66, 11, C.red); T('NON IN LISTA', 64, 93, C.bone); ping('n', 1.6, t, 180, .1, 'sawtooth', .03); }
+      if (t > 1.6) { R(60, 90, 66, 11, C.red); T(G.t("NON IN LISTA"), 64, 93, C.bone); ping('n', 1.6, t, 180, .1, 'sawtooth', .03); }
     } else {
       const x = mv(t, .3, 1.1, 94, 60);
-      R(x - 4, 40, 44, 22, C.ink); R(x - 3, 41, 42, 20, C.blue); TC('ASSISTENZA', x + 18, 44, C.bone); TC('REMOTA PRO', x + 18, 52, C.bone);
+      R(x - 4, 40, 44, 22, C.ink); R(x - 3, 41, 42, 20, C.blue); TC('ASSISTENZA', x + 18, 44, C.bone); TC(G.t("REMOTA PRO"), x + 18, 52, C.bone);
       R(126, 8, 10, 92, C.red); R(127, 10, 8, 88, C.rh); xmark(131, 52, 6, C.bone);
-      T('PULITO, MA', 6, 90, C.mut); T('NON APPROVATO', 38, 90, C.mus);
+      T(G.t("PULITO, MA"), 6, 90, C.mut); T(G.t("NON APPROVATO"), 38, 90, C.mus);
       stamp(t, 1.4, 150, 20, 'BLOCCATO');
       ping('s', .3, t, 160, .12, 'sawtooth', .03);
     }
   };
   Object.assign(G.SIMWIN.def.allow, { pix: { scene: 'allow-list', beats: [
-    { cap: 'Sul PC possono girare solo i 46 programmi approvati; arriva una richiesta di avvio nuova.' },
-    { cap: 'AssistenzaRemota Pro non è nella lista.' },
-    { cap: 'Esecuzione bloccata, anche se il programma in sé è pulito.' } ] } });
+    { cap: G.t("Sul PC possono girare solo i 46 programmi approvati; arriva una richiesta di avvio nuova.") },
+    { cap: G.t("AssistenzaRemota Pro non è nella lista.") },
+    { cap: G.t("Esecuzione bloccata, anche se il programma in sé è pulito.") } ] } });
 
   /* ---------- segm: il danno resta negli uffici ---------- */
   function zones(t) {
@@ -678,7 +678,7 @@ window.SLC = window.SLC || {};
     if (b === 0) {
       for (let i = 0; i < 3; i++) { const p = ((t * 28 + i * 14) % 42); pkt(70 + p, 27, C.bh); }
       R(71, 78, 40, 2, C.mud); T('X', 86, 76, C.mud, 1);
-      TC('NESSUN COLLEGAMENTO', 90, 92, C.mut);
+      TC(G.t("NESSUN COLLEGAMENTO"), 90, 92, C.mut);
     } else {
       R(14, 22, 18, 12, C.ink); R(15, 23, 16, 9, C.red); P(23, 28, C.bone); TC('PC-FERRI', 24, 38, C.rh);
       if (b === 1) { shot(t, .3, [30, 66], [90, 76], [112, 80], false, C.rh, 1.4); ping('s', .3, t, 300, .05, 'square', .02); }
@@ -692,7 +692,7 @@ window.SLC = window.SLC || {};
     }
   };
   Object.assign(G.SIMWIN.def.segm, { pix: { scene: 'segm-zones', beats: [
-    { cap: 'La rete è divisa in zone: dagli uffici verso i server passano solo posta e stampa, verso gli impianti niente.' },
-    { cap: 'PC-FERRI è infetto e prova a raggiungere i server degli impianti.' },
-    { cap: 'Connessione rifiutata tra le zone: il danno resta negli uffici.' } ] } });
+    { cap: G.t("La rete è divisa in zone: dagli uffici verso i server passano solo posta e stampa, verso gli impianti niente.") },
+    { cap: G.t("PC-FERRI è infetto e prova a raggiungere i server degli impianti.") },
+    { cap: G.t("Connessione rifiutata tra le zone: il danno resta negli uffici.") } ] } });
 })(window.SLC);

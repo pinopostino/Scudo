@@ -113,8 +113,8 @@
   /* ---------- sipario: una scena alla volta sopra il gioco ---------- */
   const root = document.createElement('div');
   root.className = 'story'; root.id = 'story'; root.hidden = true;
-  root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Scena della storia');
-  root.innerHTML = '<div class="stbody"></div><button class="btn small stskip" type="button">Salta</button>';
+  root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', G.t("Scena della storia"));
+  root.innerHTML = `<div class="stbody"></div><button class="btn small stskip" type="button">${G.t("Salta")}</button>`;
   document.body.appendChild(root);
   const body = root.querySelector('.stbody'), skipBtn = root.querySelector('.stskip');
   let cur = null;
@@ -166,7 +166,7 @@
     function finishLine() {
       if (typing) { ctx.stop(typing); typing = null; }
       tx.textContent = L()[1]; box.classList.remove('talk');
-      hint.textContent = `${U.tap} per ${i < lines.length - 1 ? 'continuare' : 'chiudere'}`;
+      hint.textContent = G.t("{0} per {1}", [U.tap, i < lines.length - 1 ? G.t("continuare") : G.t("chiudere")]);
     }
     function show(n) {
       i = n; const [who, text, ex] = L(), cast = (ST.cast || {})[who] || { n: who, r: '' };
@@ -282,8 +282,8 @@
     const lines = (ST.calls || [])[enc];
     if (!lines) return Promise.resolve();
     return run('call', ctx => {
-      const s = stage(ctx), info = ctx.el('div', 'stbox stcall', '<canvas class="stport" width="32" height="32"></canvas><div class="sttxt"><p class="stwho"><b class="stname">Chiamata in arrivo</b></p><p class="stline">Alba Ferri · Scudo</p></div><span class="sthint"></span>');
-      portrait(info.querySelector('.stport'), 'alba', 'n'); info.querySelector('.sthint').textContent = `${U.tap} per rispondere`;
+      const s = stage(ctx), info = ctx.el('div', 'stbox stcall', `<canvas class="stport" width="32" height="32"></canvas><div class="sttxt"><p class="stwho"><b class="stname">${G.t("Chiamata in arrivo")}</b></p><p class="stline">${G.t("Alba Ferri · Scudo")}</p></div><span class="sthint"></span>`);
+      portrait(info.querySelector('.stport'), 'alba', 'n'); info.querySelector('.sthint').textContent = G.t("{0} per rispondere", [U.tap]);
       const st = { t0: performance.now(), ans: 0, ring: true };
       const ringId = U.calm ? 0 : ringTone(ctx);
       const draw = t => {
@@ -319,16 +319,16 @@
     if (!t) return Promise.resolve();
     return run('news', ctx => {
       const paper = ctx.el('div', 'paper ' + (win ? 'pw' : 'pl'),
-        `<div class="mast"><span>${ST.newsName || 'Gazzetta di Calvera'}</span></div>
-         <p class="dateline">Rocca Ardenza · ${win ? 'Edizione del mattino' : 'Edizione straordinaria'} · N. ${enc + 1}</p>
+        `<div class="mast"><span>${ST.newsName || G.t("Gazzetta di Calvera")}</span></div>
+         <p class="dateline">${G.t("Rocca Ardenza · {0} · N. {1}", [win ? G.t("Edizione del mattino") : G.t("Edizione straordinaria"), enc + 1])}</p>
          <h2 class="headl"></h2>
-         <div class="phbox"><canvas class="photo" width="${W}" height="${H}"></canvas><span class="stampn">${win ? 'Respinto' : 'Violato'}</span></div>
+         <div class="phbox"><canvas class="photo" width="${W}" height="${H}"></canvas><span class="stampn">${win ? G.t("Respinto") : G.t("Violato")}</span></div>
          <p class="pcap">${foe.city} · ${foe.site}</p>
          <p class="psub"></p>`);
       paper.querySelector('.headl').textContent = t[0]; paper.querySelector('.psub').textContent = t[1];
       const pc = paper.querySelector('.photo').getContext('2d');
       try { G.scenes[foe.scene](pc, 2.4, foe.scene === 'rocca' ? { k: 1 } : {}); } catch (e) { /* senza foto si legge lo stesso */ }
-      const hint = ctx.el('p', 'sthint stnewshint', `${U.tap} per continuare`);
+      const hint = ctx.el('p', 'sthint stnewshint', G.t("{0} per continuare", [U.tap]));
       A.blip(200, .25, 'sawtooth', .03);
       if (!U.calm) ctx.after(() => A.blip(640, .06, 'square', .03), 650);
       ctx.tap(ctx.end);
@@ -348,19 +348,19 @@
   function channelScene(lines, sys) {
     return run('channel', ctx => {
       const fx = mk(120, 68, 'stfx'); ctx.body.appendChild(fx); const fc = fx.getContext('2d');
-      const term = ctx.el('div', 'stterm', `<div class="termbar"><i></i><i></i><i></i><span>canale-cifrato · sessione non autorizzata</span></div>
+      const term = ctx.el('div', 'stterm', `<div class="termbar"><i></i><i></i><i></i><span>${G.t("canale-cifrato · sessione non autorizzata")}</span></div>
         <div class="termbody"><canvas class="termav" width="32" height="32"></canvas><div class="termtxt"></div></div>
-        <p class="termfoot">Non puoi rispondere.</p>`);
+        <p class="termfoot">${G.t("Non puoi rispondere.")}</p>`);
       term.hidden = true;
       const av = term.querySelector('.termav'), tt = term.querySelector('.termtxt');
       portrait(av, 'eclissi', 'n', U.calm ? null : 0);
-      const dot = '<i class="dot" aria-label="il cerchio nero"></i>';
+      const dot = `<i class="dot" aria-label="${G.t("il cerchio nero")}"></i>`;
       const full = () => { tt.textContent = ''; lines.forEach(l => { const p = document.createElement('p'); p.className = 'tl'; p.innerHTML = ''; p.append(l.replace(/\s*●$/, '')); if (/●$/.test(l)) p.insertAdjacentHTML('beforeend', ' ' + dot); tt.appendChild(p); });
         if (sys) { const p = document.createElement('p'); p.className = 'tl tsys'; p.textContent = sys; tt.appendChild(p); } };
       let phase = 0;   // 0 glitch, 1 scrive, 2 finito, 3 chiude
       const close = () => { if (phase === 3) return; phase = 3; if (U.calm) return ctx.end(); term.classList.add('out'); ctx.after(ctx.end, 260); };
       const open = () => { fx.classList.add('dark'); term.hidden = false; };
-      if (U.calm) { open(); full(); phase = 2; ctx.tap(close); term.querySelector('.termfoot').textContent = `${U.tap} per chiudere`; return; }
+      if (U.calm) { open(); full(); phase = 2; ctx.tap(close); term.querySelector('.termfoot').textContent = G.t("{0} per chiudere", [U.tap]); return; }
       // schermo che si disturba, poi la finestra si apre da sola
       const tg = performance.now();
       ctx.loop(() => { if (phase === 0) noise(fc, 120, 68, (performance.now() - tg) / 1000, 1); else if (phase === 1 && Math.random() < .08) noise(fc, 120, 68, performance.now() / 1000, .5); else if (phase > 0) { fc.clearRect(0, 0, 120, 68); } });
@@ -406,7 +406,7 @@
     }
     return run('boot', ctx => {
       const pre = ctx.el('div', 'stboot'), lines = ST.boot || [];
-      const fin = ctx.el('p', 'sthint stbootskip', `${U.tap} per saltare`);
+      const fin = ctx.el('p', 'sthint stbootskip', G.t("{0} per saltare", [U.tap]));
       let i = 0, done = false;
       const dissolve = () => { if (done) return; done = true; if (U.calm) return ctx.end(); root.classList.add('fading'); ctx.after(ctx.end, 650); };
       const add = n => { const p = document.createElement('p'); p.textContent = lines[n]; pre.appendChild(p); };
@@ -453,7 +453,7 @@
     return run('finale', ctx => {
       const cv = mk(W, H, 'stfull'); ctx.body.appendChild(cv); const c = cv.getContext('2d');
       const cap = ctx.el('div', 'stcap', `<h2>${F ? F[0] : ''}</h2><p>${F ? F[1] : ''}</p>`);
-      const hint = ctx.el('p', 'sthint stbootskip', `${U.tap} per continuare`);
+      const hint = ctx.el('p', 'sthint stbootskip', G.t("{0} per continuare", [U.tap]));
       if (U.calm) { drawCity(c, 13, win, true); cap.classList.add('on'); ctx.tap(ctx.end); return; }
       ctx.loop(t => { drawCity(c, t, win, false); if (t > 9) cap.classList.add('on'); });
       if (win) [392, 494, 587, 784].forEach((f, i) => ctx.after(() => A.blip(f, .3, 'triangle', .04), 4000 + i * 900)); else A.boom();
@@ -469,7 +469,7 @@
       const blocks = D.blocks.map(([h, ls]) => `<section><h3>${h}</h3>${ls.map(l => `<p>${l}</p>`).join('')}</section>`).join('');
       const sc = ctx.el('div', 'credscroll', `<h1>${D.title}</h1><p class="credsub">${D.sub}</p>${blocks}<p class="credend">${D.end}</p>`);
       const draw = t => { G.scenes.rocca(c, t + 5, win ? { k: 0 } : { dark: true, k: 1 }); if (!win) { windows().forEach(w => { if (w[3] < .04) R(c, w[2], w[0], w[1], 1, 1); }); } };
-      if (U.calm) { draw(0); sc.classList.add('static'); ctx.el('p', 'sthint stbootskip', `${U.tap} per chiudere`); ctx.tap(ctx.end); return; }
+      if (U.calm) { draw(0); sc.classList.add('static'); ctx.el('p', 'sthint stbootskip', G.t("{0} per chiudere", [U.tap])); ctx.tap(ctx.end); return; }
       ctx.loop(draw);
       sc.addEventListener('animationend', () => ctx.after(ctx.end, 1800));
       ctx.tap(ctx.end);
@@ -494,7 +494,7 @@
       [180, 90, 60, 220].forEach((f, i) => ctx.after(() => A.blip(f, .08, 'sawtooth', .04), i * 90));
       if (U.calm) { R(fc, '#02060b', 0, 0, 120, 68); ctx.after(ctx.end, 120); return; }
       const t0 = performance.now(); ctx.loop(() => noise(fc, 120, 68, (performance.now() - t0) / 1000, 1.3)); ctx.after(ctx.end, 650);
-    }).then(() => { toast('Tema segreto sbloccato: Fosfori verdi'); setTimeout(() => { eggOn = false; }, 5000); });
+    }).then(() => { toast(G.t("Tema segreto sbloccato: Fosfori verdi")); setTimeout(() => { eggOn = false; }, 5000); });
   }
   if (!PLAYTEST && !AUTO) {
     const KON = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
@@ -520,7 +520,7 @@
   // Pulsante "Crediti" nella schermata del titolo.
   const tb = document.querySelector('#cutTitle .btns');
   if (tb) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.id = 'credBtn'; b.textContent = 'Crediti';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.id = 'credBtn'; b.textContent = G.t("Crediti");
     b.addEventListener('click', () => { credits(true); });
     tb.appendChild(b);
   }
