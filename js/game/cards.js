@@ -27,7 +27,7 @@
     const r = cols[p].red, t = S.enc.chain[p];
     U.paintRed(r, t);
     r.classList.remove('down');
-    r.setAttribute('aria-label', G.t("Fase {0}: {1}, {2}", [p + 1, t.n, t.id]));
+    r.setAttribute('aria-label', G.t("Fase {0}: {1}, {2}", [p + 1, G.t(t.pl), t.n]));
     G.bus.emit('tech:seen', { k: t.k, p });   // hook Scudo 3.0
     if (fx().showFallbacks) cols[p].poss.textContent = possText(p);
   }

@@ -1,0 +1,53 @@
+/* Scudo, chiarezza (sprint 4, E2): riga "Ferma:", pulsante «i», contatori, riepilogo del resoconto. Si carica prima di mobile.css. */
+.status .stat[hidden] { display: none; }
+
+/* Carta con riga "Ferma:" sotto (briefing e negozio) e pulsante «i» per i dettagli. */
+.slot.withstops { margin-bottom: 4.9em; }
+.stopln {
+  position: absolute; left: -.2em; right: -.2em; top: 100%; margin-top: .45em; padding: 0 .1em;
+  font-size: 1em; line-height: 1.2; text-align: center; color: var(--bone); pointer-events: none;
+}
+.ibtn {
+  position: absolute; z-index: 4; top: .35em; right: .35em; display: grid; place-items: center; width: 2.1em; height: 2.1em;
+  border-radius: 50%; background: var(--bone); color: var(--ink); border: .16em solid var(--ink);
+  font-family: var(--display); font-weight: 700; font-size: 1em; line-height: 1; cursor: pointer;
+}
+.ibtn::before { content: ""; position: absolute; inset: -.7em; }
+.ibtn:hover, .ibtn:focus-visible { background: var(--mustard); outline: none; }
+.useful { margin: .35em 0 0; padding: .1em .5em; border-radius: 4px; background: var(--mustard); color: var(--ink); font-family: var(--display); font-weight: 700; font-size: .78rem; text-align: center; }
+.offerbody { text-align: center; }
+
+/* Riga fissa sotto il punteggio e motivo dei pulsanti spenti. */
+.scoreline { margin: 0; padding: 2px 10px; text-align: center; font-size: .82rem; color: var(--muted); }
+.scoreline:empty { display: none; }
+.acthint { margin: 4px 0 0; font-size: .78rem; color: var(--muted); max-width: 22em; }
+.acthint[hidden] { display: none; }
+
+/* Briefing: dati cliccabili, profilo con parole semplici, barra fissa in basso. */
+.prep .facts .fact { cursor: help; }
+.prep .facts .fact:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
+.prep .info { min-height: 4.5em; }
+.prep .goalline { margin: 6px 0 8px; font-weight: 700; }
+.prep .bonusline { display: block; }
+.prof li { grid-template-columns: 1.6em 10em 1fr; }
+.prof .phn small { display: block; font-family: var(--body); font-weight: 400; font-size: .68rem; line-height: 1.15; color: var(--muted); }
+.chip small { display: block; font-size: .66rem; opacity: .8; line-height: 1.1; }
+.chip { text-align: left; }
+.prep .shopfoot { position: sticky; bottom: 0; z-index: 12; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--ink) 75%, transparent); text-align: center; }
+.prep .shopfoot .btn { min-height: 44px; }
+.spot { outline: 3px solid var(--mustard); outline-offset: 3px; border-radius: 6px; }
+.onerule { font-size: 1.1rem; line-height: 1.4; }
+.rules5 li { margin-bottom: 6px; }
+details.more > summary { cursor: pointer; font-weight: 700; margin: 6px 0; }
+
+/* Resoconto: tre righe in cima. */
+.dsum { list-style: none; margin: 8px 0 10px; padding: 0; display: grid; gap: 4px; font-size: 1.02rem; }
+.dsum .mark { display: inline-block; min-width: 1.2em; text-align: center; font-weight: 700; }
+.dsum .mark.yes { color: #7fd48b; }
+.dsum .mark.no { color: var(--red-hi); }
+.cxsub { margin: 2px 0 0; font-size: .85rem; color: var(--muted); }
+.pf-more > summary { margin: 10px 0; }
+.nc-more { margin: 4px 0; }
+@media (max-width: 560px) {
+  .prof li { grid-template-columns: 1.6em 7.4em 1fr; }
+}
