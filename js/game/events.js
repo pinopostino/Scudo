@@ -130,7 +130,7 @@
   const plural = (n, a, b) => Math.abs(n) === 1 ? a : b;
   function chips(c) {
     const a = [];
-    if (c.f) a.push([c.f > 0, `${c.f > 0 ? '+' : '−'}${Math.abs(c.f)} ${plural(c.f, 'fondo', 'fondi')}`]);
+    if (c.f) a.push([c.f > 0, `${c.f > 0 ? '+' : '−'}${Math.abs(c.f)} ${plural(c.f, G.t('fondo'), G.t('fondi'))}`]);
     if (c.l) a.push([c.l > 0, G.t("{0}{1} Resilienza", [c.l > 0 ? '+' : '−', Math.abs(c.l)])]);
     if (c.card) a.push([true, G.t("Carta: {0}", [G.D[c.card].n])]);
     if (c.joker) { const j = G.J[c.joker]; a.push([!j.debt, G.t("Joker: {0}{1}", [j.n, j.debt ? ` ${G.t("(+{0} fondi, debito)", [j.gain])}` : ''])]); }

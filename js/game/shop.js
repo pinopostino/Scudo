@@ -203,7 +203,7 @@
       $('services').appendChild(offer(d, mkBtn(label, fn, { cls: 'buy', off })));
     };
     const upCost = 3 + fx().price, freeRoll = fx().freeRefresh && !S.shopState.refreshed, rollCost = freeRoll ? 0 : 1;
-    service(G.t("Potenziamento"), G.t("Una carta a tua scelta vale +15 Copertura per il resto della campagna."), `Scegli · ${upCost}`, () => {
+    service(G.t("Potenziamento"), G.t("Una carta a tua scelta vale +15 Copertura per il resto della campagna."), G.t("Scegli · {0}", [upCost]), () => {
       picker(G.t("Potenzia una carta"), G.t("La carta scelta vale +15 Copertura."), c => {
         if (!spend(upCost)) return;
         c.bonus += 15;
