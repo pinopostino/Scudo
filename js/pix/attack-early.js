@@ -67,15 +67,15 @@ window.SLC = window.SLC || {};
       R(x - 1, y - 1, cw - 1, 1, C.bone); R(x - 1, y + ch - 3, cw - 1, 1, C.bone);
     }
     if (b === 1) {
-      box(60, 6, 126, 96, '#0b1a2a'); TC('PORTE APERTE', 123, 12, C.mus);
-      const rows = [['203.0.113.10:80', 'WEB'], ['203.0.113.10:443', 'WEB CIFRATO'], ['203.0.113.12:3389', 'DESKTOP REMOTO']];
+      box(60, 6, 126, 96, '#0b1a2a'); TC(G.t("PORTE APERTE"), 123, 12, C.mus);
+      const rows = [['203.0.113.10:80', 'WEB'], ['203.0.113.10:443', G.t("WEB CIFRATO")], ['203.0.113.12:3389', G.t("DESKTOP REMOTO")]];
       rows.forEach((r, i) => {
         if (t < .3 + i * .6) return;
         const y = 24 + i * 22; box(66, y, 114, 17, '#14202e'); T(r[0], 70, y + 3, C.bone); T(r[1], 70, y + 10, C.mut);
         R(152, y + 4, 24, 9, C.mus); T('APERTA', 153, y + 6, C.ink);
         ping('o' + i, .3 + i * .6, t, 600 + i * 90, .07, 'square', .03);
       });
-      if (t > 2.2) TC('3 SERVIZI RAGGIUNGIBILI', 123, 92, C.bone);
+      if (t > 2.2) TC(G.t("3 SERVIZI RAGGIUNGIBILI"), 123, 92, C.bone);
     }
   };
 
@@ -83,14 +83,14 @@ window.SLC = window.SLC || {};
     bg();
     srv(24, 14, 3, t); tag('203.0.113.10:443', 37, 58, C.bd);
     if (when(b, 0, t, .8)) tag('STRUTS 2.3.31', 37, 70, C.bd);
-    if (when(b, 0, t, 1.6)) { tag('VULN. NOTA', 37, 82, C.red); if (b > 0 || blink(t, 3)) T('!', 62, 26, C.rh, 3); }
+    if (when(b, 0, t, 1.6)) { tag(G.t("VULN. NOTA"), 37, 82, C.red); if (b > 0 || blink(t, 3)) T('!', 62, 26, C.rh, 3); }
     if (b === 0) { mag(lerp(24, 56, ease(t / 1.5)), 22 + Math.round(Math.sin(t * 4) * 2)); ping('v', 1.6, t, 180, .12, 'sawtooth', .03); }
     if (b === 1) {
       const m = mon(112, 14, 60, 38, '#0e2236');
       R(m.x + 6, m.y + 5, m.w - 12, 7, C.bone); TC('PASSWORD', m.x + m.w / 2, m.y + 6, C.ink);
       const kp = steps(t / 1.6, 8);
       lock(m.x + m.w / 2 - 3, m.y + 16, C.mus);
-      tag('203.0.113.12:3389', 142, 58, C.bd); tag('SOLO PASSWORD', 142, 70, C.red);
+      tag('203.0.113.12:3389', 142, 58, C.bd); tag(G.t("SOLO PASSWORD"), 142, 70, C.red);
       key(lerp(176, m.x + m.w / 2 + 6, kp), m.y + 18, C.mus);
       mag(lerp(150, 140, ease(t / 1.5)), 42 + Math.round(Math.sin(t * 4) * 2));
       ping('k', 1.6, t, 520, .08, 'square', .03);
@@ -101,9 +101,9 @@ window.SLC = window.SLC || {};
   function bust(x, y, c) { R(x, y, 14, 14, C.ink); R(x + 1, y + 1, 12, 12, '#1d3a52'); disc(x + 7, y + 5, 3, c); R(x + 2, y + 9, 10, 4, c); }
   S['osint-search'] = (b, t) => {
     bg(); laptop(3, 40);
-    win(50, 4, 138, 100, 'RETE PROFESSIONALE');
-    box(54, 14, 130, 10, C.bone); T(typed('ACQUEDOTTO DI VALDORIA', b, 0, t, .1, 14) || (b > 0 ? 'ACQUEDOTTO DI VALDORIA' : ''), 57, 17, C.ink);
-    const ppl = [['MARTA FERRI', 'CONTABILITA FORNITORI'], ['LUCA BRANDI', 'TECNICO CONTROLLO'], ['PAOLO SARTI', 'DIRETTORE GENERALE']];
+    win(50, 4, 138, 100, G.t("RETE PROFESSIONALE"));
+    box(54, 14, 130, 10, C.bone); T(typed(G.t("ACQUEDOTTO DI VALDORIA"), b, 0, t, .1, 14) || (b > 0 ? G.t("ACQUEDOTTO DI VALDORIA") : ''), 57, 17, C.ink);
+    const ppl = [[G.t("MARTA FERRI"), G.t("CONTABILITA FORNITORI")], [G.t("LUCA BRANDI"), G.t("TECNICO CONTROLLO")], [G.t("PAOLO SARTI"), G.t("DIRETTORE GENERALE")]];
     ppl.forEach((p, i) => {
       if (!when(b, 0, t, 1.8 + i * .5)) return;
       const y = 28 + i * 19, hot = b === 1 && i === 1;
@@ -113,7 +113,7 @@ window.SLC = window.SLC || {};
       ping('p' + i, 1.8 + i * .5, t, 500 + i * 70, .05, 'square', .02);
     });
     if (b === 1) {
-      box(54, 86, 130, 15, C.bone); R(70, 83, 4, 4, C.bone); T('ACCESSO REMOTO ALLE POMPE', 58, 91, C.ink);
+      box(54, 86, 130, 15, C.bone); R(70, 83, 4, 4, C.bone); T(G.t("ACCESSO REMOTO ALLE POMPE"), 58, 91, C.ink);
       mag(lerp(150, 164, ease(t / 1)), 44);
       ping('b', .5, t, 740, .1, 'square', .03);
     }
@@ -122,17 +122,17 @@ window.SLC = window.SLC || {};
   S['osint-notes'] = (b, t) => {
     bg(0); box(22, 6, 148, 96, C.bone);
     for (let y = 12; y < 98; y += 8) { R(22, y, 5, 3, C.ink); P(28, y + 1, C.mud); }
-    T('FORMATO EMAIL', 34, 12, C.mud);
+    T(G.t("FORMATO EMAIL"), 34, 12, C.mud);
     T(typed('I.COGNOME@', b, 0, t, .2, 14), 34, 22, C.ink);
     T(typed('ACQUEDOTTO-VALDORIA.EXAMPLE', b, 0, t, .9, 16), 34, 30, C.blue);
     if (b >= 1) {
-      T('MARTA: ' + typed('FINTA FATTURA', b, 1, t, .2, 12), 34, 46, C.ink);
-      T('LUCA: ' + typed('RUBARE CREDENZIALI', b, 1, t, 1.3, 14), 34, 58, C.red);
+      T('MARTA: ' + typed(G.t("FINTA FATTURA"), b, 1, t, .2, 12), 34, 46, C.ink);
+      T('LUCA: ' + typed(G.t("RUBARE CREDENZIALI"), b, 1, t, 1.3, 14), 34, 58, C.red);
       if (when(b, 1, t, .2)) R(34, 52, 55, 1, C.mus);
     }
     if (b >= 2) {
       const s = steps(t / .35, 4);
-      if (s > 0) { box(34, 76, 124, 20, C.bd); TC('RETE NON TOCCATA', 96, 82, C.bone); check(138 - 4, 79, C.bone, 1); }
+      if (s > 0) { box(34, 76, 124, 20, C.bd); TC(G.t("RETE NON TOCCATA"), 96, 82, C.bone); check(138 - 4, 79, C.bone, 1); }
       ping('st', .35, t, 200, .1, 'square', .03);
     }
     const px = b === 0 ? 34 + Math.min(107, Math.floor(t * 64)) : 150, py = b === 0 ? 33 : b === 1 ? 52 : 62;
@@ -151,16 +151,16 @@ window.SLC = window.SLC || {};
       if (!arr) {
         const p = steps(t / 1.8, 18), x = lerp(26, 120, p), y = lerp(52, 30, p) - Math.sin(Math.PI * p) * 24;
         env(x, y, 1, C.bone); R(x + 3, y + 3, 11, 5, C.mus); T('LUCA', x + 2, y + 3, C.ink);
-      } else { tag('DA: LUCA?', 148, 88, C.mus, C.ink); }
+      } else { tag(G.t("DA: LUCA?"), 148, 88, C.mus, C.ink); }
       ping('go', .1, t, 300, .08, 'triangle', .03); ping('in', 1.8, t, 880, .1, 'square', .03);
     } else {
       bg(0); box(26, 8, 140, 92, C.bone);
-      R(26, 8, 140, 12, C.bd); T('DA: LUCA BRANDI', 32, 12, C.bone);
-      T('MI SERVE UNA MANO VELOCE', 32, 25, C.mud);
-      T(typed('CIAO MARTA, SONO FUORI SEDE', b, 1, t, .2, 22), 32, 38, C.ink);
-      T(typed('E NON TROVO L INTERNO DEL', b, 1, t, 1.2, 22), 32, 46, C.ink);
-      T(typed('FORNITORE. CHI APPROVA', b, 1, t, 2.1, 22), 32, 54, C.ink);
-      T(typed('I PAGAMENTI? GRAZIE!', b, 1, t, 2.8, 22), 32, 62, C.ink);
+      R(26, 8, 140, 12, C.bd); T(G.t("DA: LUCA BRANDI"), 32, 12, C.bone);
+      T(G.t("MI SERVE UNA MANO VELOCE"), 32, 25, C.mud);
+      T(typed(G.t("CIAO MARTA, SONO FUORI SEDE"), b, 1, t, .2, 22), 32, 38, C.ink);
+      T(typed(G.t("E NON TROVO L INTERNO DEL"), b, 1, t, 1.2, 22), 32, 46, C.ink);
+      T(typed(G.t("FORNITORE. CHI APPROVA"), b, 1, t, 2.1, 22), 32, 54, C.ink);
+      T(typed(G.t("I PAGAMENTI? GRAZIE!"), b, 1, t, 2.8, 22), 32, 62, C.ink);
       if (when(b, 1, t, 3.4)) { T('?', 128, 70, C.rh, 4); T('?', 144, 78, C.mus, 3); }
       ping('p', .2, t, 600, .05, 'square', .02);
     }
@@ -172,7 +172,7 @@ window.SLC = window.SLC || {};
       person(24, 44, C.blue); TC('MARTA', 29, 68, C.mut);
       box(6, 6, 104, 34, C.bone); R(24, 40, 4, 4, C.bone);
       T('CERTO!', 10, 10, C.mud);
-      const items = ['FORNITORE: IDROTEC', 'INTERNO 214', 'FIRMA: P. SARTI'];
+      const items = [G.t("FORNITORE: IDROTEC"), 'INTERNO 214', 'FIRMA: P. SARTI'];
       items.forEach((s, i) => {
         const st = .4 + i * .8; if (t < st) return;
         T(s, 10, 18 + i * 7, C.ink);
@@ -219,7 +219,7 @@ window.SLC = window.SLC || {};
     } else {
       file(150, 44, 'EXE', false);
       const f = blink(t, 4); R(147, 41, 22, 1, f ? C.mus : C.bone); R(147, 66, 22, 1, f ? C.mus : C.bone);
-      tag('UNICO', 156, 72, C.mus, C.ink); tag('MAI VISTO', 156, 84, C.red);
+      tag('UNICO', 156, 72, C.mus, C.ink); tag(G.t("MAI VISTO"), 156, 84, C.red);
       ping('n', .3, t, 880, .12, 'square', .03);
     }
   };
@@ -245,8 +245,8 @@ window.SLC = window.SLC || {};
     file(x, 52, 'EXE', false); R(x + 1, 66, 14, 5, col); T('EXE', x + 3, 66, C.bone);
     if (b === 1 && bad) { tag('RILEVATO', bxx, 92, C.red); if (blink(t, 5)) R(x - 2, 50, 20, 1, C.rh); T('!', x + 6, 40, C.rh, 3); }
     if (b === 2 && t < 1.6) tag('MODIFICA', 112, 40, C.mus, C.ink);
-    if (b === 2 && t > 2.4) { tag('NON RILEVATO', 96, 90, C.mus, C.ink); }
-    if (b === 0 && t < 2.4) TC('PROVA CON ANTIVIRUS', 96, 96, C.mut);
+    if (b === 2 && t > 2.4) { tag(G.t("NON RILEVATO"), 96, 90, C.mus, C.ink); }
+    if (b === 0 && t < 2.4) TC(G.t("PROVA CON ANTIVIRUS"), 96, 96, C.mut);
     ping('a', 1.2, t, 740, .08, 'square', .03);
     ping('r', b === 1 ? 1.2 : 99, t, 170, .14, 'sawtooth', .03);
     ping('m', b === 2 ? 0.2 : 99, t, 330, .1, 'triangle', .03);
@@ -255,7 +255,7 @@ window.SLC = window.SLC || {};
 
   /* ---------- domain: dominio sosia ---------- */
   S['domain-reg'] = (b, t) => {
-    bg(0); win(10, 4, 172, 100, 'REGISTRA DOMINI');
+    bg(0); win(10, 4, 172, 100, G.t("REGISTRA DOMINI"));
     T('VERO', 18, 18, C.mut); box(18, 26, 156, 11, C.bd); T(typed('ACQUEDOTTO-VALDORIA.EXAMPLE', b, 0, t, .1, 20), 22, 29, C.bone);
     T('LIBERO', 18, 44, C.mut); box(18, 52, 156, 11, C.bd); T(typed('ACQUEDOTTO-VALDORLA.EXAMPLE', b, 0, t, 1.5, 20), 22, 55, C.bone);
     if (when(b, 0, t, 3)) {
@@ -292,11 +292,11 @@ window.SLC = window.SLC || {};
       if (p >= 1) tag('IDENTICA', 144, 92, C.red); else for (let i = 0; i < 3; i++) P(lerp(88, 100, p) + i * 3, 46, C.mus);
       ping('c', 1.8, t, 440, .1, 'square', .03);
     } else {
-      win(8, 6, 176, 98, 'POSTA AZIENDALE');
+      win(8, 6, 176, 98, G.t("POSTA AZIENDALE"));
       box(14, 18, 164, 12, C.bd); lock(17, 20, C.mus); T('POSTA.ACQUEDOTTO-VALDORLA.EXAMPLE', 30, 22, C.bone);
       if (blink(t, 4)) { R(30 + 23 * 4 - 1, 20, 5, 9, C.rh); T('L', 30 + 23 * 4, 22, C.bone); }
-      TC('ACCEDI ALLA POSTA AZIENDALE', 96, 38, C.bone);
-      R(30, 48, 132, 9, C.bone); T('NOME UTENTE', 33, 50, C.mud); R(30, 62, 132, 9, C.bone); T('PASSWORD', 33, 64, C.mud);
+      TC(G.t("ACCEDI ALLA POSTA AZIENDALE"), 96, 38, C.bone);
+      R(30, 48, 132, 9, C.bone); T(G.t("NOME UTENTE"), 33, 50, C.mud); R(30, 62, 132, 9, C.bone); T('PASSWORD', 33, 64, C.mud);
       R(70, 78, 52, 12, C.blue); TC('ACCEDI', 96, 82, C.bone);
       tag('HTTPS', 36, 94, C.bd); check(52, 93, C.bh, 1);
       ping('l', .4, t, 700, .1, 'square', .03);
@@ -308,8 +308,8 @@ window.SLC = window.SLC || {};
   S['tool-market'] = (b, t) => {
     bg(0);
     for (let i = 0; i < 12; i++) R(i * 16, 2, 16, 10, i % 2 ? C.bone : C.rh); R(0, 12, W, 2, C.ink);
-    TC('MERCATO NERO', 96, 18, C.mus);
-    const names = ['KIT PHISHING', 'RANSOMWARE', 'ACCESSI VPN'], price = ['80 EUR', 'NOLEGGIO', 'DA 200 EUR'];
+    TC(G.t("MERCATO NERO"), 96, 18, C.mus);
+    const names = [G.t("KIT PHISHING"), 'RANSOMWARE', G.t("ACCESSI VPN")], price = ['80 EUR', 'NOLEGGIO', 'DA 200 EUR'];
     for (let i = 0; i < 3; i++) {
       if (!when(b, 0, t, .3 + i * .5)) continue;
       const x = cardAt(i), sel = b === 1 && i === 0 && t > 1.2;
@@ -323,7 +323,7 @@ window.SLC = window.SLC || {};
     }
     if (b === 1) {
       const by = 88, pressed = t > 1.7;
-      box(40, by, 88, 14, pressed ? C.bone : C.blue); TC('AGGIUNGI AL CARRELLO', 84, by + 4, pressed ? C.ink : C.bone);
+      box(40, by, 88, 14, pressed ? C.bone : C.blue); TC(G.t("AGGIUNGI AL CARRELLO"), 84, by + 4, pressed ? C.ink : C.bone);
       const cp = steps(t / 1.2, 12);
       cursor(lerp(176, 100, cp), lerp(30, by + 8, cp));
       // carrello
@@ -341,7 +341,7 @@ window.SLC = window.SLC || {};
       const bx = 78;
       box(bx, y, 50, 32, C.mus); R(bx, y + 12, 50, 3, '#b07a00'); R(bx + 22, y, 6, 32, C.bone); TC('KIT', bx + 25, y + 20, C.ink);
       if (t > 1.5) { tag('MANUALE', 160, 30, C.bd); }
-      if (t > 2.1) { tag('ASSISTENZA CLIENTI', 124, 80, C.bd); }
+      if (t > 2.1) { tag(G.t("ASSISTENZA CLIENTI"), 124, 80, C.bd); }
       if (t > 1.5) { R(150, 44, 12, 14, C.bone); R(153, 47, 6, 1, C.ink); R(153, 50, 6, 1, C.ink); R(153, 53, 6, 1, C.ink); }
       if (t > 2.1) { R(150, 64, 14, 8, C.mut); R(148, 66, 3, 6, C.ink); R(163, 66, 3, 6, C.ink); }
       ping('d', 1.2, t, 160, .1, 'square', .03); ping('m', 1.5, t, 600, .06, 'square', .03); ping('a', 2.1, t, 700, .06, 'square', .03);
@@ -357,7 +357,7 @@ window.SLC = window.SLC || {};
         if (p >= 1) { R(x + 8, y + 10, 5, 5, C.mus); T('!', x + 9, y + 10, C.ink); }
         ping('e' + i, st + .8, t, 500 + i * 40, .03, 'square', .015);
       }
-      if (t > 3) tag('CAMPAGNA AVVIATA', 130, 94, C.red);
+      if (t > 3) tag(G.t("CAMPAGNA AVVIATA"), 130, 94, C.red);
     }
   };
 
@@ -384,35 +384,35 @@ window.SLC = window.SLC || {};
       bg(0);
       R(0, 82, W, 26, C.floor); R(0, 82, W, 1, C.felt2); R(20, 78, 124, 4, C.mud);
       const m = mon(40, 10, 72, 52, '#0e2236');
-      R(m.x, m.y, m.w, 7, C.blue); T('UNITA USB', m.x + 3, m.y + 1, C.bone);
+      R(m.x, m.y, m.w, 7, C.blue); T(G.t("UNITA USB"), m.x + 3, m.y + 1, C.bone);
       R(m.x + 6, m.y + 12, 16, 14, C.mus); T('STIPENDI', m.x + 26, m.y + 14, C.bone); T('2026', m.x + 26, m.y + 21, C.mut);
       const p = steps(t / 1.2, 8);
       usb(lerp(150, 114, p), 62 + 4, C.blue);
       person(140, 56, C.blue);
-      if (p >= 1) { tag('COLLEGATA', 76, 84, C.bd); ping('in', 1.2, t, 600, .08, 'square', .03); T('DI CHI E?', 54, 94, C.mut); }
+      if (p >= 1) { tag('COLLEGATA', 76, 84, C.bd); ping('in', 1.2, t, 600, .08, 'square', .03); T(G.t("DI CHI E?"), 54, 94, C.mut); }
     }
   };
 
   S['usb-open'] = (b, t) => {
     if (b === 0) {
-      bg(0); win(16, 6, 160, 100, 'UNITA USB');
+      bg(0); win(16, 6, 160, 100, G.t("UNITA USB"));
       file(32, 24, 'PDF', false);
       T('STIPENDI-2026.PDF', 56, 30, C.bone); T('.EXE', 56 + 17 * 4, 30, blink(t, 3) || t > 2 ? C.rh : C.bone);
-      T('TIPO: DOCUMENTO PDF?', 56, 40, C.mut);
+      T(G.t("TIPO: DOCUMENTO PDF?"), 56, 40, C.mut);
       const cp = steps(t / 1.4, 14); cursor(lerp(150, 44, cp), lerp(96, 38, cp));
       if (t >= 1.5 && t < 1.9) { const r = (t - 1.5) * 40; R(40 - r / 2, 40, r, 1, C.bone); }
       ping('c', 1.5, t, 520, .06, 'square', .03);
-      if (t > 1.9) { R(32, 60, 128, 1, C.mud); tag('ESTENSIONE VERA: .EXE', 96, 72, C.red); }
+      if (t > 1.9) { R(32, 60, 128, 1, C.mud); tag(G.t("ESTENSIONE VERA: .EXE"), 96, 72, C.red); }
     } else {
       bg(0);
       // fuori / muro / dentro
       cloud(30, 30, C.mud); TC('INTERNET', 30, 52, C.mut);
       R(58, 4, 10, 100, C.mud); R(58, 4, 10, 2, C.mut);
       for (let y = 10; y < 100; y += 8) { R(58, y, 10, 1, C.ink); }
-      tag('FIREWALL', 63, 8, C.bd); tag('FILTRO EMAIL', 63, 20, C.bd);
+      tag('FIREWALL', 63, 8, C.bd); tag(G.t("FILTRO EMAIL"), 63, 20, C.bd);
       T('X', 71, 58, C.rh, 3);
       line(48, 34, 56, 40, C.rh);
-      TC('RETE INTERNA', 130, 8, C.mut);
+      TC(G.t("RETE INTERNA"), 130, 8, C.mut);
       const pcs = [[98, 20], [144, 20], [98, 66], [144, 66]];
       pcs.forEach((p, i) => { const m2 = mon(p[0], p[1], 36, 24, i === 1 ? '#3a1018' : '#0e2236'); void m2; });
       usb(134, 50, C.blue);
@@ -423,7 +423,7 @@ window.SLC = window.SLC || {};
       if (t > .6) { const q = seq[Math.min(2, Math.floor((t - .6) / 1))]; bug(q[0] - 4, q[1], t + 1); }
       if (t > 1.6) { R(100, 68, 32, 20, '#3a1018'); R(146, 68, 32, 20, '#3a1018'); }
       void hop; void k;
-      if (t > 1.2) tag('GIA DENTRO', 130, 98, C.mus, C.ink);
+      if (t > 1.2) tag(G.t("GIA DENTRO"), 130, 98, C.mus, C.ink);
       ping('go', .3, t, 200, .1, 'sawtooth', .02);
     }
   };
@@ -447,7 +447,7 @@ window.SLC = window.SLC || {};
       srv(140, 24, 3, t, lit ? C.rh : C.bh); TC('SERVER', 153, 64, C.mut);
       ping('pg', 2.1, t, 880, .12, 'square', .03);
     } else {
-      box(68, 8, 56, 82, '#13293b'); R(68, 8, 56, 10, C.bd); TC('DESKTOP REMOTO', 96, 10, C.bone);
+      box(68, 8, 56, 82, '#13293b'); R(68, 8, 56, 10, C.bd); TC(G.t("DESKTOP REMOTO"), 96, 10, C.bone);
       lock(92, 26, C.mus); TC('PASSWORD', 96, 38, C.bone);
       dashed(80, 52, 32, 16, C.rh); TC('2FA', 96, 57, blink(t, 3) ? C.rh : C.mud, 1);
       const p = steps(t / 1.4, 8);
@@ -460,7 +460,7 @@ window.SLC = window.SLC || {};
 
   S['remote-login'] = (b, t) => {
     if (b === 0) {
-      bg(0); win(26, 6, 140, 98, 'DESKTOP REMOTO');
+      bg(0); win(26, 6, 140, 98, G.t("DESKTOP REMOTO"));
       T('UTENTE', 38, 22, C.mut); R(38, 30, 116, 11, C.bone); T(typed('L.BRANDI', b, 0, t, .2, 7), 41, 33, C.ink);
       T('PASSWORD', 38, 48, C.mut); R(38, 56, 116, 11, C.bone);
       const n = b > 0 ? 10 : Math.max(0, Math.min(10, Math.floor((t - 1.4) * 8)));
@@ -476,9 +476,9 @@ window.SLC = window.SLC || {};
       for (let i = 0; i < 3; i++) { R(m.x + 6 + i * 22, m.y + 6, 14, 12, C.mus); R(m.x + 6 + i * 22, m.y + 20, 14, 2, C.mut); }
       R(m.x, m.y + m.h - 6, m.w, 6, C.bd);
       cursor(m.x + 46 + Math.round(Math.sin(t * 2) * 4), m.y + 34);
-      TC('DESKTOP DI LUCA', 73, 90, C.mut);
+      TC(G.t("DESKTOP DI LUCA"), 73, 90, C.mut);
       const p = steps(t / .5, 3);
-      if (p > 0) { box(34, 36, 80, 18, C.bd); T('ACCESSO RIUSCITO', 40, 42, C.bone); check(104, 40, C.bh, 1); }
+      if (p > 0) { box(34, 36, 80, 18, C.bd); T(G.t("ACCESSO RIUSCITO"), 40, 42, C.bone); check(104, 40, C.bh, 1); }
       line(132, 44, 148, 50, C.rh);
       ping('ok', .3, t, 880, .12, 'square', .03);
     }
@@ -499,13 +499,13 @@ window.SLC = window.SLC || {};
     if (b === 0) {
       const p = steps(t / 2, 20);
       bug(lerp(170, 42, p), 66, t); ping('s', .2, t, 220, .05, 'triangle', .02);
-      if (p >= 1) { T('!', 44, 20, C.rh, 3); tag('ACCESSO OTTENUTO', 120, 40, C.red); ping('in', 2, t, 160, .15, 'sawtooth', .03); }
+      if (p >= 1) { T('!', 44, 20, C.rh, 3); tag(G.t("ACCESSO OTTENUTO"), 120, 40, C.red); ping('in', 2, t, 160, .15, 'sawtooth', .03); }
     } else {
       const ph = steps(t / 1.6, 8);
       pkg(100, 46, t < 1.6, t > 2, t > .8);
       const by = lerp(10, 54, ph); if (t < 1.2) bug(118, by, t);
-      if (t > 2) { tag('FIRMA VALIDA', 122, 84, C.bd); check(172, 50, C.bh, 1); }
-      if (t > 1.2) tag('BACKDOOR DENTRO', 122, 30, C.red);
+      if (t > 2) { tag(G.t("FIRMA VALIDA"), 122, 84, C.bd); check(172, 50, C.bh, 1); }
+      if (t > 1.2) tag(G.t("BACKDOOR DENTRO"), 122, 30, C.red);
       // il server resta rosso
       ping('b', 1.2, t, 160, .12, 'sawtooth', .03); ping('sg', 2, t, 880, .1, 'square', .03);
     }
@@ -521,8 +521,8 @@ window.SLC = window.SLC || {};
       if (p < 1) { pkg(lerp(40, 112, p), 52, false, true, false); }
       else {
         R(m.x, m.y, m.w, 7, C.blue); T('AGGIORNAMENTO', m.x + 3, m.y + 1, C.bone);
-        T('POMPE 4.2', m.x + 3, m.y + 12, C.bone); T('IDROTEC SRL', m.x + 3, m.y + 20, C.mut);
-        check(m.x + 3, m.y + 28, C.bh, 1); T('FIRMA OK', m.x + 13, m.y + 29, C.bh);
+        T('POMPE 4.2', m.x + 3, m.y + 12, C.bone); T(G.t("IDROTEC SRL"), m.x + 3, m.y + 20, C.mut);
+        check(m.x + 3, m.y + 28, C.bh, 1); T(G.t("FIRMA OK"), m.x + 13, m.y + 29, C.bh);
         R(m.x + 3, m.y + 38, 34, 9, C.blue); T('INSTALLA', m.x + 5, m.y + 40, C.bone);
         cursor(m.x + 30, m.y + 44);
         ping('ar', 2, t, 740, .1, 'square', .03);
@@ -540,22 +540,22 @@ window.SLC = window.SLC || {};
   /* ---------- collegamento alle finestre ---------- */
   const W_ = G.SIMWIN.tech;
   const at = (k, i, scene, caps) => Object.assign(W_[k][i], { pix: { scene, beats: caps.map(cap => ({ cap })) } });
-  at('scan', 0, 'scan-sweep', ["L'attaccante interroga uno a uno i 16 indirizzi pubblici 203.0.113.0/28 per vedere chi risponde.", 'Rispondono tre servizi: web (porta 80), web cifrato (443) e desktop remoto (3389).']);
-  at('scan', 1, 'scan-vuln', ['Il servizio sulla porta 443 dichiara il proprio software: Apache Struts 2.3.31, una versione con una vulnerabilità nota.', 'Il desktop remoto accetta la sola password: buono per provare password rubate.']);
-  at('osint', 0, 'osint-search', ["Sulla rete professionale l'attaccante cerca i dipendenti dell'acquedotto: nomi, ruoli, chi fa cosa.", "Dal profilo di Luca: «gestisco l'accesso remoto alle pompe». Un indizio prezioso."]);
-  at('osint', 1, 'osint-notes', ['Dagli indirizzi pubblici ricava il formato delle email aziendali: iniziale.cognome@acquedotto-valdoria.example.', "Segna chi colpire: Marta paga le fatture (finta fattura), Luca ha l'accesso remoto (rubargli le credenziali).", 'Tutto raccolto da fonti pubbliche, senza toccare la rete del bersaglio: nessun allarme può scattare.']);
-  at('infophish', 0, 'infophish-ask', ["Arriva a Marta un'email che sembra di Luca, il collega tecnico.", 'Luca è «fuori sede» e chiede una mano: un interno e chi approva i pagamenti.']);
-  at('infophish', 1, 'infophish-reply', ['Marta risponde in buona fede: fornitore, interno e chi firma i pagamenti.', 'Il mittente non era Luca: nel dominio una «l» ha preso il posto della «i».']);
-  at('maldev', 0, 'maldev-build', ["L'attaccante compila un malware pensato per le postazioni Windows 10 che controllano le pompe.", 'Esce un file unico, mai visto da nessun antivirus: nessuna firma lo conosce ancora.']);
-  at('maldev', 1, 'maldev-av', ["Lo prova su più antivirus: l'antivirus A non lo rileva.", "L'antivirus B lo riconosce: l'attaccante deve cambiare qualcosa.", 'Modifica il file e riprova: ora anche B lo lascia passare. Le firme note non bastano contro un malware nuovo.']);
-  at('domain', 0, 'domain-reg', ['Il dominio vero è acquedotto-valdoria.example: quello accanto è libero, con una «l» al posto della «i».', 'Lo registra per 9 euro: da quel momento il dominio sosia è suo.']);
-  at('domain', 1, 'domain-fake', ["Poi copia la pagina di accesso alla posta aziendale: identica all'originale.", 'C\'è anche il lucchetto HTTPS: dice solo che la connessione è cifrata, non che il sito sia quello vero.']);
-  at('tool', 0, 'tool-market', ['Sul mercato nero si vende di tutto: kit di phishing, ransomware in affitto, accessi VPN aziendali.', 'Un kit di phishing completo costa 80 euro: si compra come un oggetto qualsiasi.']);
-  at('tool', 1, 'tool-use', ['Il kit arriva con manuale e assistenza clienti, come un prodotto qualsiasi.', "Carica l'elenco dei bersagli e avvia la campagna: non serve saper scrivere malware."]);
-  at('usb', 0, 'usb-found', ["Nel parcheggio c'è una chiavetta con un'etichetta scritta a mano: «STIPENDI 2026 · RISERVATO».", 'Luca la raccoglie, curioso di sapere di chi sia.', "La collega al computer per capire di chi è: è l'esca che l'attaccante aspettava."]);
-  at('usb', 1, 'usb-open', ["Sull'unità c'è «Stipendi_2026.pdf.exe»: l'icona è quella di un PDF, ma l'estensione vera è .exe.", 'Luca lo apre: il programma parte già dentro la rete, senza passare da firewall né filtri email.']);
-  at('remote', 0, 'remote-find', ["L'attaccante cerca su Internet i servizi di desktop remoto: trova 203.0.113.12:3389, aperto al mondo.", 'La porta chiede solo una password: nessun secondo fattore.']);
-  at('remote', 1, 'remote-login', ["L'attaccante inserisce utente e password di Luca.", "Accesso riuscito: per il sistema è Luca, e l'attaccante vede il suo desktop."]);
-  at('supply', 0, 'supply-poison', ["L'attaccante entra nel server di Idrotec, il fornitore che pubblica gli aggiornamenti.", 'Inserisce una backdoor nel pacchetto ControlloPompe 4.2, che resta firmato da Idrotec.']);
-  at('supply', 1, 'supply-install', ["L'acquedotto vede un aggiornamento dell'editore di fiducia, con firma valida.", "Luca installa: insieme all'aggiornamento entra la backdoor, e l'attaccante è dentro."]);
+  at('scan', 0, 'scan-sweep', [G.t("L'attaccante interroga uno a uno i 16 indirizzi pubblici 203.0.113.0/28 per vedere chi risponde."), G.t("Rispondono tre servizi: web (porta 80), web cifrato (443) e desktop remoto (3389).")]);
+  at('scan', 1, 'scan-vuln', [G.t("Il servizio sulla porta 443 dichiara il proprio software: Apache Struts 2.3.31, una versione con una vulnerabilità nota."), G.t("Il desktop remoto accetta la sola password: buono per provare password rubate.")]);
+  at('osint', 0, 'osint-search', [G.t("Sulla rete professionale l'attaccante cerca i dipendenti dell'acquedotto: nomi, ruoli, chi fa cosa."), G.t("Dal profilo di Luca: «gestisco l'accesso remoto alle pompe». Un indizio prezioso.")]);
+  at('osint', 1, 'osint-notes', [G.t("Dagli indirizzi pubblici ricava il formato delle email aziendali: iniziale.cognome@acquedotto-valdoria.example."), G.t("Segna chi colpire: Marta paga le fatture (finta fattura), Luca ha l'accesso remoto (rubargli le credenziali)."), G.t("Tutto raccolto da fonti pubbliche, senza toccare la rete del bersaglio: nessun allarme può scattare.")]);
+  at('infophish', 0, 'infophish-ask', [G.t("Arriva a Marta un'email che sembra di Luca, il collega tecnico."), G.t("Luca è «fuori sede» e chiede una mano: un interno e chi approva i pagamenti.")]);
+  at('infophish', 1, 'infophish-reply', [G.t("Marta risponde in buona fede: fornitore, interno e chi firma i pagamenti."), G.t("Il mittente non era Luca: nel dominio una «l» ha preso il posto della «i».")]);
+  at('maldev', 0, 'maldev-build', [G.t("L'attaccante compila un malware pensato per le postazioni Windows 10 che controllano le pompe."), G.t("Esce un file unico, mai visto da nessun antivirus: nessuna firma lo conosce ancora.")]);
+  at('maldev', 1, 'maldev-av', [G.t("Lo prova su più antivirus: l'antivirus A non lo rileva."), G.t("L'antivirus B lo riconosce: l'attaccante deve cambiare qualcosa."), G.t("Modifica il file e riprova: ora anche B lo lascia passare. Le firme note non bastano contro un malware nuovo.")]);
+  at('domain', 0, 'domain-reg', [G.t("Il dominio vero è acquedotto-valdoria.example: quello accanto è libero, con una «l» al posto della «i»."), G.t("Lo registra per 9 euro: da quel momento il dominio sosia è suo.")]);
+  at('domain', 1, 'domain-fake', [G.t("Poi copia la pagina di accesso alla posta aziendale: identica all'originale."), G.t("C'è anche il lucchetto HTTPS: dice solo che la connessione è cifrata, non che il sito sia quello vero.")]);
+  at('tool', 0, 'tool-market', [G.t("Sul mercato nero si vende di tutto: kit di phishing, ransomware in affitto, accessi VPN aziendali."), G.t("Un kit di phishing completo costa 80 euro: si compra come un oggetto qualsiasi.")]);
+  at('tool', 1, 'tool-use', [G.t("Il kit arriva con manuale e assistenza clienti, come un prodotto qualsiasi."), G.t("Carica l'elenco dei bersagli e avvia la campagna: non serve saper scrivere malware.")]);
+  at('usb', 0, 'usb-found', [G.t("Nel parcheggio c'è una chiavetta con un'etichetta scritta a mano: «STIPENDI 2026 · RISERVATO»."), G.t("Luca la raccoglie, curioso di sapere di chi sia."), G.t("La collega al computer per capire di chi è: è l'esca che l'attaccante aspettava.")]);
+  at('usb', 1, 'usb-open', [G.t("Sull'unità c'è «Stipendi_2026.pdf.exe»: l'icona è quella di un PDF, ma l'estensione vera è .exe."), G.t("Luca lo apre: il programma parte già dentro la rete, senza passare da firewall né filtri email.")]);
+  at('remote', 0, 'remote-find', [G.t("L'attaccante cerca su Internet i servizi di desktop remoto: trova 203.0.113.12:3389, aperto al mondo."), G.t("La porta chiede solo una password: nessun secondo fattore.")]);
+  at('remote', 1, 'remote-login', [G.t("L'attaccante inserisce utente e password di Luca."), G.t("Accesso riuscito: per il sistema è Luca, e l'attaccante vede il suo desktop.")]);
+  at('supply', 0, 'supply-poison', [G.t("L'attaccante entra nel server di Idrotec, il fornitore che pubblica gli aggiornamenti."), G.t("Inserisce una backdoor nel pacchetto ControlloPompe 4.2, che resta firmato da Idrotec.")]);
+  at('supply', 1, 'supply-install', [G.t("L'acquedotto vede un aggiornamento dell'editore di fiducia, con firma valida."), G.t("Luca installa: insieme all'aggiornamento entra la backdoor, e l'attaccante è dentro.")]);
 })(window.SLC);

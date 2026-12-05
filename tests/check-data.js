@@ -24,10 +24,12 @@ const vm = require('vm');
 const LIMITS = { defDesc: 160, jokerEffect: 160, editionEffect: 60 };   // PROVISIONAL, see header
 
 const file = path.join(__dirname, '..', 'js', 'data.js');
-const sandbox = { window: {} };
+const sandbox = { window: {}, document: { documentElement: {} }, location: { search: '', href: 'file:///x' } };
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
 const G = sandbox.window.SLC;
+// js/i18n/i18n.js gives G.t(), which js/game/profile.js uses (Italian, no table needed).
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'i18n', 'i18n.js'), 'utf8'), sandbox, { filename: 'i18n.js' });
 if (!G || !G.TECH || !G.DEFS) { console.error('js/data.js did not define window.SLC.TECH / DEFS'); process.exit(2); }
 
 const results = [];   // { name, problems: [] }

@@ -131,7 +131,7 @@
   G.autoStops.holo = async t => {
     const ks = Object.keys(G.D), ov = document.createElement('div');
     ov.className = 'holo-show'; ov.id = 'holoShow';
-    ov.innerHTML = '<div class="cap">EDIZIONI E JOKER RARI</div>';
+    ov.innerHTML = `<div class="cap">${G.t("EDIZIONI E JOKER RARI")}</div>`;
     ['foil', 'holo', 'cert'].forEach((ed, i) => {
       const cell = document.createElement('div'); cell.className = 'cell';
       const s = U.blueEl(K.newCard(ks[i], ed));

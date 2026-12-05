@@ -35,20 +35,20 @@
   /* ---------- avvio dell'Atto II ---------- */
   function syncAudio() {
     const e = K.el; if (!e || !e.sfxBtn) return;
-    e.sfxBtn.textContent = A.isSfx() ? 'Effetti attivi' : 'Effetti spenti'; e.sfxBtn.setAttribute('aria-pressed', String(A.isSfx()));
-    e.musBtn.textContent = A.isMusic() ? 'Musica attiva' : 'Musica spenta'; e.musBtn.setAttribute('aria-pressed', String(A.isMusic()));
+    e.sfxBtn.textContent = A.isSfx() ? G.t("Effetti attivi") : G.t("Effetti spenti"); e.sfxBtn.setAttribute('aria-pressed', String(A.isSfx()));
+    e.musBtn.textContent = A.isMusic() ? G.t("Musica attiva") : G.t("Musica spenta"); e.musBtn.setAttribute('aria-pressed', String(A.isMusic()));
   }
   function start() {
     U.closeModal();
     const go = () => K.chooseStart(o => { A.music(true); syncAudio(); G.cut.closeTitle(); K.newRun(Object.assign({}, o, { camp: 'act2' })); });
     if (!K.loadSave()) return go();
     // Stesso schema del pulsante «Nuova campagna»: avvisa prima di sostituire il salvataggio.
-    U.modal('<p class="kicker">Campagna salvata</p><h2>Ricominciare da capo?</h2><p>C\'è una campagna in corso. Iniziando l\'Atto II il salvataggio verrà sostituito.</p>', [
-      { label: 'Annulla', fn: U.closeModal },
-      { label: 'Ricomincia', primary: true, fn: () => { U.closeModal(); K.clearSave(); go(); } },
+    U.modal(`<p class="kicker">${G.t("Campagna salvata")}</p><h2>${G.t("Ricominciare da capo?")}</h2><p>${G.t("C'è una campagna in corso. Iniziando l'Atto II il salvataggio verrà sostituito.")}</p>`, [
+      { label: G.t("Annulla"), fn: U.closeModal },
+      { label: G.t("Ricomincia"), primary: true, fn: () => { U.closeModal(); K.clearSave(); go(); } },
     ]);
   }
-  const btn = PLAYTEST ? null : G.titleButton('act2Btn', 'Atto II · La Rete di Eclissi', start, { hidden: !unlocked(), cls: 'act2btn' });
+  const btn = PLAYTEST ? null : G.titleButton('act2Btn', G.t("Atto II · La Rete di Eclissi"), start, { hidden: !unlocked(), cls: 'act2btn' });
 
   // Al titolo: il pulsante compare se l'Atto II è sbloccato; la prima volta c'è un momento tutto suo.
   G.bus.on('title', () => {
@@ -57,16 +57,16 @@
     const o = read();
     if (AUTO || btn.hidden || !o.u || o.seen) return;
     write(Object.assign(o, { seen: 1 }));
-    U.modal('<p class="kicker">Atto II sbloccato</p><h2>La Rete di Eclissi</h2><p>Eclissi non lavora più da sola: compra accessi, affitta ransomware, subappalta. Quattro nuove missioni, sei difese e cinque joker in più, tutti sul tema degli incidenti reali degli ultimi anni.</p><p>Il pulsante resta nella schermata del titolo.</p>', [
-      { label: 'Più tardi', fn: U.closeModal },
-      { label: 'Inizia l\'Atto II', primary: true, fn: start },
+    U.modal(`<p class="kicker">${G.t("Atto II sbloccato")}</p><h2>${G.t("La Rete di Eclissi")}</h2><p>${G.t("Eclissi non lavora più da sola: compra accessi, affitta ransomware, subappalta. Quattro nuove missioni, sei difese e cinque joker in più, tutti sul tema degli incidenti reali degli ultimi anni.")}</p><p>${G.t("Il pulsante resta nella schermata del titolo.")}</p>`, [
+      { label: G.t("Più tardi"), fn: U.closeModal },
+      { label: G.t("Inizia l'Atto II"), primary: true, fn: start },
     ]);
   });
   // Sblocco: si vince l'Atto I e si guardano i titoli (campaign:end arriva dopo finale e titoli di coda).
   G.bus.on('campaign:end', d => {
     if (PLAYTEST || d.camp !== 'act1' || !d.win) return;
     const o = read(); session = true;
-    if (!o.u) { write(Object.assign(o, { u: 1, seen: 0 })); setTimeout(() => toast('Atto II sbloccato · La Rete di Eclissi'), 600); }
+    if (!o.u) { write(Object.assign(o, { u: 1, seen: 0 })); setTimeout(() => toast(G.t("Atto II sbloccato · La Rete di Eclissi")), 600); }
     if (btn) btn.hidden = false;
   });
 
@@ -83,10 +83,10 @@
     if (ctx.camp !== 'act2') return false;
     const L = ST.intro;
     await G.cut.play([
-      { card: { big: 'Atto II', sub: 'La Rete di Eclissi' }, hold: 3200 },
-      { scene: 'map', args: { cur: -1 }, cam: { z0: 1, z1: 1.18, dur: 11 }, place: 'Repubblica di Calvera · tre mesi dopo', lines: L[0] },
-      { scene: 'dossier', args: { emblem: 'eclissi' }, cam: { z0: 1.35, z1: 1, y0: 46, dur: 6 }, glitch: true, place: 'Eclissi · la Rete', lines: L[1] },
-      { scene: 'map', args: { cur: 'all' }, cam: { z0: 1.18, z1: 1, dur: 9 }, place: 'Quattro città, quattro contratti', lines: L[2], hold: 3200 },
+      { card: { big: G.t("Atto II"), sub: G.t("La Rete di Eclissi") }, hold: 3200 },
+      { scene: 'map', args: { cur: -1 }, cam: { z0: 1, z1: 1.18, dur: 11 }, place: G.t("Repubblica di Calvera · tre mesi dopo"), lines: L[0] },
+      { scene: 'dossier', args: { emblem: 'eclissi' }, cam: { z0: 1.35, z1: 1, y0: 46, dur: 6 }, glitch: true, place: G.t("Eclissi · la Rete"), lines: L[1] },
+      { scene: 'map', args: { cur: 'all' }, cam: { z0: 1.18, z1: 1, dur: 9 }, place: G.t("Quattro città, quattro contratti"), lines: L[2], hold: 3200 },
     ], { cine: true });
     return true;
   });
@@ -101,20 +101,20 @@
     const st = d.st, notes = d.notes;
     if (has('hunt') && st.reserves > 0) {                  // Threat hunting: una riserva in meno
       st.reserves--; st.reservesMax = Math.max(0, (st.reservesMax || 0) - 1);
-      notes.push('Threat hunting: l\'attaccante ha 1 riserva in meno.'); fire('hunt');
+      notes.push(G.t("Threat hunting: l'attaccante ha 1 riserva in meno.")); fire('hunt');
     }
     if (has('redteam')) {                                  // Red team: una fase ancora ignota è già nota
       const unsure = [0, 1, 2, 3, 4, 5, 6].filter(p => (d.foe.pool[p].length > 1 || d.foe.hide.includes(p)) && !d.intel.includes(p));
       if (unsure.length) {
         const p = unsure[Math.random() * unsure.length | 0]; d.intel.push(p);
-        notes.push(`Red team: la fase ${p + 1}, ${G.PHASES[p]}, è già nota.`); fire('redteam');
+        notes.push(G.t("Red team: la fase {0}, {1}, è già nota.", [p + 1, G.PHASES[p]])); fire('redteam');
       }
     }
     if (has('phishsim')) {                                 // Phishing simulato: 25 Copertura di partenza
-      st.chips += 25; notes.push('Phishing simulato: parti con 25 Copertura.'); fire('phishsim');
+      st.chips += 25; notes.push(G.t("Phishing simulato: parti con 25 Copertura.")); fire('phishsim');
     }
     if (has('playbook')) {                                 // Playbook: una ripescata in più della prima mano
-      st.redraw = (st.redraw || 0) + 1; notes.push('Playbook: puoi ripescare la prima mano.'); fire('playbook');
+      st.redraw = (st.redraw || 0) + 1; notes.push(G.t("Playbook: puoi ripescare la prima mano.")); fire('playbook');
     }
   });
   G.bus.on('phase', d => {                                 // Piano di risposta: la prima fase che passa dà 2 crediti
@@ -128,6 +128,6 @@
     const b = document.getElementById('act2Btn');
     t.log('ATTO2 pulsante: ' + (b ? (b.hidden ? 'nascosto' : 'visibile') : 'assente'));
     G.bus.emit('campaign:end', { win: true, camp: 'act1', run: null });
-    t.log('ATTO2 dopo la vittoria: ' + (b && !b.hidden ? 'visibile' : 'ancora nascosto'));
+    t.log('ATTO2 dopo la vittoria: ' + (b && !b.hidden ? 'visibile' : G.t("ancora nascosto")));
   };
 })(window.SLC);

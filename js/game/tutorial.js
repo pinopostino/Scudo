@@ -20,9 +20,9 @@
   function register() {
     const a1 = G.campaign.get('act1'), f0 = a1.foes[0];
     const foe = Object.assign({}, f0, {
-      site: 'Turno di prova', tag: 'Esercitazione', goal: 150, reserves: 0, intel: 3, hide: [], pool: POOL.map(l => l.slice()),
-      cut: [[], [], ['Sono Nico, il tuo analista.', 'Un attacco finto, un turno alla volta: provalo con me.']],
-      brief: 'Un attacco simulato, senza rischi e senza salvataggio. Per ogni fase c\'è una sola tecnica possibile, così puoi concentrarti sul metodo: leggi il profilo, scegli, schiera, avanza.',
+      site: G.t("Turno di prova"), tag: G.t("Esercitazione"), goal: 150, reserves: 0, intel: 3, hide: [], pool: POOL.map(l => l.slice()),
+      cut: [[], [], [G.t("Sono Nico, il tuo analista."), G.t("Un attacco finto, un turno alla volta: provalo con me.")]],
+      brief: G.t("Un attacco simulato, senza rischi e senza salvataggio. Per ogni fase c'è una sola tecnica possibile, così puoi concentrarti sul metodo: leggi il profilo, scegli, schiera, avanza."),
     });
     delete foe.wants; delete foe.hint; delete foe.boss;
     G.campaign.register('tutorial', { foes: [foe], city: [a1.city[0].slice()], story: {} });
@@ -34,7 +34,7 @@
     G.cut.play = (shots, o) => {
       G.cut.play = play;
       const s = shots.slice();
-      return play.call(G.cut, [{ card: { big: 'Turno di prova', sub: 'Con Nico · nessun salvataggio' }, hold: 2000 }, s[s.length - 1]], o);
+      return play.call(G.cut, [{ card: { big: G.t("Turno di prova"), sub: G.t("Con Nico · nessun salvataggio") }, hold: 2000 }, s[s.length - 1]], o);
     };
     return true;
   });
@@ -44,9 +44,9 @@
   root.className = 'tut'; root.hidden = true; root.setAttribute('aria-live', 'polite');
   root.innerHTML = '<div class="tut-ring" hidden></div><div class="tut-arrow" hidden><i></i></div>'
     + '<div class="tut-bubble" role="status" hidden><canvas class="tut-port" width="32" height="32" aria-hidden="true"></canvas>'
-    + '<div class="tut-body"><p class="tut-who">Nico · turno di prova</p><p class="tut-text"></p>'
-    + '<div class="tut-btns"><button type="button" class="btn small primary tut-next">Capito</button><button type="button" class="tut-skip">Salta tutorial</button></div></div></div>'
-    + '<button type="button" class="tut-pill" hidden>Salta tutorial</button>';
+    + `<div class="tut-body"><p class="tut-who">${G.t("Nico · turno di prova")}</p><p class="tut-text"></p>`
+    + `<div class="tut-btns"><button type="button" class="btn small primary tut-next">${G.t("Capito")}</button><button type="button" class="tut-skip">${G.t("Salta tutorial")}</button></div></div></div>`
+    + `<button type="button" class="tut-pill" hidden>${G.t("Salta tutorial")}</button>`;
   document.body.appendChild(root);
   const ring = root.querySelector('.tut-ring'), arrow = root.querySelector('.tut-arrow'), bubble = root.querySelector('.tut-bubble');
   const txt = root.querySelector('.tut-text'), nextB = root.querySelector('.tut-next'), pill = root.querySelector('.tut-pill');
@@ -57,7 +57,7 @@
   const hand = () => [...document.querySelectorAll('#hand .slot')].filter(s => !s._off);
   const col = p => document.querySelectorAll('#track .col')[p];
   const inEnc = () => ['plan', 'resolve', 'debrief'].includes(S.mode) && !!S.enc;
-  const late = () => S.mode === 'debrief' || (inEnc() && S.enc.turn > 0);   // il primo turno � passato
+  const late = () => S.mode === 'debrief' || (inEnc() && S.enc.turn > 0);   // il primo turno � passato
   const afterPrep = () => ['leaving', 'plan', 'resolve', 'debrief'].includes(S.mode);
   const placedAny = () => S.enc && S.enc.placed.some(l => l.length);
   const plan = () => S.mode === 'plan' && !!S.enc;
@@ -79,7 +79,7 @@
   const redOf = p => { const c = col(p); return c && c.querySelector('.rslot .red'); };
 
   const STEPS = [
-    { id: 'soglia', ack: 'Capito', text: () => 'Questa è la soglia: per respingere l\'attacco la tua Difesa deve raggiungerla.',
+    { id: 'soglia', ack: G.t("Capito"), text: () => G.t("Questa è la soglia: per respingere l'attacco la tua Difesa deve raggiungerla."),
       past: afterPrep, when: () => S.mode === 'prep' && !!$('coll'), target: () => document.querySelector('#prep .brief .facts'), done: () => run.acked === 'soglia' || S.mode !== 'prep',
       show() {   // il mazzo si prepara da solo con le carte utili, evidenziate: sul telefono scegliere 10 carte a mano sarebbe solo attrito
         const pool = new Set(POOL.flat());
@@ -88,23 +88,23 @@
         slots.filter(s => s.classList.contains('in')).forEach(s => s.click());
         slots.slice().sort((a, b) => sc(b) - sc(a)).forEach(s => { if ($('prepGo').disabled) s.click(); });
       } },
-    { id: 'mazzo', text: () => 'Ho scelto per te 10 carte che fermano le tecniche di questo attaccante (quelle col bordo giallo): inizia l\'attacco.',
+    { id: 'mazzo', text: () => G.t("Ho scelto per te 10 carte che fermano le tecniche di questo attaccante (quelle col bordo giallo): inizia l'attacco."),
       past: afterPrep, when: () => S.mode === 'prep' && !$('prepGo').disabled, target: () => $('prepGo'), done: () => S.mode !== 'prep' },
-    { id: 'scout', text: () => `${U.tap} la carta coperta della fase ${pick().p + 1}: il SOC la rivela, e la prima analisi è gratis.`,
+    { id: 'scout', text: () => G.t("{0} la carta coperta della fase {1}: il SOC la rivela, e la prima analisi è gratis.", [U.tap, pick().p + 1]),
       past: () => late() || (inEnc() && placedAny()), when: () => plan() && S.enc.turn === 0 && pick().p >= 0 && !S.enc.revealed[pick().p] && S.enc.freeScouts > 0, target: () => redOf(pick().p),
       done: () => !plan() || S.enc.revealed[pickCache ? pickCache.p : 0] || placedAny() },
-    { id: 'carta', text: () => { const s = pick().slot; return `${U.tap} ${s ? s._c.d.n : 'una difesa'} nella mano: i quadratini blu sulla carta mostrano in quali fasi agisce.`; },
+    { id: G.t("carta"), text: () => { const s = pick().slot; return G.t("{0} {1} nella mano: i quadratini blu sulla carta mostrano in quali fasi agisce.", [U.tap, s ? s._c.d.n : G.t("una difesa")]); },
       past: () => late() || (inEnc() && (placedAny() || !!S.sel)), when: () => plan() && !!pick().slot && !S.sel, target: () => pick().slot, done: () => !plan() || !!S.sel || placedAny() || !pick().slot },
-    { id: 'schiera', back: 'carta', text: () => `Ora ${low(U.tap)} la fase ${pick().p + 1} per schierarvi la difesa.`,
+    { id: 'schiera', back: G.t("carta"), text: () => G.t("Ora {0} la fase {1} per schierarvi la difesa.", [low(U.tap), pick().p + 1]),
       past: () => late() || (inEnc() && placedAny()), when: () => plan() && !!S.sel && !placedAny(), valid: () => plan() && !!S.sel && !placedAny(), target: () => { const p = S.sel && S.sel._ph.includes(pick().p) ? pick().p : (S.sel ? S.sel._ph.find(q => S.enc.result[q] === null) : -1); return p >= 0 && col(p) ? col(p).querySelector('.bslot') : null; },
       done: () => !plan() || placedAny() },
-    { id: 'avanza', text: () => 'Avanza risolve le fasi di questo turno: ogni blocco ti dà punti.',
+    { id: 'avanza', text: () => G.t("Avanza risolve le fasi di questo turno: ogni blocco ti dà punti."),
       past: late, when: () => plan() && placedAny() && S.enc.turn === 0, target: () => $('advanceBtn'), done: () => S.mode !== 'plan' || S.enc.turn > 0 },
-    { id: 'punti', ack: 'Ok, ora gioco io', text: () => 'Difesa = Copertura × Molt, e deve superare la soglia: gli ultimi due turni sono tuoi.',
+    { id: 'punti', ack: G.t("Ok, ora gioco io"), text: () => G.t("Difesa = Copertura × Molt, e deve superare la soglia: gli ultimi due turni sono tuoi."),
       past: () => S.mode === 'debrief', when: () => plan() && S.enc.turn >= 1, target: () => document.querySelector('.score .eq'), done: () => run.acked === 'punti' || S.mode === 'debrief' },
-    { id: 'debrief', text: () => 'Nel debrief trovi il perché di ogni fase e il caso reale: leggilo, poi chiudi da qui.',
+    { id: 'debrief', text: () => G.t("Nel debrief trovi il perché di ogni fase e il caso reale: leggilo, poi chiudi da qui."),
       when: () => S.mode === 'debrief' && !!$('nextBtn'), target: () => $('nextBtn'), done: () => !$('nextBtn') || S.mode !== 'debrief',
-      show() { const b = $('nextBtn'); if (b) b.textContent = 'Concludi il turno di prova'; } },
+      show() { const b = $('nextBtn'); if (b) b.textContent = G.t("Concludi il turno di prova"); } },
   ];
 
   function hide() {
@@ -118,7 +118,7 @@
     if (st.show) st.show();
     if (!portDrawn) { try { G.story.portrait(root.querySelector('.tut-port'), 'nico', 'n'); portDrawn = true; } catch (e) { /* ritratto non disponibile */ } }
     txt.textContent = st.text();
-    nextB.hidden = !st.ack; nextB.textContent = st.ack || 'Capito';
+    nextB.hidden = !st.ack; nextB.textContent = st.ack || G.t("Capito");
     ring.hidden = bubble.hidden = false; pill.hidden = true;
     root.hidden = false; run.focusFor = null;
     if (!U.calm) U.retrigger(bubble, 'in');
@@ -128,7 +128,7 @@
     const loop = () => { if (!run || !run.shown) return; layout(false); run.raf = requestAnimationFrame(loop); };
     run.raf = requestAnimationFrame(loop);
   }
-  // Anello sull'elemento vero, freccia, nuvoletta dal lato che non lo copre. Si rif� a ogni fotogramma: il layout del telefono sposta gli elementi
+  // Anello sull'elemento vero, freccia, nuvoletta dal lato che non lo copre. Si rif� a ogni fotogramma: il layout del telefono sposta gli elementi
   // e la mano fissa in basso copre una parte dello schermo (vb = limite basso utile).
   function layout(first) {
     const st = STEPS[run.i], tg = st.target && st.target();
@@ -149,7 +149,7 @@
     ring.hidden = false;
     ring.style.width = Math.max(10, right - left + 8) + 'px'; ring.style.height = Math.max(10, bot - top + 8) + 'px';
     ring.style.transform = `translate3d(${left - 4}px,${top - 4}px,0)`;
-    // nuvoletta in alto, salvo che il bersaglio ci stia sotto e non ci sia posto sopra; in basso solo se la mano non c'�
+    // nuvoletta in alto, salvo che il bersaglio ci stia sotto e non ci sia posto sopra; in basso solo se la mano non c'�
     const gapT = top - (m + bh), gapB = (vb - bh - m) - bot;
     const atBottom = gapT < AR && gapB >= AR;
     bubble.style.transform = `translate3d(0,${Math.round(atBottom ? vb - bh - m : m)}px,0)`;
@@ -219,8 +219,8 @@
       if (run) { hide(); root.hidden = true; run.i = STEPS.length; }
       const cv = '<canvas class="tut-port big" id="tutEndPort" width="32" height="32" aria-hidden="true"></canvas>';
       await new Promise(res => {
-        U.modal(`<div class="tut-end">${cv}<div><p class="kicker">Nico</p><h2>Turno di prova finito</h2><p>${ctx.win ? 'Attacco respinto: hai letto il profilo, schierato e fatto i conti.' : 'Anche se è passato qualcosa, ora conosci il metodo: nel debrief c\'è il perché.'} Ora tocca alla campagna vera: in bocca al lupo.</p></div></div>`,
-          [{ label: after ? 'Nuova campagna' : 'Torna al titolo', primary: true, fn: res }]);
+        U.modal(`<div class="tut-end">${cv}<div><p class="kicker">${G.t("Nico")}</p><h2>${G.t("Turno di prova finito")}</h2><p>${G.t("{0} Ora tocca alla campagna vera: in bocca al lupo.", [ctx.win ? G.t("Attacco respinto: hai letto il profilo, schierato e fatto i conti.") : G.t("Anche se è passato qualcosa, ora conosci il metodo: nel debrief c'è il perché.")])}</p></div></div>`,
+          [{ label: after ? G.t("Nuova campagna") : G.t("Torna al titolo"), primary: true, fn: res }]);
         try { G.story.portrait($('tutEndPort'), 'nico', ctx.win ? 's' : 'n'); } catch (e) { /* ritratto non disponibile */ }
       });
     }
@@ -234,15 +234,15 @@
   G.hooks.add('newCampaign', async ctx => {
     if (AUTO || offered() || run) return false;
     return new Promise(res => {
-      U.modal('<div class="tut-end"><canvas class="tut-port big" id="tutOfferPort" width="32" height="32" aria-hidden="true"></canvas><div><p class="kicker">Nico</p><h2>Prima volta?</h2><p>Facciamo un turno di prova insieme: pochi minuti, un attacco finto, e niente viene salvato.</p></div></div>', [
-        { label: 'Salta, conosco il gioco', fn: () => { markOffered(); U.closeModal(); res(false); } },
-        { label: 'Turno di prova', primary: true, fn: () => { markOffered(); res(true); begin(ctx.start); } },
+      U.modal(`<div class="tut-end"><canvas class="tut-port big" id="tutOfferPort" width="32" height="32" aria-hidden="true"></canvas><div><p class="kicker">${G.t("Nico")}</p><h2>${G.t("Prima volta?")}</h2><p>${G.t("Facciamo un turno di prova insieme: pochi minuti, un attacco finto, e niente viene salvato.")}</p></div></div>`, [
+        { label: G.t("Salta, conosco il gioco"), fn: () => { markOffered(); U.closeModal(); res(false); } },
+        { label: G.t("Turno di prova"), primary: true, fn: () => { markOffered(); res(true); begin(ctx.start); } },
       ]);
       try { G.story.portrait($('tutOfferPort'), 'nico', 'n'); } catch (e) { /* ritratto non disponibile */ }
     });
   });
   G.rulesButtons = G.rulesButtons || [];
-  const rb = { label: 'Turno di prova', fn: () => begin(null) };
+  const rb = { label: G.t("Turno di prova"), fn: () => begin(null) };
   function sync() {   // il pulsante c'è solo dal titolo e fuori da un turno di prova: in campagna non si tocca nulla
     const i = G.rulesButtons.indexOf(rb), want = S.mode === 'title' && !run;
     if (want && i < 0) G.rulesButtons.push(rb); else if (!want && i >= 0) G.rulesButtons.splice(i, 1);

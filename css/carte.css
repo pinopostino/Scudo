@@ -30,6 +30,8 @@
 .face { position: relative; flex: 1; display: grid; place-items: center; min-height: 0; }
 .ico { width: 3.8em; height: 3.8em; color: var(--blue); }
 .name { display: grid; place-items: center; min-height: 2.3em; padding: 0 .35em; font-family: var(--body); font-weight: 700; font-size: 1.1em; line-height: 1.02; text-align: center; overflow-wrap: anywhere; }
+.name.long { font-size: .93em; }
+.name.xlong { font-size: .8em; line-height: 1; }
 .pips { display: flex; justify-content: center; gap: .22em; padding: .45em 0 .55em; }
 .pips i { width: .62em; height: .62em; background: var(--muted); border-radius: .1em; }
 .pips i.on { background: var(--blue); outline: .1em solid var(--ink); }

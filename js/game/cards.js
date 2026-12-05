@@ -13,8 +13,8 @@
   function makeRed(p) {
     const s = U.redEl(p);
     hoverInfo(s, () => S.enc.revealed[p]
-      ? `${techInfo(S.enc.chain[p], S.mode === 'debrief')} ${U.tap} per vederla in azione.`
-      : S.mode === 'plan' ? `Carta coperta. ${possText(p)}. ${U.tap} per farla analizzare dal SOC: costa ${credits(scoutCost())}.` : `Carta coperta. ${possText(p)}.`);
+      ? G.t("{0} {1} per vederla in azione.", [techInfo(S.enc.chain[p], S.mode === 'debrief'), U.tap])
+      : S.mode === 'plan' ? G.t("Carta coperta. {0}. {1} per farla analizzare dal SOC: costa {2}.", [possText(p), U.tap, credits(scoutCost())]) : G.t("Carta coperta. {0}.", [possText(p)]));
     s.addEventListener('click', () => {
       if (S.enc.revealed[p] && (S.mode === 'plan' || S.mode === 'debrief')) return openSim(techShots(S.enc.chain[p]));
       scout(p, s);
@@ -27,14 +27,14 @@
     const r = cols[p].red, t = S.enc.chain[p];
     U.paintRed(r, t);
     r.classList.remove('down');
-    r.setAttribute('aria-label', `Fase ${p + 1}: ${t.n}, ${t.id}`);
+    r.setAttribute('aria-label', G.t("Fase {0}: {1}, {2}", [p + 1, t.n, t.id]));
     G.bus.emit('tech:seen', { k: t.k, p });   // hook Scudo 3.0
     if (fx().showFallbacks) cols[p].poss.textContent = possText(p);
   }
   function scout(p, s) {
     if (S.mode !== 'plan' || S.enc.revealed[p]) return;
     const c = scoutCost();
-    if (S.enc.credits < c) return deny(s, 'Crediti insufficienti per l\'analisi del SOC.');
+    if (S.enc.credits < c) return deny(s, G.t("Crediti insufficienti per l'analisi del SOC."));
     S.enc.credits -= c;
     if (S.enc.freeScouts > 0) { S.enc.freeScouts--; if (has('soc247') && S.enc.turn === 0) fire('soc247'); }
     if (S.run.tele) S.run.tele.scouts++;
@@ -62,15 +62,15 @@
   }
   function dropOn(p) {
     if (S.mode !== 'plan' || S.enc.result[p] !== null) return;
-    if (S.enc.locked[p]) return deny(null, 'Shadow IT: questa fase non può ricevere difese.');
+    if (S.enc.locked[p]) return deny(null, G.t("Shadow IT: questa fase non può ricevere difese."));
     if (K.boss && K.boss.blocked(p)) return deny(null, K.boss.blockMsg(p));   // hook Scudo 3.0: boss
-    if (!S.sel) return say('Scegli prima una carta dalla mano.');
-    if (S.enc.placed[p].length >= 2) return deny(S.sel, 'Ogni fase accetta al massimo due difese.');
-    if (S.sel._off) return deny(S.sel, `Minaccia interna: <strong>${S.sel._c.d.n}</strong> non è disponibile in questo turno.`);
+    if (!S.sel) return say(G.t("Scegli prima una carta dalla mano."));
+    if (S.enc.placed[p].length >= 2) return deny(S.sel, G.t("Ogni fase accetta al massimo due difese."));
+    if (S.sel._off) return deny(S.sel, `${G.t("Minaccia interna:")} <strong>${S.sel._c.d.n}</strong> ${G.t("non è disponibile in questo turno.")}`);
     const d = S.sel._c.d;
-    if (!S.sel._ph.includes(p)) return deny(S.sel, `<strong>${d.n}</strong> non agisce nella fase ${p + 1}. I quadratini blu sulla carta indicano le fasi in cui funziona.`);
+    if (!S.sel._ph.includes(p)) return deny(S.sel, `<strong>${d.n}</strong> ${G.t("non agisce nella fase {0}. I quadratini blu sulla carta indicano le fasi in cui funziona.", [p + 1])}`);
     const cost = slotCost(S.sel) + (K.boss ? K.boss.extra(S.sel) : 0);   // hook Scudo 3.0: boss (Sussurri: difesa stanca)
-    if (cost > S.enc.credits) return deny(S.sel, 'Crediti insufficienti per questa difesa.');
+    if (cost > S.enc.credits) return deny(S.sel, G.t("Crediti insufficienti per questa difesa."));
     const s = S.sel; S.sel = null;
     U.fly(s, () => U.reflow(el.hand, () => {
       s.classList.remove('sel');

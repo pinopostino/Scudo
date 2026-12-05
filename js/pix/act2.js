@@ -78,7 +78,7 @@ window.SLC = window.SLC || {};
     bg(); hacker(13, 56); TC('ATTACCANTE', 24, 76, C.rh);
     const m = panel(48, 10, 64, 46, 'ACCESSO');
     T('L.BRANDI', m.x + 3, m.y + 3, C.mut); for (let i = 0; i < 10; i++) R(m.x + 3 + i * 5, m.y + 13, 3, 3, C.bone);
-    T('PASSWORD OK', m.x + 3, m.y + 22, C.bh); check(m.x + 46, m.y + 21, C.bh, 1);
+    T(G.t("PASSWORD OK"), m.x + 3, m.y + 22, C.bh); check(m.x + 46, m.y + 21, C.bh, 1);
     const n = b === 0 ? (t > 1.2 ? 1 : 0) : clamp(1 + Math.floor(t / .35), 1, 5);
     T('ATTESA 2 FATT.', m.x + 3, m.y + 31, blink(t, 3) ? C.mus : C.mut);
     const ph = phone(142, 14, C.floor);
@@ -108,34 +108,34 @@ window.SLC = window.SLC || {};
   // Account cloud rubato, 1: la chiave dimenticata nello script.
   S['cloud-keys'] = (b, t) => {
     bg(); const m = panel(24, 8, 144, 70, 'DEPLOY.SH');
-    ['#!/BIN/SH', 'ECHO DEPLOY', 'REGIONE=EU', 'CLOUD_KEY=AKIA...', 'ECHO FATTO'].forEach((l, i) => {
+    ['#!/BIN/SH', G.t("ECHO DEPLOY"), 'REGIONE=EU', 'CLOUD_KEY=AKIA...', G.t("ECHO FATTO")].forEach((l, i) => {
       const y = m.y + 3 + i * 10, hot = i === 3;
       if (hot && t > .5) R(m.x, y - 1, m.w, 9, blink(t, 4) ? '#3a1018' : '#2a0c14');
       T(l, m.x + 3, y, hot && t > .5 ? C.rh : C.mut);
     });
-    T('2 ANNI FA', m.x + 3, m.y + 54, C.mud);
+    T(G.t("2 ANNI FA"), m.x + 3, m.y + 54, C.mud);
     if (b === 0) { if (t > .5) ping('k', .5, t, 600, .08, 'square', .03); }
     if (b === 1) { hacker(150, 84); const p = steps(t / 1.3, 14); key(lerp(80, 156, p), lerp(40, 82, p), C.mus); ping('c', 1.3, t, 880, .1, 'square', .03); }
   };
   S['cloud-login'] = (b, t) => {
     bg(); cloud(96, 28, C.bd, 2); TC('CLOUD', 96, 22, C.bone);
     hacker(13, 62); TC('ATTACCANTE', 24, 82, C.rh);
-    const m = panel(60, 52, 72, 40, 'CONSOLE CLOUD');
+    const m = panel(60, 52, 72, 40, G.t("CONSOLE CLOUD"));
     T('SERVIZIO-BACKUP', m.x + 2, m.y + 3, C.bone);
     if (b === 0) { key(m.x + 4, m.y + 14, C.mus); const n = clamp(Math.floor((t - .3) / .15), 0, 10); for (let i = 0; i < n; i++) R(m.x + 28 + i * 3, m.y + 17, 2, 2, C.bone); }
-    else { T('PAESE NUOVO', m.x + 2, m.y + 13, C.mus); R(m.x + 2, m.y + 21, 40, 8, C.bd); T('ACCESSO OK', m.x + 4, m.y + 22, C.bh); check(m.x + 46, m.y + 21, C.bh, 1); }
+    else { T(G.t("PAESE NUOVO"), m.x + 2, m.y + 13, C.mus); R(m.x + 2, m.y + 21, 40, 8, C.bd); T(G.t("ACCESSO OK"), m.x + 4, m.y + 22, C.bh); check(m.x + 46, m.y + 21, C.bh, 1); }
     if (b === 1) { for (let i = 0; i < 4; i++) { const p = ((t * 1.5 + i * .25) % 1); P(Math.round(lerp(40, 60, p)), Math.round(lerp(70, 70, p)), C.rh); } ping('ok', .3, t, 520, .08, 'square', .03); }
   };
   // Dati nel cloud, 1: l'elenco degli archivi.
   S['bucket-list'] = (b, t) => {
-    bg(); hacker(13, 56); const m = panel(44, 10, 100, 66, 'ARCHIVI CLOUD');
+    bg(); hacker(13, 56); const m = panel(44, 10, 100, 66, G.t("ARCHIVI CLOUD"));
     [['CONTRATTI-2024', 'PRIVATO', C.bh], ['BACKUP-NOTTE', 'PRIVATO', C.bh], ['SCAMBIO-DOC', 'CHIUNQUE', C.rh]].forEach(([n, s, col], i) => {
       const y = m.y + 4 + i * 16, show = c01((t - .3 - i * .35) / .2) > 0;
       if (!show) return;
       R(m.x + 2, y, m.w - 4, 13, i === 2 && b === 1 ? '#3a1018' : C.bd); T(n, m.x + 5, y + 4, C.bone); T(s, m.x + m.w - 4 - tw(s), y + 4, col);
       ping('l' + i, .3 + i * .35, t, 500 + i * 60, .04, 'square', .02);
     });
-    if (b === 1) { const p = blink(t, 4); if (p) R(m.x, m.y + 51, m.w, 1, C.rh); TC('12.300 OGGETTI � LINK PUBBLICO', 96, 88, C.rh); }
+    if (b === 1) { const p = blink(t, 4); if (p) R(m.x, m.y + 51, m.w, 1, C.rh); TC(G.t("12.300 OGGETTI � LINK PUBBLICO"), 96, 88, C.rh); }
     cursor(lerp(30, 120, steps(t / 1.4, 14)), 60 - 10 * c01(t / 1.4));
   };
   S['bucket-dump'] = (b, t) => {
@@ -152,7 +152,7 @@ window.SLC = window.SLC || {};
   // QR code truffa
   S['qr-mail'] = (b, t) => {
     bg(); const m = panel(34, 6, 124, 78, 'POSTA');
-    T('RIATTIVA ACCESSO', m.x + 3, m.y + 3, C.bone); T('SCANSIONA PER CONFERMARE', m.x + 3, m.y + 12, C.mut);
+    T(G.t("RIATTIVA ACCESSO"), m.x + 3, m.y + 3, C.bone); T(G.t("SCANSIONA PER CONFERMARE"), m.x + 3, m.y + 12, C.mut);
     qr(m.x + 36, m.y + 22, 2);
     if (b === 1) {
       const sx = lerp(m.x + 36, m.x + 78, steps((t % 1.6) / 1.6, 12)); R(sx, m.y + 22, 1, 42, C.bh);
@@ -170,7 +170,7 @@ window.SLC = window.SLC || {};
     const n = b === 0 ? 0 : clamp(Math.floor(t / .12), 0, 8);
     R(ph.x + 3, ph.y + 27, ph.w - 6, 8, C.mut); for (let i = 0; i < n; i++) R(ph.x + 5 + i * 4, ph.y + 30, 2, 2, C.ink);
     R(ph.x + 3, ph.y + 42, ph.w - 6, 9, C.blue); TC('ENTRA', ph.x + ph.w / 2, ph.y + 44, C.bone);
-    T('DOMINIO STRANO', 80, 12, C.rh);
+    T(G.t("DOMINIO STRANO"), 80, 12, C.rh);
     if (b === 0) { qr(100, 28, 2); const p = steps(t / 1.2, 12); R(Math.round(lerp(80, 100, p)), 30, 2, 2, C.mus); }
     if (b === 1 && t > 1.2) { for (let i = 0; i < 5; i++) { const p = (t * 1.8 + i * .2) % 1; pkt(lerp(78, 148, p), lerp(50, 66, p), C.rh); } TC('CREDENZIALI', 118, 90, C.rh); ping('s', 1.2, t, 200, .12, 'sawtooth', .03); }
   };
@@ -179,17 +179,17 @@ window.SLC = window.SLC || {};
   S['voice-call'] = (b, t) => {
     bg(); const ring = Math.floor(t * 8) % 2;
     const ph = phone(74 + (b === 0 ? ring : 0), 10, C.floor, 44, 80);
-    TC('ASSIST. IT', ph.x + ph.w / 2, ph.y + 4, C.bone); R(ph.x + ph.w / 2 - 6, ph.y + 14, 12, 12, C.bd); disc(ph.x + ph.w / 2, ph.y + 19, 3, C.bh);
+    TC(G.t("ASSIST. IT"), ph.x + ph.w / 2, ph.y + 4, C.bone); R(ph.x + ph.w / 2 - 6, ph.y + 14, 12, 12, C.bd); disc(ph.x + ph.w / 2, ph.y + 19, 3, C.bh);
     TC('INTERNO', ph.x + ph.w / 2, ph.y + 30, C.mut);
     R(ph.x + 4, ph.y + 44, 14, 10, C.bh); TC('SI', ph.x + 11, ph.y + 47, C.ink); R(ph.x + ph.w - 18, ph.y + 44, 14, 10, C.red);
     if (b === 0) { ping('r', 0, t, 880, .1, 'square', .03); for (let i = 1; i <= 3; i++) if (blink(t + i * .1, 5)) { R(64 - i * 6, 40 - i * 2, 2, 8 + i * 2, C.mus); R(128 + i * 6, 40 - i * 2, 2, 8 + i * 2, C.mus); } }
-    else { R(10, 70, 172, 30, C.ink); R(11, 71, 170, 28, '#14202e'); wave(16, 85, 160, t, 12, C.rh); T('VOCE SINTETICA', 14, 73, C.rh); T('DA POCHI SECONDI', 112, 73, C.mus); hacker(13, 20); TC('ATTACCANTE', 24, 40, C.rh); }
+    else { R(10, 70, 172, 30, C.ink); R(11, 71, 170, 28, '#14202e'); wave(16, 85, 160, t, 12, C.rh); T(G.t("VOCE SINTETICA"), 14, 73, C.rh); T(G.t("DA POCHI SECONDI"), 112, 73, C.mus); hacker(13, 20); TC('ATTACCANTE', 24, 40, C.rh); }
   };
   S['voice-code'] = (b, t) => {
     bg(); const ph = phone(18, 12, C.floor, 44, 80);
     R(ph.x + 3, ph.y + 4, ph.w - 6, 24, C.bd); T('CODICE', ph.x + 6, ph.y + 7, C.mut); T('482 913', ph.x + 6, ph.y + 17, C.bone, 1);
     hacker(140, 50); TC('ATTACCANTE', 151, 70, C.rh);
-    R(76, 26, 56, 24, C.ink); R(77, 27, 54, 22, '#14202e'); T('LEGGIMI IL CODICE', 80, 30, C.mus); T('E URGENTE', 80, 40, C.mut);
+    R(76, 26, 56, 24, C.ink); R(77, 27, 54, 22, '#14202e'); T(G.t("LEGGIMI IL CODICE"), 80, 30, C.mus); T('E URGENTE', 80, 40, C.mut);
     if (b === 0) { for (let i = 0; i < 4; i++) if (blink(t + i * .15, 4)) R(70 - i * 5, 62, 2, 5 + i, C.mus); }
     else {
       ['4', '8', '2', '9', '1', '3'].forEach((d, i) => { const p = c01((t - .2 - i * .15) / .5); if (p > 0 && p < 1) T(d, lerp(66, 138, steps(p, 10)), 80 - Math.sin(p * 3.14) * 12, C.bone, 2); });
@@ -201,21 +201,21 @@ window.SLC = window.SLC || {};
   const GRID = (x, y, n, red, t) => { for (let i = 0; i < n; i++) { const cx = x + (i % 10) * 12, cy = y + (i / 10 | 0) * 12; R(cx, cy, 10, 9, C.ink); R(cx + 1, cy + 1, 8, 7, i < red ? C.red : C.mud); if (i < red) P(cx + 4, cy + 3, C.rh); else R(cx + 2, cy + 2, 6, 3, C.felt2); } };
   S['console-take'] = (b, t) => {
     bg(); hacker(13, 14); TC('HACKER', 24, 34, C.rh);
-    const m = panel(42, 6, 140, 94, 'GESTIONE CLIENTI');
+    const m = panel(42, 6, 140, 94, G.t("GESTIONE CLIENTI"));
     GRID(m.x + 5, m.y + 10, 40, 0, t); T('40 AZIENDE', m.x + 5, m.y + 3, C.mut);
     if (b === 0) { const p = steps(t / 1.2, 12); for (let i = 0; i < 4; i++) P(Math.round(lerp(28, 42, (p + i / 4) % 1)), 30 + i, C.rh); if (t > 1.2) stamp(t, 1.2, 112, 60, 'ADMIN', C.red); }
-    else { R(m.x + 5, m.y + 54, 120, 10, C.bd); T('CONSOLE DEL FORNITORE', m.x + 8, m.y + 57, C.bone); TC('TUTTI I CLIENTI', 112, 88, C.rh); }
+    else { R(m.x + 5, m.y + 54, 120, 10, C.bd); T(G.t("CONSOLE DEL FORNITORE"), m.x + 8, m.y + 57, C.bone); TC('TUTTI I CLIENTI', 112, 88, C.rh); }
   };
   S['console-push'] = (b, t) => {
-    bg(); const m = panel(8, 6, 176, 96, b === 0 ? 'NUOVA ATTIVITA' : 'ESECUZIONE');
+    bg(); const m = panel(8, 6, 176, 96, b === 0 ? G.t("NUOVA ATTIVITA") : 'ESECUZIONE');
     if (b === 0) {
-      T('ESEGUI SU: TUTTI', m.x + 6, m.y + 6, C.bone); T('FILE: AGGIORNAMENTO_AGENTE.EXE', m.x + 6, m.y + 18, C.mus);
+      T(G.t("ESEGUI SU: TUTTI"), m.x + 6, m.y + 6, C.bone); T(G.t("FILE: AGGIORNAMENTO_AGENTE.EXE"), m.x + 6, m.y + 18, C.mus);
       R(m.x + 6, m.y + 34, 52, 12, C.bd); TC('INVIA', m.x + 32, m.y + 38, C.bone);
       cursor(lerp(110, m.x + 40, steps(t / 1.2, 12)), lerp(90, m.y + 40, steps(t / 1.2, 12)));
       if (t > 1.2) { TC('1.200 COMPUTER', 96, 80, C.rh); ping('s', 1.2, t, 160, .14, 'sawtooth', .03); }
       GRID(m.x + 6, m.y + 52, 10, 0, t);
     } else {
-      const n = Math.min(40, Math.floor(t * 18)); GRID(m.x + 10, m.y + 6, 40, n, t); TC('OGNUNO LO VEDE COME UN ORDINE DEL FORNITORE', 96, 92, C.mut);
+      const n = Math.min(40, Math.floor(t * 18)); GRID(m.x + 10, m.y + 6, 40, n, t); TC(G.t("OGNUNO LO VEDE COME UN ORDINE DEL FORNITORE"), 96, 92, C.mut);
       if (n > 0 && n < 40) ping('p' + n, 0, t, 220 + n * 12, .03, 'square', .015);
     }
   };
@@ -223,61 +223,61 @@ window.SLC = window.SLC || {};
   /* ================= DIFESE ================= */
   S['fido-key'] = (b, t) => {
     bg(); hacker(13, 56); TC('ATTACCANTE', 24, 76, C.rh);
-    const m = panel(52, 8, 78, 54, 'ACCESSO'); T('L.BRANDI', m.x + 3, m.y + 3, C.mut); T('PASSWORD OK', m.x + 3, m.y + 13, C.bh); check(m.x + 48, m.y + 12, C.bh, 1);
+    const m = panel(52, 8, 78, 54, 'ACCESSO'); T('L.BRANDI', m.x + 3, m.y + 3, C.mut); T(G.t("PASSWORD OK"), m.x + 3, m.y + 13, C.bh); check(m.x + 48, m.y + 12, C.bh, 1);
     const kx = b === 0 ? lerp(146, 130, steps(t / 1, 8)) : 134;
-    R(138, 20, 44, 40, C.ink); R(139, 21, 42, 38, C.felt2); TC('SITO VERO', 160, 24, C.bh); T('PORTALE', 150, 36, C.mut);
+    R(138, 20, 44, 40, C.ink); R(139, 21, 42, 38, C.felt2); TC(G.t("SITO VERO"), 160, 24, C.bh); T('PORTALE', 150, 36, C.mut);
     key(kx, 72, C.bh); TC('CHIAVE', 148, 90, C.mut);
-    if (b === 0) { T('SERVE LA CHIAVE', m.x + 3, m.y + 25, C.mus); }
+    if (b === 0) { T(G.t("SERVE LA CHIAVE"), m.x + 3, m.y + 25, C.mus); }
     if (b >= 1) {
-      T('SITO FALSO?', m.x + 3, m.y + 25, C.rh); R(m.x + 3, m.y + 33, 64, 9, C.red); T('NESSUNA RISPOSTA', m.x + 5, m.y + 35, C.bone);
+      T(G.t("SITO FALSO?"), m.x + 3, m.y + 25, C.rh); R(m.x + 3, m.y + 33, 64, 9, C.red); T(G.t("NESSUNA RISPOSTA"), m.x + 5, m.y + 35, C.bone);
       for (let i = 0; i < 3; i++) { const p = (t * 1.2 + i * .33) % 1; if (b === 1) pkt(lerp(146, 130, p), 78 - p * 20, C.mus); }
       if (b === 1) xmark(112, 76, 5, C.rh);
     }
-    if (b === 2) { stamp(t, .5, 96, 96, 'ACCESSO NEGATO'); }
+    if (b === 2) { stamp(t, .5, 96, 96, G.t("ACCESSO NEGATO")); }
   };
   S['sbom-check'] = (b, t) => {
     bg(); const m = panel(8, 6, 84, 92, 'DICHIARATI: 41');
     for (let i = 0; i < 8; i++) { R(m.x + 2, m.y + 2 + i * 9, 70, 7, C.bd); R(m.x + 4, m.y + 4 + i * 9, 20 + (i * 7) % 30, 2, C.bone); check(m.x + 66, m.y + 1 + i * 9, C.bh, 1); }
-    const n = panel(100, 6, 84, 92, b === 0 ? 'NEL PACCHETTO' : 'TROVATI: 42');
+    const n = panel(100, 6, 84, 92, b === 0 ? G.t("NEL PACCHETTO") : 'TROVATI: 42');
     const rows = b === 0 ? Math.min(8, Math.floor(t * 4) + 1) : 9;
     for (let i = 0; i < Math.min(rows, 8); i++) { R(n.x + 2, n.y + 2 + i * 9, 70, 7, C.bd); R(n.x + 4, n.y + 4 + i * 9, 20 + (i * 7) % 30, 2, C.bone); }
-    if (b >= 1) { const y = n.y + 2 + 8 * 9; R(n.x + 2, y, 70, 9, blink(t, 4) ? C.red : '#5a1a12'); T('NON PREVISTA', n.x + 4, y + 2, C.bone); ping('w', .3, t, 180, .1, 'sawtooth', .03); }
+    if (b >= 1) { const y = n.y + 2 + 8 * 9; R(n.x + 2, y, 70, 9, blink(t, 4) ? C.red : '#5a1a12'); T(G.t("NON PREVISTA"), n.x + 4, y + 2, C.bone); ping('w', .3, t, 180, .1, 'sawtooth', .03); }
     if (b === 2) stamp(t, .6, 96, 54, 'SOSPESO');
   };
   S['waf-filter'] = (b, t) => {
     bg(); hacker(13, 40); TC('ATTACCANTE', 24, 60, C.rh); server(146, 28, t, C.bh, 2); TC('PROGRAMMA', 164, 62, C.mut);
     if (b >= 1) { R(92, 6, 8, 96, C.ink); R(93, 6, 6, 96, C.bd); for (let y = 8; y < 100; y += 4) R(93, y, 6, 1, C.felt2); TC('WAF', 96, 0, C.bone); }
     if (b === 0) { T('1 OR 1=1', 44, 30, C.rh); for (let i = 0; i < 3; i++) shot(t, .3 + i * .7, [34, 52], [146, 52], [150, 46], false, C.rh); }
-    else { for (let i = 0; i < 3; i++) { const r = shot(t, .3 + i * .7, [34, 52], [90, 52], [150, 52], true, C.rh); if (r) ping('b' + i, .8 + i * .7, t, 160, .08, 'sawtooth', .03); } T('REGOLA: SQL', 62, 74, C.mus); }
-    if (b === 2) { stamp(t, 1.6, 96, 96, 'BLOCCATO'); T('FALLA APERTA', 132, 78, C.mus); }
+    else { for (let i = 0; i < 3; i++) { const r = shot(t, .3 + i * .7, [34, 52], [90, 52], [150, 52], true, C.rh); if (r) ping('b' + i, .8 + i * .7, t, 160, .08, 'sawtooth', .03); } T(G.t("REGOLA: SQL"), 62, 74, C.mus); }
+    if (b === 2) { stamp(t, 1.6, 96, 96, 'BLOCCATO'); T(G.t("FALLA APERTA"), 132, 78, C.mus); }
   };
   S['casb-cloud'] = (b, t) => {
     bg(); cloud(96, 24, C.bd, 2); TC('CLOUD', 96, 18, C.bone);
     const m = panel(14, 50, 164, 48, b === 0 ? 'ACCESSI' : 'CONTROLLO');
-    if (b === 0) { T('SERVIZIO-BACKUP', m.x + 3, m.y + 4, C.bone); T('PAESE INSOLITO', m.x + 3, m.y + 14, C.mus); if (blink(t, 3)) R(m.x + 100, m.y + 4, 40, 12, C.rh); T('ALLARME', m.x + 104, m.y + 8, C.bone); ping('a', .2, t, 440, .1, 'square', .03); }
-    else if (b === 1) { T('SCAMBIO-DOCUMENTI', m.x + 3, m.y + 4, C.bone); T('LETTURA: CHIUNQUE HA IL LINK', m.x + 3, m.y + 14, C.rh); R(m.x + 3, m.y + 24, 60, 8, blink(t, 4) ? C.red : '#5a1a12'); T('TROPPO APERTO', m.x + 5, m.y + 25, C.bone); }
-    else { T('SERVIZIO-BACKUP SOSPESO', m.x + 3, m.y + 4, C.bh); T('ARCHIVIO ORA PRIVATO', m.x + 3, m.y + 14, C.bh); lock(m.x + 120, m.y + 8, C.bh); stamp(t, .4, 96, 93, 'FERMATO', C.bd); }
+    if (b === 0) { T('SERVIZIO-BACKUP', m.x + 3, m.y + 4, C.bone); T(G.t("PAESE INSOLITO"), m.x + 3, m.y + 14, C.mus); if (blink(t, 3)) R(m.x + 100, m.y + 4, 40, 12, C.rh); T('ALLARME', m.x + 104, m.y + 8, C.bone); ping('a', .2, t, 440, .1, 'square', .03); }
+    else if (b === 1) { T('SCAMBIO-DOCUMENTI', m.x + 3, m.y + 4, C.bone); T(G.t("LETTURA: CHIUNQUE HA IL LINK"), m.x + 3, m.y + 14, C.rh); R(m.x + 3, m.y + 24, 60, 8, blink(t, 4) ? C.red : '#5a1a12'); T(G.t("TROPPO APERTO"), m.x + 5, m.y + 25, C.bone); }
+    else { T(G.t("SERVIZIO-BACKUP SOSPESO"), m.x + 3, m.y + 4, C.bh); T(G.t("ARCHIVIO ORA PRIVATO"), m.x + 3, m.y + 14, C.bh); lock(m.x + 120, m.y + 8, C.bh); stamp(t, .4, 96, 93, 'FERMATO', C.bd); }
   };
   function lock(x, y, col) { R(x - 1, y - 1, 11, 12, C.ink); R(x + 1, y + 4, 7, 6, col || C.bh); R(x + 2, y, 5, 5, C.bone); R(x + 3, y + 1, 3, 3, C.ink); R(x + 4, y + 6, 1, 2, C.ink); }
   S['honey-token'] = (b, t) => {
     bg(); const m = panel(8, 8, 90, 58, 'DEPLOY.SH');
-    ['ECHO DEPLOY', 'REGIONE=EU', 'BACKUP-FINANZA=', 'ECHO FATTO'].forEach((l, i) => T(l, m.x + 3, m.y + 3 + i * 10, i === 2 ? C.mus : C.mut));
+    [G.t("ECHO DEPLOY"), 'REGIONE=EU', 'BACKUP-FINANZA=', G.t("ECHO FATTO")].forEach((l, i) => T(l, m.x + 3, m.y + 3 + i * 10, i === 2 ? C.mus : C.mut));
     key(m.x + 60, m.y + 24, C.mus); T('ESCA', m.x + 62, m.y + 38, C.mus);
     hacker(140, 56); TC('ATTACCANTE', 151, 76, C.rh);
     if (b >= 1) { const p = steps((t - .2) / 1, 12); key(lerp(m.x + 60, 146, p), lerp(m.y + 24, 60, p), C.rh); }
     if (b >= 1 && t > 1.2) { const on = blink(t, 6); R(112, 10, 70, 30, on ? C.red : '#5a1a12'); R(113, 11, 68, 28, on ? C.rh : C.red); TC('ALLARME', 147, 18, C.bone, 2); ping('al', 1.2, t, 440, .15, 'square', .04); }
-    if (b === 2) { stamp(t, .6, 96, 92, 'ACCOUNT BLOCCATO'); }
+    if (b === 2) { stamp(t, .6, 96, 92, G.t("ACCOUNT BLOCCATO")); }
   };
   S['mgmt-lock'] = (b, t) => {
     bg(); hacker(13, 24); TC('INTERNET', 24, 44, C.rh);
     const m = panel(106, 6, 82, 52, 'CONSOLE'); GRID(m.x + 3, m.y + 3, 6, 0, t); TC('40 CLIENTI', 147, 56, C.mut);
     R(78, 6, 8, 96, C.ink); R(79, 6, 6, 96, C.bd); for (let y = 8; y < 100; y += 4) R(79, y, 6, 1, C.felt2); TC('VPN', 82, 0, C.bone);
-    if (b === 0) { lock(80, 40, C.bone); T('SOLO RETE INTERNA', 8, 70, C.mus); }
-    if (b === 1) { for (let i = 0; i < 3; i++) { const r = shot(t, .3 + i * .7, [30, 34], [76, 34], [112, 34], true, C.rh); if (r) ping('b' + i, .8 + i * .7, t, 160, .08, 'sawtooth', .03); } T('NESSUNA RISPOSTA', 8, 70, C.rh); }
+    if (b === 0) { lock(80, 40, C.bone); T(G.t("SOLO RETE INTERNA"), 8, 70, C.mus); }
+    if (b === 1) { for (let i = 0; i < 3; i++) { const r = shot(t, .3 + i * .7, [30, 34], [76, 34], [112, 34], true, C.rh); if (r) ping('b' + i, .8 + i * .7, t, 160, .08, 'sawtooth', .03); } T(G.t("NESSUNA RISPOSTA"), 8, 70, C.rh); }
     if (b === 2) {
       R(10, 78, 16, 16, C.ink); R(11, 79, 14, 14, C.blue); TC('ADM', 18, 83, C.bone);
       const p = steps(t / 1.2, 12); pkt(lerp(30, 108, p), 86 - p * 52, C.bh); T('+ 2 FATTORE', 36, 90, C.bh);
-      if (t > 1.3) stamp(t, 1.3, 96, 96, 'SOLO CHI DEVE', C.bd);
+      if (t > 1.3) stamp(t, 1.3, 96, 96, G.t("SOLO CHI DEVE"), C.bd);
     }
   };
 })(window.SLC);
