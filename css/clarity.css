@@ -50,4 +50,5 @@ details.more > summary { cursor: pointer; font-weight: 700; margin: 6px 0; }
 .nc-more { margin: 4px 0; }
 @media (max-width: 560px) {
   .prof li { grid-template-columns: 1.6em 7.4em 1fr; }
+  .prep .pick { padding-bottom: 60px; }   /* la barra fissa in basso non copre le ultime righe */
 }
