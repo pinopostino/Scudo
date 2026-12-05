@@ -1,0 +1,6 @@
+/* Scudo 3.0, Atto II: pulsante del titolo e annuncio di sblocco. */
+#act2Btn { border-color: var(--mustard); color: var(--mustard); }
+#act2Btn:hover, #act2Btn:focus-visible { background: var(--mustard); color: var(--ink); }
+.a2toast { position: fixed; top: max(16px, env(safe-area-inset-top)); left: 50%; z-index: 70; translate: -50% 0; max-width: 92vw; padding: 10px 18px; background: var(--ink); color: var(--mustard); border: 3px solid var(--mustard); border-radius: 8px; font-family: var(--display); font-size: 1.1rem; text-align: center; box-shadow: 0 5px 0 rgba(0, 0, 0, .5); animation: a2toast 5.2s ease-out both; }
+@keyframes a2toast { 0% { transform: translateY(-140%); } 8%, 90% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .a2toast { animation: none; } }

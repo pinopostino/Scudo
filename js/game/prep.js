@@ -11,6 +11,7 @@
       // Progressione: fotografia degli effetti presa all'avvio della campagna. I salvataggi vecchi (e ?playtest) non hanno effetti.
       prog: G.prog.enabled && s.prog && s.prog.fx ? Object.assign({}, s.prog, { fx: Object.assign(G.prog.neutral(), s.prog.fx) }) : G.prog.legacy(),
       maxLives: G.prog.enabled && s.maxLives ? s.maxLives : K.LIVES,
+      camp: G.campaign.use(s.camp || 'act1'),   // hook Scudo 3.0: Atto I o Atto II
     };
     S.run.deck = (s.deck || []).map(i => S.run.coll[i]).filter(Boolean);
     S.run.tele = K.teleNew(s.tele, s.stage !== 'shop');
@@ -35,7 +36,7 @@
     A.track('prep');
     el.arena.hidden = true; el.shop.hidden = true; el.prep.hidden = false;
     el.table.classList.add('offfield');
-    el.eyebrow.textContent = `Missione ${S.run.enc + 1} di ${G.FOES.length} · ${foe.site}`;
+    el.eyebrow.textContent = G.t("Missione {0} di {1} · {2}", [S.run.enc + 1, G.FOES.length, foe.site]);
     el.foeName.textContent = foe.city;
     el.reserves.textContent = `${foe.n} · ${foe.tag}`;
     el.steps.innerHTML = '';
@@ -52,32 +53,32 @@
   }
   function renderPrep() {
     const foe = foeNow(), notes = [];
-    if (S.run.flags.backdoor) notes.push('Una backdoor rimasta dall\'attacco precedente dà all\'attaccante 1 riserva in più.');
-    if (S.run.flags.noIntel) notes.push('I dati esfiltrati nell\'attacco precedente ti lasciano senza fasi note all\'inizio.');
-    notes.push('Ferma la fase 7, Obiettivo: se passa, l\'attacco è perso anche con la Difesa sopra la soglia.');
+    if (S.run.flags.backdoor) notes.push(G.t("Una backdoor rimasta dall'attacco precedente dà all'attaccante 1 riserva in più."));
+    if (S.run.flags.noIntel) notes.push(G.t("I dati esfiltrati nell'attacco precedente ti lasciano senza fasi note all'inizio."));
+    notes.push(G.t("Ferma la fase 7, Obiettivo: se passa, l'attacco è perso anche con la Difesa sopra la soglia."));
     const route = G.FOES.map((f, i) => `<li class="${i < S.run.enc ? 'past' : i === S.run.enc ? 'cur' : ''}"><b>${i + 1}</b>${f.city}</li>`).join('');
     const prof = G.PHASES.map((name, p) => `<li><b>${p + 1}</b><span class="phn">${name}</span><span class="chips">${
-      foe.hide.includes(p) ? '<span class="chip unk">Nessuna informazione</span>'
+      foe.hide.includes(p) ? `<span class="chip unk">${G.t("Nessuna informazione")}</span>`
         : foe.pool[p].map(k => `<button type="button" class="chip" data-k="${k}">${G.T[k].n}</button>`).join('')}</span></li>`).join('');
-    el.prep.innerHTML = `<ol class="route" aria-label="Campagna">${route}</ol>
+    el.prep.innerHTML = `<ol class="route" aria-label="${G.t("Campagna")}">${route}</ol>
       <div class="brief">
         <div>
-          <h2>Briefing</h2><p>${foe.brief}</p>
+          <h2>${G.t("Briefing")}</h2><p>${foe.brief}</p>
           <dl class="facts">
-            <div><dt>Soglia</dt><dd>${foe.goal}</dd></div>
-            <div><dt>Riserve</dt><dd>${foe.reserves + (S.run.flags.backdoor ? 1 : 0)}</dd></div>
-            <div><dt>Fasi note</dt><dd>${S.run.flags.noIntel ? 0 : foe.intel}</dd></div>
+            <div><dt>${G.t("Soglia")}</dt><dd>${foe.goal}</dd></div>
+            <div><dt>${G.t("Riserve")}</dt><dd>${foe.reserves + (S.run.flags.backdoor ? 1 : 0)}</dd></div>
+            <div><dt>${G.t("Fasi note")}</dt><dd>${S.run.flags.noIntel ? 0 : foe.intel}</dd></div>
           </dl>
-          ${foe.boss ? `<p class="rule"><strong>Regola del boss · ${foe.boss.n}.</strong> ${foe.boss.e}</p>` : ''}
+          ${foe.boss ? `<p class="rule"><strong>${G.t("Regola del boss · {0}.", [foe.boss.n])}</strong> ${foe.boss.e}</p>` : ''}
           ${notes.map(n => `<p class="note">${n}</p>`).join('')}
         </div>
         <div>
-          <div class="profhead"><canvas class="emb" id="prepEmb" width="16" height="16" aria-hidden="true"></canvas><div><h2>Profilo dell'avversario</h2><p class="foeline">${foe.n} · ${foe.tag}</p></div></div>
-          <p>Per ogni fase, le tecniche che questo avversario potrebbe usare. Quella vera la scoprirai solo durante l'attacco.</p>
+          <div class="profhead"><canvas class="emb" id="prepEmb" width="16" height="16" aria-hidden="true"></canvas><div><h2>${G.t("Profilo dell'avversario")}</h2><p class="foeline">${foe.n} · ${foe.tag}</p></div></div>
+          <p>${G.t("Per ogni fase, le tecniche che questo avversario potrebbe usare. Quella vera la scoprirai solo durante l'attacco.")}</p>
           <ol class="prof">${prof}</ol>
         </div>
       </div>
-      <div class="deckbar"><h2>Scegli il mazzo</h2><b id="deckCount"></b><button type="button" class="btn small" id="prepHow" disabled>Come funziona</button></div>
+      <div class="deckbar"><h2>${G.t("Scegli il mazzo")}</h2><b id="deckCount"></b><button type="button" class="btn small" id="prepHow" disabled>${G.t("Come funziona")}</button></div>
       <p class="info" id="prepInfo">${prepInfo()}</p>
       <div class="pick" id="coll"></div>
       <div class="shopfoot" id="prepFoot"></div>`;
@@ -89,9 +90,9 @@
       hoverInfo(s, () => U.describe(c));
       s.addEventListener('click', () => {
         S.prepFocus = c;
-        $('prepHow').disabled = false; $('prepHow').textContent = `Come funziona: ${c.d.n}`;
+        $('prepHow').disabled = false; $('prepHow').textContent = G.t("Come funziona: {0}", [c.d.n]);
         if (S.prepSel.has(c)) S.prepSel.delete(c);
-        else if (S.prepSel.size >= deckSize()) return deny(s, `Il mazzo è pieno: togli una carta per fare posto a <strong>${c.d.n}</strong>.`);
+        else if (S.prepSel.size >= deckSize()) return deny(s, `${G.t("Il mazzo è pieno: togli una carta per fare posto a")} <strong>${c.d.n}</strong>.`);
         else S.prepSel.add(c);
         A.blip(S.prepSel.has(c) ? 520 : 330, .05);
         updatePrep();
@@ -106,7 +107,7 @@
       chip.addEventListener('pointerleave', hide); chip.addEventListener('blur', hide);
     });
     $('prepHow').addEventListener('click', () => { if (S.prepFocus) openSim(defShots(S.prepFocus.d)); });
-    $('prepFoot').appendChild(mkBtn('Inizia l\'attacco', () => {
+    $('prepFoot').appendChild(mkBtn(G.t("Inizia l'attacco"), () => {
       if (S.prepSel.size !== deckSize() || S.mode !== 'prep') return;
       S.run.deck = S.run.coll.filter(c => S.prepSel.has(c));
       A.blip(380, .08, 'triangle', .06);
@@ -120,22 +121,22 @@
     const news = [];
     if (foe.reserves > 0 && !S.run.seen.reserves) {
       S.run.seen.reserves = true;
-      news.push('<li><strong>Riserve.</strong> Questo avversario ha delle riserve: quando blocchi una sua tecnica può spenderne una e ripiegare su un\'altra tecnica della stessa fase. Esempio: fermi lo spear phishing con il Filtro email e l\'attaccante prova con una chiavetta infetta. Per fermare anche il ripiego serve una seconda difesa, diversa dalla prima, nella stessa fase, come Blocco porte USB. Due copie della stessa carta, o una carta sola che copre entrambe le tecniche, non bastano: un solo controllo è un unico punto di rottura, e basta un suo punto debole (una regola sbagliata, un\'eccezione concessa) per far passare entrambi i tentativi. Se il ripiego passa, la fase conta come passata. Dove il profilo prevede una sola tecnica, l\'attaccante non ha ripiego.</li>');
+      news.push(`<li><strong>${G.t("Riserve.")}</strong> ${G.t("Questo avversario ha delle riserve: quando blocchi una sua tecnica può spenderne una e ripiegare su un'altra tecnica della stessa fase. Esempio: fermi lo spear phishing con il Filtro email e l'attaccante prova con una chiavetta infetta. Per fermare anche il ripiego serve una seconda difesa, diversa dalla prima, nella stessa fase, come Blocco porte USB. Due copie della stessa carta, o una carta sola che copre entrambe le tecniche, non bastano: un solo controllo è un unico punto di rottura, e basta un suo punto debole (una regola sbagliata, un'eccezione concessa) per far passare entrambi i tentativi. Se il ripiego passa, la fase conta come passata. Dove il profilo prevede una sola tecnica, l'attaccante non ha ripiego.")}</li>`);
     }
     if (foe.hide.length && !S.run.seen.hidden) {
       S.run.seen.hidden = true;
-      news.push('<li><strong>Fasi senza informazioni.</strong> Per alcune fasi il profilo dice «Nessuna informazione»: non sai quali tecniche aspettarti. Durante l\'attacco puoi far analizzare la carta coperta dal SOC prima di decidere dove schierare: la prima analisi di ogni turno è gratis.</li>');
+      news.push(`<li><strong>${G.t("Fasi senza informazioni.")}</strong> ${G.t("Per alcune fasi il profilo dice «Nessuna informazione»: non sai quali tecniche aspettarti. Durante l'attacco puoi far analizzare la carta coperta dal SOC prima di decidere dove schierare: la prima analisi di ogni turno è gratis.")}</li>`);
     }
     if (!news.length || AUTO) return;
-    U.modal(`<p class="kicker">Novità in questa missione</p><h2>${news.length > 1 ? 'Due regole nuove' : 'Una regola nuova'}</h2><ul class="rules">${news.join('')}</ul>`,
-      [{ label: 'Ho capito', primary: true, fn: U.closeModal }], { dismiss: true });
+    U.modal(`<p class="kicker">${G.t("Novità in questa missione")}</p><h2>${news.length > 1 ? G.t("Due regole nuove") : G.t("Una regola nuova")}</h2><ul class="rules">${news.join('')}</ul>`,
+      [{ label: G.t("Ho capito"), primary: true, fn: U.closeModal }], { dismiss: true });
   }
   function updatePrep() {
     $('coll').querySelectorAll('.slot').forEach(s => {
       s.classList.toggle('in', S.prepSel.has(s._c));
       s.setAttribute('aria-pressed', String(S.prepSel.has(s._c)));
     });
-    $('deckCount').textContent = `${S.prepSel.size} su ${deckSize()}`;
+    $('deckCount').textContent = G.t("{0} su {1}", [S.prepSel.size, deckSize()]);
     $('prepGo').disabled = S.prepSel.size !== deckSize();
   }
 

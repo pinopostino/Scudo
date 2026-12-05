@@ -10,8 +10,8 @@
   function missionShots(i) {
     const f = G.FOES[i], [cx0, cy0] = G.CITY[i], last = i === G.FOES.length - 1;
     return [
-      { card: { big: `Missione ${i + 1}`, sub: `${f.city} · ${f.site}` }, hold: 2800 },
-      { scene: 'map', args: { cur: i }, cam: { z0: 1, z1: 1.75, x0: 96, y0: 54, x1: cx0, y1: cy0, dur: 8 }, place: `${f.city} · Repubblica di Calvera`, lines: f.cut[0] },
+      { card: { big: G.t("Missione {0}", [i + 1]), sub: `${f.city} · ${f.site}` }, hold: 2800 },
+      { scene: 'map', args: { cur: i }, cam: { z0: 1, z1: 1.75, x0: 96, y0: 54, x1: cx0, y1: cy0, dur: 8 }, place: G.t("{0} · Repubblica di Calvera", [f.city]), lines: f.cut[0] },
       { scene: f.scene, args: last ? { k: 1 } : {}, cam: { z0: 1.3, z1: 1.06, x0: 60, x1: 126, y0: 50, y1: 56, dur: 12 }, glitch: true, place: `${f.city} · ${f.site}`, lines: f.cut[1] },
       { scene: 'dossier', args: { emblem: f.k }, cam: { z0: 1.35, z1: 1, y0: 46, dur: 6 }, place: `${f.n} · ${f.tag}`, lines: f.cut[2], hold: 3000 },
     ];
@@ -19,72 +19,81 @@
   function enterMission() {
     S.mode = 'cut'; A.track('cut');
     el.arena.hidden = true; el.shop.hidden = true; el.prep.hidden = true;
-    G.cut.play(missionShots(S.run.enc), { cine: true }).then(K.openPrep);
+    (S.run.ephemeral ? Promise.resolve() : G.story.call(S.run.enc)).then(() => G.cut.play(missionShots(S.run.enc), { cine: true })).then(K.openPrep);   // capitolo 6: la chiamata di Alba prima della cutscene
   }
   // o = { deck, threat } scelti in K.chooseStart. Gli effetti di mazzo, minaccia e Quartier generale si fotografano qui (S.run.prog)
   // e restano quelli per tutta la campagna, anche dopo un ricaricamento: comprare QG a campagna in corso vale dalla prossima.
   function newRun(o) {
     U.closeModal();
-    const prog = G.prog.snapshot(o && o.deck, o && o.threat), setup = G.prog.startSetup(prog.fx, G.DEFS, { funds: 4, lives: LIVES });
-    S.run = { enc: 0, lives: setup.lives, maxLives: setup.lives, funds: setup.funds, coll: setup.keys.map(k => newCard(k)), deck: [], jokers: setup.jokers.filter(k => G.J[k]), flags: {}, seen: {}, missed: {}, stats: [], tele: K.teleNew(null, false), prog };
+    // hook Scudo 3.0: o.camp sceglie la campagna (js/hooks.js), o.neutral = mazzo Standard senza QG né minaccia, o.ephemeral = niente salvataggio.
+    const camp = G.campaign.use(o && o.camp || 'act1');
+    const prog = o && o.neutral ? G.prog.legacy() : G.prog.snapshot(o && o.deck, o && o.threat), setup = G.prog.startSetup(prog.fx, G.DEFS, { funds: 4, lives: LIVES });
+    S.run = { enc: 0, lives: setup.lives, maxLives: setup.lives, funds: setup.funds, coll: setup.keys.map(k => newCard(k)), deck: [], jokers: setup.jokers.filter(k => G.J[k]), flags: {}, seen: {}, missed: {}, stats: [], tele: K.teleNew(null, false), prog, camp, ephemeral: !!(o && o.ephemeral) };
     setup.upgrades.forEach(k => { S.run.coll.find(c => c.d.k === k).bonus += setup.upgAmt; });
     renderStatus();
+    G.bus.emit('run:start', { camp, run: S.run, o: o || {} });   // hook Scudo 3.0
+    if (camp !== 'act1') { S.mode = 'cut'; A.track('cut'); return G.hooks.first('runIntro', { camp, o: o || {} }).then(enterMission); }
     if (S.seenIntro) return enterMission();
     S.seenIntro = true; S.mode = 'cut'; A.track('cut');
     G.cut.play([
-      { card: { big: 'Repubblica di Calvera', sub: 'Sei settimane prima delle elezioni' }, hold: 3400 },
-      { scene: 'map', args: { cur: -1 }, cam: { z0: 1, z1: 1.18, dur: 12 }, place: 'Repubblica di Calvera', lines: G.STORY.intro[0] },
-      { scene: 'rocca', args: { k: 0, k1: .28 }, cam: { z0: 1.35, x0: 96, x1: 138, y0: 78, y1: 36, dur: 9 }, place: 'Rocca Ardenza · la capitale', lines: G.STORY.intro[1] },
-      { scene: 'dossier', args: { emblem: 'scudo' }, cam: { z0: 1.35, z1: 1, y0: 46, dur: 6 }, place: 'Scudo · squadra nazionale di risposta', lines: G.STORY.intro[2] },
-      { scene: 'map', args: { cur: 'all' }, cam: { z0: 1.18, z1: 1, dur: 9 }, glitch: true, place: 'Repubblica di Calvera', lines: G.STORY.intro[3], hold: 3200 },
+      { card: { big: G.t("Repubblica di Calvera"), sub: G.t("Sei settimane prima delle elezioni") }, hold: 3400 },
+      { scene: 'map', args: { cur: -1 }, cam: { z0: 1, z1: 1.18, dur: 12 }, place: G.t("Repubblica di Calvera"), lines: G.STORY.intro[0] },
+      { scene: 'rocca', args: { k: 0, k1: .28 }, cam: { z0: 1.35, x0: 96, x1: 138, y0: 78, y1: 36, dur: 9 }, place: G.t("Rocca Ardenza · la capitale"), lines: G.STORY.intro[1] },
+      { scene: 'dossier', args: { emblem: 'scudo' }, cam: { z0: 1.35, z1: 1, y0: 46, dur: 6 }, place: G.t("Scudo · squadra nazionale di risposta"), lines: G.STORY.intro[2] },
+      { scene: 'map', args: { cur: 'all' }, cam: { z0: 1.18, z1: 1, dur: 9 }, glitch: true, place: G.t("Repubblica di Calvera"), lines: G.STORY.intro[3], hold: 3200 },
     ], { cine: true }).then(enterMission);
   }
-  const RULES = `<p class="kicker">Come si gioca</p><h2>Le regole in breve</h2>
+  const RULES = `<p class="kicker">${G.t("Come si gioca")}</p><h2>${G.t("Le regole in breve")}</h2>
       <ul class="rules">
-        <li><strong>Prepara.</strong> Prima di ogni missione leggi il briefing e scegli quali carte portare. Il mazzo è piccolo: non puoi coprire tutto.</li>
-        <li><strong>Schiera.</strong> Un attacco è una kill chain: 7 fasi che l'attaccante percorre in ordine, dalla ricognizione all'obiettivo. Durante l'attacco metti ogni difesa nella fase in cui agisce (la carta la indica con i quadratini blu). Ogni carta costa crediti. Puoi schierare anche sulle fasi dei turni successivi e riprendere una carta finché la sua fase non è risolta. Le carte in mano e i crediti non spesi restano per il turno dopo.</li>
-        <li><strong>Indaga.</strong> Le tecniche dell'attaccante sono coperte; sotto ognuna vedi quelle possibili secondo il profilo. Il SOC, il centro che sorveglia la rete, ne rivela una: la prima analisi di ogni turno è gratis, le altre costano 1 credito.</li>
-        <li><strong>Avanza.</strong> L'attacco si risolve in 3 turni. Ogni blocco aggiunge alla Copertura i punti della carta e al Molt (il moltiplicatore, che parte da 1) +2 nelle fasi 1-3 e +1 nelle fasi 4-7. La Difesa è Copertura × Molt. Esempio: una carta da 30 che blocca in fase 1 porta la Copertura a 30 e il Molt a 3, quindi la Difesa a 90.</li>
-        <li><strong>Spezza la catena.</strong> Ogni fase bloccata costringe l'attaccante a scoprirsi: la prima carta ancora coperta dei turni successivi si gira.</li>
-        <li><strong>Occhio alle riserve.</strong> Un attaccante bloccato può spendere una riserva (ne ha un numero limitato) per ripiegare su un'altra tecnica della stessa fase. Serve una seconda difesa, indipendente dalla prima, che fermi il ripiego: due copie della stessa carta, o una carta sola che copre entrambe le tecniche, non bastano, perché un solo controllo è un unico punto di rottura. Se il ripiego passa la fase non vale nulla. Dove il profilo prevede una sola tecnica, l'attaccante non ha ripiego.</li>
-        <li><strong>Vinci.</strong> L'attacco è respinto se la Difesa raggiunge la soglia e la fase 7, Obiettivo, è bloccata. Se la fase 7 passa hai perso, qualunque sia il punteggio.</li>
-        <li><strong>Conseguenze.</strong> Fase 5 passata: l'attaccante lascia una backdoor (1 riserva in più la prossima volta). Fase 7 passata: dati esfiltrati (nessuna fase nota la prossima volta) oppure fino a 3 fondi persi. Un attacco perso costa 1 Resilienza; a zero la campagna finisce.</li>
-        <li><strong>Rinforza.</strong> Tra una missione e l'altra spendi i fondi in carte nuove, joker e potenziamenti. Se vinci ricevi 5 fondi (7 contro un boss), più 1 per ogni credito avanzato (massimo 3); se perdi ne ricevi 2. I debiti tecnici danno fondi subito ma lasciano un punto debole finché non li estingui.</li>
-        <li><strong>Impara.</strong> Nelle prime due missioni il gioco ti dice quali difese fermano ogni tecnica. Poi lo dice solo nel debrief: le simulazioni restano sempre a disposizione. Nel debrief trovi anche come riconoscere ogni tecnica e i limiti delle difese: nella realtà nessun controllo è infallibile.</li>
+        <li><strong>${G.t("Prepara.")}</strong> ${G.t("Prima di ogni missione leggi il briefing e scegli quali carte portare. Il mazzo è piccolo: non puoi coprire tutto.")}</li>
+        <li><strong>${G.t("Schiera.")}</strong> ${G.t("Un attacco è una kill chain: 7 fasi che l'attaccante percorre in ordine, dalla ricognizione all'obiettivo. Durante l'attacco metti ogni difesa nella fase in cui agisce (la carta la indica con i quadratini blu). Ogni carta costa crediti. Puoi schierare anche sulle fasi dei turni successivi e riprendere una carta finché la sua fase non è risolta. Le carte in mano e i crediti non spesi restano per il turno dopo.")}</li>
+        <li><strong>${G.t("Indaga.")}</strong> ${G.t("Le tecniche dell'attaccante sono coperte; sotto ognuna vedi quelle possibili secondo il profilo. Il SOC, il centro che sorveglia la rete, ne rivela una: la prima analisi di ogni turno è gratis, le altre costano 1 credito.")}</li>
+        <li><strong>${G.t("Avanza.")}</strong> ${G.t("L'attacco si risolve in 3 turni. Ogni blocco aggiunge alla Copertura i punti della carta e al Molt (il moltiplicatore, che parte da 1) +2 nelle fasi 1-3 e +1 nelle fasi 4-7. La Difesa è Copertura × Molt. Esempio: una carta da 30 che blocca in fase 1 porta la Copertura a 30 e il Molt a 3, quindi la Difesa a 90.")}</li>
+        <li><strong>${G.t("Spezza la catena.")}</strong> ${G.t("Ogni fase bloccata costringe l'attaccante a scoprirsi: la prima carta ancora coperta dei turni successivi si gira.")}</li>
+        <li><strong>${G.t("Occhio alle riserve.")}</strong> ${G.t("Un attaccante bloccato può spendere una riserva (ne ha un numero limitato) per ripiegare su un'altra tecnica della stessa fase. Serve una seconda difesa, indipendente dalla prima, che fermi il ripiego: due copie della stessa carta, o una carta sola che copre entrambe le tecniche, non bastano, perché un solo controllo è un unico punto di rottura. Se il ripiego passa la fase non vale nulla. Dove il profilo prevede una sola tecnica, l'attaccante non ha ripiego.")}</li>
+        <li><strong>${G.t("Vinci.")}</strong> ${G.t("L'attacco è respinto se la Difesa raggiunge la soglia e la fase 7, Obiettivo, è bloccata. Se la fase 7 passa hai perso, qualunque sia il punteggio.")}</li>
+        <li><strong>${G.t("Conseguenze.")}</strong> ${G.t("Fase 5 passata: l'attaccante lascia una backdoor (1 riserva in più la prossima volta). Fase 7 passata: dati esfiltrati (nessuna fase nota la prossima volta) oppure fino a 3 fondi persi. Un attacco perso costa 1 Resilienza; a zero la campagna finisce.")}</li>
+        <li><strong>${G.t("Rinforza.")}</strong> ${G.t("Tra una missione e l'altra spendi i fondi in carte nuove, joker e potenziamenti. Se vinci ricevi 5 fondi (7 contro un boss), più 1 per ogni credito avanzato (massimo 3); se perdi ne ricevi 2. I debiti tecnici danno fondi subito ma lasciano un punto debole finché non li estingui.")}</li>
+        <li><strong>${G.t("Impara.")}</strong> ${G.t("Nelle prime due missioni il gioco ti dice quali difese fermano ogni tecnica. Poi lo dice solo nel debrief: le simulazioni restano sempre a disposizione. Nel debrief trovi anche come riconoscere ogni tecnica e i limiti delle difese: nella realtà nessun controllo è infallibile.")}</li>
       </ul>`;
-  const showRules = () => U.modal(RULES, [{ label: 'Chiudi', primary: true, fn: U.closeModal }], { dismiss: true });
+  // hook Scudo 3.0: G.rulesButtons = [{ label, fn }] aggiunge pulsanti alla finestra delle regole (es. il tutorial).
+  const showRules = () => U.modal(RULES, (G.rulesButtons || []).concat([{ label: G.t("Chiudi"), primary: true, fn: U.closeModal }]), { dismiss: true });
   function title() {
     S.mode = 'title';
     renderJokers(); ui();
     A.track('cut');
     const s = loadSave();
+    if (!s) G.campaign.use('act1');   // hook Scudo 3.0
     $('contBtn').hidden = !s;
-    if (s) $('contBtn').textContent = `Continua · missione ${s.enc + (s.stage === 'shop' ? 2 : 1)}`;
+    if (s) $('contBtn').textContent = G.t("Continua · missione {0}", [s.enc + (s.stage === 'shop' ? 2 : 1)]);
     G.cut.title();
+    G.bus.emit('title', {});   // hook Scudo 3.0
   }
   const begin = fn => { A.music(true); syncAudio(); G.cut.closeTitle(); fn(); };
   $('startBtn').addEventListener('click', () => {
-    const go = () => K.chooseStart(o => begin(() => newRun(o)));
+    const start = () => K.chooseStart(o => begin(() => newRun(o)));
+    // hook Scudo 3.0: 'newCampaign' può proporre il tutorial prima della scelta del mazzo; chi restituisce true chiama ctx.start() quando ha finito.
+    const go = () => G.hooks.first('newCampaign', { start }).then(h => { if (!h) start(); });
     if (!loadSave()) return go();
-    U.modal('<p class="kicker">Campagna salvata</p><h2>Ricominciare da capo?</h2><p>C\'è una campagna in corso. Iniziandone una nuova il salvataggio verrà sostituito.</p>', [
-      { label: 'Annulla', fn: U.closeModal },
-      { label: 'Ricomincia', primary: true, fn: () => { U.closeModal(); clearSave(); go(); } },
+    U.modal(`<p class="kicker">${G.t("Campagna salvata")}</p><h2>${G.t("Ricominciare da capo?")}</h2><p>${G.t("C'è una campagna in corso. Iniziandone una nuova il salvataggio verrà sostituito.")}</p>`, [
+      { label: G.t("Annulla"), fn: U.closeModal },
+      { label: G.t("Ricomincia"), primary: true, fn: () => { U.closeModal(); clearSave(); go(); } },
     ]);
   });
   $('contBtn').addEventListener('click', () => { const s = loadSave(); if (s) begin(() => K.resume(s)); });
   $('helpBtn').addEventListener('click', showRules);
   $('rulesBtn').addEventListener('click', showRules);
   function syncAudio() {
-    el.sfxBtn.textContent = A.isSfx() ? 'Effetti attivi' : 'Effetti spenti';
+    el.sfxBtn.textContent = A.isSfx() ? G.t("Effetti attivi") : G.t("Effetti spenti");
     el.sfxBtn.setAttribute('aria-pressed', String(A.isSfx()));
-    el.musBtn.textContent = A.isMusic() ? 'Musica attiva' : 'Musica spenta';
+    el.musBtn.textContent = A.isMusic() ? G.t("Musica attiva") : G.t("Musica spenta");
     el.musBtn.setAttribute('aria-pressed', String(A.isMusic()));
   }
   // Effetto CRT: righe di scansione e vignettatura, disattivabili.
   const CRT_KEY = 'spezza-la-catena-crt';
   function syncCrt(on) {
     document.body.classList.toggle('nocrt', !on);
-    $('crtBtn').textContent = on ? 'Effetto CRT attivo' : 'Effetto CRT spento';
+    $('crtBtn').textContent = on ? G.t("Effetto CRT attivo") : G.t("Effetto CRT spento");
     $('crtBtn').setAttribute('aria-pressed', String(on));
   }
   let crtOn = true;
@@ -102,11 +111,13 @@
   el.sfxBtn.addEventListener('click', () => { A.setSfx(!A.isSfx()); syncAudio(); });
   el.musBtn.addEventListener('click', () => { A.music(!A.isMusic()); syncAudio(); });
 
-  G.game = { newRun, simTech: k => openSim(techShots(G.T[k])), simDef: k => openSim(defShots(G.D[k])) };
+  G.game = { newRun, title,   // hook Scudo 3.0: title() per tornare al titolo dalle funzioni nuove
+    simTech: k => openSim(techShots(G.T[k])), simDef: k => openSim(defShots(G.D[k])) };
   // Lo stato interno (carte coperte comprese) è visibile solo allo strumento di sviluppo ?autotest.
   if (AUTO) G.game.state = () => ({ run: S.run, enc: S.enc, mode: S.mode });
   syncAudio();
   title();
+  G.story.boot();   // capitolo 6: avvio di SCUDO-OS, solo al primo lancio
 
   // Esportati agli altri file.
   Object.assign(K, { enterMission, newRun, sentences });

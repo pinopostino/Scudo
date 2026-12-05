@@ -18,6 +18,8 @@
     for (let i = 0; i < 600; i++) {
       if (G.game.state().mode === m) return true;
       if (!byId('cut').hidden && !byId('cutSkip').hidden) byId('cutSkip').click();   // salta le cutscene
+      { const ap = document.querySelector('[data-autopick]'); if (ap) ap.click(); }   // hook Scudo 3.0
+      if (G.story.halted) { out.push('STORY ferma su: ' + G.story.halted); dump(); return false; }   // ?autotest=story|news
       await sleep(100);
     }
     out.push(`TIMEOUT in attesa di ${m}, fermo su ${G.game.state().mode}`); dump();
@@ -27,6 +29,11 @@
   async function play() {
     G.audio.setSfx(false);
     await sleep(300);
+    // hook Scudo 3.0: fermate registrate dalle funzioni nuove (G.autoStops, js/hooks.js), es. ?autotest=event
+    if (stopAt && G.autoStops[stopAt]) {
+      try { await G.autoStops[stopAt]({ log: s => { out.push(s); dump(); }, sleep, waitMode, byId }); } catch (e) { out.push('ERROR stop ' + stopAt + ': ' + e.message); }
+      out.push('FINE STOP ' + stopAt); dump(); return;
+    }
     if (stopAt === 'cont') {   // prova il salvataggio: riprende la campagna salvata
       const b = byId('contBtn');
       if (b.hidden) { out.push('CONT: nessun salvataggio'); dump(); return; }
@@ -43,7 +50,9 @@
       G.TECH.flat().forEach(t => { try { [0, .8, 1.6, 2.2].forEach(tt => G.scenes.net(cv.getContext('2d'), tt, { from: t.sim[0][0], to: t.sim[0][1], hit: t.hit, mark: t.sim[0][3] })); if (t.sim.length !== 2) throw new Error('passi'); } catch (e) { bad++; out.push('SIM ' + t.k + ': ' + e.message); } });
       out.push('SIM problemi: ' + bad); dump(); return;
     }
-    byId('startBtn').click();   // Nuova campagna
+    // hook Scudo 3.0: ?autotest=act2 (o &camp=act2) gioca l'Atto II invece dell'Atto I
+    const camp = stopAt === 'act2' ? 'act2' : (location.search.match(/camp=(\w+)/) || [])[1];
+    if (camp && G.campaign.has(camp)) { G.cut.closeTitle(); G.game.newRun({ camp }); } else byId('startBtn').click();   // Nuova campagna
     if (stopAt === 'cut') return;
     if (/^cine_/.test(stopAt || '')) {   // es. ?autotest=cine_2_5 mostra la terza inquadratura dell'apertura al secondo 5
       const [, i, sec] = stopAt.split('_');
@@ -86,8 +95,9 @@
       if (!await waitMode('debrief')) return;
       if (stopAt === 'debrief') return;
       if (stopAt === 'reward') {   // si ferma quando compare la prima ricompensa (server sequestrato o esperienza sul campo)
-        const box = document.querySelector('#debrief .serverbox');
-        out.push(box ? 'REWARD ' + box.textContent.replace(/\s+/g, ' ').trim() : 'REWARD: nessun blocco ricompensa');
+        byId('nextBtn').click(); await sleep(400);   // lascia il resoconto: si apre la schermata del server, già nello stato finale
+        const box = document.querySelector('.rw[data-final]');
+        out.push(box ? 'REWARD ' + box.textContent.replace(/\s+/g, ' ').trim() : 'REWARD: nessuna schermata ricompensa');
         dump(); return;
       }
       const st = G.game.state();
@@ -96,6 +106,8 @@
       byId('nextBtn').click();
       for (let i = 0; i < 50 && !['over', 'shop'].includes(G.game.state().mode); i++) {
         if (!byId('cut').hidden && !byId('cutSkip').hidden) byId('cutSkip').click();
+        const ap = document.querySelector('[data-autopick]'); if (ap) { out.push('  autopick: ' + (ap.dataset.autopick || ap.textContent).slice(0, 60)); ap.click(); }   // hook Scudo 3.0: eventi e schermate con una scelta
+        if (G.story.halted) { out.push('STORY ferma su: ' + G.story.halted); dump(); return; }
         await sleep(100);
       }
       const m = G.game.state().mode;

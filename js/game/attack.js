@@ -22,7 +22,7 @@
       // Mai la fase 7: un debito non deve rendere l'attacco impossibile da vincere.
       const p = Math.random() * 6 | 0;
       S.enc.locked[p] = true; setTimeout(() => fire('shadow'), 400);
-      notes.push(`Shadow IT: la fase ${p + 1} non può ricevere difese.`);
+      notes.push(G.t("Shadow IT: la fase {0} non può ricevere difese.", [p + 1]));
     }
     // Le fasi note si scelgono solo tra quelle incerte: una fase con un'unica tecnica possibile è già nota dal briefing.
     const unsure = [0, 1, 2, 3, 4, 5, 6].filter(p => foe.pool[p].length > 1 || foe.hide.includes(p));
@@ -30,10 +30,12 @@
     if (has('bounty') && !intel.includes(3)) {
       if (S.run.funds > 0) {
         S.run.funds--; intel.push(3); setTimeout(() => fire('bounty'), 500);
-        notes.push('Bug bounty: la fase 4, Exploit, è già nota. Hai pagato 1 fondo.');
-      } else notes.push('Bug bounty: senza fondi il programma è sospeso per questo attacco.');
+        notes.push(G.t("Bug bounty: la fase 4, Exploit, è già nota. Hai pagato 1 fondo."));
+      } else notes.push(G.t("Bug bounty: senza fondi il programma è sospeso per questo attacco."));
     }
 
+    // hook Scudo 3.0: chi ascolta può modificare S.enc prima del primo turno (modificatori di eventi, Operazione del giorno, boss).
+    G.bus.emit('mission:start', { foe, enc: S.run.enc, camp: S.run.camp || 'act1', st: S.enc, run: S.run, intel, notes });
     showArena();
     intel.forEach((p, i) => {
       S.enc.revealed[p] = true;
@@ -50,7 +52,7 @@
     el.shop.hidden = true; el.prep.hidden = true; el.arena.hidden = false;
     el.stamp.hidden = true; el.debrief.hidden = true; el.hand.hidden = false;
     el.hand.textContent = ''; el.info.textContent = '';
-    el.eyebrow.textContent = `Missione ${S.run.enc + 1} di ${G.FOES.length} · ${foe.city} · ${foe.tag}`;
+    el.eyebrow.textContent = G.t("Missione {0} di {1} · {2} · {3}", [S.run.enc + 1, G.FOES.length, foe.city, foe.tag]);
     el.foeName.textContent = foe.n;
     el.goal.textContent = foe.goal;
     el.base.textContent = S.enc.chips; el.mult.textContent = S.enc.mult; el.total.textContent = S.enc.chips * S.enc.mult;
@@ -63,7 +65,7 @@
       c.bslot.querySelectorAll('.slot').forEach(x => x.remove());
       c.bslot.className = 'bslot' + (S.enc.locked[p] ? ' locked' : '');
       c.bslot.tabIndex = S.enc.locked[p] ? -1 : 0;
-      c.plus.textContent = S.enc.locked[p] ? 'Shadow IT' : '+';
+      c.plus.textContent = S.enc.locked[p] ? G.t("Shadow IT") : '+';
     });
     renderStatus(); renderJokers(); renderReserves();
     window.scrollTo(0, 0);
@@ -115,7 +117,7 @@
     if (!fx().offCard || S.enc.turn !== 0 || !hand.length) return;
     const s = hand[Math.random() * hand.length | 0];
     markOff(s);
-    S.enc.turnNote = `${S.enc.turnNote} Minaccia interna: ${s._c.d.n} non è disponibile in questo turno.`.trim();
+    S.enc.turnNote = G.t("{0} Minaccia interna: {1} non è disponibile in questo turno.", [S.enc.turnNote, s._c.d.n]).trim();
   }
   function startTurn(t) {
     const F = fx();
@@ -139,10 +141,11 @@
         S.enc.pile.push(lost._c); lost.remove();
         free._free = true; U.paintBlue(free);
         U.fan(el.hand); fire('intern');
-        S.enc.turnNote = `${S.enc.turnNote} Stagista: ${free._c.d.n} costa 0, ${lost._c.d.n} è stata scartata.`.trim();
+        S.enc.turnNote = G.t("{0} Stagista: {1} costa 0, {2} è stata scartata.", [S.enc.turnNote, free._c.d.n, lost._c.d.n]).trim();
       }
     }
     applyOff();
+    if (K.boss) K.boss.turn(t);   // hook Scudo 3.0: boss (meccanica di firma, js/game/bosses.js)
     cols.forEach((c, p) => c.el.classList.toggle('now', G.TURNS[t].ph.includes(p)));
     S.mode = 'plan';
     renderSteps(); ui(); say(S.defaultInfo);
@@ -236,7 +239,7 @@
     if (q === undefined) return -1;
     K.flipUp(q); A.blip(760, .07);
     G.fx.burst(cols[q].red, { colors: ['#ffb000', '#e4ebec'], n: 10, speed: 170 });
-    say(`${why} La fase ${q + 1} è scoperta: ${S.enc.chain[q].n}.`);
+    say(G.t("{0} La fase {1} è scoperta: {2}.", [why, q + 1, S.enc.chain[q].n]));
     await U.sleep(520);
     return q;
   }
@@ -258,7 +261,7 @@
       U.retrigger(b1, 'bump');
       // La prima volta che succede, il gioco si ferma un momento a spiegare la regola.
       const first = !S.run.seen.fallback; S.run.seen.fallback = true;
-      say(`<strong>Ripiego.</strong> ${tech.n} è bloccata da ${b1._c.d.n}, ma l'attaccante spende una riserva e cambia tecnica: ${alt.n}.${first ? ' Per fermare anche il ripiego serve una seconda difesa, indipendente dalla prima, in questa stessa fase.' : ''}`);
+      say(`<strong>${G.t("Ripiego.")}</strong> ${G.t("{0} è bloccata da {1}, ma l'attaccante spende una riserva e cambia tecnica: {2}.{3}", [tech.n, b1._c.d.n, alt.n, first ? G.t(" Per fermare anche il ripiego serve una seconda difesa, indipendente dalla prima, in questa stessa fase.") : ''])}`);
       if (first) await U.sleep(1800);
       await impact(p, 'block', b1);
       await swapRed(p, alt);
@@ -269,50 +272,51 @@
         await award(pair[0], p); await award(pair[1], p);
         entry.by.push(pair[0]._c.d.n, pair[1]._c.d.n); entry.byK.push(pair[0]._c.d.k, pair[1]._c.d.k); entry.ok = true;
         if (has('purple')) { S.enc.mult += 3; fire('purple'); setNum(el.mult, S.enc.mult); el.total.textContent = S.enc.chips * S.enc.mult; }
-        c.verdict.textContent = 'Doppio blocco';
-        why = `<strong>Doppio blocco.</strong> ${pair[0]._c.d.n} ferma ${tech.n}, ${pair[1]._c.d.n} ferma il ripiego, ${alt.n}: due strati indipendenti.`;
+        c.verdict.textContent = G.t("Doppio blocco");
+        why = `<strong>${G.t("Doppio blocco.")}</strong> ${G.t("{0} ferma {1}, {2} ferma il ripiego, {3}: due strati indipendenti.", [pair[0]._c.d.n, tech.n, pair[1]._c.d.n, alt.n])}`;
       } else {
         entry.by.push(b1._c.d.n); entry.byK.push(b1._c.d.k);
         const again = cards.find(s => stops(s, alt));
         if (again) entry.same = again._c.d.n;
         await impact(p, 'pass', again || cards[0]);
-        c.verdict.textContent = 'Ripiego passato'; strike(p);
+        c.verdict.textContent = G.t("Ripiego passato"); strike(p);
         A.blip(150, .16, 'sawtooth', .05);
         why = again
-          ? `<strong>Ripiego passato.</strong> ${again._c.d.n} fermerebbe anche ${alt.n}, ma un solo controllo è un unico punto di rottura: contro il ripiego serviva una seconda difesa, indipendente.`
-          : `<strong>Ripiego passato.</strong> ${b1._c.d.n} ha fermato ${tech.n}, ma in questa fase nessuna difesa ferma ${alt.n}.`;
+          ? `<strong>${G.t("Ripiego passato.")}</strong> ${G.t("{0} fermerebbe anche {1}, ma un solo controllo è un unico punto di rottura: contro il ripiego serviva una seconda difesa, indipendente.", [again._c.d.n, alt.n])}`
+          : `<strong>${G.t("Ripiego passato.")}</strong> ${G.t("{0} ha fermato {1}, ma in questa fase nessuna difesa ferma {2}.", [b1._c.d.n, tech.n, alt.n])}`;
       }
     } else if (b1) {
       await impact(p, 'block', b1);
       await award(b1, p);
       entry.by.push(b1._c.d.n); entry.byK.push(b1._c.d.k); entry.ok = true;
-      c.verdict.textContent = 'Bloccata';
-      why = `<strong>Bloccata.</strong> ${b1._c.d.n} ferma ${tech.n}. ${b1._c.d.d}${S.enc.reserves > 0 ? ' L\'attaccante non ha altre tecniche note in questa fase: niente ripiego.' : ''}`;
+      c.verdict.textContent = G.t("Bloccata");
+      why = `<strong>${G.t("Bloccata.")}</strong> ${G.t("{0} ferma {1}. {2}{3}", [b1._c.d.n, tech.n, b1._c.d.d, S.enc.reserves > 0 ? G.t(" L'attaccante non ha altre tecniche note in questa fase: niente ripiego.") : ''])}`;
     } else if (cards.length) {
       await impact(p, 'pass', cards[0]);
-      c.verdict.textContent = 'Aggirata'; strike(p);
+      c.verdict.textContent = G.t("Aggirata"); strike(p);
       entry.wrong = cards.map(s => s._c.d.n);
       A.blip(180, .14, 'sawtooth', .04);
-      why = `<strong>Aggirata.</strong> ${cards.map(s => `${s._c.d.n} agisce su ${acts(s._c.d)}`).join('; ')}: qui l'attaccante ha usato ${tech.n}.`;
+      why = `<strong>${G.t("Aggirata.")}</strong> ${G.t("{0}: qui l'attaccante ha usato {1}.", [cards.map(s => G.t("{0} agisce su {1}", [s._c.d.n, acts(s._c.d)])).join('; '), tech.n])}`;
     } else {
       await impact(p, 'pass');
-      c.verdict.textContent = 'Passa'; strike(p);
+      c.verdict.textContent = G.t("Passa"); strike(p);
       A.blip(120, .16, 'sawtooth', .05);
-      why = `<strong>Passa.</strong> Nessuna difesa in questa fase: ${tech.n} passa indisturbata.`;
+      why = `<strong>${G.t("Passa.")}</strong> ${G.t("Nessuna difesa in questa fase: {0} passa indisturbata.", [tech.n])}`;
     }
 
     c.el.classList.add(entry.ok ? 'blocked' : 'passed');
     say(why);
-    announce(`Fase ${p + 1}, ${G.PHASES[p]}: ${c.verdict.textContent}.`);
+    announce(G.t("Fase {0}, {1}: {2}.", [p + 1, G.PHASES[p], c.verdict.textContent]));
     if (entry.ok) { S.enc.blocked++; if (cards.length >= 2) S.enc.layers++; }
     S.enc.result[p] = entry.ok ? 'ok' : 'ko';
     S.enc.log.push(entry);
+    G.bus.emit('phase', { p, ok: entry.ok, techs: entry.techs.map(t => t.k), byK: entry.byK.slice(), placedK: entry.placedK, fallback: entry.techs.length > 1, fallbackStopped: entry.techs.length > 1 && entry.ok, total: S.enc.chips * S.enc.mult, goal: S.enc.foe.goal });   // hook Scudo 3.0
     // Un fallimento resta sullo schermo un po' più a lungo: è lì che c'è da capire.
     await U.sleep(entry.ok ? 800 : 1300);
     c.el.classList.remove('active', 'now');
     // La catena: un anello spezzato costringe l'attaccante a scoprirsi più avanti.
-    if (entry.ok) await exposeNext(p, `<strong>Catena spezzata in fase ${p + 1}.</strong> L'attaccante deve ripartire allo scoperto.`);
-    else if (has('honey') && await exposeNext(p, '<strong>Honeypot.</strong> L\'attaccante passa, ma si tradisce.') >= 0) fire('honey');
+    if (entry.ok) await exposeNext(p, `<strong>${G.t("Catena spezzata in fase {0}.", [p + 1])}</strong> ${G.t("L'attaccante deve ripartire allo scoperto.")}`);
+    else if (has('honey') && await exposeNext(p, `<strong>${G.t("Honeypot.")}</strong> ${G.t("L'attaccante passa, ma si tradisce.")}`) >= 0) fire('honey');
   }
   async function advance() {
     if (S.mode !== 'plan') return;
@@ -329,15 +333,15 @@
   function logLine(l) {
     const t0 = l.techs[0], t1 = l.techs[1], miss = t1 || t0;
     let txt;
-    if (l.ok && !t1) txt = `Bloccata da ${l.by[0]}.`;
-    else if (l.ok) txt = `Bloccata da ${l.by[0]}. L'attaccante ha ripiegato su ${t1.n}, fermata da ${l.by[1]}.`;
-    else if (t1) txt = `Bloccata da ${l.by[0]}, ma il ripiego su ${t1.n} è passato: ${l.same ? `${l.same} lo fermerebbe, ma un solo controllo è un unico punto di rottura, quindi ` : ''}serviva una seconda difesa indipendente. In questo gioco lo coprono: ${stopsWhere(t1)}.`;
-    else if (l.wrong.length) txt = `${l.wrong.join(' e ')} non ${l.wrong.length > 1 ? 'coprono' : 'copre'} questa tecnica. In questo gioco la coprono: ${stopsWhere(t0)}.`;
-    else txt = `Nessuna difesa schierata. In questo gioco la coprono: ${stopsWhere(t0)}.`;
+    if (l.ok && !t1) txt = G.t("Bloccata da {0}.", [l.by[0]]);
+    else if (l.ok) txt = G.t("Bloccata da {0}. L'attaccante ha ripiegato su {1}, fermata da {2}.", [l.by[0], t1.n, l.by[1]]);
+    else if (t1) txt = G.t("Bloccata da {0}, ma il ripiego su {1} è passato: {2}serviva una seconda difesa indipendente. In questo gioco lo coprono: {3}.", [l.by[0], t1.n, l.same ? `${G.t("{0} lo fermerebbe, ma un solo controllo è un unico punto di rottura, quindi", [l.same])} ` : '', stopsWhere(t1)]);
+    else if (l.wrong.length) txt = G.t("{0} non {1} questa tecnica. In questo gioco la coprono: {2}.", [l.wrong.join(G.t(" e ")), l.wrong.length > 1 ? G.t("coprono") : G.t("copre"), stopsWhere(t0)]);
+    else txt = G.t("Nessuna difesa schierata. In questo gioco la coprono: {0}.", [stopsWhere(t0)]);
     // Dettagli a richiesta: come riconoscere la tecnica e i limiti delle difese usate.
-    const lims = (l.byK || []).filter(k => G.D[k]).map(k => `<li><strong>Limite di ${G.D[k].n}:</strong> ${G.D[k].lim}</li>`).join('');
-    const more = `<details class="more"><summary>Come riconoscerla${lims ? ' e limiti delle difese' : ''}</summary><ul><li><strong>${miss.n}:</strong> ${miss.ind}</li>${lims}</ul></details>`;
-    return `<li class="${l.ok ? 'ok' : ''}"><b>${l.p + 1}</b><span><strong>${t0.n}</strong> <small>${t0.id}</small><br>${txt}${l.ok ? '' : ` <button type="button" class="btn small see" data-k="${miss.k}">Guarda l'attacco</button>`}${more}</span></li>`;
+    const lims = (l.byK || []).filter(k => G.D[k]).map(k => `<li><strong>${G.t("Limite di {0}:", [G.D[k].n])}</strong> ${G.D[k].lim}</li>`).join('');
+    const more = `<details class="more"><summary>${G.t("Come riconoscerla{0}", [lims ? G.t(" e limiti delle difese") : ''])}</summary><ul><li><strong>${miss.n}:</strong> ${miss.ind}</li>${lims}</ul></details>`;
+    return `<li class="${l.ok ? 'ok' : ''}"><b>${l.p + 1}</b><span><strong>${t0.n}</strong> <small>${t0.id}</small><br>${txt}${l.ok ? '' : ` <button type="button" class="btn small see" data-k="${miss.k}">${G.t("Guarda l'attacco")}</button>`}${more}</span></li>`;
   }
 
   // Esportati agli altri file.

@@ -80,7 +80,7 @@
       P.RANKS[i].unlocks.forEach(u => {
         if (u.kind === 'deck' && !st.decks.includes(u.id)) st.decks.push(u.id);
         if (u.kind === 'cosmetic' && !st.cos.owned.includes(u.id)) st.cos.owned.push(u.id);
-        if (out) out.push({ kind: u.kind, id: u.id, name: u.text, reason: `Grado ${P.RANKS[i].n}: ${u.text}. ${P.RANKS[i].why}` });
+        if (out) out.push({ kind: u.kind, id: u.id, name: u.text, reason: G.t("Grado {0}: {1}. {2}", [P.RANKS[i].n, u.text, P.RANKS[i].why]) });
       });
     }
     st.rank = Math.max(st.rank, to);
@@ -133,6 +133,15 @@
     if (!ENABLED || !c || !st.cos.owned.includes(id)) return false;
     st.cos.equipped[kind] = id; persist(); applyCosmetics(); return true;
   }
+  // Concede un oggetto in modo programmatico (ad esempio un uovo di Pasqua). Restituisce l'oggetto (con isNew) o null se sconosciuto o spento.
+  function grant(kind, id, reason) {
+    const c = P.COSMETICS.find(x => x.k === id && (!kind || x.kind === kind));
+    if (!ENABLED || !c) return null;
+    const isNew = !st.cos.owned.includes(id);
+    if (isNew) { st.cos.owned.push(id); persist(); }
+    return Object.assign(itemOf(c, reason || G.t("Sbloccato.")), { isNew });
+  }
+  const owns = id => !!ENABLED && st.cos.owned.includes(id);
   // Pool dei server con i pesi visibili: pct = probabilità tra gli oggetti non ancora posseduti dello stesso pool.
   function pool() {
     const srv = P.COSMETICS.filter(c => c.src === 'server');
@@ -151,7 +160,7 @@
     return pick;
   }
   const itemOf = (c, why) => ({ k: c.k, kind: c.kind, n: c.n, rare: !!c.rare, reason: why });
-  const kindName = k => (k === 'back' ? 'dorso' : 'tema');
+  const kindName = k => (k === 'back' ? G.t("dorso") : G.t("tema"));
 
   /* ---------- ricompense ---------- */
   function gain(res, xp, rep) {
@@ -159,7 +168,17 @@
     const before = st.rank, unlocks = [];
     applyRank(unlocks);
     res.unlocks = res.unlocks.concat(unlocks);
-    if (st.rank > before) res.rankUp = { from: P.RANKS[before].n, to: P.RANKS[st.rank].n, index: st.rank, reason: `Hai raggiunto ${st.xp} XP: nuovo grado, ${P.RANKS[st.rank].n}.` };
+    if (st.rank > before && W.SLC && G.bus) G.bus.emit('rank:up', { rank: st.rank });
+    if (st.rank > before) res.rankUp = { from: P.RANKS[before].n, to: P.RANKS[st.rank].n, index: st.rank, reason: G.t("Hai raggiunto {0} XP: nuovo grado, {1}.", [st.xp, P.RANKS[st.rank].n]) };
+  }
+  // XP extra (obiettivi dell'Archivio). Aggiorna il grado, salva ed emette 'xp' e, se il grado sale, 'rank:up'. Senza progressione non fa nulla.
+  function addXp(n, reason) {
+    n = num(n);
+    if (!ENABLED || !n) return null;
+    const before = st.rank;
+    st.xp += n; applyRank(null); persist();
+    if (G.bus) { G.bus.emit('xp', { n, reason: reason || '' }); if (st.rank > before) G.bus.emit('rank:up', { rank: st.rank }); }
+    return { xp: st.xp, rank: st.rank, rankUp: st.rank > before };
   }
   const blank = () => ({ win: false, stars: 0, reasons: [], hints: [], xp: 0, reputazione: 0, item: null, rankUp: null, unlocks: [] });
   // Server sequestrato alla fine di una missione. result = { win, result: [7 x 'ok'|'ko'|null], log: [{ techs, ok }], mission }.
@@ -168,21 +187,21 @@
     if (!ENABLED || !r) return null;
     const res = blank(); res.win = !!r.win; res.mission = r.mission;
     if (!r.win) {
-      res.reasons.push('Esperienza sul campo: la missione è persa, ma ogni incidente insegna qualcosa. Nessun server, ma il progresso resta.');
+      res.reasons.push(G.t("Esperienza sul campo: la missione è persa, ma ogni incidente insegna qualcosa. Nessun server, ma il progresso resta."));
       gain(res, P.XP_LOSS, P.REP_LOSS);
     } else {
       const early = [0, 1, 2].filter(p => r.result && r.result[p] === 'ok').length;
       const fb = (r.log || []).filter(l => l.techs && l.techs.length > 1 && !l.ok).length;
-      res.stars = 1; res.reasons.push(`${stars(1)} Missione vinta: l'attacco è stato respinto.`);
-      if (early >= 2) { res.stars = 2; res.reasons.push(`${stars(2)} ${early} delle prime 3 fasi bloccate: fermare la catena presto vale di più.`); }
-      else res.hints.push(`Per la seconda stella blocca almeno 2 delle prime 3 fasi (questa volta ${early}).`);
+      res.stars = 1; res.reasons.push(G.t("{0} Missione vinta: l'attacco è stato respinto.", [stars(1)]));
+      if (early >= 2) { res.stars = 2; res.reasons.push(G.t("{0} {1} delle prime 3 fasi bloccate: fermare la catena presto vale di più.", [stars(2), early])); }
+      else res.hints.push(G.t("Per la seconda stella blocca almeno 2 delle prime 3 fasi (questa volta {0}).", [early]));
       if (res.stars === 2) {
-        if (fb === 0) { res.stars = 3; res.reasons.push(`${stars(3)} Nessun ripiego dell'attaccante è passato: difesa in profondità.`); }
-        else res.hints.push(`Per la terza stella nessun ripiego deve passare (questa volta ${fb}).`);
+        if (fb === 0) { res.stars = 3; res.reasons.push(G.t("{0} Nessun ripiego dell'attaccante è passato: difesa in profondità.", [stars(3)])); }
+        else res.hints.push(G.t("Per la terza stella nessun ripiego deve passare (questa volta {0}).", [fb]));
       }
       const c = draw(res.stars === 3, st.servers);
-      if (c) res.item = itemOf(c, `Estratto da un server a ${res.stars} ${res.stars === 1 ? 'stella' : 'stelle'}: ${kindName(c.kind)} «${c.n}».`);
-      else res.reasons.push('Hai già tutti i cosmetici dei server: questa volta nessun oggetto, ma XP e Reputazione contano.');
+      if (c) res.item = itemOf(c, G.t("Estratto da un server a {0} {1}: {2} «{3}».", [res.stars, res.stars === 1 ? G.t("stella") : G.t("stelle"), kindName(c.kind), c.n]));
+      else res.reasons.push(G.t("Hai già tutti i cosmetici dei server: questa volta nessun oggetto, ma XP e Reputazione contano."));
       st.servers++;
       gain(res, P.XP_STAR * res.stars, P.REP_STAR * res.stars);
     }
@@ -195,15 +214,15 @@
     if (!ENABLED || o.win === false) return null;
     const deck = o.deck || st.sel.deck, threat = o.threat == null ? st.sel.threat : o.threat, res = blank();
     res.win = true; res.campaign = true; res.stars = 3;
-    res.reasons.push(`Campagna completata: ${P.XP_CAMPAIGN} XP e ${P.REP_CAMPAIGN} Reputazione.`);
+    res.reasons.push(G.t("Campagna completata: {0} XP e {1} Reputazione.", [P.XP_CAMPAIGN, P.REP_CAMPAIGN]));
     const c = draw(true, 1000 + st.campaigns);
-    if (c) res.item = itemOf(c, `Server dorato per la campagna completata: ${kindName(c.kind)} «${c.n}».`);
+    if (c) res.item = itemOf(c, G.t("Server dorato per la campagna completata: {0} «{1}».", [kindName(c.kind), c.n]));
     st.campaigns++;
     gain(res, P.XP_CAMPAIGN, P.REP_CAMPAIGN);
     if (threat >= 1 && threat < P.THREATS.length && (st.threats[deck] || 0) < threat + 1) {
       st.threats[deck] = threat + 1;
       const t = P.THREATS[threat], dn = (P.DECKS.find(d => d.k === deck) || P.DECKS[0]).n;
-      res.unlocks.push({ kind: 'threat', id: threat + 1, name: `Minaccia ${threat + 1}: ${t.n}`, reason: `Campagna completata al livello ${threat} con il mazzo ${dn}: sbloccato il livello ${threat + 1}, ${t.n}.` });
+      res.unlocks.push({ kind: 'threat', id: threat + 1, name: G.t("Minaccia {0}: {1}", [threat + 1, t.n]), reason: G.t("Campagna completata al livello {0} con il mazzo {1}: sbloccato il livello {2}, {3}.", [threat, dn, threat + 1, t.n]) });
     }
     persist();
     return res;
@@ -212,25 +231,25 @@
   function serverHtml(res) {
     if (!res) return '';
     const li = a => a.map(t => `<li>${t}</li>`).join('');
-    const head = res.campaign ? 'Server dorato' : res.win ? `Server sequestrato ${stars(res.stars)}` : 'Esperienza sul campo';
+    const head = res.campaign ? G.t("Server dorato") : res.win ? G.t("Server sequestrato {0}", [stars(res.stars)]) : G.t("Esperienza sul campo");
     return `<div class="serverbox"><h3>${head}</h3><ul>${li(res.reasons)}</ul>${res.hints.length ? `<ul class="hints">${li(res.hints)}</ul>` : ''}
-      <p>+${res.xp} XP · +${res.reputazione} Reputazione${res.item ? ` · Oggetto: ${res.item.n}` : ''}</p>${res.item ? `<p>${res.item.reason}</p>` : ''}
-      ${res.rankUp ? `<p><strong>Nuovo grado: ${res.rankUp.to}.</strong> ${res.rankUp.reason}</p>` : ''}
-      ${res.unlocks.length ? `<ul class="unlocks">${li(res.unlocks.map(u => `Sbloccato: ${u.name}. ${u.reason}`))}</ul>` : ''}</div>`;
+      <p>${G.t("+{0} XP · +{1} Reputazione{2}", [res.xp, res.reputazione, res.item ? ` ${G.t("· Oggetto: {0}", [res.item.n])}` : ''])}</p>${res.item ? `<p>${res.item.reason}</p>` : ''}
+      ${res.rankUp ? `<p><strong>${G.t("Nuovo grado: {0}.", [res.rankUp.to])}</strong> ${res.rankUp.reason}</p>` : ''}
+      ${res.unlocks.length ? `<ul class="unlocks">${li(res.unlocks.map(u => G.t("Sbloccato: {0}. {1}", [u.name, u.reason])))}</ul>` : ''}</div>`;
   }
 
   /* ---------- Quartier generale ---------- */
   function hqLevel(k) { return st.hq[k] || 0; }
   function buyHQ(k) {
     const h = P.HQ.find(x => x.k === k);
-    if (!ENABLED) return { ok: false, reason: 'La progressione è spenta in questa modalità.' };
-    if (!h) return { ok: false, reason: 'Potenziamento sconosciuto.' };
+    if (!ENABLED) return { ok: false, reason: G.t("La progressione è spenta in questa modalità.") };
+    if (!h) return { ok: false, reason: G.t("Potenziamento sconosciuto.") };
     const L = hqLevel(k);
-    if (L >= h.lv.length) return { ok: false, reason: `${h.n} è già al livello massimo.` };
+    if (L >= h.lv.length) return { ok: false, reason: G.t("{0} è già al livello massimo.", [h.n]) };
     const cost = h.lv[L].cost;
-    if (st.rep < cost) return { ok: false, reason: `Servono ${cost} Reputazione, ne hai ${st.rep}.` };
+    if (st.rep < cost) return { ok: false, reason: G.t("Servono {0} Reputazione, ne hai {1}.", [cost, st.rep]) };
     st.rep -= cost; st.hq[k] = L + 1; persist();
-    return { ok: true, level: L + 1, cost, reason: `${h.n}, livello ${L + 1}: ${h.lv[L].e}` };
+    return { ok: true, level: L + 1, cost, reason: G.t("{0}, livello {1}: {2}", [h.n, L + 1, h.lv[L].e]) };
   }
   function setHq(on) { st.settings.hqEnabled = !!on; persist(); }
   const hqList = () => P.HQ.map(h => {
@@ -270,7 +289,7 @@
     get state() { return st; },
     RANKS: P.RANKS, DECKS: P.DECKS, THREATS: P.THREATS, HQ: P.HQ, COSMETICS: P.COSMETICS,
     rng, neutral, mergeFx, effectsFor, effects, foeFor, startSetup, snapshot, legacy, startOptions, maxThreat, rankInfo, rankOf,
-    serverFor, campaignBonus, serverHtml, buyHQ, hqLevel, hqList, setHq, equip, pool, applyCosmetics, reset, load, persist,
+    addXp, serverFor, campaignBonus, serverHtml, grant, owns, owning: owns, buyHQ, hqLevel, hqList, setHq, equip, pool, applyCosmetics, reset, load, persist,
   };
   applyCosmetics();
 })(window.SLC);

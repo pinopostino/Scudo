@@ -12,9 +12,9 @@ A serious game about cyber defense along the Cyber Kill Chain
 
 </div>
 
-Scudo is a single-player card game about cyber defense that runs in the browser. The player leads the national incident response team of a fictional country and has to stop six attacks on its critical infrastructure by breaking the attacker's kill chain.
+Scudo is a single-player card game about cyber defense that runs in the browser. The player leads the national incident response team of a fictional country and has to stop six attacks on its critical infrastructure by breaking the attacker's kill chain, then a second act of four attacks by the network behind them.
 
-The game is playable online at <https://pinopostino.github.io/Scudo/>, with no installation. The interface is in Italian.
+The game is playable online at <https://pinopostino.github.io/Scudo/>, with no installation, and can be installed as an app that also works offline. The interface is in Italian, with an English version.
 
 The game was developed for the course *Serious Games for Cyber-Security* (Prof. Veronica Rossano), Master's Degree in Computer Science, University of Bari Aldo Moro.
 
@@ -29,12 +29,16 @@ The Republic of Calvera is small and depends on its networks for water, health c
 | | |
 |---|---|
 | Genre | Strategy card game with a story campaign |
-| Campaign | 6 missions, each based on a real incident |
-| Attack cards | 22 MITRE ATT&CK techniques |
-| Defense cards | 20 security controls |
-| Jokers | 11 security practices that change the rules |
+| Campaign | Act I: 6 missions; Act II "La Rete di Eclissi": 4 more, unlocked after the credits. Each mission is based on a real incident |
+| Attack cards | 28 MITRE ATT&CK techniques |
+| Defense cards | 26 security controls |
+| Jokers | 16 security practices that change the rules |
+| Simulations | 54 animated pixel scenes, one for every card |
+| Progression | 8 ranks, 8 headquarters upgrades, 4 starting decks, 8 threat levels, cosmetics, 25 achievements |
+| Modes | Story campaign, Operazione del giorno (one shared mission a day), Turno di prova (tutorial), Archivio MITRE (collection) |
+| Extras | Events between missions, bosses with signature mechanics, holographic card editions, chiptune soundtrack, installable offline app |
 | Platform | Any recent desktop or mobile browser |
-| Language | Italian |
+| Language | Italian (English with `?lang=en` or the switch on the title screen) |
 
 ## How to play
 
@@ -45,6 +49,7 @@ The Republic of Calvera is small and depends on its networks for water, health c
 5. **Win.** You repel the attack if the defense score reaches the mission threshold and phase 7 is blocked.
 6. **Fallbacks.** A blocked attacker can spend a reserve to switch to another technique from its profile. A phase only scores if a second, different defense also stops the fallback.
 7. **Campaign.** A lost attack costs one of three Resilience points. Between missions you spend funds in the shop on new cards, jokers and upgrades.
+8. **Rewards and career.** After each mission you decrypt a seized attacker server. It is worth 1 to 3 stars: one for the win, one for blocking early and one for stopping every fallback. Stars give XP and *Reputazione*. XP raises your rank in the CSIRT, from Stagista to CISO, which unlocks starting decks, threat levels for replay and cosmetics. Reputazione builds the rooms of Scudo's headquarters, each a permanent upgrade based on a real security practice.
 
 The full rules are under **Come si gioca** on the title screen and under **Regole** during a mission.
 
@@ -92,9 +97,53 @@ The learning objectives, task analysis and mission design are described in detai
 
 ![Shop](docs/screenshots/06-shop.png)
 
-**Simulations.** Every attack and defense card opens a short step-by-step example, such as a phishing email or a mail filter that quarantines it.
+**Simulations.** Every attack and defense card opens a short animated pixel scene, such as a phishing email or a mail filter that quarantines it.
 
 ![Simulation](docs/screenshots/07-simulation.png)
+
+**Seized server.** The reward after a mission: the server is decrypted, then the stars, XP, Reputazione and an item appear.
+
+![Seized server](docs/screenshots/08-reward.png)
+
+**Operations room.** Between missions the team (Alba, Nico and Lince) reacts to what happened, in front of the evidence board that links the attacks.
+
+![Operations room](docs/screenshots/09-operations-room.png)
+
+**Gazzetta di Calvera.** After each mission the national newspaper reports the result and its lesson.
+
+![Newspaper](docs/screenshots/10-newspaper.png)
+
+**Headquarters.** Reputazione builds and upgrades the eight rooms of Scudo's headquarters.
+
+![Headquarters](docs/screenshots/11-hq.png)
+
+**Events between missions.** Half of the time a mission is followed by a security dilemma, such as a supplier asking for permanent remote access. Each choice has visible consequences and a one-line "Perché".
+
+![Event](docs/screenshots/12-event.png)
+
+**Archivio MITRE.** Every technique and defense seen in play is collected, with its ATT&CK id, a link to attack.mitre.org, what counters it and a replay of its simulation. The same screen lists 25 achievements that teach a defensive habit.
+
+![Archive](docs/screenshots/13-archive.png)
+
+**Operazione del giorno.** One mission a day, the same for everyone, with a standard deck. The result can be copied as a spoiler-free text or downloaded as a pixel card.
+
+![Daily result card](docs/screenshots/14-daily-card.png)
+
+**Bosses.** The last missions of each act have a signature mechanic with a real-world rationale, such as MFA fatigue.
+
+![Boss](docs/screenshots/15-boss.png)
+
+**Turno di prova.** An optional first mission where Nico points at each element and waits for the player to do it.
+
+![Tutorial](docs/screenshots/16-tutorial.png)
+
+**Atto II.** Four missions based on SolarWinds, Kaseya, MOVEit and the 2022 Uber breach, with new techniques, defenses and jokers.
+
+![Act II briefing](docs/screenshots/17-act2-briefing.png)
+
+**Editions.** Foil, holographic and certified cards shine and tilt with the pointer or the phone.
+
+![Editions](docs/screenshots/18-editions.png)
 
 ## Running the game
 
@@ -119,6 +168,8 @@ Progress is saved in the browser's local storage, on the device in use:
 
 Reloading the page resumes the same attack and does not undo a defeat. **Nuova campagna** on the title screen starts over.
 
+The career (XP, rank, Reputazione, headquarters, unlocks, cosmetics) is stored separately and survives new campaigns. **Azzera profilo** in the headquarters resets it. With `?playtest` the progression is off, so every tester plays the same game.
+
 ## Project structure
 
 | Path | Contents |
@@ -133,6 +184,8 @@ Reloading the page resumes the same attack and does not undo a defeat. **Nuova c
 | `css/briefing.css` | Briefing and deck selection, case study in the debrief |
 | `css/cutscene.css` | Cutscenes, title screen, simulation windows |
 | `css/finale.css` | Card frame and art, card animations, end of campaign, quiz, reduced motion |
+| `css/progress.css` | Reward reveal, ranks, headquarters, profile, campaign choice, cosmetics |
+| `css/story.css` | Dialogues, phone call, operations room, newspaper, encrypted channel, finale, credits |
 | `css/mobile.css` | Phone and touch layout: hand fixed at the bottom, description box fixed at the top, larger tap targets |
 | `js/data.js` | Game content: phases, techniques, defenses, jokers, missions, icons, emblems |
 | `js/sims.js` | The examples shown in the simulations |
@@ -143,14 +196,29 @@ Reloading the page resumes the same attack and does not undo a defeat. **Nuova c
 | `js/game/end.js` | End of an attack and of the campaign, summary, final quiz, data export |
 | `js/game/shop.js` | Shop between missions |
 | `js/game/boot.js` | Campaign start, rules window, title buttons, startup |
+| `js/game/profile.js` | Progression: profile, XP and ranks, rewards, headquarters, decks, threat levels (tables in `G.PROG` in `js/data.js`) |
+| `js/game/profileui.js` | Progression screens and animations |
+| `js/story.js` | Story scenes: cast portraits, calls, operations room, newspaper, encrypted channel, boot, finale, credits |
+| `js/pixscenes.js`, `js/pix/*.js` | Pixel scenes of the card simulations and the drawing kit `G.pix.kit` |
 | `js/ui.js` | Card rendering and shared interface helpers |
 | `js/scenes.js` | Pixel-art scenes for the cutscenes, drawn in code |
 | `js/cutscene.js` | Cutscene and simulation player, title screen |
+| `js/hooks.js` | Shared hooks for the Scudo 3.0 features: event bus `G.bus`, flow hooks `G.hooks`, campaign switch `G.campaign`, autotest stops, title buttons |
+| `js/game/act2.js`, `js/pix/act2.js` | Act II: campaign wiring, unlock, new jokers, pixel scenes of the new cards (content in `js/data.js`) |
+| `js/game/events.js` | Events between missions |
+| `js/game/codex.js` | Archivio MITRE and achievements |
+| `js/game/daily.js` | Operazione del giorno and the share card |
+| `js/game/bosses.js` | Boss signature mechanics |
+| `js/game/tutorial.js` | Turno di prova |
+| `js/game/holo.js` | Holographic editions, tilt, shine, screen shake |
+| `js/i18n/` | Language layer `G.t()` and the Italian and English tables |
+| `manifest.webmanifest`, `sw.js`, `icons/`, `js/pwa.js` | Installable app and offline play (service worker only on https); `python tools/make-icons.py --sw` regenerates the precache list |
 | `js/fx.js` | Particle effects |
 | `js/audio.js` | Sound effects and music, synthesised with the Web Audio API |
 | `js/bg.js` | Animated background |
 | `js/autotest.js` | Automated playthrough, see [Development](#development) |
-| `docs/` | Concept, design documentation, playtest protocol, the logo and the screenshots in this file |
+| `tests/` | `check-data.js` (content checks) and `sim.js` (headless balance simulator), run with Node |
+| `docs/` | Concept, design documentation, playtest protocol, research notes, the logo and the screenshots in this file |
 
 The scripts are plain JavaScript files loaded in the order listed in `index.html`. The game does not use ES modules, so it also runs when `index.html` is opened directly from disk. Each file in `js/game/` is wrapped in a function: mutable state is kept in `G.st` and functions shared between files in `G.k`.
 
@@ -170,7 +238,9 @@ Most content is in `js/data.js` and can be added without changing the game logic
 
 ### Automated playthrough
 
-Opening `index.html?autotest` makes the game play a full campaign by itself and print a log at the bottom of the page. The log ends with `COMPLETATO` when the campaign finished without errors. Use it to check that a change has not broken the game flow. `?autotest=prep`, `?autotest=play`, `?autotest=debrief` and `?autotest=shop` stop at the corresponding screen.
+Opening `index.html?autotest` makes the game play a full campaign by itself and print a log at the bottom of the page. The log ends with `COMPLETATO` when the campaign finished without errors. Use it to check that a change has not broken the game flow. `?autotest=prep`, `?autotest=play`, `?autotest=debrief`, `?autotest=shop`, `?autotest=reward`, `?autotest=story` and `?autotest=news` stop at the corresponding screen. The Scudo 3.0 features add `?autotest=act2` (full Act II campaign), `event`, `codex`, `daily`, `dailyplay`, `boss&b=eclissi|gru|sussurri`, `tutorial` and `holo`, and `?lang=en&autotest` plays in English. In autotest the profile lives in memory only; `?autotest&deck=zerotrust&threat=3&hq=max` forces a deck, a threat level and a full headquarters.
+
+`node tests/check-data.js` checks the content and the progression tables. `node tests/sim.js` plays seeded campaigns with a random and a greedy bot and prints simulated win rates; `--matrix` compares decks, threat levels and headquarters levels. See `tests/README.md`.
 
 ### Playtest mode and data export
 

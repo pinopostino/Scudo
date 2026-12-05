@@ -59,6 +59,12 @@ vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
 const profileFile = path.join(__dirname, '..', 'js', 'game', 'profile.js');
 vm.runInContext(fs.readFileSync(profileFile, 'utf8'), sandbox, { filename: profileFile });
 const G = sandbox.window.SLC, PG = G.prog;
+// --act2: simulate Act II (G.FOES2, the 14 starters + G.ACT2.start, all defenses; the 5 Act II jokers are NOT modelled, so they are left out of the shop).
+const ACT2 = process.argv.indexOf('--act2') >= 0;
+// Scudo 3.0 boss signature mechanics (js/game/bosses.js) are ON by default; --no-bosses reproduces the old baseline.
+const BOSSES = process.argv.indexOf('--no-bosses') < 0;
+const FOES1 = G.FOES;
+if (ACT2) G.FOES = G.FOES2;
 const NEUTRAL = PG.neutral();
 const fxOf = run => run.fx || NEUTRAL;
 // Mission as the campaign sees it (threat and HQ change goal, reserves and hidden phases).
@@ -89,7 +95,7 @@ function newEnc(run, rng, o) {
   const foe = foeOf(run), fx = fxOf(run);
   const has = k => run.jokers.includes(k);
   const enc = {
-    run, rng, foe, has, fx, boss: foe.boss ? foe.boss.k : null,
+    run, rng, foe, has, fx, boss: foe.boss ? foe.boss.k : null, sig: BOSSES ? foe.k : null, dark: null,
     chain: o.chain ? o.chain.map(k => G.T[k]) : foe.pool.map(list => G.T[list[rng.int(list.length)]]),
     revealed: Array(7).fill(false), result: Array(7).fill(null),
     placed: Array.from({ length: 7 }, () => []), locked: Array(7).fill(false),
@@ -113,6 +119,22 @@ function drawCard(enc) {
 const handSize = enc => HAND + (enc.has('tabletop') ? 1 : 0) - (enc.boss === 'friday' ? 1 : 0) + (enc.turn === 0 ? enc.fx.handFirst : 0);
 // Minaccia interna (threat 7): one random card in the first hand cannot be placed this turn.
 function markOff(enc) { if (enc.fx.offCard && enc.turn === 0 && enc.hand.length) enc.hand[enc.rng.int(enc.hand.length)].off = true; }
+// Boss signature mechanics (js/game/bosses.js). Eclissi: one phase 1-6 without defenses is dark this turn (no new defenses).
+// Gru Cenerina: from turn 2, one revealed unresolved card is face-down again. Sussurri: one non-free card in hand costs +1 this turn.
+function bossTurn(enc, t) {
+  enc.dark = null;
+  [...enc.hand, ...enc.placed.flat()].forEach(s => { s.fat = false; });
+  if (enc.sig === 'eclissi') {
+    const ok = [0, 1, 2, 3, 4, 5].filter(p => enc.result[p] === null && !enc.locked[p] && !enc.placed[p].length);
+    if (ok.length) enc.dark = ok[enc.rng.int(ok.length)];
+  } else if (enc.sig === 'gru' && t >= 1) {
+    const ok = [0, 1, 2, 3, 4, 5, 6].filter(p => enc.revealed[p] && enc.result[p] === null);
+    if (ok.length) enc.revealed[ok[enc.rng.int(ok.length)]] = false;
+  } else if (enc.sig === 'sussurri') {
+    const h = enc.hand.filter(s => !s.free);
+    if (h.length) h[enc.rng.int(h.length)].fat = true;
+  }
+}
 function startTurn(enc, t) {
   const F = enc.fx;
   enc.turn = t;
@@ -133,6 +155,7 @@ function startTurn(enc, t) {
     }
   }
   markOff(enc);
+  bossTurn(enc, t);
 }
 // QG, Formazione del personale: redraw the first hand once (cards go back to the deck; the Stagista's free card is lost).
 function redrawHand(enc) {
@@ -142,9 +165,9 @@ function redrawHand(enc) {
   while (enc.hand.length < handSize(enc)) { const c = drawCard(enc); if (!c) break; enc.hand.push({ c, free: false }); }
   markOff(enc);
 }
-const slotCost = s => (s.free ? 0 : costOf(s.c));
+const slotCost = s => (s.free ? 0 : costOf(s.c) + (s.fat ? 1 : 0));
 function canPlace(enc, s, p) {
-  return enc.result[p] === null && !enc.locked[p] && enc.placed[p].length < 2 && !s.off && s.c.ph.includes(p) && slotCost(s) <= enc.credits;
+  return enc.result[p] === null && !enc.locked[p] && enc.dark !== p && enc.placed[p].length < 2 && !s.off && s.c.ph.includes(p) && slotCost(s) <= enc.credits;
 }
 function place(enc, s, p) {
   if (!canPlace(enc, s, p)) return false;
@@ -248,7 +271,7 @@ function rollShop(run, rng, defs) {
     .forEach(d => { if (cards.length < 2 + F.shopCards) cards.push({ card: mkCard(d.k), price: 3 + F.price, sold: false }); });
   rng.shuffle(defs.filter(d => !cards.some(o => o.card.d.k === d.k)))
     .forEach(d => { if (cards.length < 3 + F.shopCards) cards.push({ card: mkCard(d.k, eds[rng.int(eds.length)]), price: 4 + F.price, sold: false }); });
-  return { cards, jokers: rng.shuffle(G.JOKERS.filter(j => !j.debt && !run.jokers.includes(j.k))).slice(0, 2 + F.shopJokers).map(j => ({ j, price: j.price + F.price, sold: false })) };
+  return { cards, jokers: rng.shuffle(G.JOKERS.filter(j => !j.act && !j.debt && !run.jokers.includes(j.k))).slice(0, 2 + F.shopJokers).map(j => ({ j, price: j.price + F.price, sold: false })) };
 }
 function buyCard(run, o) { if (o.sold || run.funds < o.price) return false; run.funds -= o.price; run.coll.push(o.card); o.sold = true; return true; }
 function buyJoker(run, o) { if (o.sold || run.funds < o.price || nonDebt(run) >= MAX_JOKERS) return false; run.funds -= o.price; run.jokers.push(o.j.k); o.sold = true; return true; }
@@ -278,7 +301,7 @@ const randomBot = {
 };
 
 // What the player believes about a phase: the briefing pool, or every technique of the phase if the briefing hides it.
-const belief = (foe, p) => (foe.hide.includes(p) ? G.TECH[p].map(t => t.k) : foe.pool[p]);
+const belief = (foe, p) => (foe.hide.includes(p) ? G.TECH[p].filter(t => ACT2 || !t.act).map(t => t.k) : foe.pool[p]);
 const W = p => (p === 6 ? 3 : 1);   // phase 7 decides the win
 const blockVal = (c, p, enc) => ptsOf(c) + 25 * (multOf(p) + (c.ed === 'holo' ? 1 : 0) + (enc && enc.has('zerotrust') && p >= 3 ? 1 : 0));
 // Expected value of a set of cards (slots) placed in phase p, over the techniques the bot thinks possible.
@@ -355,6 +378,7 @@ const greedyBot = {
       // Options: one card in a phase, or two cards together (a fallback needs a pair, so a single card can be worth 0 alone).
       let best = null, br = 0;
       phases.forEach(p => {
+        if (enc.dark === p) return;
         const base = phaseEV(enc, p, enc.placed[p]);
         enc.hand.forEach((s, i) => {
           if (!canPlace(enc, s, p)) return;
@@ -389,6 +413,7 @@ const greedyBot = {
 // cfg = { fx } from makeCfg: starting deck/jokers/funds/Resilienza and the upgraded defenses come from the same G.prog.startSetup as the game.
 function newRunFor(seed, defs, cfg) {
   const fx = cfg.fx, S0 = PG.startSetup(fx, defs, { funds: START_FUNDS, lives: LIVES }), coll = S0.keys.map(k => mkCard(k));
+  if (ACT2) G.ACT2.start.forEach(k => { if (!S0.keys.includes(k)) coll.push(mkCard(k)); });
   S0.upgrades.forEach(k => { coll.find(c => c.d.k === k).bonus += S0.upgAmt; });
   return { enc: 0, lives: S0.lives, funds: S0.funds, coll, deck: [], jokers: S0.jokers.slice(), flags: {}, fx, pseed: (seed * 2654435761) >>> 0, shielded: 0 };
 }
@@ -489,7 +514,7 @@ const hqName = hq => (!hq ? 'none' : hq === 'max' ? 'max' : JSON.stringify(hq));
 const CFG = makeCfg(arg('deck', 'standard'), +arg('threat', 0), parseHq(arg('hq', 'none')));
 const MATRIX = process.argv.indexOf('--matrix') >= 0;
 const bots = [randomBot, greedyBot];
-const nSanity = runSanity();
+G.FOES = FOES1; const nSanity = runSanity(); if (ACT2) G.FOES = G.FOES2;   // the hand-computed cases use Act I missions
 
 console.log('=== SCUDO BALANCE SIMULATION (R-02) - ALL NUMBERS ARE SIMULATED, NOT PLAYER RESULTS ===');
 console.log(`games per mission and bot: ${N}, seed: ${SEED}, sanity cases passed: ${nSanity} (4 hand-computed, asserted at startup)`);
@@ -526,7 +551,7 @@ console.log('Simplifications: bots never take debt jokers, sell jokers or refres
 console.log('  random bot = random deck, random legal placements, random shop; greedy bot = coverage deck + expected-value placement (a heuristic, not an optimal player);');
 console.log('  isolated mode = 14 starter cards + the shop cards offered as `wants` up to that mission, no jokers (optimistic). UI, hints, save/resume are not modelled.\n');
 
-const allDefs = G.DEFS;
+const allDefs = G.DEFS.filter(d => ACT2 || !d.act);
 // 1. isolated mission
 console.log('TABLE 1 (SIMULATED) isolated mission: win rate | mean Difesa/goal | mean phases blocked');
 console.log('mission'.padEnd(42) + 'goal'.padStart(5) + '   ' + bots.map(b => b.name.padEnd(30)).join(''));

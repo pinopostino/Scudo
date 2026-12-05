@@ -15,7 +15,7 @@
     const reached = S.enc.result[6] !== 'ok', win = total >= foe.goal && !reached;
     await U.countTo(el.total, total, 800);
     setNum(el.total, total);
-    el.stamp.textContent = win ? 'CATENA SPEZZATA' : 'VIOLAZIONE';
+    el.stamp.textContent = win ? G.t("CATENA SPEZZATA") : 'VIOLAZIONE';
     el.stamp.classList.toggle('lose', !win); el.stamp.hidden = false;
     quake();
     if (win) G.fx.confetti();
@@ -27,31 +27,31 @@
     const cons = [], last = S.run.enc === G.FOES.length - 1;
     if (S.enc.result[4] === 'ko') {
       S.run.flags.backdoor = true;
-      cons.push('Fase 5 passata: l\'attaccante lascia una backdoor. Nella prossima missione avrà 1 riserva in più.');
+      cons.push(G.t("Fase 5 passata: l'attaccante lascia una backdoor. Nella prossima missione avrà 1 riserva in più."));
     }
     if (reached) {
       if (S.enc.chain[6].k === 'exfil') {
         S.run.flags.noIntel = true;
-        cons.push('Fase 7 passata: i dati esfiltrati aiutano chi verrà dopo. Nella prossima missione non avrai fasi note all\'inizio.');
+        cons.push(G.t("Fase 7 passata: i dati esfiltrati aiutano chi verrà dopo. Nella prossima missione non avrai fasi note all'inizio."));
       } else {
         const lost = Math.min(3, S.run.funds); S.run.funds -= lost;
-        cons.push(`Fase 7 passata: ${S.enc.chain[6].k === 'ransom' ? 'il ransomware cifra i dati' : 'i dati vengono distrutti'}. Il ripristino ti costa ${lost} fondi.`);
+        cons.push(G.t("Fase 7 passata: {0}. Il ripristino ti costa {1} fondi.", [S.enc.chain[6].k === 'ransom' ? G.t("il ransomware cifra i dati") : G.t("i dati vengono distrutti"), lost]));
       }
     }
     const F = K.fx(), P = S.run.prog;
     let hqFunds = 0;
     if (!win) {
-      const why = reached ? 'L\'attaccante ha raggiunto l\'obiettivo' : 'Soglia non raggiunta';
+      const why = reached ? G.t("L'attaccante ha raggiunto l'obiettivo") : G.t("Soglia non raggiunta");
       // QG, Backup offline: poche volte per campagna una missione persa non costa Resilienza (non nell'ultima missione).
       if (F.shield > P.shielded && !last) {
         P.shielded++; hqFunds += F.shieldFunds;
-        cons.push(`${why}. Il backup offline ti fa ripristinare senza pagare: non perdi Resilienza${F.shieldFunds ? ` e recuperi ${F.shieldFunds} fondi` : ''} (usato ${P.shielded} su ${F.shield}).`);
+        cons.push(G.t("{0}. Il backup offline ti fa ripristinare senza pagare: non perdi Resilienza{1} (usato {2} su {3}).", [why, F.shieldFunds ? ` ${G.t("e recuperi {0} fondi", [F.shieldFunds])}` : '', P.shielded, F.shield]));
       } else if (has('insurance') && !last) {
         S.run.jokers = S.run.jokers.filter(k => k !== 'insurance'); renderJokers();
-        cons.push(`${why}. La polizza cyber copre il danno e si esaurisce: non perdi Resilienza.`);
+        cons.push(G.t("{0}. La polizza cyber copre il danno e si esaurisce: non perdi Resilienza.", [why]));
       } else {
         S.run.lives--;
-        cons.push(`${why}: perdi 1 Resilienza.`);
+        cons.push(G.t("{0}: perdi 1 Resilienza.", [why]));
       }
     }
     // Le tecniche passate restano annotate per il riepilogo di fine campagna.
@@ -69,10 +69,12 @@
     });
     if (T) T.m = null;
     const dead = S.run.lives <= 0, closing = dead || last;
+    // hook Scudo 3.0: notifica a Archivio, obiettivi, Operazione del giorno (js/hooks.js)
+    G.bus.emit('mission:end', { win, total, goal: foe.goal, reached, enc: S.run.enc, camp: S.run.camp || 'act1', foe, result: S.enc.result.slice(), log: S.enc.log, blocked: S.enc.blocked, scouts: S.enc.scoutsUsed || 0, credits: S.enc.credits, jokers: S.run.jokers.slice(), lives: S.run.lives, dead, last, ephemeral: !!S.run.ephemeral });
     // Nell'ultima missione non c'è un negozio dopo: niente ricompensa da mostrare.
     // Server sequestrato e bonus di campagna: decisi e applicati al profilo subito, prima di qualunque animazione. Senza progressione sono null.
-    S.run.server = G.prog.serverFor({ win, result: S.enc.result, log: S.enc.log, mission: S.run.enc });
-    S.run.campaign = closing && win ? G.prog.campaignBonus({ win: true, deck: P.deck, threat: P.threat }) : null;
+    S.run.server = S.run.ephemeral ? null : G.prog.serverFor({ win, result: S.enc.result, log: S.enc.log, mission: S.run.enc });
+    S.run.campaign = closing && win && !S.run.ephemeral ? G.prog.campaignBonus({ win: true, deck: P.deck, threat: P.threat }) : null;
     if (!closing) hqFunds += F.shopFunds;
     const reward = (closing ? 0 : win ? 5 + Math.min(3, S.enc.credits) + (foe.boss ? 2 : 0) : 2) + hqFunds;
     S.run.funds += reward;
@@ -81,64 +83,71 @@
     S.shopState = null;
     if (closing) clearSave(); else save('shop');
 
-    const head = win ? `Attacco respinto: ${S.enc.blocked} fasi bloccate su 7`
-      : reached ? 'Violazione: l\'attaccante ha raggiunto l\'obiettivo' : `Violazione: Difesa ${total} su ${foe.goal}`;
-    const lead = win ? 'Hai fermato l\'attaccante prima dell\'obiettivo. Ogni fase bloccata è un anello spezzato; quelle rimaste scoperte hanno comunque un costo.'
-      : reached ? 'La fase 7 è passata: qualunque punteggio tu abbia fatto, l\'attaccante ha ottenuto ciò che voleva. Qui sotto, fase per fase, le difese che in questo gioco coprono ogni tecnica. Nella realtà nessun controllo è infallibile: apri i dettagli per i limiti.'
-        : 'L\'attaccante ha trovato troppe fasi scoperte. Qui sotto, fase per fase, le difese che in questo gioco coprono ogni tecnica. Nella realtà nessun controllo è infallibile: apri i dettagli per i limiti.';
+    const head = win ? G.t("Attacco respinto: {0} fasi bloccate su 7", [S.enc.blocked])
+      : reached ? G.t("Violazione: l'attaccante ha raggiunto l'obiettivo") : G.t("Violazione: Difesa {0} su {1}", [total, foe.goal]);
+    const lead = win ? G.t("Hai fermato l'attaccante prima dell'obiettivo. Ogni fase bloccata è un anello spezzato; quelle rimaste scoperte hanno comunque un costo.")
+      : reached ? G.t("La fase 7 è passata: qualunque punteggio tu abbia fatto, l'attaccante ha ottenuto ciò che voleva. Qui sotto, fase per fase, le difese che in questo gioco coprono ogni tecnica. Nella realtà nessun controllo è infallibile: apri i dettagli per i limiti.")
+        : G.t("L'attaccante ha trovato troppe fasi scoperte. Qui sotto, fase per fase, le difese che in questo gioco coprono ogni tecnica. Nella realtà nessun controllo è infallibile: apri i dettagli per i limiti.");
     announce(`${head}.`);
     el.debrief.innerHTML = `<h2>${head}</h2>
       <p>${lead}</p>
       <ol>${S.enc.log.map(K.logLine).join('')}</ol>
-      ${cons.length ? `<h3>Conseguenze</h3><ul class="cons">${cons.map(c => `<li>${c}</li>`).join('')}</ul>` : ''}
-      <div class="realcase"><h3>Caso reale · ${foe.real.t}</h3><p>${foe.real.d}</p><p><strong>Lezione.</strong> ${foe.real.l}</p></div>
-      ${closing ? '' : `<p class="reward">Ricompensa: +${reward} fondi${win && S.enc.credits ? ` (di cui ${Math.min(3, S.enc.credits)} per i crediti risparmiati)` : ''}${hqFunds ? `${win && S.enc.credits ? ',' : ' (di cui'} ${hqFunds} dal Quartier generale${win && S.enc.credits ? '' : ')'}` : ''}.</p>`}
+      ${cons.length ? `<h3>${G.t("Conseguenze")}</h3><ul class="cons">${cons.map(c => `<li>${c}</li>`).join('')}</ul>` : ''}
+      <div class="realcase"><h3>${G.t("Caso reale · {0}", [foe.real.t])}</h3><p>${foe.real.d}</p><p><strong>${G.t("Lezione.")}</strong> ${foe.real.l}</p></div>
+      ${closing ? '' : `<p class="reward">${G.t("Ricompensa: +{0} fondi{1}{2}.", [reward, win && S.enc.credits ? ` ${G.t("(di cui {0} per i crediti risparmiati)", [Math.min(3, S.enc.credits)])}` : '', hqFunds ? G.t("{0} {1} dal Quartier generale{2}", [win && S.enc.credits ? ',' : G.t(" (di cui"), hqFunds, win && S.enc.credits ? '' : ')']) : ''])}</p>`}
       ${G.prog.serverHtml(S.run.server)}${G.prog.serverHtml(S.run.campaign)}
-      <button class="btn primary" id="nextBtn" type="button">${closing ? 'Fine della campagna' : 'Vai al negozio'}</button>
-      ${PLAYTEST ? '<button class="btn" id="expBtn" type="button">Esporta dati partita</button>' : ''}`;
+      <button class="btn primary" id="nextBtn" type="button">${closing ? G.t("Fine della campagna") : G.t("Vai al negozio")}</button>
+      ${PLAYTEST ? `<button class="btn" id="expBtn" type="button">${G.t("Esporta dati partita")}</button>` : ''}`;
     if (PLAYTEST) $('expBtn').addEventListener('click', exportData);
     el.debrief.querySelectorAll('.see').forEach(b => b.addEventListener('click', () => openSim(techShots(G.T[b.dataset.k]))));
-    $('nextBtn').addEventListener('click', () => {
+    $('nextBtn').addEventListener('click', async () => {
       A.blip(380, .08, 'triangle', .06);
-      if (dead) return ending(false);
-      if (last) return ending(win);
+      // Progressione: il server sequestrato (G.ui.reward, js/game/profileui.js) si apre quando si lascia il resoconto, prima di Sala operativa e negozio.
+      if (S.mode === 'reward') return;
+      if (S.run.server || S.run.campaign) { const m0 = S.mode; S.mode = 'reward'; await G.ui.reward.play([S.run.server, S.run.campaign]); S.mode = m0; }
+      // Capitolo 6: sala operativa, finale, titoli di coda e messaggio dopo i titoli prima del riepilogo.
+      if (await G.hooks.first('afterDebrief', { enc: S.run.enc, win, closing, dead, camp: S.run.camp || 'act1' })) return;   // hook Scudo 3.0 (Operazione del giorno)
+      if (dead || last) { S.mode = 'cut'; return G.story.epilogue(S.run.enc, dead ? false : win).then(() => ending(dead ? false : win)); }
       if (S.mode !== 'debrief') return;
-      if (!win) { S.mode = 'leaving'; return fadeTo(el.arena, () => K.openShop()); }
+      if (!win) { S.mode = 'leaving'; return fadeTo(el.arena, () => G.story.between(S.run.enc, false).then(() => G.hooks.run('beforeShop', { enc: S.run.enc, win: false, camp: S.run.camp || 'act1' })).then(() => K.openShop())); }   // hook Scudo 3.0: eventi tra missioni
       // Dopo una vittoria: il cerchio nero copre un altro pezzo di luna.
       S.mode = 'cut'; A.track('cut');
       const n = G.FOES.length;
-      G.cut.play([{ scene: 'eclipse', args: { from: S.run.enc / n, k: (S.run.enc + 1) / n }, cam: { z0: 1, z1: 1.18, dur: 8 }, place: `${foe.city} · cosa scopri`, lines: K.sentences(foe.after), hold: 3000 }], { cine: true }).then(() => K.openShop());
+      G.cut.play([{ scene: 'eclipse', args: { from: S.run.enc / n, k: (S.run.enc + 1) / n }, cam: { z0: 1, z1: 1.18, dur: 8 }, place: G.t("{0} · cosa scopri", [foe.city]), lines: K.sentences(foe.after), hold: 3000 }], { cine: true }).then(() => G.story.between(S.run.enc, true)).then(() => G.hooks.run('beforeShop', { enc: S.run.enc, win: true, camp: S.run.camp || 'act1' })).then(() => K.openShop());   // hook Scudo 3.0: eventi tra missioni   // capitolo 6: sala operativa prima del negozio
     });
     await U.sleep(900);
     el.hand.hidden = true; el.debrief.hidden = false;
-    S.defaultInfo = U.touch ? 'Tocca le carte dell\'attaccante per rivederle in azione.' : 'Passa sopra le carte dell\'attaccante per rileggere ogni tecnica e le difese che la fermano.';
+    if (!S.run.ephemeral) await G.story.news(S.run.enc, win);   // hook Scudo 3.0: niente Gazzetta nelle partite singole   // capitolo 6: la Gazzetta di Calvera in cima al riepilogo
+    S.defaultInfo = U.touch ? G.t("Tocca le carte dell'attaccante per rivederle in azione.") : G.t("Passa sopra le carte dell'attaccante per rileggere ogni tecnica e le difese che la fermano.");
     say(S.defaultInfo);
     S.mode = 'debrief';
   }
-  function ending(win) {
+  async function ending(win) {
     S.mode = 'cut'; A.track('cut');
+    if (await G.hooks.first('ending', { win, camp: S.run.camp || 'act1' })) return over(win);   // hook Scudo 3.0: finale dell'Atto II
     G.cut.play(win ? [
-      { card: { big: 'Alba', sub: 'Rocca Ardenza · il giorno dopo il voto' }, hold: 2800 },
-      { scene: 'rocca', args: { dawn: true }, cam: { z0: 1.3, z1: 1, y0: 70, y1: 54, dur: 12 }, place: 'Rocca Ardenza · alba', lines: K.sentences(G.STORY.win), hold: 3200 },
-      { card: { big: 'La catena si è spezzata', sub: 'Campagna completata' }, hold: 3200 },
+      { card: { big: G.t("Alba"), sub: G.t("Rocca Ardenza · il giorno dopo il voto") }, hold: 2800 },
+      { scene: 'rocca', args: { dawn: true }, cam: { z0: 1.3, z1: 1, y0: 70, y1: 54, dur: 12 }, place: G.t("Rocca Ardenza · alba"), lines: K.sentences(G.STORY.win), hold: 3200 },
+      { card: { big: G.t("La catena si è spezzata"), sub: G.t("Campagna completata") }, hold: 3200 },
     ] : [
-      { scene: 'rocca', args: { dark: true, k: 1 }, cam: { z0: 1, z1: 1.25, y0: 54, y1: 70, dur: 12 }, glitch: true, place: 'Repubblica di Calvera', lines: K.sentences(G.STORY.lose), hold: 3200 },
-      { card: { big: 'Calvera è al buio', sub: 'Campagna terminata' }, hold: 3200 },
+      { scene: 'rocca', args: { dark: true, k: 1 }, cam: { z0: 1, z1: 1.25, y0: 54, y1: 70, dur: 12 }, glitch: true, place: G.t("Repubblica di Calvera"), lines: K.sentences(G.STORY.lose), hold: 3200 },
+      { card: { big: G.t("Calvera è al buio"), sub: G.t("Campagna terminata") }, hold: 3200 },
     ], { cine: true }).then(() => over(win));
   }
   function over(win) {
     S.mode = 'over'; clearSave();
+    G.bus.emit('campaign:end', { win, camp: S.run.camp || 'act1', run: S.run });   // hook Scudo 3.0
     U.modal((win
-      ? `<p class="kicker">Campagna completata</p><h2>La catena si è spezzata</h2>
-         <p>Hai chiuso con ${S.run.lives} Resilienza su ${S.run.maxLives || LIVES} e una collezione di ${S.run.coll.length} carte.</p>`
-      : `<p class="kicker">Campagna terminata · missione ${S.run.enc + 1} di ${G.FOES.length}</p><h2>Calvera è al buio</h2><p>Puoi riprovare: le missioni restano le stesse, ma le tecniche che gli avversari usano cambiano a ogni campagna.</p>`) + G.prog.serverHtml(S.run.campaign) + profLine() + recapHtml(),
-      [{ label: 'Quiz finale · 6 domande', fn: quiz }, { label: 'Esporta dati partita', fn: exportData }, { label: 'Nuova campagna', primary: true, fn: () => K.startNew() }]);
+      ? `<p class="kicker">${G.t("Campagna completata")}</p><h2>${G.t("La catena si è spezzata")}</h2>
+         <p>${G.t("Hai chiuso con {0} Resilienza su {1} e una collezione di {2} carte.", [S.run.lives, S.run.maxLives || LIVES, S.run.coll.length])}</p>`
+      : `<p class="kicker">${G.t("Campagna terminata · missione {0} di {1}", [S.run.enc + 1, G.FOES.length])}</p><h2>${G.t("Calvera è al buio")}</h2><p>${G.t("Puoi riprovare: le missioni restano le stesse, ma le tecniche che gli avversari usano cambiano a ogni campagna.")}</p>`) + G.prog.serverHtml(S.run.campaign) + profLine() + recapHtml(),
+      [{ label: G.t("Quiz finale · 6 domande"), fn: quiz }, { label: G.t("Esporta dati partita"), fn: exportData }, { label: G.t("Nuova campagna"), primary: true, fn: () => K.startNew() }]);
   }
   // Grado, XP e Reputazione del profilo (niente con ?playtest).
   function profLine() {
     if (!G.prog.enabled) return '';
     const r = G.prog.rankInfo();
-    return `<p class="profline">Grado: <strong>${r.n}</strong> · ${r.xp} XP${r.next ? ` (prossimo: ${r.next.n}, a ${r.next.xp} XP)` : ''} · Reputazione: ${G.prog.state.rep}</p>`;
+    return `<p class="profline">${G.t("Grado:")} <strong>${r.n}</strong> ${G.t("· {0} XP{1} · Reputazione: {2}", [r.xp, r.next ? ` ${G.t("(prossimo: {0}, a {1} XP)", [r.next.n, r.next.xp])}` : '', G.prog.state.rep])}</p>`;
   }
   // Scarica un file JSON con i dati della campagna: nessun dato personale, solo scelte ed esiti.
   function exportData() {
@@ -151,7 +160,7 @@
       }));
     });
     const data = {
-      game: 'Scudo', format: 1, exported: new Date().toISOString(),
+      game: G.t("Scudo"), format: 1, exported: new Date().toISOString(),
       missionReached: S.run.enc + 1, lives: S.run.lives, jokers: S.run.jokers, collection: S.run.coll.map(c => c.d.k),
       missions: stats, missed: S.run.missed || {}, quiz: S.run.quiz || null,
       campaignSeconds: last && last.campaignSeconds != null ? last.campaignSeconds : T ? Math.round(T.c / 1000) : null, defenseUse,
@@ -166,10 +175,10 @@
   function recapHtml() {
     const missed = S.run.missed || {};
     const ks = Object.keys(missed).filter(k => G.T[k]).sort((a, b) => missed[b] - missed[a]).slice(0, 6);
-    if (!ks.length) return '<p>In tutta la campagna nessuna tecnica è passata.</p>';
-    return `<h3>Le tecniche che ti sono sfuggite</h3><ul class="recap">${ks.map(k => {
+    if (!ks.length) return `<p>${G.t("In tutta la campagna nessuna tecnica è passata.")}</p>`;
+    return `<h3>${G.t("Le tecniche che ti sono sfuggite")}</h3><ul class="recap">${ks.map(k => {
       const t = G.T[k];
-      return `<li><strong>${t.n}</strong> <small>${t.id} · fase ${t.p + 1} · ${missed[k] > 1 ? `${missed[k]} volte` : 'una volta'}</small><br>La coprono: ${G.countersOf(k).map(d => d.n).join(', ')}.<br><em>Come riconoscerla:</em> ${t.ind}</li>`;
+      return `<li><strong>${t.n}</strong> <small>${G.t("{0} · fase {1} · {2}", [t.id, t.p + 1, missed[k] > 1 ? G.t("{0} volte", [missed[k]]) : G.t("una volta")])}</small><br>${G.t("La coprono: {0}.", [G.countersOf(k).map(d => d.n).join(', ')])}<br><em>${G.t("Come riconoscerla:")}</em> ${t.ind}</li>`;
     }).join('')}</ul>`;
   }
   // Quiz finale: tre domande sulle fasi e tre sulle difese. Le domande sulle difese partono dalle tecniche
@@ -183,10 +192,10 @@
     const N = qs.length;
     let i = 0, score = 0;
     S.run.quiz = [];
-    const done = () => U.modal(`<p class="kicker">Quiz finale</p><h2>${score} su ${N}</h2>
-      <p>${score === N ? 'Tutte giuste: conosci la catena e le difese che la spezzano.' : 'Per ripassare, le sette fasi nell\'ordine in cui l\'attaccante le percorre:'}</p>
+    const done = () => U.modal(`<p class="kicker">${G.t("Quiz finale")}</p><h2>${G.t("{0} su {1}", [score, N])}</h2>
+      <p>${score === N ? G.t("Tutte giuste: conosci la catena e le difese che la spezzano.") : G.t("Per ripassare, le sette fasi nell'ordine in cui l'attaccante le percorre:")}</p>
       <ol class="phaselist">${G.PHASES.map(n => `<li>${n}</li>`).join('')}</ol>`,
-      [{ label: 'Esporta dati partita', fn: exportData }, { label: 'Nuova campagna', primary: true, fn: () => K.startNew() }]);
+      [{ label: G.t("Esporta dati partita"), fn: exportData }, { label: G.t("Nuova campagna"), primary: true, fn: () => K.startNew() }]);
     const ask = () => {
       const q = qs[i], t = q.t;
       let opts, right, question, feedback;
@@ -194,8 +203,8 @@
         right = String(t.p);
         opts = U.shuffle([t.p, ...U.shuffle([0, 1, 2, 3, 4, 5, 6].filter(p => p !== t.p)).slice(0, 3)])
           .map(p => ({ v: String(p), label: `${p + 1} · ${G.PHASES[p]}` }));
-        question = 'In quale fase della kill chain si colloca?';
-        feedback = ok => `<strong>${ok ? 'Giusto.' : 'No:'}</strong> ${t.n} è nella fase ${t.p + 1}, ${G.PHASES[t.p]}.`;
+        question = G.t("In quale fase della kill chain si colloca?");
+        feedback = ok => `<strong>${ok ? G.t("Giusto.") : 'No:'}</strong> ${G.t("{0} è nella fase {1}, {2}.", [t.n, t.p + 1, G.PHASES[t.p]])}`;
       } else {
         const good = G.countersOf(t.k), pick = good[Math.random() * good.length | 0];
         // Distrattori plausibili: prima le difese che agiscono nella stessa fase, ma su altre tecniche.
@@ -203,12 +212,12 @@
         const far = G.DEFS.filter(d => !d.x.includes(t.k) && !near.includes(d));
         right = pick.k;
         opts = U.shuffle([pick, ...[...U.shuffle(near), ...U.shuffle(far)].slice(0, 3)]).map(d => ({ v: d.k, label: d.n }));
-        question = 'Quale di queste difese la ferma?';
+        question = G.t("Quale di queste difese la ferma?");
         feedback = (ok, v) => ok
-          ? `<strong>Giusto.</strong> ${pick.d}${good.length > 1 ? ` La fermano anche: ${good.filter(d => d !== pick).map(d => d.n).join(', ')}.` : ''}`
-          : `<strong>No:</strong> ${G.D[v].n} agisce su ${acts(G.D[v])}. Contro ${t.n} serve ${pick.n}: ${pick.d}`;
+          ? `<strong>${G.t("Giusto.")}</strong> ${pick.d}${good.length > 1 ? ` ${G.t("La fermano anche: {0}.", [good.filter(d => d !== pick).map(d => d.n).join(', ')])}` : ''}`
+          : `<strong>${G.t("No:")}</strong> ${G.t("{0} agisce su {1}. Contro {2} serve {3}: {4}", [G.D[v].n, acts(G.D[v]), t.n, pick.n, pick.d])}`;
       }
-      const sheet = U.modal(`<p class="kicker">Domanda ${i + 1} di ${N} · ${q.kind === 'phase' ? 'fasi' : 'difese'}</p><h2>${t.n}</h2><p>${t.d}</p><p>${question}</p>
+      const sheet = U.modal(`<p class="kicker">${G.t("Domanda {0} di {1} · {2}", [i + 1, N, q.kind === 'phase' ? G.t("fasi") : G.t("difese")])}</p><h2>${t.n}</h2><p>${t.d}</p><p>${question}</p>
         <div class="quizopts">${opts.map(o => `<button type="button" class="btn" data-v="${o.v}">${o.label}</button>`).join('')}</div>
         <p class="quizfb" aria-live="polite"></p>`, []);
       const btns = [...sheet.querySelectorAll('[data-v]')];
@@ -224,7 +233,7 @@
         A.blip(ok ? 700 : 160, .1, ok ? 'square' : 'sawtooth', .04);
         sheet.querySelector('.quizfb').innerHTML = feedback(ok, v);
         const next = document.createElement('button');
-        next.type = 'button'; next.className = 'btn primary'; next.textContent = i < N - 1 ? 'Avanti' : 'Vedi il risultato';
+        next.type = 'button'; next.className = 'btn primary'; next.textContent = i < N - 1 ? G.t("Avanti") : G.t("Vedi il risultato");
         next.addEventListener('click', () => { i++; if (i < N) ask(); else done(); });
         sheet.querySelector('.sheetbtns').appendChild(next); next.focus();
       }));

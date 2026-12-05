@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Schermo touch senza mouse: i testi dicono "tocca" invece di "clicca" e "passa sopra".
-  const touch = matchMedia('(hover: none)').matches, tap = touch ? 'Tocca' : 'Clicca';
+  const touch = matchMedia('(hover: none)').matches, tap = touch ? G.t("Tocca") : G.t("Clicca");
   const sleep = ms => new Promise(r => setTimeout(r, calm ? Math.min(ms, 100) : ms));
   const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   const retrigger = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
@@ -71,23 +71,25 @@
   const costOf = c => Math.max(0, c.d.c - (c.ed === 'cert' ? 1 : 0));
   const ptsOf = c => c.d.p + c.bonus + (c.ed === 'foil' ? 20 : 0);
   function describe(c, free) {
-    const ed = c.ed ? ` Edizione ${G.EDITIONS[c.ed].n}: ${G.EDITIONS[c.ed].e}.` : '';
-    const stops = c.d.x.map(k => `${G.T[k].n} (fase ${G.T[k].p + 1}, +${G.T[k].p < 3 ? 2 : 1} Molt)`).join(', ');
+    const ed = c.ed ? ` ${G.t("Edizione {0}: {1}.", [G.EDITIONS[c.ed].n, G.EDITIONS[c.ed].e])}` : '';
+    const stops = c.d.x.map(k => G.t("{0} (fase {1}, +{2} Molt)", [G.T[k].n, G.T[k].p + 1, G.T[k].p < 3 ? 2 : 1])).join(', ');
     const cost = free ? 0 : costOf(c);
-    return `<strong>${c.d.n}</strong>. Costa ${cost} ${cost === 1 ? 'credito' : 'crediti'}. Ogni blocco dà +${ptsOf(c)} Copertura.${ed} <em>Nel gioco:</em> ferma ${stops}. <em>Nella realtà:</em> ${c.d.d} <em>Limite:</em> ${c.d.lim}`;
+    return `<strong>${c.d.n}</strong>${G.t(". Costa {0} {1}. Ogni blocco dà +{2} Copertura.{3}", [cost, cost === 1 ? G.t("credito") : G.t("crediti"), ptsOf(c), ed])} <em>${G.t("Nel gioco:")}</em> ${G.t("ferma {0}.", [stops])} <em>${G.t("Nella realtà:")}</em> ${c.d.d} <em>${G.t("Limite:")}</em> ${c.d.lim}`;
   }
 
   function paintBlue(s) {
     const c = s._c, cost = s._free ? 0 : costOf(c);
-    s.setAttribute('aria-label', `${c.d.n}, costo ${cost} ${cost === 1 ? 'credito' : 'crediti'}, +${ptsOf(c)} Copertura, fasi ${s._ph.map(p => p + 1).join(' e ')}`);
+    s.setAttribute('aria-label', G.t("{0}, costo {1} {2}, +{3} Copertura, fasi {4}", [c.d.n, cost, cost === 1 ? G.t("credito") : G.t("crediti"), ptsOf(c), s._ph.map(p => p + 1).join(G.t(" e "))]));
     s.innerHTML = `<span class="card${c.ed ? ' ed-' + c.ed : ''}">
       <span class="band"><span class="cost${s._free ? ' free' : ''}">${cost}</span><span class="pts${c.bonus ? ' up' : ''}">+${ptsOf(c)}</span></span>
       <span class="art"><canvas></canvas>${c.ed ? `<span class="edtag">${G.EDITIONS[c.ed].n}</span>` : ''}</span>
-      <span class="name">${c.d.n}</span>
+      <span class="name${nmCls(c.d.n)}">${c.d.n}</span>
       <span class="pips">${G.PHASES.map((_, i) => `<i class="${s._ph.includes(i) ? 'on' : ''}"></i>`).join('')}</span>
       ${c.ed ? '<span class="edfx"></span>' : ''}</span>`;
     drawArt(s.querySelector('canvas'), c.d.i, 'blue', c.d.k);
   }
+  // Nomi lunghi (più comuni in inglese, con i nomi ufficiali ATT&CK): font più piccolo, per restare in due righe.
+  const nmCls = n => (n.length > 32 ? ' xlong' : n.length > 25 ? ' long' : '');
   function blueEl(c) {
     const s = document.createElement('button');
     s.type = 'button'; s.className = 'slot blue';
@@ -98,8 +100,8 @@
       const r = s.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
       s.style.setProperty('--mx', (100 - px * 100) + '%'); s.style.setProperty('--my', (100 - py * 100) + '%');
-      if (calm) return;
-      s.style.setProperty('--rx', ((.5 - py) * 18) + 'deg'); s.style.setProperty('--ry', ((px - .5) * 20) + 'deg');
+      if (calm) return;   /* hook Scudo 3.0: holo, inclinazione al massimo 8 gradi */
+      s.style.setProperty('--rx', ((.5 - py) * 16) + 'deg'); s.style.setProperty('--ry', ((px - .5) * 16) + 'deg');
     });
     s.addEventListener('pointerleave', () => { s.style.removeProperty('--rx'); s.style.removeProperty('--ry'); });
     return s;
@@ -110,7 +112,7 @@
   function redEl(p) {
     const s = document.createElement('button');
     s.type = 'button'; s.className = 'slot red down';
-    s.setAttribute('aria-label', `Fase ${p + 1}: carta coperta dell'attaccante`);
+    s.setAttribute('aria-label', G.t("Fase {0}: carta coperta dell'attaccante", [p + 1]));
     s.innerHTML = `<span class="flip">
       <span class="card back"><canvas></canvas></span>
       <span class="card front"></span></span>`;
@@ -119,10 +121,10 @@
   }
   function paintRed(s, t) {
     const f = s.querySelector('.front');
-    f.innerHTML = `<span class="band"><span>ATT&amp;CK</span></span>
+    f.innerHTML = `<span class="band"><span>${G.t("ATT&amp;CK")}</span></span>
         <span class="art"><canvas></canvas></span>
         <span class="tidline">${t.id}</span>
-        <span class="name">${t.n}</span>`;
+        <span class="name${nmCls(t.n)}">${t.n}</span>`;
     drawArt(f.querySelector('canvas'), t.i, 'red', t.k);
   }
 

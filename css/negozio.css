@@ -8,7 +8,7 @@
 .shoptitle small { color: var(--muted); font-family: var(--display); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
 .shopstats { display: flex; align-items: center; gap: 8px 22px; }
 .shopstat { position: relative; display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-size: .92rem; letter-spacing: .04em; text-transform: uppercase; }
-.shopstat b { display: inline-block; min-width: 1.4ch; text-align: right; font-family: var(--display); font-size: 1.6rem; line-height: 1; color: var(--mustard); }
+.shopstat b { display: inline-block; min-width: 1.4ch; text-align: right; font-family: var(--body); font-weight: 700; font-size: 1.5rem; line-height: 1; color: var(--mustard); font-variant-numeric: tabular-nums; }
 .shopcoin { width: 16px; height: 16px; border-radius: 50%; background: var(--mustard); border: 3px solid var(--ink); box-shadow: 0 0 0 2px var(--mustard); }
 .shopfloat { position: absolute; right: 0; top: -4px; font-family: var(--display); font-size: 1.1rem; color: var(--red-hi); pointer-events: none; text-shadow: 0 2px 0 var(--ink); }
 .shopfloat.up { color: #7fd48a; }

@@ -1,0 +1,52 @@
+/* Scudo 3.0: eventi tra le missioni (js/game/events.js). Solo transform e opacity animati. */
+.evt { position: fixed; inset: 0; z-index: 65; display: grid; place-items: center; padding: 14px; overflow: auto; background: rgba(11, 20, 32, .94); animation: evtFade .25s ease-out both; }
+.evt.out { animation: evtOut .22s ease-in both; }
+.evtcard {
+  width: 100%; max-width: 600px; max-height: calc(100dvh - 28px); display: flex; flex-direction: column; overflow: hidden;
+  background: var(--bone); color: var(--ink); border: 4px solid var(--muted); border-radius: 14px; box-shadow: 0 8px 0 var(--ink), 0 0 0 4px var(--ink);
+  animation: evtIn .45s cubic-bezier(.2, .9, .3, 1.15) both;
+}
+.evtart { position: relative; flex: none; background: var(--ink); border-bottom: 4px solid var(--muted); line-height: 0; }
+.evtart canvas { display: block; width: 100%; height: auto; aspect-ratio: 64 / 36; max-height: 26vh; object-fit: contain; margin-inline: auto; image-rendering: pixelated; }
+.evttag { position: absolute; left: 10px; top: 10px; padding: 3px 9px; font: 700 .8rem/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; background: var(--mustard); color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; }
+.evtbody { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 14px 18px 18px; line-height: 1.5; }
+.evtbody .kicker { margin: 0 0 2px; font-family: var(--display); font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+.evtbody h2 { margin: 0 0 8px; font-family: var(--display); font-size: clamp(1.5rem, 6vw, 2.1rem); line-height: 1; text-wrap: balance; }
+.evttext p { margin: 0 0 8px; max-width: 62ch; }
+.evtchoices, .evtout { display: grid; gap: 9px; margin-top: 12px; }
+.evtc {
+  display: grid; gap: 5px; text-align: left; width: 100%; min-height: 48px; padding: 10px 12px; cursor: pointer; font: inherit; color: var(--bone);
+  background: var(--ink); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 0 4px 0 var(--muted);
+  animation: evtUp .4s cubic-bezier(.2, .9, .3, 1.1) both; animation-delay: calc(.25s + var(--i, 0) * .09s);
+}
+.evtc b { font-family: var(--display); font-size: 1.1rem; font-weight: 700; line-height: 1.15; }
+.evtc em { font-style: normal; font-size: .82rem; color: var(--mustard); }
+.evtc:hover:not(:disabled), .evtc:focus-visible { background: #16263a; }
+.evtc:active:not(:disabled) { translate: 0 3px; box-shadow: 0 1px 0 var(--muted); }
+.evtc:focus-visible, .evtgo:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.evtc:disabled { opacity: .5; cursor: not-allowed; }
+.evtfx { display: flex; flex-wrap: wrap; gap: 5px; }
+.evtfx i { font-style: normal; font-size: .8rem; font-weight: 700; line-height: 1.2; padding: 2px 7px; border-radius: 5px; background: var(--muted); color: var(--ink); }
+.evtfx i.up { background: var(--blue); color: var(--bone); }
+.evtfx i.dn { background: var(--red); color: var(--bone); }
+.evtfx i.zero { background: var(--muted); color: var(--ink); }
+.evtout { animation: evtUp .35s cubic-bezier(.2, .9, .3, 1.1) both; }
+.evtout p { margin: 0; max-width: 62ch; }
+.evtpick { font-family: var(--display); font-size: 1.15rem; font-weight: 700; }
+.evtres { padding: 8px 10px; border-left: 4px solid var(--mustard); background: #fff8e6; }
+.evtwhy { padding: 8px 10px; border-left: 4px solid var(--blue); background: #e2edfb; }
+.evtgo { justify-self: end; min-height: 44px; min-width: 9em; }
+@keyframes evtFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes evtOut { to { opacity: 0; } }
+@keyframes evtIn { from { opacity: 0; transform: translateY(28px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes evtUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (max-width: 560px) {
+  .evt { padding: 8px; }
+  .evtcard { max-height: calc(100dvh - 16px); }
+  .evtart canvas { max-height: 20vh; }
+  .evtbody { padding: 12px 14px 16px; }
+  .evtgo { justify-self: stretch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .evt, .evt.out, .evtcard, .evtc, .evtout { animation: none; }
+}

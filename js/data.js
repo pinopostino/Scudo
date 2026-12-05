@@ -94,6 +94,153 @@ window.SLC = window.SLC || {};
     ],
     win: 'All\'alba i risultati delle elezioni sono pubblicati e i sistemi di Calvera hanno retto. Eclissi non è sconfitta per sempre, ma stanotte la catena si è spezzata.',
     lose: 'Scudo non ha più le risorse per reggere un altro incidente e il governo scioglie la squadra. Ogni resoconto mostra dove la catena è passata: la prossima volta parti da lì.',
+    // Capitolo 6: personaggi e scene tra le missioni (js/story.js le riproduce).
+    // Battuta = [chi, testo, espressione]; espressione: n neutra (se manca), w tesa o preoccupata, s sorriso. Massimo due righe a battuta.
+    cast: {
+      alba: { n: "Alba Ferri", r: "Direttrice di Scudo" },
+      nico: { n: "Nico Sarti", r: "Analista, prima settimana" },
+      lince: { n: "Lince", r: "Cacciatore di minacce" },
+      eclissi: { n: "Eclissi", r: "Canale non autorizzato" },
+    },
+    // La chiamata: Alba al telefono, all'inizio di ogni missione (la prima fa anche da prologo).
+    calls: [
+      [["alba", "Valdoria. Qualcuno sta bussando al portale dell'acquedotto."], ["alba", "Nico, è il tuo primo giorno: guarda e impara. Lince, con noi.", "s"]],
+      [["alba", "San Brivio. All'ospedale girano email con finti referti in allegato."], ["alba", "In corsia nessuno può permettersi uno schermo nero. Muoviamoci.", "w"]],
+      [["alba", "Altamare. Il terminal rifornisce mezza Calvera: se si ferma, si ferma il paese."], ["alba", "Accessi remoti dimenticati e password riciclate. Chiudiamo prima che entrino."]],
+      [["alba", "Lumera. La banca è blindata: nessuno la attacca di fronte."], ["alba", "Guardate chi ha le chiavi: fornitori, manutentori. Stavolta si entra dal retro."]],
+      [["alba", "Monteluce. Qualcuno è nella rete della centrale da mesi e non ha toccato nulla."], ["alba", "Un ospite silenzioso è il peggiore. Cerchiamolo.", "w"]],
+      [["alba", "Rocca Ardenza. Notte delle elezioni, venerdì sera, uffici vuoti."], ["alba", "Hanno provato tutto sulle altre città. Stasera usano quello che hanno imparato.", "w"]],
+    ],
+    // Sala operativa: una scena per missione, con la variante per la vittoria e quella per la sconfitta.
+    room: [
+      { win: [
+        ["nico", "Hacktivisti con uno strumento fatto così bene? Strano.", "w"],
+        ["lince", "Non l'hanno scritto loro. Guarda la firma."],
+        ["alba", "Un cerchio nero nel codice. Lo appuntiamo alla bacheca."],
+        ["nico", "Un cerchio. Solo un cerchio. Perché mi mette i brividi?", "w"],
+      ], loss: [
+        ["alba", "I dati sono stati pubblicati. Valdoria lo sa, e lo sa anche la stampa."],
+        ["nico", "Ho guardato i log troppo tardi. Se me ne fossi accorto prima...", "w"],
+        ["lince", "Non è colpa tua. Tra i file rubati c'è una firma che non è loro: un cerchio nero."],
+        ["alba", "Ripartiamo da lì. Appuntalo, Nico."],
+      ] },
+      { win: [
+        ["nico", "I reparti sono tornati online. Un'infermiera mi ha anche ringraziato.", "s"],
+        ["lince", "Il malware della Ryvex è troppo raffinato per una banda di estorsori."],
+        ["lince", "Dentro c'è lo stesso cerchio nero di Valdoria."],
+        ["alba", "Qualcuno li rifornisce. Anche questo va sulla bacheca."],
+        ["nico", "Quindi non è rumore. Sono attacchi collegati.", "w"],
+      ], loss: [
+        ["alba", "Reparti fermi, procedure su carta, ambulanze deviate."],
+        ["nico", "Tutti quegli schermi neri. Non riesco a smettere di pensare ai pazienti.", "w"],
+        ["lince", "Guarda il codice: c'è lo stesso cerchio nero di Valdoria."],
+        ["alba", "Allora dietro non c'è una banda sola. Prima l'ospedale, poi il resto."],
+      ] },
+      { win: [
+        ["nico", "Il terminal è salvo. Ma una cosa mi sfugge: chi ha le password?", "w"],
+        ["lince", "Comprate tutte dallo stesso venditore. Pagato in anticipo."],
+        ["nico", "Pagato da chi?", "w"],
+        ["lince", "Un committente anonimo. Qualcuno finanzia i Vorago."],
+        ["alba", "Soldi, strumenti, una firma. C'è una regia."],
+      ], loss: [
+        ["alba", "Altamare è ferma. Code ai distributori fino a Lumera."],
+        ["nico", "Hanno comprato password in giro: ne bastava una buona.", "w"],
+        ["lince", "Tutte dallo stesso venditore, pagato in anticipo da un committente anonimo."],
+        ["alba", "Qualcuno finanzia gli attacchi. Pensiamo a chi, non solo a come."],
+      ] },
+      { win: [
+        ["nico", "La banca ha retto. Il rischio vero erano i fornitori, non la banca.", "s"],
+        ["lince", "La Mano Terza non voleva soldi. Cercava l'elenco dei fornitori dello Stato."],
+        ["alba", "Qualcuno studia come si entra nei ministeri."],
+        ["nico", "Ministeri. Allora il bersaglio è molto più grosso di una banca.", "w"],
+      ], loss: [
+        ["alba", "Lumera ha subito una violazione. La banca era solida: sono passati dalla filiera."],
+        ["lince", "Non volevano soldi. Hanno cercato l'elenco dei fornitori dello Stato."],
+        ["nico", "Perché? Lo Stato non ha casseforti.", "w"],
+        ["alba", "Perché in fondo a quell'elenco ci sono i ministeri. Teniamolo d'occhio."],
+      ] },
+      { win: [
+        ["nico", "La centrale è salva. Eppure erano dentro da mesi, e nessuno lo sapeva.", "w"],
+        ["lince", "Hanno aspettato. Chi aspetta ha una data in mente."],
+        ["alba", "Nei loro sistemi c'è un calendario. Una sola data cerchiata in nero."],
+        ["lince", "La notte delle elezioni. E il nome dell'operazione: Eclissi."],
+        ["nico", "Eclissi. Come la luna.", "w"],
+      ], loss: [
+        ["alba", "Monteluce è rimasta senza corrente. Gli ospedali vanno a generatori."],
+        ["nico", "Erano lì da mesi. Mesi! E non abbiamo visto niente.", "w"],
+        ["lince", "Nei loro sistemi c'è un calendario. Una sola data cerchiata in nero."],
+        ["lince", "La notte delle elezioni. L'operazione si chiama Eclissi."],
+        ["alba", "Allora abbiamo una data. Una sola notte per rimediare."],
+      ] },
+      { win: [
+        ["alba", "I voti sono al sicuro. I sistemi hanno retto fino all'ultimo."],
+        ["nico", "Ho smesso di respirare alle undici. Ora riprendo.", "s"],
+        ["lince", "Eclissi non è sparita per sempre. Ma stanotte la catena si è spezzata."],
+        ["alba", "Torniamo a casa. Poi si torna al lavoro."],
+      ], loss: [
+        ["alba", "Gli scrutini sono fermi. Il governo ci convoca."],
+        ["nico", "Abbiamo fatto tutto quello che potevamo, vero?", "w"],
+        ["lince", "No. Ma adesso sappiamo dove è passata la catena."],
+        ["alba", "Allora sappiamo da dove ripartire."],
+      ] },
+    ],
+    // Gazzetta di Calvera: titolo e sottotitolo con la lezione, per missione e per esito.
+    newsName: "Gazzetta di Calvera",
+    news: [
+      { win: ["Valdoria, l'acqua scorre: respinto l'attacco al portale", "Una patch installata in tempo chiude la porta prima che qualcuno bussi."],
+        loss: ["Valdoria, dati pubblicati: il portale era esposto", "Una correzione disponibile e non installata è una porta aperta con il cartello sopra."] },
+      { win: ["San Brivio, ospedale operativo: bloccata la finta email dei referti", "Tra il primo clic e il danno passano settimane: c'è tempo per fermare l'attacco."],
+        loss: ["San Brivio, ospedale al buio: reparti in emergenza", "Un solo allegato aperto per sbaglio può fermare un intero ospedale."] },
+      { win: ["Altamare, il terminal non si ferma: carburante regolare", "Con un secondo fattore, una password rubata da sola non basta."],
+        loss: ["Altamare, terminal fermo: code ai distributori", "Un account VPN senza secondo fattore ha aperto la porta."] },
+      { win: ["Lumera, la banca regge: fermato l'attacco dai fornitori", "La tua sicurezza vale quanto quella del fornitore più debole."],
+        loss: ["Lumera, banca violata dalla porta di servizio", "Chi ha un accesso alla tua rete è anche la tua superficie d'attacco."] },
+      { win: ["Monteluce, la luce non si spegne: scoperti gli intrusi", "Chi punta a un'infrastruttura non ha fretta: va trovato quando è ancora silenzioso."],
+        loss: ["Monteluce al buio: la centrale ferma per ore", "Gli intrusi erano in rete da mesi, e nessuno li stava cercando."] },
+      { win: ["Notte elettorale: i voti sono al sicuro, Calvera ha retto", "Patch, privilegi minimi, reti separate e backup offline limitano il danno."],
+        loss: ["Notte elettorale al buio: scrutinio sospeso a Rocca Ardenza", "Anche il software di cui ti fidi può portare l'attacco: servono reti separate e backup."] },
+    ],
+    // Canale cifrato: Eclissi scrive dopo la missione 2, la 4 e la 5 (chiave = indice della missione). Il ● è la firma.
+    channel: {
+      1: ["Bel lavoro a San Brivio. Gli ospedali sono fragili, vero?", "Ci vediamo alla prossima luna. ●"],
+      3: ["Avete trovato il filo.", "Peccato che il gomitolo sia così grande. ●"],
+      4: ["Avete una data cerchiata.", "Anche noi. ●"],
+    },
+    // Finale: titolo e riga sotto, per vittoria e sconfitta.
+    finale: {
+      win: ["La luna torna.", "Rocca Ardenza riaccende le luci, una finestra alla volta."],
+      lose: ["Buio.", "Rocca Ardenza si spegne, un isolato alla volta."],
+    },
+    // Titoli di coda.
+    credits: {
+      title: "Scudo",
+      sub: "Serious game sulla cybersecurity",
+      blocks: [
+        ["Un gioco di", ["Giuseppe Cannone", "Pietro De Giglio", "Tiziano Gadaleta", "Antonio Marco Giglietto", "Riccardo Zagaria"]],
+        ["Corso", ["Serious Games for Cyber-Security"]],
+        ["Docente", ["Prof. Veronica Rossano"]],
+        ["Università", ["Università degli Studi di Bari Aldo Moro"]],
+        ["Con", ["Alba Ferri", "Nico Sarti", "Lince", "e un'ombra sulla luna"]],
+      ],
+      end: "Calvera è un paese di fantasia. Gli incidenti raccontati sono veri.",
+    },
+    // Dopo i titoli di coda, solo dopo una vittoria.
+    postcredits: {
+      lines: ["Avete spento un'eclissi.", "Ne arriveranno altre. ●"],
+      hint: "[scudo-os] Livelli di minaccia disponibili: la prossima campagna può essere più dura.",
+    },
+    // Avvio di SCUDO-OS (solo al primo lancio).
+    boot: [
+      "SCUDO-BIOS v1.0  Repubblica di Calvera",
+      "Controllo memoria .......... 640K OK",
+      "Sala operativa ............. OK",
+      "scudo-os v1.0 .............. OK",
+      "Moduli: kill-chain, mitre-attack, soc .. OK",
+      "Modem: ATDT 0-800-SCUDO",
+      "CONNECT 9600/V.42",
+      "Accesso: squadra nazionale di risposta agli incidenti",
+      "Pronto.",
+    ],
   };
 
   // Missioni della campagna, in ordine.
@@ -373,7 +520,7 @@ window.SLC = window.SLC || {};
     FX_LIST: ['startJokers', 'startRemove'],
     // Tetto di potenza del QG completo (controllato da tests/check-data.js).
     CAP: { credit1: 1, credit2: 1, socHq: 3, shield: 2, shieldFunds: 2, lives: 1, redraw: 1, discards: 1, handFirst: 1, reveal: 2, showFallbacks: 1,
-      upg: 2, upgAmt: 15, shopCards: 1, shopJokers: 1, freeRefresh: 1, shopFunds: 2, creditsTotal: 2 },
+      upg: 3, upgAmt: 20, shopCards: 1, shopJokers: 1, freeRefresh: 1, shopFunds: 2, creditsTotal: 3 },
     // unlocks: cosa sblocca il grado. kind: deck | cosmetic | threat | badge. Ogni voce ha un testo in italiano.
     RANKS: [
       { n: 'Stagista', xp: 0, unlocks: [{ kind: 'deck', id: 'standard', text: 'Mazzo Standard' }], why: 'Si comincia da qui: nessun grado richiesto.' },
@@ -404,7 +551,7 @@ window.SLC = window.SLC || {};
       { lvl: 5, n: 'SOC sotto organico', e: 'Dal turno 2 nessuna analisi SOC gratuita di base.', cond: 'Completa la campagna al livello 4 con lo stesso mazzo.', fx: { noFreeAfter1: 1 } },
       { lvl: 6, n: 'Fornitori cari', e: 'Prezzi del negozio +1.', cond: 'Completa la campagna al livello 5 con lo stesso mazzo.', fx: { price: 1 } },
       { lvl: 7, n: 'Minaccia interna', e: 'Nel turno 1 una difesa a caso in mano non è disponibile.', cond: 'Completa la campagna al livello 6 con lo stesso mazzo.', fx: { offCard: 1 } },
-      { lvl: 8, n: 'Stato d\'emergenza', e: '1 Resilienza in meno (2 invece di 3).', cond: 'Completa la campagna al livello 7 con lo stesso mazzo.', fx: { lives: -1 } },
+      { lvl: 8, n: 'Stato d\'emergenza', e: '1 Resilienza in meno e soglie +15% in più.', cond: 'Completa la campagna al livello 7 con lo stesso mazzo.', fx: { lives: -1, goalPct: 15 } },
     ],
     // Quartier generale: 8 potenziamenti, fx di ogni livello = effetto totale a quel livello (non incrementale). Costo in Reputazione per livello.
     HQ: [
@@ -419,7 +566,7 @@ window.SLC = window.SLC || {};
       { k: 'budget', room: 'Ufficio budget', n: 'Budget sicurezza', real: 'La sicurezza ha bisogno di un budget.', lv: [
         { cost: 2, e: '+1 credito nel turno 1.', fx: { credit1: 1 } },
         { cost: 4, e: '+1 credito nei turni 1 e 2.', fx: { credit1: 1, credit2: 1 } },
-        { cost: 6, e: 'Come il livello 2, e +2 fondi a ogni negozio.', fx: { credit1: 1, credit2: 1, shopFunds: 2 } }] },
+        { cost: 6, e: '+1 credito in ogni turno e +2 fondi a ogni negozio.', fx: { creditAll: 1, shopFunds: 2 } }] },
       { k: 'train', room: 'Aula formazione', n: 'Formazione del personale', real: 'Persone formate sbagliano meno.', lv: [
         { cost: 2, e: 'Puoi ripescare la prima mano una volta.', fx: { redraw: 1 } },
         { cost: 4, e: 'Come il livello 1, e +1 scarto.', fx: { redraw: 1, discards: 1 } },
@@ -431,7 +578,7 @@ window.SLC = window.SLC || {};
       { k: 'harden', room: 'Laboratorio', n: 'Hardening di base', real: 'Configurazioni sicure fin dall\'inizio.', lv: [
         { cost: 2, e: 'Inizi la campagna con 1 difesa potenziata di +10 Copertura.', fx: { upg: 1, upgAmt: 10 } },
         { cost: 4, e: 'Inizi la campagna con 2 difese potenziate di +10 Copertura.', fx: { upg: 2, upgAmt: 10 } },
-        { cost: 6, e: 'Inizi la campagna con 2 difese potenziate di +15 Copertura.', fx: { upg: 2, upgAmt: 15 } }] },
+        { cost: 6, e: 'Inizi la campagna con 3 difese potenziate di +20 Copertura.', fx: { upg: 3, upgAmt: 20 } }] },
       { k: 'crisis', room: 'Sala crisi', n: 'Piano di risposta', real: 'Un piano di risposta provato limita i danni.', lv: [
         { cost: 8, e: '+1 Resilienza massima.', fx: { lives: 1 } }] },
       { k: 'isac', room: 'Rete partner (ISAC)', n: 'Condivisione informazioni', real: 'Le organizzazioni si scambiano informazioni sulle minacce.', lv: [
@@ -451,7 +598,250 @@ window.SLC = window.SLC || {};
       { k: 'sala', kind: 'theme', n: 'Sala server', src: 'rank', cond: 'Raggiungi il grado Incident manager (2500 XP).', e: 'Tavolo con luci di rack.' },
       { k: 'verde', kind: 'theme', n: 'Terminale verde', src: 'server', rare: false, w: 3, cond: 'Si trova nei server sequestrati.', e: 'Tavolo a fosfori verdi.' },
       { k: 'carta', kind: 'theme', n: 'Carta millimetrata', src: 'server', rare: false, w: 3, cond: 'Si trova nei server sequestrati.', e: 'Tavolo a carta millimetrata.' },
+      // Altri oggetti dei server (solo estetica). Il tema 'fosfori' è segreto: non è nel pool, lo concede G.prog.grant.
+      { k: 'scacchi', kind: 'back', n: 'Scacchiera', src: 'server', rare: false, w: 3, cond: 'Si trova nei server sequestrati.', e: 'Dorso a scacchi blu e ossa.' },
+      { k: 'radar', kind: 'back', n: 'Radar', src: 'server', rare: false, w: 3, cond: 'Si trova nei server sequestrati.', e: 'Dorso con cerchi di radar.' },
+      { k: 'qr', kind: 'back', n: 'Codice QR', src: 'server', rare: false, w: 2, cond: 'Si trova nei server sequestrati.', e: 'Dorso a quadratini di codice QR.' },
+      { k: 'fenice', kind: 'back', n: 'Fenice', src: 'server', rare: true, w: 2, cond: 'Si trova nei server a 3 stelle.', e: 'Dorso con la fenice che risorge dopo un incidente.' },
+      { k: 'alba', kind: 'theme', n: 'Alba su Calvera', src: 'server', rare: false, w: 3, cond: 'Si trova nei server sequestrati.', e: 'Tavolo con le luci di prima mattina.' },
+      { k: 'ambra', kind: 'theme', n: 'Terminale ambra', src: 'server', rare: false, w: 3, cond: 'Si trova nei server sequestrati.', e: 'Tavolo a fosfori ambra, come i vecchi monitor.' },
+      { k: 'rete', kind: 'theme', n: 'Rete di nodi', src: 'server', rare: false, w: 2, cond: 'Si trova nei server sequestrati.', e: 'Tavolo con una rete di nodi collegati.' },
+      { k: 'luna', kind: 'theme', n: 'Luna nera', src: 'server', rare: true, w: 2, cond: 'Si trova nei server a 3 stelle.', e: 'Tavolo con una eclissi sullo sfondo.' },
+      { k: 'fosfori', kind: 'theme', n: 'Fosfori', src: 'secret', cond: 'Segreto: nessuno ti dice dove si trova.', e: 'Tavolo a fosfori verdi di un CRT acceso da trenta anni.' },
     ],
+  };
+
+  /* ===== Atto II · La Rete di Eclissi (contenuti aggiunti, act: 2) =====
+     Le carte nuove si accodano in fondo alle liste esistenti e portano act: 2: il negozio le offre solo nell'Atto II (js/game/shop.js).
+     Le 4 missioni sono in G.FOES2 e si attivano con G.campaign.register('act2', ...) in js/game/act2.js. Le soglie sono da tarare dopo il playtest. */
+  const SIM2 = {
+    mfafat: { s: [['atk', 'user', 'Con la password rubata l\'attaccante prova ad accedere: sul telefono del dipendente compare una richiesta di conferma.'],
+      ['user', 'srv', 'Ne arrivano decine, a notte fonda. Stanco, il dipendente tocca «Approva»: l\'attaccante entra.', 'srv']] },
+    cloud: { s: [['c2', 'atk', 'Chiavi e password di servizi cloud restano in vecchi script, archivi di codice e fughe di dati: l\'attaccante le raccoglie.'],
+      ['atk', 'srv', 'Accede al portale cloud come l\'utente vero: per il fornitore è un normale accesso.', 'srv']] },
+    bucket: { h: ['srv'], s: [['atk', 'data', 'Con l\'account rubato l\'attaccante elenca gli archivi cloud raggiungibili: alcuni hanno permessi troppo larghi.'],
+      ['data', 'atk', 'Scarica i contenuti in blocco: per il fornitore è solo un utente che legge dei file.', 'data']] },
+    quish: { s: [['atk', 'user', 'Arriva un\'email con un codice QR: «Scansiona per riattivare l\'accesso». È un\'immagine: molti filtri non leggono dove porta.'],
+      ['user', 'c2', 'Dal telefono l\'utente apre la pagina falsa e inserisce utente e password: arrivano all\'attaccante.', 'user']] },
+    vishing: { s: [['atk', 'user', 'Il telefono squilla: è «l\'assistenza IT», con una voce imitata da un programma a partire da pochi secondi di audio.'],
+      ['user', 'atk', '«Ho bisogno del codice che ti è appena arrivato.» Con la voce giusta e la fretta, il dipendente lo legge.', 'user']] },
+    deploy: { s: [['atk', 'sup', 'L\'attaccante prende il controllo della console con cui un fornitore gestisce i computer dei suoi clienti.', 'sup'],
+      ['sup', 'srv', 'Dalla console ordina a tutti i computer di eseguire un programma: per ognuno è un comando del fornitore.', 'srv']] },
+  };
+  const IND2 = {
+    mfafat: 'Decine di richieste di conferma in pochi minuti, di notte, seguite da un accesso da un luogo o da un dispositivo nuovo.',
+    cloud: 'Accessi al cloud da paesi o dispositivi nuovi, chiavi di accesso o utenti creati fuori orario.',
+    bucket: 'Elenchi e download in blocco da archivi cloud che quell\'utente non apre mai, spesso da indirizzi nuovi.',
+    quish: 'Un messaggio con solo un codice QR e un\'urgenza; la pagina di accesso aperta dal telefono ha un dominio strano.',
+    vishing: 'Telefonata inattesa, con fretta, che chiede un codice, una password o di approvare un accesso: voce e numero sembrano quelli giusti.',
+    deploy: 'Comandi dalla console di gestione fuori orario, uguali su molti computer nello stesso momento.',
+  };
+  const LIM2 = {
+    fido: 'Serve una chiave per ogni utente e un modo sicuro per recuperare l\'accesso: se il recupero è debole, l\'attaccante passa da lì.',
+    sbom: 'Una firma valida non prova che la compilazione sia pulita: se è il fornitore stesso a essere violato, il controllo da solo non basta.',
+    waf: 'Blocca gli schemi che conosce: un attacco nuovo o pensato per aggirare le regole può passare. Non sostituisce la patch.',
+    casb: 'Vede solo i servizi cloud che gli sono collegati: quelli aperti da un reparto per conto proprio gli sfuggono.',
+    honeytok: 'Scatta solo quando l\'attaccante usa l\'esca: se la ignora, non vede nulla. Nel gioco l\'allarme basta a fermarlo; nella realtà serve chi risponde.',
+    mgmt: 'Se un amministratore vero viene compromesso, la console esegue ciò che le si chiede: va controllato anche cosa parte dalla console.',
+  };
+  const A2T = [
+    [2, { k: 'quish', id: 'T1566.002', i: 'grid', n: 'QR code truffa', d: 'Un\'email con un codice QR porta a una pagina falsa dove l\'utente inserisce le credenziali.' }],
+    [2, { k: 'vishing', id: 'T1566.004', i: 'bubble', n: 'Voce clonata', d: 'Telefona fingendosi l\'assistenza IT o un dirigente, anche con una voce imitata, per farsi dare un codice o un accesso.' }],
+    [3, { k: 'mfafat', id: 'T1621', i: 'phone', n: 'Raffica di richieste MFA', d: 'Con la password già rubata, tempesta di richieste il telefono dell\'utente finché ne approva una.' }],
+    [3, { k: 'cloud', id: 'T1078.004', i: 'globe', n: 'Account cloud rubato', d: 'Entra in un servizio cloud con le credenziali vere di un utente o di un servizio.' }],
+    [4, { k: 'deploy', id: 'T1072', i: 'arrows', n: 'Console di gestione abusata', d: 'Usa lo strumento con cui un fornitore gestisce molti computer per eseguire un programma su tutti.' }],
+    [6, { k: 'bucket', id: 'T1530', i: 'disk', n: 'Dati nel cloud', d: 'Scarica i dati da archivi cloud aperti a tutti o raggiungibili con credenziali rubate.' }],
+  ];
+  A2T.forEach(([p, t]) => { t.act = 2; t.sim = SIM2[t.k].s; t.hit = SIM2[t.k].h || []; t.ind = IND2[t.k]; G.TECH[p].push(t); });
+
+  // Difese dell'Atto II. Costi e punti nella fascia di quelle esistenti (p/c 15-25); x = cosa fermano davvero, nell'astrazione del gioco.
+  [
+    { k: 'fido', n: 'MFA a prova di phishing', c: 3, p: 45, i: 'key', x: ['mfafat', 'cloud', 'quish', 'vishing'], d: 'Il secondo fattore è una chiave fisica legata al sito vero: niente richieste da approvare per stanchezza, niente codici da leggere al telefono.' },
+    { k: 'sbom', n: 'SBOM e verifica del codice', c: 2, p: 40, i: 'list', x: ['supply'], d: 'Ogni software ha l\'elenco dei suoi componenti e ogni aggiornamento è verificato (firma e provenienza) prima di installarlo.' },
+    { k: 'waf', n: 'WAF e patch virtuale', c: 2, p: 35, i: 'wall', x: ['pubexp'], d: 'Un filtro davanti al sito blocca le richieste costruite per sfruttare una falla, anche prima che il produttore pubblichi la correzione.' },
+    { k: 'casb', n: 'CASB e controllo cloud', c: 2, p: 35, i: 'lens', x: ['cloud', 'bucket'], d: 'Controlla chi accede ai servizi cloud e come sono configurati gli archivi: segnala login anomali e dati aperti a tutti.' },
+    { k: 'honeytok', n: 'Honeytoken', c: 1, p: 20, i: 'flag', x: ['valid', 'cloud', 'bucket'], d: 'Credenziali e file esca che nessun utente vero usa: se qualcuno li tocca, l\'allarme scatta subito.' },
+    { k: 'mgmt', n: 'Console di gestione protetta', c: 2, p: 35, i: 'door', x: ['pubexp', 'deploy'], d: 'La console che comanda molti computer non è raggiungibile da Internet: solo da rete interna o VPN, con secondo fattore.' },
+  ].forEach(d => { d.act = 2; d.lim = LIM2[d.k]; G.DEFS.push(d); });
+  // Collezione di partenza dell'Atto II: i 14 starter di sempre più queste (vedi js/game/act2.js).
+  G.ACT2 = { start: ['fido', 'sbom', 'casb'] };
+
+  // Joker dell'Atto II (effetti in js/game/act2.js). Un solo innesco e un solo effetto ciascuno.
+  [
+    { k: 'hunt', n: 'Threat hunting', price: 6, e: 'A inizio attacco l\'attaccante ha 1 riserva in meno.', l: 'Il threat hunting cerca attivamente chi si nasconde in rete, invece di aspettare un allarme: meno tempo e meno margine per l\'avversario.' },
+    { k: 'redteam', n: 'Red team', price: 5, e: 'A inizio attacco una fase ancora ignota è già nota.', l: 'Un red team attacca la tua organizzazione per finta, con il permesso: così scopri le falle prima dei criminali.' },
+    { k: 'irplan', n: 'Piano di risposta agli incidenti', price: 4, e: 'La prima volta che una fase passa, in un attacco, ricevi 2 crediti.', l: 'Un piano di risposta provato fa reagire in fretta e bene quando qualcosa va storto, invece di improvvisare.' },
+    { k: 'phishsim', n: 'Phishing simulato', price: 4, e: 'Inizi ogni attacco con 25 Copertura.', l: 'Le campagne di phishing simulato allenano i dipendenti a riconoscere e segnalare i messaggi sospetti.' },
+    { k: 'playbook', n: 'Playbook di risposta', price: 4, e: 'Puoi ripescare la prima mano una volta in più.', l: 'Un playbook è una procedura scritta per ogni tipo di incidente: chi la conosce parte subito con le mosse giuste.' },
+  ].forEach(j => { j.act = 2; G.JOKERS.push(j); });
+
+  // Emblemi 16x16 delle quattro minacce dell'Atto II.
+  Object.assign(G.EMBLEMS, {
+    orologiai: { main: '#ee4f3a', accent: '#ffb000', rows: [
+      '.......##.......', '..##..####..##..', '.####.####.####.', '..############..', '..####....####..', '####..++++..####', '####.++..++.####', '..##.+....+.##..',
+      '..##.+....+.##..', '####.++..++.####', '####..++++..####', '..####....####..', '..############..', '.####.####.####.', '..##..####..##..', '.......##.......'] },
+    karsa: { main: '#ee4f3a', accent: '#ffb000', rows: [
+      '####........####', '####........####', '####........####', '.....#....#.....', '......#..#......', '.......##.......', '.....++++++.....', '.....++++++.....',
+      '.....++++++.....', '.....++++++.....', '.......##.......', '......#..#......', '.....#....#.....', '####........####', '####........####', '####........####'] },
+    tenaglia: { main: '#ee4f3a', accent: '#ffb000', rows: [
+      '................', '.#####..........', '.######.........', '################', '################', '#######++#######', '#######++#######', '#######++#######',
+      '#####++++++#####', '######++++######', '#######++#######', '################', '################', '################', '.##############.', '................'] },
+    sussurri: { main: '#ee4f3a', accent: '#ffb000', rows: [
+      '................', '..############..', '.##############.', '################', '################', '#++###++###++###', '#++###++###++###', '################',
+      '################', '.##############.', '..############..', '....####........', '...####.........', '..####..........', '.###............', '................'] },
+  });
+
+  // Missioni dell'Atto II. Stesso formato di G.FOES. Le soglie (goal) sono PROVVISORIE, da tarare dopo il playtest (docs/design/07-act2.md).
+  G.FOES2 = [
+    { k: 'orologiai', scene: 'datacenter',
+      cut: [
+        ["Brenna, sulle colline del nord-ovest.","Qui l'Agenzia dei servizi digitali gestisce le reti di mezzo Stato."],
+        ["Ogni settimana l'Agenzia installa gli aggiornamenti del suo software di gestione.","Arrivano dal fornitore, con la firma giusta e il pacchetto giusto.","Questa settimana c'è qualcosa in più, e nessuno lo vede."],
+        ["Gli Orologiai. Una squadra di specialisti pagata a contratto.","Non bussano alla tua porta: si infilano nel lavoro del tuo fornitore.","Pazienti, silenziosi. Chi li paga è la Rete."],
+      ],
+      city: 'Brenna', site: 'Agenzia dei servizi digitali', n: 'Gli Orologiai', tag: 'Aggiornamento avvelenato', goal: 550, reserves: 1, intel: 2, hide: [1, 5],
+      pool: [['osint', 'scan'], ['maldev', 'tool'], ['supply'], ['cloud'], ['service', 'autorun'], ['c2web', 'c2dns'], ['exfil']],
+      hint: 'A Brenna l\'Agenzia ha appena installato un aggiornamento: firmato, atteso, e forse non così pulito.',
+      brief: 'L\'Agenzia dei servizi digitali di Brenna installa ogni settimana gli aggiornamenti del suo software di gestione. Gli Orologiai non attaccano l\'Agenzia: avvelenano il pacchetto che arriva dal fornitore. Poi aspettano, restano nascosti e leggono la posta.',
+      after: 'Nel codice avvelenato c\'è un commento che nessuno ha rimosso: «contratto 07». Qualcuno tiene la contabilità dei lavori.',
+      real: { t: 'SolarWinds, 2020', d: 'Gli attaccanti inserirono una backdoor nel processo di compilazione del software Orion: gli aggiornamenti, firmati dall\'azienda e distribuiti tra marzo e giugno 2020, la portarono nelle reti dei clienti. L\'azienda stimò circa 33.000 clienti raggiunti dalla versione alterata; l\'attacco fu scoperto a dicembre. Stati Uniti e Regno Unito lo attribuirono ai servizi russi.', l: 'Una firma valida dice chi ha pubblicato un software, non che dentro sia pulito: va controllato anche come viene costruito.' } },
+    { k: 'karsa', scene: 'porto',
+      cut: [
+        ["Castelmaro, il porto a est.","Quaranta piccole aziende della costa hanno lo stesso fornitore di assistenza informatica."],
+        ["Il fornitore gestisce tutti i loro computer da un'unica console.","Aggiornamenti, programmi, copie di sicurezza: un solo posto, mille porte.","Venerdì sera, alla vigilia di un ponte."],
+        ["Il Franchising Karsa. Estorsori in affitto.","Non scrivono il ransomware: lo noleggiano, e pagano una quota a chi lo vende.","Se prendono la console, prendono tutti insieme."],
+      ],
+      city: 'Castelmaro', site: 'Porto e aziende della costa', n: 'Franchising Karsa', tag: 'Ransomware in affitto', goal: 550, reserves: 2, intel: 1, hide: [1, 5], wants: ['waf', 'mgmt'],
+      pool: [['scan', 'osint'], ['tool', 'maldev'], ['supply', 'remote'], ['pubexp'], ['deploy', 'service'], ['c2web', 'c2dns'], ['ransom']],
+      hint: 'A Castelmaro tutte le piccole aziende dipendono da una sola console di gestione.',
+      brief: 'A Castelmaro quaranta piccole aziende affidano i loro computer a un solo fornitore, che li gestisce da una console. Il Franchising Karsa noleggia il ransomware: se entra nella console, lo lancia su tutti i clienti nello stesso momento, di venerdì sera.',
+      after: 'Il ransomware del Karsa era in affitto da qualcun altro: ogni riscatto pagato ne lascia una quota a monte. In cima alla ricevuta, «contratto 12».',
+      real: { t: 'Kaseya, 2021', d: 'Nel weekend del 4 luglio 2021 il gruppo REvil sfruttò una falla ancora sconosciuta nel server di gestione Kaseya VSA e diffuse il ransomware ai clienti dei fornitori di servizi gestiti. Le stime sulle aziende colpite a valle variano da qualche centinaio a circa 1.500; il riscatto richiesto fu riportato in 70 milioni di dollari.', l: 'Uno strumento che comanda molti computer vale come un bersaglio per tutti i suoi clienti: va isolato, protetto e le copie dei dati tenute fuori portata.' } },
+    { k: 'tenaglia', scene: 'datacenter',
+      cut: [
+        ["Pontedoro, al centro del paese.","Qui c'è la piattaforma nazionale di scambio file: ci passano contratti, buste paga, pratiche."],
+        ["Ministeri e aziende caricano i documenti su un unico servizio, raggiungibile da Internet.","Il produttore non sa che nel programma c'è una falla.","Qualcuno sì."],
+        ["Il Gruppo Tenaglia. Ladri di dati su commissione.","Rubano senza cifrare niente: poi scrivono alle vittime e chiedono di pagare per non pubblicare.","Prima di loro, un broker ha venduto l'accesso al migliore offerente."],
+      ],
+      city: 'Pontedoro', site: 'Piattaforma nazionale di scambio file', n: 'Gruppo Tenaglia', tag: 'Furto di dati di massa', goal: 400, reserves: 1, intel: 1, hide: [1, 5], wants: ['waf', 'honeytok'],
+      pool: [['scan', 'osint'], ['tool', 'maldev'], ['remote', 'quish'], ['pubexp'], ['acct', 'service'], ['c2web', 'c2dns'], ['bucket', 'exfil']],
+      hint: 'A Pontedoro i documenti dello Stato passano da un unico servizio web, con una falla che il produttore non conosce ancora.',
+      brief: 'La piattaforma di Pontedoro scambia i file di ministeri e aziende ed è raggiungibile da Internet. Il Gruppo Tenaglia conosce una falla che il produttore ancora ignora: entra dal sito, scarica tutto quello che trova e poi chiede di pagare per non pubblicarlo.',
+      after: 'L\'accesso alla piattaforma era stato messo all\'asta in un mercato nero: l\'ha vinta il Tenaglia. La ricevuta del broker porta il numero «contratto 19».',
+      real: { t: 'MOVEit, 2023', d: 'Dalla fine di maggio 2023 il gruppo Cl0p sfruttò una falla sconosciuta (iniezione SQL, CVE-2023-34362) nel programma di scambio file MOVEit Transfer; il produttore pubblicò la correzione il 31 maggio. Le stime parlano di oltre 2.000 organizzazioni e decine di milioni di persone coinvolte, ma sono approssimative: nascono in parte dai messaggi dello stesso gruppo.', l: 'Un prodotto di terzi esposto su Internet porta il rischio a tutti i suoi clienti: servono patch rapide, filtri davanti al sito e la mappa di dove passano i tuoi dati.' } },
+    { k: 'sussurri', scene: 'torre',
+      cut: [
+        ["Solenza, la città dei trasporti.","La società Calvera Go muove milioni di persone al giorno, e tutto passa da un'app."],
+        ["Giovedì sera, un tecnico esterno riceve sul telefono una richiesta di accesso che non ha fatto.","Poi un'altra. E un'altra ancora.","Alla trentesima, è stanco e vuole dormire."],
+        ["I Sussurri. Giovani, rapidi, senza regole.","Hanno la password: gli manca solo un tocco su «Approva».","E una voce abbastanza convincente da chiederlo."],
+      ],
+      city: 'Solenza', site: 'Calvera Go · sistemi interni', n: 'I Sussurri', tag: 'Boss · ingegneria sociale', goal: 300, reserves: 2, intel: 1, hide: [0, 3, 5], wants: ['honeytok', 'mgmt'],
+      pool: [['osint', 'infophish'], ['tool', 'maldev'], ['vishing', 'phish'], ['mfafat', 'valid', 'cloud'], ['acct', 'service'], ['c2dns', 'c2web'], ['bucket']],
+      hint: 'A Solenza un tecnico esterno ha ricevuto richieste di accesso che non aveva chiesto, una dopo l\'altra.',
+      brief: 'A Calvera Go un appaltatore ha una password rubata da qualche parte e un telefono che squilla di notte. I Sussurri non violano nulla: insistono, imitano la voce dell\'assistenza e aspettano che qualcuno dica sì. Scudo ha di fronte il lavoro più rapido della Rete.',
+      after: 'La voce dell\'assistenza non era del tecnico, e nemmeno di un attore: era una voce sintetica costruita su registrazioni vere. Una era di Alba Ferri.',
+      boss: { k: 'friday', n: 'Turno di notte', e: 'Peschi una carta in meno e ricevi 1 credito in meno a ogni turno.' },
+      real: { t: 'Uber, 2022', d: 'A settembre 2022 un intruso ottenne le credenziali di un collaboratore esterno di Uber, probabilmente rubate o comprate online, poi gli inviò richieste di accesso sul telefono fino a quando ne approvò una, presentandosi come assistenza IT. Uber attribuì l\'intrusione al gruppo Lapsus$: l\'attaccante raggiunse strumenti interni e Slack. Secondo le cronache, l\'azienda non usava la verifica del numero.', l: 'Un secondo fattore che si approva con un tocco si può logorare: servono la verifica del numero o chiavi a prova di phishing, e nessuno deve approvare ciò che non ha chiesto.' } },
+  ];
+  G.CITY2 = [[70, 44], [142, 24], [100, 74], [120, 46]];
+
+  G.STORY.act2 = {
+    intro: [
+      ["Tre mesi dopo la notte delle elezioni.","Calvera ha riacceso le luci. Scudo ha un ufficio più grande e un caffè uguale."],
+      ["Eclissi non è sparita: ha cambiato modo di lavorare.","Non attacca più con una squadra sola. Compra, affitta, subappalta."],
+      ["Venditori di accessi, estorsori in affitto, ladri di dati a contratto.","Lince li chiama «la Rete».","Stavolta non c'è una regia da inseguire. Ce ne sono tante."],
+    ],
+    calls: [
+      [["alba", "Brenna. L'Agenzia dei servizi digitali ha installato l'aggiornamento di questa settimana: firmato, atteso, regolare."],
+       ["alba", "Troppo regolare. Un pacchetto vero può portarsi dietro un ospite falso. Andiamo.", "w"]],
+      [["alba", "Castelmaro. Quaranta aziende, un solo fornitore, una sola console."],
+       ["alba", "Se la console cade, cadono tutte insieme. Ed è venerdì sera. Naturalmente.", "w"]],
+      [["alba", "Pontedoro. Sulla piattaforma di scambio file passano i documenti di mezzo Stato."],
+       ["alba", "C'è una falla che il produttore ancora non conosce. Qualcuno sì. Vediamo chi arriva prima."]],
+      [["alba", "Solenza. Un tecnico esterno ha approvato un accesso che non aveva chiesto."],
+       ["alba", "Gli hanno bussato al telefono finché ha detto di sì. Stasera bussiamo noi.", "w"]],
+    ],
+    room: [
+      { win: [
+        ["nico", "L'aggiornamento era pulito fuori e sporco dentro. Con la firma valida!", "w"],
+        ["lince", "La firma dice chi ha pubblicato il pacchetto. Non cosa c'è dentro."],
+        ["alba", "Nel codice c'è un commento: «contratto 07». Appuntalo, Nico."],
+        ["nico", "Un contratto? Quindi qualcuno li paga, e tiene il conto.", "w"],
+      ], loss: [
+        ["alba", "Gli intrusi sono rimasti settimane nei sistemi dell'Agenzia, a leggere la posta."],
+        ["nico", "Aggiornamento firmato, nessun allarme. Come si fa a vedere una cosa così?", "w"],
+        ["lince", "Controllando come viene costruito il software, non solo chi lo firma. Nel codice c'è scritto «contratto 07»."],
+        ["alba", "Allora qualcuno tiene la contabilità. Cerchiamo chi."],
+      ] },
+      { win: [
+        ["nico", "Quaranta aziende hanno riacceso i computer lunedì come se niente fosse.", "s"],
+        ["lince", "Il ransomware era in affitto: chi lo lancia paga una quota a chi lo scrive."],
+        ["alba", "Sulla ricevuta c'è «contratto 12». Eclissi non scrive più niente: incassa."],
+        ["nico", "Un franchising del crimine. Che brutta idea, e che bella idea.", "w"],
+      ], loss: [
+        ["alba", "Quaranta aziende ferme. Il fornitore ha spento tutto da solo per non peggiorare."],
+        ["nico", "Una console sola. Un solo punto, e cadono tutti.", "w"],
+        ["lince", "Per questo le copie dei dati devono stare dove la console non arriva. Sulla ricevuta: «contratto 12»."],
+        ["alba", "Chi affitta il ransomware ha un padrone. Ripartiamo da lì."],
+      ] },
+      { win: [
+        ["nico", "La falla non la conosceva nessuno, tranne loro. E l'abbiamo tenuta fuori lo stesso.", "w"],
+        ["lince", "Non l'abbiamo tenuta fuori: l'abbiamo filtrata finché non è arrivata la patch."],
+        ["alba", "L'accesso era stato venduto all'asta. «Contratto 19»: lo ha comprato il Tenaglia."],
+        ["nico", "Un'asta. Come per i quadri. Ma coi documenti dello Stato.", "w"],
+      ], loss: [
+        ["alba", "I documenti sono finiti in mano al Tenaglia. Ora scrivono alle vittime una a una."],
+        ["nico", "Non hanno cifrato niente. Hanno solo copiato tutto.", "w"],
+        ["lince", "Il furto di dati non fa rumore. Chi ha venduto l'accesso ha scritto «contratto 19»."],
+        ["alba", "Qualcuno vende l'ingresso a chi paga di più. Segniamolo."],
+      ] },
+      { win: [
+        ["alba", "Il tecnico ha rifiutato l'ultima richiesta e ci ha chiamato lui. Meglio tardi che mai."],
+        ["nico", "Ma la voce, Alba. La voce al telefono era la tua.", "w"],
+        ["alba", "Io non ho mai chiamato nessuno.", "w"],
+        ["lince", "Bastano pochi secondi di audio pulito per imitare una voce. Le registrazioni delle chiamate di Scudo stanno in un posto solo."],
+      ], loss: [
+        ["alba", "Hanno preso gli strumenti interni di Calvera Go. Il tecnico ha detto di sì alla trentesima richiesta."],
+        ["nico", "Alba... al telefono con il tecnico c'era la tua voce.", "w"],
+        ["alba", "Io non ho mai chiamato nessuno.", "w"],
+        ["lince", "Per imitare una voce servono registrazioni. Quelle delle nostre chiamate le teniamo noi."],
+      ] },
+    ],
+    newsName: "Gazzetta di Calvera",
+    news: [
+      { win: ["Brenna, l'Agenzia regge: bloccato l'aggiornamento avvelenato", "Una firma valida non basta: va controllato anche come il software viene costruito."],
+        loss: ["Brenna, l'Agenzia spiata per settimane", "L'intruso è arrivato con un aggiornamento firmato, e nessuno lo cercava."] },
+      { win: ["Castelmaro, il porto riparte: la console non è caduta", "Chi comanda tanti computer da un solo posto deve proteggere quel posto più di tutto."],
+        loss: ["Castelmaro ferma: quaranta aziende senza computer", "Un solo strumento di gestione compromesso ha fermato tutti i clienti insieme."] },
+      { win: ["Pontedoro, i documenti restano al sicuro", "Un filtro davanti al sito può guadagnare tempo quando la falla non ha ancora una correzione."],
+        loss: ["Pontedoro, dati dello Stato in vendita", "Una falla sconosciuta al produttore: la difesa è fatta di strati, non di una patch sola."] },
+      { win: ["Solenza, nessun accesso concesso: la voce non ha convinto", "Una richiamata al numero ufficiale vale più della voce più convincente."],
+        loss: ["Solenza, Calvera Go violata: «approvato per sbaglio»", "Trenta richieste di accesso nella notte: la stanchezza è una vulnerabilità."] },
+    ],
+    channel: {
+      1: ["Bel lavoro a Castelmaro. L'affiliato è stato scortese con voi, lo so.", "Non preoccupatevi: ne ho molti altri. ●"],
+      2: ["Pontedoro. L'asta è chiusa e il vincitore ha pagato in anticipo.", "Il prossimo cliente chiede qualcosa di più personale. ●"],
+    },
+    finale: {
+      win: ["La linea è pulita.", "Rocca Ardenza riaccende le luci. Ma Scudo ha qualcosa da cercare in casa."],
+      lose: ["Linea interrotta.", "A Solenza è buio. A Scudo il telefono squilla, e non è chi dice di essere."],
+    },
+    credits: {
+      title: "Scudo",
+      sub: "Atto II · La Rete di Eclissi",
+      blocks: [
+        ["Un gioco di", ["Giuseppe Cannone", "Pietro De Giglio", "Tiziano Gadaleta", "Antonio Marco Giglietto", "Riccardo Zagaria"]],
+        ["Corso", ["Serious Games for Cyber-Security"]],
+        ["Docente", ["Prof. Veronica Rossano"]],
+        ["Università", ["Università degli Studi di Bari Aldo Moro"]],
+        ["Con", ["Alba Ferri", "Nico Sarti", "Lince", "e una voce che non è la sua"]],
+      ],
+      end: "Calvera è un paese di fantasia. Gli incidenti raccontati sono veri.",
+    },
+    postcredits: {
+      lines: ["Avete chiuso l'accesso. Ma la voce era perfetta.", "Per imitare Alba servivano le sue chiamate. Le registrazioni stanno in un posto solo. ●"],
+      hint: "[scudo-os] Segnale anomalo nell'archivio delle chiamate. Fine dell'Atto II.",
+    },
   };
 
   // Indici ricavati dai dati

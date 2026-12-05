@@ -24,10 +24,12 @@ const vm = require('vm');
 const LIMITS = { defDesc: 160, jokerEffect: 160, editionEffect: 60 };   // PROVISIONAL, see header
 
 const file = path.join(__dirname, '..', 'js', 'data.js');
-const sandbox = { window: {} };
+const sandbox = { window: {}, document: { documentElement: {} }, location: { search: '', href: 'file:///x' } };
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
 const G = sandbox.window.SLC;
+// js/i18n/i18n.js gives G.t(), which js/game/profile.js uses (Italian, no table needed).
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'i18n', 'i18n.js'), 'utf8'), sandbox, { filename: 'i18n.js' });
 if (!G || !G.TECH || !G.DEFS) { console.error('js/data.js did not define window.SLC.TECH / DEFS'); process.exit(2); }
 
 const results = [];   // { name, problems: [] }
@@ -96,6 +98,60 @@ check('extra. mission pools and shop wants reference real keys', fail => {
   });
 });
 
+// ---- Act II (docs/design/07-act2.md): G.FOES2, the cards marked act: 2, the start collection ----
+check('act2. FOES2: fields, pools, wants, boss key, pool pairs, coverage by cards obtainable in Act II', fail => {
+  if (!G.FOES2 || G.FOES2.length !== 4) { fail('expected G.FOES2 with 4 missions'); return; }
+  const need = ['k', 'scene', 'cut', 'city', 'site', 'n', 'tag', 'goal', 'reserves', 'intel', 'hide', 'pool', 'hint', 'brief', 'after', 'real'];
+  const stoppers = k => G.DEFS.filter(d => d.x.includes(k)).map(d => d.k);
+  const start = new Set([...G.DEFS.filter(d => d.start).map(d => d.k), ...((G.ACT2 && G.ACT2.start) || [])]);
+  G.ACT2.start.forEach(k => { if (!G.D[k]) fail(`ACT2.start: unknown defense "${k}"`); else if (G.D[k].start) fail(`ACT2.start "${k}" is already a starter`); });
+  const avail = new Set(start);
+  G.FOES2.forEach((foe, m) => {
+    need.forEach(f => { if (foe[f] === undefined) fail(`FOES2 M${m + 1} lacks "${f}"`); });
+    if (foe.cut.length !== 3) fail(`FOES2 M${m + 1}: cut must have 3 shots`);
+    if (!foe.real || !foe.real.t || !foe.real.d || !foe.real.l) fail(`FOES2 M${m + 1}: real {t, d, l} incomplete`);
+    if (!G.EMBLEMS[foe.k] || G.EMBLEMS[foe.k].rows.length !== 16 || G.EMBLEMS[foe.k].rows.some(r => r.length !== 16)) fail(`FOES2 M${m + 1}: emblem "${foe.k}" missing or not 16x16`);
+    if (!G.scenes && !['datacenter', 'porto', 'torre'].includes(foe.scene)) fail(`FOES2 M${m + 1}: unknown scene "${foe.scene}"`);
+    if (foe.boss && !['silent', 'friday'].includes(foe.boss.k)) fail(`FOES2 M${m + 1}: boss "${foe.boss.k}" has no engine code (only silent, friday)`);
+    if (m === G.FOES2.length - 1 && !foe.boss) fail('the last Act II mission must have a boss');
+    if (foe.pool.length !== 7) fail(`FOES2 M${m + 1} pool has ${foe.pool.length} phases`);
+    if (m > 0) (foe.wants || []).forEach(k => { if (!G.D[k]) fail(`FOES2 M${m + 1} wants unknown defense "${k}"`); else avail.add(k); });
+    foe.pool.forEach((pool, p) => {
+      pool.forEach(k => {
+        if (!G.T[k]) { fail(`FOES2 M${m + 1} phase ${p + 1}: unknown technique "${k}"`); return; }
+        if (G.T[k].p !== p) fail(`FOES2 M${m + 1} phase ${p + 1}: "${k}" belongs to phase ${G.T[k].p + 1}`);
+        if (!stoppers(k).length) fail(`FOES2 M${m + 1}: "${k}" is stopped by no defense`);
+        else if (!stoppers(k).some(d => avail.has(d))) fail(`FOES2 M${m + 1}: "${k}" has no stopper in the start collection or in the shop offers up to this mission (${stoppers(k).join(', ')})`);
+      });
+      for (const a of pool) for (const b of pool) {
+        if (a === b || !G.T[a] || !G.T[b]) continue;
+        const sa = stoppers(a), sb = stoppers(b);
+        if (!sa.some(x => sb.some(y => y !== x))) fail(`FOES2 M${m + 1}, phase ${p + 1}: ${a} then fallback ${b} cannot be stopped by two different defenses`);
+      }
+    });
+  });
+  if (new Set(G.FOES2.map(f => f.k)).size !== G.FOES2.length) fail('duplicated FOES2 key');
+  [...G.FOES.map(f => f.k), ...Object.keys(G.EMBLEMS)].forEach(() => {});
+});
+
+check('act2. cards marked act: 2: complete fields, unique keys across TECH/DEFS/JOKERS, every Act II technique used by a mission', fail => {
+  const all = [...techs.map(t => ['TECH', t]), ...G.DEFS.map(d => ['DEFS', d]), ...G.JOKERS.map(j => ['JOKERS', j])];
+  const seen = new Map();
+  all.forEach(([kind, c]) => { if (seen.has(c.k)) fail(`key "${c.k}" is used by ${seen.get(c.k)} and ${kind}`); seen.set(c.k, kind); });
+  techs.filter(t => t.act === 2).forEach(t => {
+    if (!Array.isArray(t.sim) || t.sim.length !== 2) fail(`technique "${t.k}": sim must have 2 steps`);
+    if (!t.ind || !t.n || !t.d || !G.ICONS[t.i]) fail(`technique "${t.k}": missing ind/n/d or unknown icon "${t.i}"`);
+    if (!G.FOES2.some(f => f.pool.some(p => p.includes(t.k)))) fail(`technique "${t.k}" is not in any FOES2 pool`);
+  });
+  G.DEFS.filter(d => d.act === 2).forEach(d => {
+    if (!d.lim || !G.ICONS[d.i] || d.start) fail(`defense "${d.k}": missing lim, unknown icon or marked start`);
+    if (d.p / d.c < 15 || d.p / d.c > 25) fail(`defense "${d.k}": p/c ${(d.p / d.c).toFixed(1)} outside the 15-25 band of existing cards`);
+  });
+  const j2 = G.JOKERS.filter(j => j.act === 2);
+  if (j2.length !== 5) fail(`expected 5 Act II jokers, found ${j2.length}`);
+  j2.forEach(j => { if (!j.e || !j.l || !j.price || j.debt) fail(`joker "${j.k}": needs e, l, price and no debt`); });
+});
+
 // ---- progression (docs/design/05-progression-rewards.md; numbers are PROPOSALS) ----
 // profile.js is loaded in the same vm: it has no DOM dependency and keeps the profile in memory when localStorage is missing.
 const profileFile = path.join(__dirname, '..', 'js', 'game', 'profile.js');
@@ -155,7 +211,7 @@ check('8. HQ: 8 upgrades, 3 levels (Piano di risposta 1), costs 2/4/6 (8), texts
   });
   const full = prog.effectsFor('standard', 0, 'max');
   Object.keys(PR.CAP).forEach(k => { if (k !== 'creditsTotal' && !(full[k] <= PR.CAP[k])) fail(`full HQ ${k} = ${full[k]} exceeds the cap ${PR.CAP[k]}`); });
-  if (full.credit1 + full.credit2 > PR.CAP.creditsTotal) fail(`full HQ gives ${full.credit1 + full.credit2} extra credits in total (cap ${PR.CAP.creditsTotal})`);
+  if (full.credit1 + full.credit2 + 3 * (full.creditAll || 0) > PR.CAP.creditsTotal) fail(`full HQ gives ${full.credit1 + full.credit2 + 3 * (full.creditAll || 0)} extra credits per attack (cap ${PR.CAP.creditsTotal})`);
   const std = prog.effectsFor('standard', 0, null);
   if (JSON.stringify(std) !== JSON.stringify(prog.neutral())) fail('Standard, threat 0, no HQ must be exactly neutral');
 });
@@ -210,13 +266,13 @@ check('10. start setup: decks change what they claim, Standard is untouched', fa
   if (bd.funds !== 10) fail('Budget ridotto: +6 funds at the start');
   const e = prog.effectsFor('budget', 0, null); if (e.creditAll !== -1) fail('Budget ridotto: 3 credits per turn');
   const t8 = prog.effectsFor('standard', 8, null);
-  if (t8.goalPct !== 10 || t8.hideExtra !== 1 || t8.credit1 !== -1 || t8.reserves !== 1 || t8.noFreeAfter1 !== 1 || t8.price !== 1 || t8.offCard !== 1 || t8.lives !== -1) fail('threat levels must stack');
+  if (t8.goalPct !== 25 || t8.hideExtra !== 1 || t8.credit1 !== -1 || t8.reserves !== 1 || t8.noFreeAfter1 !== 1 || t8.price !== 1 || t8.offCard !== 1 || t8.lives !== -1) fail('threat levels must stack');
   const foe = G.FOES[0];
   if (prog.foeFor(foe, 0, prog.neutral(), 1) !== foe) fail('neutral effects must return the mission untouched');
   const h = prog.foeFor(G.FOES[1], 1, prog.effectsFor('standard', 2, null), 7);
   if (h.goal !== 330 || h.hide.length !== G.FOES[1].hide.length + 1) fail('threat 2 must raise the goal 10% and hide one more phase');
   const up = prog.startSetup(prog.effectsFor('standard', 0, 'max'), G.DEFS, base);
-  if (up.upgrades.length !== 2 || up.upgAmt !== 15 || up.lives !== 4) fail('full HQ: 2 upgraded defenses (+15), 4 Resilienza');
+  { const hq = PR.HQ.find(h => h.k === 'harden').lv.slice(-1)[0].fx; if (up.upgrades.length !== hq.upg || up.upgAmt !== hq.upgAmt || up.lives !== 4) fail(`full HQ: ${hq.upg} upgraded defenses (+${hq.upgAmt}), 4 Resilienza`); }
 });
 
 // ---- report ----

@@ -3,6 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Scudo</title>
+<!-- Scudo 3.0: app installabile (PWA), vedi js/pwa.js -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1420">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiny5&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/pista.css">
@@ -13,6 +17,16 @@
 <link rel="stylesheet" href="css/briefing.css">
 <link rel="stylesheet" href="css/cutscene.css">
 <link rel="stylesheet" href="css/finale.css">
+<link rel="stylesheet" href="css/story.css">
+<link rel="stylesheet" href="css/progress.css">
+<!-- Scudo 3.0: un foglio per funzione, prima di mobile.css -->
+<link rel="stylesheet" href="css/act2.css">
+<link rel="stylesheet" href="css/events.css">
+<link rel="stylesheet" href="css/codex.css">
+<link rel="stylesheet" href="css/daily.css">
+<link rel="stylesheet" href="css/bosses.css">
+<link rel="stylesheet" href="css/tutorial.css">
+<link rel="stylesheet" href="css/holo.css">
 <link rel="stylesheet" href="css/mobile.css">
 
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -95,6 +109,7 @@
         <button class="btn primary" id="startBtn" type="button">Nuova campagna</button>
         <button class="btn" id="helpBtn" type="button">Come si gioca</button>
       </div>
+      <div class="btns titleextra" id="titleExtra"></div>
     </div>
     <div class="cutcap" id="cutCap" aria-live="polite">
       <p class="cutplace" id="cutPlace"></p>
@@ -109,6 +124,12 @@
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 
 <script src="js/data.js"></script>
+<script src="js/hooks.js"></script>
+<!-- lingue: italiano (predefinita) e inglese, vedi js/i18n/i18n.js -->
+<script src="js/i18n/i18n.js"></script>
+<script src="js/i18n/it.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/i18n/en-data.js"></script>
 <script src="js/sims.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/bg.js"></script>
@@ -119,7 +140,9 @@
 <script src="js/pix/attack-early.js"></script>
 <script src="js/pix/attack-late.js"></script>
 <script src="js/pix/defense.js"></script>
+<script src="js/pix/act2.js"></script>
 <script src="js/cutscene.js"></script>
+<script src="js/story.js"></script>
 <script src="js/game/core.js"></script>
 <script src="js/game/profile.js"></script>
 <script src="js/game/cards.js"></script>
@@ -128,5 +151,15 @@
 <script src="js/game/end.js"></script>
 <script src="js/game/shop.js"></script>
 <script src="js/game/profileui.js"></script>
+<!-- Scudo 3.0: funzioni nuove, agganciate tramite js/hooks.js -->
+<script src="js/game/act2.js"></script>
+<script src="js/game/events.js"></script>
+<script src="js/game/codex.js"></script>
+<script src="js/game/daily.js"></script>
+<script src="js/game/bosses.js"></script>
+<script src="js/game/tutorial.js"></script>
+<script src="js/game/holo.js"></script>
 <script src="js/game/boot.js"></script>
+<script src="js/i18n/lang-ui.js"></script>
 <script src="js/autotest.js"></script>
+<script src="js/pwa.js"></script>

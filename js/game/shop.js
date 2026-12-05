@@ -10,15 +10,17 @@
     const next = G.FOES[S.run.enc + 1], eds = ['foil', 'holo', 'cert'], F = fx();
     // QG (Condivisione informazioni) aggiunge carte e joker; la minaccia 6 alza i prezzi. Senza effetti: 2 carte + 1 edizione + 2 joker, come prima.
     const owned = new Set(S.run.coll.map(c => c.d.k)), cards = [];
+    // Atto II: le carte e i joker con act: 2 si offrono solo in quella campagna (Atto I invariato).
+    const inAct = x => !x.act || S.run.camp === 'act2';
     // Prima le carte nuove che servono alla prossima missione, poi altre carte nuove, infine un'edizione speciale.
     (next.wants || []).forEach(k => { if (!owned.has(k) && cards.length < 2) cards.push({ card: newCard(k), price: 3 + F.price, sold: false }); });
-    U.shuffle(G.DEFS.filter(d => !owned.has(d.k) && !cards.some(o => o.card.d.k === d.k)))
+    U.shuffle(G.DEFS.filter(d => inAct(d) && !owned.has(d.k) && !cards.some(o => o.card.d.k === d.k)))
       .forEach(d => { if (cards.length < 2 + F.shopCards) cards.push({ card: newCard(d.k), price: 3 + F.price, sold: false }); });
-    U.shuffle(G.DEFS.filter(d => !cards.some(o => o.card.d.k === d.k)))
+    U.shuffle(G.DEFS.filter(d => inAct(d) && !cards.some(o => o.card.d.k === d.k)))
       .forEach(d => { if (cards.length < 3 + F.shopCards) cards.push({ card: newCard(d.k, eds[Math.random() * eds.length | 0]), price: 4 + F.price, sold: false }); });
     S.shopState = {
       cards,
-      jokers: U.shuffle(G.JOKERS.filter(j => !j.debt && !S.run.jokers.includes(j.k))).slice(0, 2 + F.shopJokers).map(j => ({ j, price: j.price + F.price, sold: false })),
+      jokers: U.shuffle(G.JOKERS.filter(j => inAct(j) && !j.debt && !S.run.jokers.includes(j.k))).slice(0, 2 + F.shopJokers).map(j => ({ j, price: j.price + F.price, sold: false })),
     };
   }
   function offer(item, button, sold) {
@@ -40,6 +42,7 @@
     n.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
     n.style.setProperty('--cw', r.width + 'px'); n.style.setProperty('--ch', r.height + 'px');
     document.body.appendChild(n); pending.n = n;
+    if (G.holo) G.holo.sweep(n);   /* hook Scudo 3.0: holo, riflesso di acquisto */
   }
   const pop = (node, to) => { if (!calm && node.animate) node.animate([{ transform: `scale(${to || 1.35})` }, { transform: 'scale(1)' }], { duration: 240, easing: 'cubic-bezier(.2,.9,.3,1.3)' }); };
   // Il numero scorre un passo alla volta fino al nuovo valore.
@@ -75,13 +78,13 @@
     prev = { funds: S.run.funds, coll: S.run.coll.length };
   }
   function spend(n) {
-    if (S.run.funds < n) { deny(null, 'Fondi insufficienti.'); return false; }
+    if (S.run.funds < n) { deny(null, G.t("Fondi insufficienti.")); return false; }
     S.run.funds -= n; A.blip(620, .08);
     return true;
   }
   function picker(title, sub, fn) {
-    const sheet = U.modal(`<p class="kicker">Collezione · ${S.run.coll.length} carte</p><h2>${title}</h2><p>${sub}</p><div class="pick"></div>`,
-      [{ label: 'Annulla', fn: U.closeModal }], { dismiss: true });
+    const sheet = U.modal(`<p class="kicker">${G.t("Collezione · {0} carte", [S.run.coll.length])}</p><h2>${title}</h2><p>${sub}</p><div class="pick"></div>`,
+      [{ label: G.t("Annulla"), fn: U.closeModal }], { dismiss: true });
     const grid = sheet.querySelector('.pick');
     S.run.coll.slice().sort((a, b) => a.d.n.localeCompare(b.d.n)).forEach(c => {
       const s = U.blueEl(c);
@@ -99,8 +102,8 @@
       const [x, y] = G.CITY[i], st = i < res.length ? (res[i] ? 'done' : 'lost') : i === next ? 'next' : '';
       return `<span class="maplab ${MAPSIDE[i]} ${st}" style="left:${(x / 192 * 100).toFixed(2)}%;top:${(y / 108 * 100).toFixed(2)}%">${f.city}</span>`;
     }).join('');
-    return `<div class="mapwrap"><canvas id="shopMap" width="192" height="108" role="img" aria-label="Mappa di Calvera: ${res.length - lost} città difese, ${lost} perse. Prossima: ${G.FOES[next].city}."></canvas>${cities}</div>
-      <p class="maplegend"><span><i class="lg b"></i>Difesa</span><span><i class="lg r"></i>Persa</span><span><i class="lg a"></i>Prossima</span></p>`;
+    return `<div class="mapwrap"><canvas id="shopMap" width="192" height="108" role="img" aria-label="${G.t("Mappa di Calvera: {0} città difese, {1} perse. Prossima: {2}.", [res.length - lost, lost, G.FOES[next].city])}"></canvas>${cities}</div>
+      <p class="maplegend"><span><i class="lg b"></i>${(G.lang === 'en' ? 'Defended' : G.t("Difesa"))}</span><span><i class="lg r"></i>${G.t("Persa")}</span><span><i class="lg a"></i>${G.t("Prossima")}</span></p>`;
   }
   function drawMap() {
     const cv = $('shopMap'); if (!cv) return;
@@ -121,19 +124,19 @@
     renderStatus(); save('shop');
     const sec = (id, title, sub, cls) => `<section class="shopsec ${cls}"><h3>${title}${sub ? ` <small>${sub}</small>` : ''}</h3><div class="offers" id="${id}"></div></section>`;
     el.shop.innerHTML = `<div class="shopbar">
-        <div class="shoptitle"><strong>Negozio di Calvera</strong><small>Dopo la missione ${S.run.enc + 1} di ${G.FOES.length}</small></div>
-        <div class="shopstats"><span class="shopstat">Fondi <i class="shopcoin"></i><b id="shopFunds">${S.run.funds}</b></span>
-          <span class="shopstat">Collezione <b id="shopColl">${S.run.coll.length}</b></span></div></div>
+        <div class="shoptitle"><strong>${G.t("Negozio di Calvera")}</strong><small>${G.t("Dopo la missione {0} di {1}", [S.run.enc + 1, G.FOES.length])}</small></div>
+        <div class="shopstats"><span class="shopstat">${G.t("Fondi")} <i class="shopcoin"></i><b id="shopFunds">${S.run.funds}</b></span>
+          <span class="shopstat">${G.t("Collezione")} <b id="shopColl">${S.run.coll.length}</b></span></div></div>
       <div class="shophead">
         <div class="shopmap">${mapHtml()}</div>
-        <p class="teaser"><strong>Prossima missione: ${next.city}.</strong> ${next.hint}</p>
+        <p class="teaser"><strong>${G.t("Prossima missione: {0}.", [next.city])}</strong> ${next.hint}</p>
         <p class="info" id="shopInfo">${SHOP_INFO}</p></div>
       <div class="shopgrid">
-        ${sec('offCards', 'Carte per la collezione', '', 'cards')}
-        ${sec('offJokers', 'Joker in vendita', '', 'jok')}
-        ${sec('myJokers', 'I tuoi joker', `${jokerCount()} su ${MAX_JOKERS}`, 'jok')}
-        ${sec('offDebts', 'Debiti tecnici', 'fondi subito, un punto debole finché non lo estingui', 'jok')}
-        ${sec('services', 'Servizi', '', 'serv wide')}
+        ${sec('offCards', G.t("Carte per la collezione"), '', 'cards')}
+        ${sec('offJokers', G.t("Joker in vendita"), '', 'jok')}
+        ${sec('myJokers', G.t("I tuoi joker"), G.t("{0} su {1}", [jokerCount(), MAX_JOKERS]), 'jok')}
+        ${sec('offDebts', G.t("Debiti tecnici"), G.t("fondi subito, un punto debole finché non lo estingui"), 'jok')}
+        ${sec('services', G.t("Servizi"), '', 'serv wide')}
       </div>
       <div class="shopfoot" id="shopFoot"></div>`;
     drawMap();
@@ -141,7 +144,7 @@
     S.shopState.cards.forEach(o => {
       const s = U.blueEl(o.card);
       hoverInfo(s, () => U.describe(o.card));
-      $('offCards').appendChild(offer(s, mkBtn(o.sold ? 'Comprata' : `Compra · ${o.price}`, () => {
+      $('offCards').appendChild(offer(s, mkBtn(o.sold ? G.t("Comprata") : `Compra · ${o.price}`, () => {
         if (!spend(o.price)) return;
         launch(s, () => U.blueEl(o.card), 'coll');
         S.run.coll.push(o.card); o.sold = true; renderShop();
@@ -153,16 +156,16 @@
       const t = U.jokerEl(o.j, false);
       hoverInfo(t, () => jokerInfo(o.j));
       t.addEventListener('click', () => say(jokerInfo(o.j)));
-      $('offJokers').appendChild(offer(t, mkBtn(o.sold ? 'Comprato' : `Compra · ${o.price}`, () => {
-        if (jokerCount() >= MAX_JOKERS) return deny(null, `Hai già ${MAX_JOKERS} joker: vendine uno per fare spazio.`);
+      $('offJokers').appendChild(offer(t, mkBtn(o.sold ? G.t("Comprato") : `Compra · ${o.price}`, () => {
+        if (jokerCount() >= MAX_JOKERS) return deny(null, G.t("Hai già {0} joker: vendine uno per fare spazio.", [MAX_JOKERS]));
         if (!spend(o.price)) return;
         launch(t, () => U.jokerEl(o.j, false), 'jok'); arrived = o.j.k;
         S.run.jokers.push(o.j.k); o.sold = true; renderShop();
       }, { cls: 'buy', off: o.sold || full || S.run.funds < o.price }), o.sold));
     });
-    if (!S.shopState.jokers.length) $('offJokers').innerHTML = '<p class="nojoker">Hai già tutti i joker disponibili.</p>';
+    if (!S.shopState.jokers.length) $('offJokers').innerHTML = `<p class="nojoker">${G.t("Hai già tutti i joker disponibili.")}</p>`;
 
-    if (!S.run.jokers.length) $('myJokers').innerHTML = '<p class="nojoker">Ancora nessuno.</p>';
+    if (!S.run.jokers.length) $('myJokers').innerHTML = `<p class="nojoker">${G.t("Ancora nessuno.")}</p>`;
     S.run.jokers.forEach(k => {
       const j = G.J[k], t = U.jokerEl(j, false);
       hoverInfo(t, () => jokerInfo(j));
@@ -182,10 +185,10 @@
     arrived = null;
 
     const debts = G.JOKERS.filter(j => j.debt && !S.run.jokers.includes(j.k));
-    if (!debts.length) $('offDebts').innerHTML = '<p class="nojoker">Hai già accettato tutti i debiti.</p>';
+    if (!debts.length) $('offDebts').innerHTML = `<p class="nojoker">${G.t("Hai già accettato tutti i debiti.")}</p>`;
     debts.forEach(j => {
       const t = U.jokerEl(j, false);
-      const info = () => `${jokerInfo(j)} Accettarlo ti dà ${j.gain} fondi subito; estinguerlo costa ${j.price}.`;
+      const info = () => G.t("{0} Accettarlo ti dà {1} fondi subito; estinguerlo costa {2}.", [jokerInfo(j), j.gain, j.price]);
       hoverInfo(t, info);
       t.addEventListener('click', () => say(info()));
       $('offDebts').appendChild(offer(t, mkBtn(`Accetta · +${j.gain}`, () => {
@@ -200,19 +203,20 @@
       $('services').appendChild(offer(d, mkBtn(label, fn, { cls: 'buy', off })));
     };
     const upCost = 3 + fx().price, freeRoll = fx().freeRefresh && !S.shopState.refreshed, rollCost = freeRoll ? 0 : 1;
-    service('Potenziamento', 'Una carta a tua scelta vale +15 Copertura per il resto della campagna.', `Scegli · ${upCost}`, () => {
-      picker('Potenzia una carta', 'La carta scelta vale +15 Copertura.', c => {
+    service(G.t("Potenziamento"), G.t("Una carta a tua scelta vale +15 Copertura per il resto della campagna."), G.t("Scegli · {0}", [upCost]), () => {
+      picker(G.t("Potenzia una carta"), G.t("La carta scelta vale +15 Copertura."), c => {
         if (!spend(upCost)) return;
         c.bonus += 15;
+        if (G.holo) G.holo.reveal(c);   /* hook Scudo 3.0: holo, riflesso di potenziamento */
       });
     }, S.run.funds < upCost);
-    service('Nuove offerte', 'Cambia le carte e i joker in vendita.' + (freeRoll ? ' Il primo rinnovo è gratis (Condivisione informazioni).' : ''), freeRoll ? 'Rinnova · gratis' : 'Rinnova · 1', () => {
+    service(G.t("Nuove offerte"), G.t("Cambia le carte e i joker in vendita.") + (freeRoll ? G.t(" Il primo rinnovo è gratis (Condivisione informazioni).") : ''), freeRoll ? 'Rinnova · gratis' : 'Rinnova · 1', () => {
       if (!spend(rollCost)) return;
       const n = (S.shopState.refreshed || 0) + 1;
       rollShop(); S.shopState.refreshed = n; renderShop();
     }, S.run.funds < rollCost);
 
-    $('shopFoot').appendChild(mkBtn('Prossima missione', () => {
+    $('shopFoot').appendChild(mkBtn(G.t("Prossima missione"), () => {
       if (S.mode !== 'shop') return;
       S.mode = 'leaving';
       fadeTo(el.shop, () => { S.run.enc++; K.enterMission(); });
@@ -226,8 +230,8 @@
     A.track('shop');
     el.arena.hidden = true; el.prep.hidden = true; el.shop.hidden = false;
     el.table.classList.add('offfield');
-    el.eyebrow.textContent = `Dopo la missione ${S.run.enc + 1} di ${G.FOES.length}`;
-    el.foeName.textContent = 'Negozio';
+    el.eyebrow.textContent = G.t("Dopo la missione {0} di {1}", [S.run.enc + 1, G.FOES.length]);
+    el.foeName.textContent = G.t("Negozio");
     el.reserves.textContent = ''; el.steps.innerHTML = '';
     if (!keep || !S.shopState) rollShop();
     prev = null; pending = null; arrived = null;
