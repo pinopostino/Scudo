@@ -1,6 +1,6 @@
 # CLAUDE.md - Scudo (Break-The-Chain)
 
-Scudo is a single-player cyber-defense card game with a story campaign, in vanilla HTML/CSS/JS with no build step. The player leads the national incident response team of the fictional Republic of Calvera through 6 missions, each modelled on a real incident (Equifax, HSE Ireland, Colonial Pipeline, Target, Ukraine grid 2015, NotPetya), and breaks the Cyber Kill Chain (7 phases) with security controls against MITRE ATT&CK techniques; the final adversary is Operazione Eclissi. Primary audience: the university course "Serious Games for Cyber-Security" (UniBa), exam first; secondary: casual web/itch.io players. Live at https://pinopostino.github.io/Scudo/ (GitHub Pages from `main`). UI is Italian; README, docs and code comments for docs are English.
+Scudo is a single-player cyber-defense card game with a story campaign, in vanilla HTML/CSS/JS with no build step. The player leads the national incident response team of the fictional Republic of Calvera through 6 missions (Act I), each modelled on a real incident (Equifax, HSE Ireland, Colonial Pipeline, Target, Ukraine grid 2015, NotPetya), then 4 more in Act II (SolarWinds, Kaseya, MOVEit, Uber 2022), and breaks the Cyber Kill Chain (7 phases) with security controls against MITRE ATT&CK techniques; the final adversary is Operazione Eclissi. Primary audience: the university course "Serious Games for Cyber-Security" (UniBa), exam first; secondary: casual web/itch.io players. Live at https://pinopostino.github.io/Scudo/ (GitHub Pages from `main`). UI is Italian; README, docs and code comments for docs are English.
 
 ## Always read the relevant skill first
 
@@ -29,8 +29,8 @@ Research in `docs/kb/` (01 cyber serious games, 02 deckbuilder, 03 card balancin
 ## Hard constraints
 
 1. Runs from `file://`: plain `<script>` globals, content as JS objects in `js/data.js`, no runtime JSON, no `fetch()` of local files, no npm dependencies, no libraries (no GSAP), no ES modules, no build.
-2. `index.html?autotest` must end with `COMPLETATO` on desktop and at a 360x740 phone viewport; `?autotest=prep|play|debrief|shop|cut|sim|cont` stop at one screen.
-3. The save key `spezza-la-catena-v1` never changes.
+2. `index.html?autotest` must end with `COMPLETATO` on desktop and at a 360x740 phone viewport, in Italian and with `?lang=en`; `?autotest=act2` too. Every new mode adds its own `?autotest=<stop>` via `G.autoStops`.
+3. Save keys never change: `spezza-la-catena-v1` (campaign) and `scudo-profilo-v1` (profile). New data uses new keys (`scudo-codex-v1`, `scudo-daily-v1`, `scudo-atto2-v1`, `scudo-eventi-v1`, `scudo-tutorial-v1`, `scudo-pwa-v1`, `scudo-lang-v1`); old saves load as Act I.
 4. No Claude attribution in commits or PRs (no Co-Authored-By: Claude, no "Generated with Claude Code").
 5. Docs speak about evaluation in future tense: no invented playtest results or learning-gain claims; simulated numbers are labelled SIMULATED.
 6. Security facts must be correct (ATT&CK ids, control-to-technique matches, incident details).
@@ -47,11 +47,14 @@ Research in `docs/kb/` (01 cyber serious games, 02 deckbuilder, 03 card balancin
 - Joker effects are coded in `js/game/` (search `has('`); keep one trigger and one effect per joker.
 - One number per commit when tuning; log before/after in the design doc.
 - Animate only `transform` and `opacity`; no new dependency.
+- New features live in their own files and attach through `js/hooks.js` only: `G.bus` events (`mission:start`, `phase`, `mission:end`, ...), `G.hooks` flow steps (`beforeShop`, `afterDebrief`, `ending`, `runIntro`, `newCampaign`), `G.campaign` (act1, act2, daily, tutorial), `G.autoStops`, `G.titleButton`. Hooks in shared files are marked `hook Scudo 3.0`.
+- Act II cards carry `act: 2`; `js/game/act2.js` hides them during Act I runs. UI and data text go through `G.t()` (`js/i18n/`): add Italian and English together.
+- After adding a script or stylesheet, run `python tools/make-icons.py --sw` so the service worker precaches it.
 
 ## How to test
 
 - Open `index.html?autotest` in a browser (desktop and 360x740): it plays the full campaign and must end `COMPLETATO`.
-- Partial runs: `?autotest=prep`, `play`, `debrief`, `shop`, `cut`, `sim`, `cont`, `reward`, `story`, `news`. Force progression with `?autotest&deck=zerotrust&threat=3&hq=max`.
+- Partial runs: `?autotest=prep`, `play`, `debrief`, `shop`, `cut`, `sim`, `cont`, `reward`, `story`, `news`, `act2`, `event`, `codex`, `daily`, `dailyplay`, `boss&b=eclissi|gru|sussurri`, `tutorial`, `holo`. Force progression with `?autotest&deck=zerotrust&threat=3&hq=max`.
 - `?playtest` exports a JSON log of a run.
 - `node tests/check-data.js` checks the content (must print `RESULT: OK`); `node tests/sim.js` prints SIMULATED win rates (see `tests/README.md`). Run both after any change to cards, jokers or missions.
 
