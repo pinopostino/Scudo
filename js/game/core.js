@@ -202,7 +202,8 @@
     const tip = document.createElement('div'); tip.className = 'jtip'; tip.setAttribute('aria-hidden', 'true');
     el.jokers.classList.toggle('empty', !S.run || !S.run.jokers.length);
     if (!S.run || !S.run.jokers.length) {
-      el.jokers.innerHTML = `<p class="jempty">${G.t("Joker: si comprano nel negozio")}</p>`;
+      // Il riquadro vuoto compare solo dopo il primo negozio: prima non serve a nulla.
+      if (S.run && S.run.enc > 0) el.jokers.innerHTML = `<p class="jempty">${G.t("Joker: si comprano nel negozio")}</p>`;
       return;
     }
     const showTip = j => { tip.innerHTML = `<strong>${j.n}</strong> ${j.e}`; tip.classList.add('on'); };
@@ -223,14 +224,15 @@
     const any = S.enc.placed.some(a => a.length);
     const act = S.sel ? G.t("Ora tocca una fase evidenziata per schierare la carta.")
       : any ? G.t("Schiera altre difese oppure premi Avanza. Tocca una carta schierata per riprenderla.") : G.t("Scegli una carta dalla mano.");
-    let s = `<strong>${act}</strong> ${G.t("Turno {0} di 3 · fasi {1}-{2}.", [t + 1, ph[0] + 1, ph[ph.length - 1] + 1])} `;
+    // Solo la prima riga resta in vista; il resto sta dietro "Dettagli".
+    let s = `${G.t("Turno {0} di 3 · fasi {1}-{2}.", [t + 1, ph[0] + 1, ph[ph.length - 1] + 1])} `;
     if (S.run.enc === 0 && t === 0 && !any) {
       s += G.t("I quadratini blu sulla carta indicano le fasi in cui funziona. ") + U.tap + G.t(" una carta coperta per farla analizzare dal SOC, il centro che sorveglia la rete: la prima analisi di ogni turno è gratis.");
     } else {
       s += G.t("Avanza risolve le fasi {0}-{1}. I crediti non spesi e le carte in mano restano per il turno dopo, e ogni fase accetta fino a due difese.", [ph[0] + 1, ph[ph.length - 1] + 1]);
     }
     if (S.enc.freeScouts > 0) s += G.t(" Analisi del SOC gratuita disponibile.");
-    return S.enc.turnNote ? `${s} ${S.enc.turnNote}` : s;
+    return `<strong>${act}</strong> <details class="more infomore"><summary>${G.t("Dettagli")}</summary>${s}</details>${S.enc.turnNote ? ` ${S.enc.turnNote}` : ''}`;
   }
   function ui() {
     const plan = S.mode === 'plan';
