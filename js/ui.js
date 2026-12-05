@@ -101,6 +101,8 @@
       ${c.ed ? '<span class="edfx"></span>' : ''}</span>`;
     drawArt(s.querySelector('canvas'), c.d.i, 'blue', c.d.k);
     if (s._stops) addStops(s);
+    // Mano: etichetta con le fasi in cui la carta funziona, così non serve toccarle una a una.
+    if (s._phtag) s.insertAdjacentHTML('beforeend', `<span class="phtag">${s._ph.length > 1 ? G.t("fasi {0}", [s._ph.map(p => p + 1).join('·')]) : G.t("fase {0}", [s._ph[0] + 1])}</span>`);
   }
   // Briefing e negozio: sotto la carta la riga "Ferma: ..." e un pulsante "i" per i dettagli (anche con pressione lunga su telefono).
   function addStops(s) {

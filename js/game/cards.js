@@ -6,6 +6,7 @@
   /* ---------- carte in gioco ---------- */
   function makeBlue(card) {
     const s = U.blueEl(card);
+    s._phtag = true; U.paintBlue(s);
     hoverInfo(s, () => handInfo(s));
     s.addEventListener('click', e => { e.stopPropagation(); onCard(s); });
     return s;
