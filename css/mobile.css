@@ -63,3 +63,36 @@ body:has(#cut:not([hidden])) { overflow: hidden; }
   .cuttitle .btns .btn:last-child:nth-child(odd):not(.primary) { grid-column: 1 / -1; }
   .cuttitle .titleextra { margin-top: 8px; }
 }
+
+/* ---------- clarity pass N7/N8: l'attacco sta nello schermo ---------- */
+/* Desktop: la mano sta accanto alla pista (non sotto), le caselle vuote sono più basse, così pista e mano si vedono insieme a 1280x800 e 1366x768. */
+@media (min-width: 1180px) and (max-height: 960px) {
+  .arena { --cw: clamp(74px, 10.6vh, 96px); --ch: calc(var(--cw) * 1.34); grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "board hand" "mid mid" "debrief debrief"; align-items: start; }
+  .arena > .board { grid-area: board; }
+  .arena > .mid { grid-area: mid; }
+  .arena > .hand { grid-area: hand; }
+  .arena > .debrief { grid-area: debrief; }
+  .hand { width: calc(var(--cw) * 3 + 44px); min-height: 0; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 8px 6px; padding: 30px 0 8px; }
+  .hand .slot + .slot { margin-left: 0; }
+  .bslot { height: calc(var(--ch) * 1.14); }
+  .poss { min-height: 2.2em; }
+  .box b { font-size: 1.6rem; }
+  .box { padding-block: 4px; }
+  .col { gap: 6px; padding: 6px 8px; }
+  #info { min-height: 0; }
+  body.inrun .table { padding-top: 46px; padding-bottom: 8px; }
+  .mid { padding: 6px 12px; }
+}
+/* Tablet e finestre strette: la mano è ancorata in basso come sul telefono. */
+@media (min-width: 561px) and (max-width: 1179px) {
+  .hand { --cw: 84px; --ch: 113px; --ov: .06; position: sticky; bottom: 0; z-index: 20; min-height: 0; padding: 30px 10px 10px; background: var(--ink); border: 3px solid var(--ink); border-radius: 10px 10px 0 0; }
+  .hand:empty { display: none; }
+}
+/* Telefono: le caselle un po' più basse, la mano non le copre (la pagina scorre in modo che si vedano insieme, vedi js/game/menu.js). */
+@media (max-width: 560px) {
+  .bslot { height: calc(var(--ch) * 1.14); }
+  .poss { min-height: 2.2em; }
+  html { scroll-padding-top: 52px; }
+}
+/* Fine attacco: durante il debrief restano solo le conferme del debrief (N8). */
+.arena:has(#debrief:not([hidden])) .mid .btns, .arena:has(#debrief:not([hidden])) .mid .budget { display: none; }

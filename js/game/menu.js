@@ -87,11 +87,66 @@
     if (show && !pushed) { pushed = true; try { history.pushState({ scudo: 1 }, ''); } catch (e) { /* senza cronologia resta il solo Menu */ } }
     if (!show) pushed = false;
   }
-  setInterval(syncMenuBtn, 250);
+  setInterval(() => { syncMenuBtn(); pumpToasts(); }, 250);
   window.addEventListener('popstate', () => {
     if (S.mode === 'title') return;
     try { history.pushState({ scudo: 1 }, ''); } catch (e) { /* ignora */ }
     if (!overlayOpen()) openMenu();
+  });
+
+  /* ---------- N7: l'attacco si vede intero ---------- */
+  // Sul desktop largo la mano sta accanto alla pista (css/mobile.css). Altrove, al primo turno la pagina scorre in modo che
+  // le caselle delle fasi stiano in vista sopra la mano fissa in basso.
+  const sideHand = matchMedia('(min-width: 1180px) and (max-height: 960px)');
+  G.bus.on('mission:start', () => {
+    let n = 0;
+    const iv = setInterval(() => {
+      if (S.mode === 'plan' && !K.el.arena.hidden) {
+        clearInterval(iv);
+        if (!sideHand.matches) window.scrollTo({ top: Math.max(0, $('track').getBoundingClientRect().top + window.scrollY - 56), behavior: U.calm ? 'auto' : 'smooth' });
+      } else if (++n > 50) clearInterval(iv);
+    }, 100);
+  });
+
+  /* ---------- N8: a fine attacco il debrief si porta in vista ---------- */
+  new MutationObserver(() => {
+    const d = $('debrief');
+    if (!d.hidden) setTimeout(() => { const top = d.getBoundingClientRect().top + window.scrollY - 52; window.scrollTo({ top: Math.max(0, top), behavior: U.calm ? 'auto' : 'smooth' }); }, 120);
+  }).observe($('debrief'), { attributes: true, attributeFilter: ['hidden'] });
+
+  /* ---------- N9: un annuncio alla volta, mai durante l'attacco ---------- */
+  // Gli "Obiettivo sbloccato" nascono in js/game/codex.js dentro #cxToasts: qui si tolgono dal contenitore, si mettono in coda
+  // e si mostrano uno per volta quando c'e' il debrief, il negozio o il titolo (non in attacco, non nelle cutscene).
+  const tq = []; let tShown = null;
+  const toastOk = () => S.mode !== 'plan' && S.mode !== 'cut';
+  function pumpToasts() {
+    if (tShown && tShown.isConnected) return;
+    tShown = null;
+    const box = document.getElementById('cxToasts');
+    if (!tq.length || !box || !toastOk()) return;
+    const t = tq.shift();
+    t.classList.remove('out'); t.dataset.q = '1';
+    box.appendChild(t); tShown = t;
+    setTimeout(() => { t.classList.add('out'); setTimeout(() => { t.remove(); pumpToasts(); }, U.calm ? 0 : 400); }, 3600);
+  }
+  const watchToasts = box => new MutationObserver(muts => {
+    muts.forEach(m => m.addedNodes.forEach(n => {
+      if (n.nodeType !== 1 || !n.classList.contains('cxtoast') || n.dataset.q) return;
+      const c = n.cloneNode(true); n.remove(); tq.push(c);   // la copia non ha i timer del file originale
+    }));
+    pumpToasts();
+  }).observe(box, { childList: true });
+  if ($('cxToasts')) watchToasts($('cxToasts'));
+  else new MutationObserver((m, o) => { const b = $('cxToasts'); if (b) { o.disconnect(); watchToasts(b); } }).observe(document.body, { childList: true });
+
+  /* ---------- N11: Riconoscimenti, con "Indietro" nello stesso posto delle altre schermate ---------- */
+  const cred = $('credBtn');
+  if (cred) cred.addEventListener('click', () => {
+    setTimeout(() => {
+      const sk = document.querySelector('.stskip'), st = $('story'); if (!sk || !st || st.hidden) return;
+      sk.textContent = G.t("‹ Indietro"); sk.classList.add('stback');
+      const iv = setInterval(() => { if (st.hidden) { clearInterval(iv); sk.classList.remove('stback'); sk.textContent = G.t("Salta"); } }, 200);
+    }, 0);
   });
 
   G.menu = { open: openMenu, openAltro, closeAltro };

@@ -214,17 +214,21 @@
   }
   G.hooks.add('afterDebrief', async ctx => {
     if (ctx.camp !== 'tutorial') return false;
-    const quiet = run && run.skipped, after = run ? run.after : null;
+    const quiet = run && run.skipped;
+    let after = run ? run.after : null, choice = 'start';
     if (!quiet) {
       if (run) { hide(); root.hidden = true; run.i = STEPS.length; }
       const cv = '<canvas class="tut-port big" id="tutEndPort" width="32" height="32" aria-hidden="true"></canvas>';
-      await new Promise(res => {
+      choice = await new Promise(res => {
         U.modal(`<div class="tut-end">${cv}<div><p class="kicker">${G.t("Nico")}</p><h2>${G.t("Turno di prova finito")}</h2><p>${G.t("{0} Ora tocca alla campagna vera: in bocca al lupo.", [ctx.win ? G.t("Attacco respinto: hai letto il profilo, schierato e fatto i conti.") : G.t("Anche se è passato qualcosa, ora conosci il metodo: nel debrief c'è il perché.")])}</p></div></div>`,
-          [{ label: after ? G.t("Nuova campagna") : G.t("Torna al titolo"), primary: true, fn: res }]);
+          [{ label: G.t("Torna al titolo"), fn: () => res('title') }, { label: G.t("Inizia la campagna"), primary: true, fn: () => res('start') }]);
         try { G.story.portrait($('tutEndPort'), 'nico', ctx.win ? 's' : 'n'); } catch (e) { /* ritratto non disponibile */ }
       });
     }
     stop(); cleanup();
+    // N10: alla fine "Inizia la campagna" (la scelta del mazzo) oppure "Torna al titolo"; avviata dalle regole non c'e' un "dopo", lo si crea qui.
+    if (choice === 'start' && !quiet && !after) after = () => K.chooseStart(o => { A.music(true); G.cut.closeTitle(); K.newRun(o); });
+    if (choice === 'title') after = null;
     if (after) setTimeout(after, 60);
     G.tutorial.done = true;
     return true;

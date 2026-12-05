@@ -26,6 +26,14 @@ body.fresh .rankbox, body.fresh #hqBtn, body.fresh #pfBtn, body.fresh #codexBtn,
 .mntoggles .btn { flex: 1 1 8em; min-height: 44px; }
 .mnhint { font-size: .92rem; color: #3a4a5c; }
 
+/* "Indietro" delle finestre (ui.js, o.back) e dei Riconoscimenti: sempre in alto a sinistra. */
+.sheet .mnback { margin: 0 0 10px; min-height: 44px; }
+.stskip.stback { left: 12px; right: auto; }
+.ruleslead { margin: 0 0 12px; min-height: 44px; }
+
 /* Pulsante Menu: sempre in alto a sinistra durante la campagna (Salta resta in alto a destra). */
 .menubtn { position: fixed; top: max(8px, env(safe-area-inset-top)); left: 8px; z-index: 45; min-height: 40px; min-width: 64px; }
 body.inrun .table { padding-top: 52px; }
+@media (max-width: 480px) {
+  .cuttitle .titlemain .btn:last-child:nth-child(odd):not(.primary) { grid-column: auto; }
+}

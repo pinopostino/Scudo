@@ -66,7 +66,15 @@
         <li><strong>${G.t("Impara.")}</strong> ${G.t("Nelle prime due missioni il gioco ti dice quali difese fermano ogni tecnica. Poi lo dice solo nel debrief: le simulazioni restano sempre a disposizione. Nel debrief trovi anche come riconoscere ogni tecnica e i limiti delle difese: nella realtà nessun controllo è infallibile.")}</li>
       </ul>`;
   // hook Scudo 3.0: G.rulesButtons = [{ label, fn }] aggiunge pulsanti alla finestra delle regole (es. il tutorial).
-  const showRules = () => U.modal(RULES, (G.rulesButtons || []).concat([{ label: G.t("Chiudi"), primary: true, fn: U.closeModal }]), { dismiss: true });
+  // N10: la prima voce delle regole e' il turno di prova (se disponibile), in cima alla finestra.
+  const showRules = () => {
+    const extra = (G.rulesButtons || []).slice(), lead = extra.shift();
+    const sheet = U.modal(RULES, extra.concat([{ label: G.t("Chiudi"), primary: true, fn: U.closeModal }]), { dismiss: true });
+    if (lead) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary ruleslead'; b.textContent = lead.label;
+      b.addEventListener('click', lead.fn); sheet.insertBefore(b, sheet.firstChild);
+    }
+  };
   function title() {
     S.mode = 'title';
     renderJokers(); ui();
@@ -87,7 +95,7 @@
     U.modal(`<p class="kicker">${G.t("Campagna salvata")}</p><h2>${G.t("Ricominciare da capo?")}</h2><p>${G.t("C'è una campagna in corso. Iniziandone una nuova il salvataggio verrà sostituito.")}</p>`, [
       { label: G.t("Annulla"), fn: U.closeModal },
       { label: G.t("Ricomincia"), primary: true, fn: () => { U.closeModal(); clearSave(); go(); } },
-    ]);
+    ], { dismiss: true });
   });
   $('contBtn').addEventListener('click', () => { const s = loadSave(); if (s) begin(() => K.resume(s)); });
   $('helpBtn').addEventListener('click', showRules);

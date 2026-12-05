@@ -46,7 +46,7 @@
     U.modal(`<p class="kicker">${G.t("Campagna salvata")}</p><h2>${G.t("Ricominciare da capo?")}</h2><p>${G.t("C'è una campagna in corso. Iniziando l'Atto II il salvataggio verrà sostituito.")}</p>`, [
       { label: G.t("Annulla"), fn: U.closeModal },
       { label: G.t("Ricomincia"), primary: true, fn: () => { U.closeModal(); K.clearSave(); go(); } },
-    ]);
+    ], { dismiss: true });
   }
   const btn = PLAYTEST ? null : G.titleButton('act2Btn', G.t("Atto II · La Rete di Eclissi"), start, { hidden: !unlocked(), cls: 'act2btn' });
 
@@ -60,7 +60,7 @@
     U.modal(`<p class="kicker">${G.t("Atto II sbloccato")}</p><h2>${G.t("La Rete di Eclissi")}</h2><p>${G.t("Eclissi non lavora più da sola: compra accessi, affitta ransomware, subappalta. Quattro nuove missioni, sei difese e cinque joker in più, tutti sul tema degli incidenti reali degli ultimi anni.")}</p><p>${G.t("Il pulsante resta nella schermata del titolo.")}</p>`, [
       { label: G.t("Più tardi"), fn: U.closeModal },
       { label: G.t("Inizia l'Atto II"), primary: true, fn: start },
-    ]);
+    ], { dismiss: true });
   });
   // Sblocco: si vince l'Atto I e si guardano i titoli (campaign:end arriva dopo finale e titoli di coda).
   G.bus.on('campaign:end', d => {
