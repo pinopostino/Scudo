@@ -26,7 +26,7 @@
        otherwise lose up to 3 funds; a loss costs 1 life (Polizza cyber absorbs it, not in the last mission);
        reward 5 + min(3, spare credits) + 2 for a boss on a win, 2 on a loss; start funds 4, 3 lives [end.js, boot.js]
      - shop between missions: 2 cards (wants first, price 3) + 1 edition card (price 4) + 2 jokers, max 4 non-debt jokers,
-       upgrade +15 Copertura for 3 funds [shop.js]
+       upgrade +15 Copertura for 3 funds [shop.js]; shop 1 (after mission 1) sells only cards and jokers: no debts, no services (upgrade, refresh)
      - all 11 jokers are implemented in the engine (honey, depth, shadow, intern, bounty, legacy, purple, zerotrust,
        insurance, soc247, tabletop) plus the bosses Silenzioso and Venerdi sera.
 
@@ -402,7 +402,7 @@ const greedyBot = {
     const offers = shop.cards.map(o => ({ o, g: deckGain(run.coll, next, o.card) / o.price })).sort((a, b) => b.g - a.g);
     offers.forEach(x => { if (x.g > 0.02) buyCard(run, x.o); });
     JOKER_PRIORITY.forEach(k => { const o = shop.jokers.find(j => j.j.k === k); if (o) buyJoker(run, o); });
-    while (run.funds >= upCost(run)) {   // upgrade the highest-value deck card
+    while (run.enc > 0 && run.funds >= upCost(run)) {   // upgrade the highest-value deck card (not in shop 1: the real first shop sells only cards and jokers, shop.js T15)
       const deck = buildDeck(run.coll, next, deckSize(run));
       upgrade(run, deck.slice().sort((a, b) => ptsOf(b) - ptsOf(a))[0]);
     }
