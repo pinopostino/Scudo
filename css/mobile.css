@@ -80,7 +80,7 @@ body:has(#cut:not([hidden])) { overflow: hidden; }
   .box { padding-block: 4px; }
   .col { gap: 6px; padding: 6px 8px; }
   #info { min-height: 0; }
-  body.inrun .table { padding-top: 46px; padding-bottom: 8px; }
+  body.inrun .table { padding-top: 60px; padding-bottom: 8px; }
   .mid { padding: 6px 12px; }
 }
 /* Tablet e finestre strette: la mano è ancorata in basso come sul telefono. */
@@ -92,7 +92,7 @@ body:has(#cut:not([hidden])) { overflow: hidden; }
 @media (max-width: 560px) {
   .bslot { height: calc(var(--ch) * 1.14); }
   .poss { min-height: 2.2em; }
-  html { scroll-padding-top: 52px; }
+  html { scroll-padding-top: 60px; }
 }
 /* Fine attacco: durante il debrief restano solo le conferme del debrief (N8). */
 .arena:has(#debrief:not([hidden])) .mid .btns, .arena:has(#debrief:not([hidden])) .mid .budget { display: none; }
