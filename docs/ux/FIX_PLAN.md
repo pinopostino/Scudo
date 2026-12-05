@@ -26,25 +26,26 @@ If one of them must touch a file owned by the other, they keep the change minima
 
 ## E2: text, rules and deckbuilding
 
-- [ ] **T1 (S1, B#5 / B#21)** Every defense card, in the briefing and in the shop, shows before any tap one line "Ferma: <tecnica in parole semplici> · fase N". On the phone the details open on a long press or an "i" button, not on the tap that adds the card. The card description puts the useful part first and stays under 30 words; the real-world details go behind "Dettagli".
-- [ ] **T2 (S1, B#6)** Shop: each offer shows "Utile a <prossima città>" when it stops a technique of the next mission's profile.
-- [ ] **T3 (S1, A#4 / B#4)** Briefing: the mission deck starts pre-filled with 10 recommended cards (the player can swap); a sticky bar "10 su 10 · Inizia l'attacco" is always visible; when disabled, it reads "Scegli ancora N carte".
-- [ ] **T4 (S1, A#9 / B#22)** Briefing of mission 1: only Soglia, with one line ("Fai almeno 350 punti di Difesa"). Riserve hidden when 0, Fondi only in the shop, Collezione only when choosing the deck. Every counter explains itself on tap (glossary in `AUDIT_B`, "Glossario minimo"). The adversary profile shows plain names first.
-- [ ] **T5 (S1, B#1)** Attacker cards: header "ATTACCO" instead of "ATT&CK"; the T-id moves to the card detail, the debrief and the Archivio detail, never removed. Plain name first, technical name second (skill rule 5).
-- [ ] **T6 (S1, B#3)** Counters only where used: in the attack Difesa/soglia, Crediti and Resilienza; Fondi in the shop; Collezione in the deck choice. Remove the shop's duplicates. Rename the title's "Crediti" (E1 does it in N1).
-- [ ] **T7 (S2, A#13 / B#8 / B#11)** Under the score: fixed line "Punti = Copertura × Molt · supera 350". "PASSA" becomes "SUPERATA". Turn chips read "Turno 1 · fasi 1-3".
-- [ ] **T8 (S1, A#2)** "Avanza" when the phases about to resolve have no defense and the player can still afford one: confirm, with "Annulla" as the primary choice. Disabled Scarta / Come funziona / Inizia say why (visible hint + title).
-- [ ] **T9 (S2, A#12 / A#17)** After placing a card: "Tocca la carta per riprenderla". The info panel's first line is always the next action.
-- [ ] **T10 (S2, A#14 / B#18)** Every new-rule popup: one sentence (max 15 words) + the real UI element highlighted + "Dettagli". Riserve: about 14 words. Mission 2 popup: one rule at a time.
-- [ ] **T11 (S2, A#15)** "Come si gioca": 5 lines + "Tutte le regole" (the current text, collapsed).
-- [ ] **T12 (S2, A#18 / B#20)** Debrief opens with a 3-line summary: "Difesa 1320 = 165 × 8 su 350 ✓", "Fase 7 bloccata ✓", "Prossima volta: <one computed tip>". Per-phase detail collapsed.
-- [ ] **T13 (S2, B#16 / B#17 / B#28)** Jargon in names: "Archivio MITRE" gets the subtitle "le tecniche e le difese che hai visto"; Act II and event acronyms (SBOM, CASB, WAF, MFA, ISAC, SQL) get the plain wording first, acronym second. Locked Archivio entries show the phase they belong to.
-- [ ] **T14 (S2, B#14 / B#25)** Progressed profile: active HQ bonuses listed in one line in the briefing; the new-campaign screen shows deck and threat as two simple choices with one line each (details behind "Dettagli").
+- [x] (419bb81) **T1 (S1, B#5 / B#21)** Every defense card, in the briefing and in the shop, shows before any tap one line "Ferma: <tecnica in parole semplici> · fase N". On the phone the details open on a long press or an "i" button, not on the tap that adds the card. The card description puts the useful part first and stays under 30 words; the real-world details go behind "Dettagli".
+- [x] (1c14c22) **T2 (S1, B#6)** Shop: each offer shows "Utile a <prossima città>" when it stops a technique of the next mission's profile.
+- [x] (419bb81) **T3 (S1, A#4 / B#4)** Briefing: the mission deck starts pre-filled with 10 recommended cards (the player can swap); a sticky bar "10 su 10 · Inizia l'attacco" is always visible; when disabled, it reads "Scegli ancora N carte".
+- [x] (419bb81) **T4 (S1, A#9 / B#22)** Briefing of mission 1: only Soglia, with one line ("Fai almeno 350 punti di Difesa"). Riserve hidden when 0, Fondi only in the shop, Collezione only when choosing the deck. Every counter explains itself on tap (glossary in `AUDIT_B`, "Glossario minimo"). The adversary profile shows plain names first.
+- [x] (419bb81) **T5 (S1, B#1)** Attacker cards: header "ATTACCO" instead of "ATT&CK"; the T-id moves to the card detail, the debrief and the Archivio detail, never removed. Plain name first, technical name second (skill rule 5).
+- [x] (419bb81) **T6 (S1, B#3)** Counters only where used: in the attack Difesa/soglia, Crediti and Resilienza; Fondi in the shop; Collezione in the deck choice. Remove the shop's duplicates. Rename the title's "Crediti" (E1 does it in N1).
+- [x] (e230d97) **T7 (S2, A#13 / B#8 / B#11)** Under the score: fixed line "Punti = Copertura × Molt · supera 350". "PASSA" becomes "SUPERATA". Turn chips read "Turno 1 · fasi 1-3".
+- [x] (e230d97) **T8 (S1, A#2)** "Avanza" when the phases about to resolve have no defense and the player can still afford one: confirm, with "Annulla" as the primary choice. Disabled Scarta / Come funziona / Inizia say why (visible hint + title).
+- [x] (419bb81) **T9 (S2, A#12 / A#17)** After placing a card: "Tocca la carta per riprenderla". The info panel's first line is always the next action.
+- [x] (419bb81) **T10 (S2, A#14 / B#18)** Every new-rule popup: one sentence (max 15 words) + the real UI element highlighted + "Dettagli". Riserve: about 14 words. Mission 2 popup: one rule at a time.
+- [x] (d055867) **T11 (S2, A#15)** "Come si gioca": 5 lines + "Tutte le regole" (the current text, collapsed).
+- [x] (e230d97) **T12 (S2, A#18 / B#20)** Debrief opens with a 3-line summary: "Difesa 1320 = 165 × 8 su 350 ✓", "Fase 7 bloccata ✓", "Prossima volta: <one computed tip>". Per-phase detail collapsed.
+- [x] (d055867) **T13 (S2, B#16 / B#17 / B#28)** Jargon in names: "Archivio MITRE" gets the subtitle "le tecniche e le difese che hai visto"; Act II and event acronyms (SBOM, CASB, WAF, MFA, ISAC, SQL) get the plain wording first, acronym second. Locked Archivio entries show the phase they belong to.
+- [x] (d055867) **T14 (S2, B#14 / B#25)** Progressed profile: active HQ bonuses listed in one line in the briefing; the new-campaign screen shows deck and threat as two simple choices with one line each (details behind "Dettagli").
+
+- [x] (1c14c22) **T15 (S2, B#24)** First shop of a campaign: only Carte and Joker; Debiti tecnici and Servizi (Potenziamento, Nuove offerte) appear from the second shop on. Prices and effects unchanged. Owner decision, moved from Deferred.
+- [x] (d055867) **T16 (S3, B#29)** Profilo e carriera: short summary on top (rank, XP bar, next unlock), the rest behind "Dettagli". Owner decision, moved from Deferred.
 
 ## Deferred (after playtest, not in this sprint)
 
-- B#24 hide Debiti tecnici and Servizi in the first shop: it changes what the player can buy, so it is a run-structure change and waits for the playtest data.
-- B#29 rewrite the 600-word Profilo screen: low priority, not on the main path.
 - Any change to scores, thresholds, card numbers or the order of missions.
 
 ## Note for the owner

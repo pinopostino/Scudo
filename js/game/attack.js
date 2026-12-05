@@ -67,7 +67,7 @@
       c.bslot.tabIndex = S.enc.locked[p] ? -1 : 0;
       c.plus.textContent = S.enc.locked[p] ? G.t("Shadow IT") : '+';
     });
-    renderStatus(); renderJokers(); renderReserves();
+    renderStatus(); renderJokers(); renderReserves(); K.counters('attack');
     window.scrollTo(0, 0);
   }
   // Riprende un attacco salvato esattamente dove era: stesso turno, stessa mano, stesse carte coperte.
@@ -299,9 +299,9 @@
       why = `<strong>${G.t("Aggirata.")}</strong> ${G.t("{0}: qui l'attaccante ha usato {1}.", [cards.map(s => G.t("{0} agisce su {1}", [s._c.d.n, acts(s._c.d)])).join('; '), tech.n])}`;
     } else {
       await impact(p, 'pass');
-      c.verdict.textContent = G.t("Passa"); strike(p);
+      c.verdict.textContent = G.t("Superata"); strike(p);
       A.blip(120, .16, 'sawtooth', .05);
-      why = `<strong>${G.t("Passa.")}</strong> ${G.t("Nessuna difesa in questa fase: {0} passa indisturbata.", [tech.n])}`;
+      why = `<strong>${G.t("Superata.")}</strong> ${G.t("Nessuna difesa in questa fase: {0} passa indisturbata.", [G.t(tech.pl)])}`;
     }
 
     c.el.classList.add(entry.ok ? 'blocked' : 'passed');
@@ -318,8 +318,23 @@
     if (entry.ok) await exposeNext(p, `<strong>${G.t("Catena spezzata in fase {0}.", [p + 1])}</strong> ${G.t("L'attaccante deve ripartire allo scoperto.")}`);
     else if (has('honey') && await exposeNext(p, `<strong>${G.t("Honeypot.")}</strong> ${G.t("L'attaccante passa, ma si tradisce.")}`) >= 0) fire('honey');
   }
-  async function advance() {
+  // Conferma prima di avanzare a mani vuote: nessuna difesa nelle fasi che si risolvono e crediti per schierarne una (una volta per missione).
+  function emptyTurnWarning() {
+    if (AUTO || S.enc.warned) return false;
+    const ph = G.TURNS[S.enc.turn].ph;
+    if (ph.some(p => S.enc.placed[p].length)) return false;
+    const can = [...el.hand.children].some(s => !s._off && K.slotCost(s) <= S.enc.credits && ph.some(p => s._ph.includes(p) && !S.enc.locked[p] && S.enc.result[p] === null));
+    return can;
+  }
+  async function advance(ev) {
     if (S.mode !== 'plan') return;
+    if (ev && ev.type === 'click' && emptyTurnWarning()) {
+      S.enc.warned = true;
+      const ph = G.TURNS[S.enc.turn].ph;
+      U.modal(`<p class="kicker">${G.t("Attenzione")}</p><h2>${G.t("Nessuna difesa nelle fasi {0}-{1}", [ph[0] + 1, ph[ph.length - 1] + 1])}</h2><p>${G.t("Se avanzi ora, l'attaccante supera queste fasi. Hai ancora {0} crediti per schierare una carta.", [S.enc.credits])}</p>`,
+        [{ label: G.t("Annulla"), primary: true, fn: U.closeModal }, { label: G.t("Avanza lo stesso"), fn: () => { U.closeModal(); advance(); } }], { dismiss: true });
+      return;
+    }
     S.mode = 'resolve';
     if (S.sel) { S.sel.classList.remove('sel'); S.sel = null; }
     saveAttack(true);
@@ -335,13 +350,13 @@
     let txt;
     if (l.ok && !t1) txt = G.t("Bloccata da {0}.", [l.by[0]]);
     else if (l.ok) txt = G.t("Bloccata da {0}. L'attaccante ha ripiegato su {1}, fermata da {2}.", [l.by[0], t1.n, l.by[1]]);
-    else if (t1) txt = G.t("Bloccata da {0}, ma il ripiego su {1} è passato: {2}serviva una seconda difesa indipendente. In questo gioco lo coprono: {3}.", [l.by[0], t1.n, l.same ? `${G.t("{0} lo fermerebbe, ma un solo controllo è un unico punto di rottura, quindi", [l.same])} ` : '', stopsWhere(t1)]);
-    else if (l.wrong.length) txt = G.t("{0} non {1} questa tecnica. In questo gioco la coprono: {2}.", [l.wrong.join(G.t(" e ")), l.wrong.length > 1 ? G.t("coprono") : G.t("copre"), stopsWhere(t0)]);
-    else txt = G.t("Nessuna difesa schierata. In questo gioco la coprono: {0}.", [stopsWhere(t0)]);
+    else if (t1) txt = G.t("Bloccata da {0}, ma il ripiego su {1} è passato: {2}serviva una seconda difesa indipendente. In questo gioco lo fermano: {3}.", [l.by[0], t1.n, l.same ? `${G.t("{0} lo fermerebbe, ma un solo controllo è un unico punto di rottura, quindi", [l.same])} ` : '', stopsWhere(t1)]);
+    else if (l.wrong.length) txt = G.t("{0} non {1} questa tecnica. In questo gioco la fermano: {2}.", [l.wrong.join(G.t(" e ")), l.wrong.length > 1 ? G.t("fermano") : G.t("ferma"), stopsWhere(t0)]);
+    else txt = G.t("Nessuna difesa schierata. In questo gioco la fermano: {0}.", [stopsWhere(t0)]);
     // Dettagli a richiesta: come riconoscere la tecnica e i limiti delle difese usate.
     const lims = (l.byK || []).filter(k => G.D[k]).map(k => `<li><strong>${G.t("Limite di {0}:", [G.D[k].n])}</strong> ${G.D[k].lim}</li>`).join('');
-    const more = `<details class="more"><summary>${G.t("Come riconoscerla{0}", [lims ? G.t(" e limiti delle difese") : ''])}</summary><ul><li><strong>${miss.n}:</strong> ${miss.ind}</li>${lims}</ul></details>`;
-    return `<li class="${l.ok ? 'ok' : ''}"><b>${l.p + 1}</b><span><strong>${t0.n}</strong> <small>${t0.id}</small><br>${txt}${l.ok ? '' : ` <button type="button" class="btn small see" data-k="${miss.k}">${G.t("Guarda l'attacco")}</button>`}${more}</span></li>`;
+    const more = `<details class="more"><summary>${G.t("Come riconoscerla{0}", [lims ? G.t(" e limiti delle difese") : ''])}</summary><ul><li><strong>${miss.n}:</strong> ${miss.ind}</li><li>${G.t("Codice nel catalogo MITRE ATT&amp;CK: {0}", [l.techs.map(t => `${t.n} ${t.id}`).join(' · ')])}</li>${lims}</ul></details>`;
+    return `<li class="${l.ok ? 'ok' : ''}"><b>${l.p + 1}</b><span><strong>${G.t(t0.pl)}</strong> <small>${t0.n}</small><br>${txt}${l.ok ? '' : ` <button type="button" class="btn small see" data-k="${miss.k}">${G.t("Guarda l'attacco")}</button>`}${more}</span></li>`;
   }
 
   // Esportati agli altri file.

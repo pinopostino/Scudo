@@ -12,7 +12,7 @@
            flag 'backdoor'|'noIntel', next { disc, intel } (prossima missione), out esito, why lezione } */
   const EV = [
     { id: 'ricercatore', art: 'bug', tag: G.t("Divulgazione"), title: G.t("Una falla segnalata da fuori"),
-      text: [G.t("Una ricercatrice indipendente ti scrive: ha trovato una iniezione SQL sul portale clienti."), G.t("Non ha toccato i dati, vuole solo sapere se la correggerete. Dice che pubblicherà i dettagli tra 90 giorni.")],
+      text: [G.t("Una ricercatrice indipendente ti scrive: ha trovato una iniezione SQL sul portale clienti: un comando nascosto in un modulo del sito per leggere il database."), G.t("Non ha toccato i dati, vuole solo sapere se la correggerete. Dice che pubblicherà i dettagli tra 90 giorni.")],
       ch: [
         { t: G.t("Correggi e paga la ricompensa"), f: -2, card: 'patch', out: G.t("La falla è chiusa in tre giorni. La ricercatrice ringrazia e ti segnala altri due punti deboli."), why: G.t("Una divulgazione coordinata (ISO/IEC 29147) premia chi avvisa invece di vendere la falla. Un file security.txt (RFC 9116) dice a chi scrivere.") },
         { t: G.t("Correggi e ringrazia, senza compenso"), out: G.t("La correzione arriva in tempo. Nessun premio, ma la risposta è stata rapida e cortese."), why: G.t("Conta soprattutto la risposta: un canale chiaro e tempi rapidi tengono i ricercatori dalla tua parte.") },
@@ -24,10 +24,10 @@
         { t: G.t("Mostra quanto costa un incidente"), f: -1, next: { intel: 1 }, out: G.t("Con tre numeri semplici (fermo operativo, ripristino, sanzioni) il direttore capisce che il taglio costa più del risparmio. Il monitoraggio resta."), why: G.t("Il budget di sicurezza si difende con il rischio espresso in denaro, non con la paura.") },
         { t: G.t("Taglia solo le licenze non usate"), f: 1, out: G.t("Trovi due strumenti che nessuno apriva da un anno. Il risparmio è reale e non perdi visibilità."), why: G.t("Prima di tagliare si misura cosa serve davvero: un inventario evita di togliere i controlli utili.") }] },
     { id: 'fornitore', art: 'server', tag: G.t("Terze parti"), title: G.t("Il fornitore vuole la porta aperta"),
-      text: [G.t("L'azienda che manutiene i vostri impianti chiede un accesso remoto permanente alla rete: un solo account condiviso, senza MFA."), G.t("\"È più comodo per tutti.\"")],
+      text: [G.t("L'azienda che manutiene i vostri impianti chiede un accesso remoto permanente alla rete: un solo account condiviso, senza secondo fattore (MFA)."), G.t("\"È più comodo per tutti.\"")],
       ch: [
         { t: G.t("Concedi l'accesso permanente"), f: 3, flag: 'backdoor', out: G.t("Il fornitore è contento. Mesi dopo la sua password compare in un elenco di credenziali rubate."), why: G.t("Nel 2013 i dati delle carte dei clienti di Target furono rubati partendo dalle credenziali di un fornitore di impianti di climatizzazione. Gli accessi dei terzi sono una via d'attacco.") },
-        { t: G.t("Accesso a richiesta, con MFA e scadenza"), f: -1, card: 'vendor', out: G.t("Ogni tecnico ha un account nominale, valido per la durata dell'intervento e registrato nei log."), why: G.t("Privilegi minimi anche per i terzi: un account per persona, secondo fattore, limite di tempo e tracciamento.") },
+        { t: G.t("Accesso a richiesta, con secondo fattore (MFA) e scadenza"), f: -1, card: 'vendor', out: G.t("Ogni tecnico ha un account nominale, valido per la durata dell'intervento e registrato nei log."), why: G.t("Privilegi minimi anche per i terzi: un account per persona, secondo fattore, limite di tempo e tracciamento.") },
         { t: G.t("Rifiuta: si lavora in sede"), f: -2, out: G.t("Nessun rischio nuovo, ma ogni intervento richiede un viaggio e un costo in più."), why: G.t("Rifiutare è sicuro ma caro. Spesso esiste una via di mezzo che unisce comodità e controllo.") }] },
     { id: 'clic', art: 'mail', tag: G.t("Persone"), title: G.t("Qualcuno ha cliccato"),
       text: [G.t("Marta, dell'amministrazione, ti scrive piano: ha cliccato il link di una mail \"urgente\" e ha inserito la password."), G.t("Poi si è spaventata. Ti chiede se è grave.")],
@@ -64,7 +64,7 @@
       ch: [
         { t: G.t("Approva la regola, sembra severa"), f: 1, flag: 'backdoor', out: G.t("Le persone passano da \"Estate2026!\" a \"Estate2027!\". Le password sono prevedibili e finiscono sui post-it."), why: G.t("NIST SP 800-63B sconsiglia regole di composizione e cambi periodici obbligatori senza prova di compromissione: spingono a scelte prevedibili.") },
         { t: G.t("Frasi lunghe e controllo su password violate"), f: -1, bonus: ['mfa', 'audit'], out: G.t("Si scelgono frasi facili da ricordare ma lunghe. Il sistema rifiuta quelle che compaiono negli elenchi di password rubate."), why: G.t("Secondo NIST SP 800-63B contano la lunghezza e il confronto con elenchi di password compromesse; il cambio si impone solo se c'è un sospetto di compromissione.") },
-        { t: G.t("Password manager e MFA per tutti"), f: -2, card: 'mfa', out: G.t("Ognuno ha una password casuale diversa per ogni servizio, più un secondo fattore. Costa licenze e un po' di formazione."), why: G.t("Un gestore evita il riuso delle password. L'MFA protegge anche quando una password viene rubata.") }] },
+        { t: G.t("Password manager e secondo fattore (MFA) per tutti"), f: -2, card: 'mfa', out: G.t("Ognuno ha una password casuale diversa per ogni servizio, più un secondo fattore. Costa licenze e un po' di formazione."), why: G.t("Un gestore evita il riuso delle password. L'MFA protegge anche quando una password viene rubata.") }] },
     { id: 'patch', art: 'shield', tag: G.t("Aggiornamenti"), title: G.t("Il martedì delle patch"),
       text: [G.t("È il secondo martedì del mese: Microsoft ha rilasciato gli aggiornamenti. Uno corregge una falla già sfruttata in attacchi reali."), G.t("La produzione non può fermarsi più di un'ora.")],
       ch: [
@@ -96,7 +96,7 @@
         { t: G.t("Chiudi l'accesso e basta"), out: G.t("Il rischio immediato è chiuso. Ma non sai se qualcuno ha già scaricato i file, e da questo dipende l'obbligo di avvisare."), why: G.t("Chiudere non basta: serve capire se c'è stata esposizione.") },
         { t: G.t("Rimanda: è solo un archivio di test"), flag: 'noIntel', out: G.t("Una settimana dopo il link compare in un motore di ricerca di file esposti."), why: G.t("La sensibilità dei dati dipende dal contenuto, non dal nome della cartella. Dati reali in un archivio \"di test\" sono dati reali.") }] },
     { id: 'mfa', art: 'phone', tag: G.t("MFA fatigue"), title: G.t("Venti notifiche di notte"),
-      text: [G.t("Alle 2 di notte un tecnico riceve decine di richieste di approvazione MFA sul telefono."), G.t("Poi gli telefona uno \"dell'assistenza IT\": \"Approva l'ultima richiesta, è un test\".")],
+      text: [G.t("Alle 2 di notte un tecnico riceve decine di richieste di conferma del secondo fattore (MFA) sul telefono."), G.t("Poi gli telefona uno \"dell'assistenza IT\": \"Approva l'ultima richiesta, è un test\".")],
       ch: [
         { t: G.t("Approva, per farle smettere"), l: -1, flag: 'backdoor', out: G.t("L'attaccante, che aveva già la password, entra con quell'approvazione."), why: G.t("È il \"MFA fatigue\" (ATT&CK T1621): con una password valida si bombarda l'utente finché cede. Nel 2022 un attacco a Uber è partito così.") },
         { t: G.t("Rifiuta, segnala, cambia la password"), f: -1, next: { intel: 1 }, out: G.t("Il SOC blocca la sessione sospetta e ricostruisce da dove arrivavano le richieste."), why: G.t("Richieste MFA non volute significano che la password è già compromessa: si rifiuta, si segnala e si cambia.") },
@@ -114,7 +114,7 @@
         { t: G.t("Fidati degli avvisi \"completato\""), l: -1, out: G.t("Tutte le notti il sistema dice \"riuscito\". Al primo guasto vero la copia si rivela inutilizzabile."), why: G.t("\"Riuscito\" dice che la copia è stata scritta, non che si può ripristinare.") },
         { t: G.t("Prova il ripristino di un solo reparto"), bonus: ['backup'], out: G.t("Il reparto prova e funziona. Del resto non sai ancora nulla."), why: G.t("Un test a campione è meglio di nessun test, ma i guasti si nascondono dove non guardi.") }] },
     { id: 'helpdesk', art: 'phone', tag: G.t("Ingegneria sociale"), title: G.t("Una voce al telefono dell'assistenza"),
-      text: [G.t("Qualcuno telefona: dice di essere un dirigente in viaggio, ha perso il telefono con l'MFA e vuole azzerare password e secondo fattore."), G.t("Conosce nome, matricola e data di nascita.")],
+      text: [G.t("Qualcuno telefona: dice di essere un dirigente in viaggio, ha perso il telefono con il secondo fattore (MFA) e vuole azzerare password e secondo fattore."), G.t("Conosce nome, matricola e data di nascita.")],
       ch: [
         { t: G.t("Azzera tutto: i dati sono giusti"), l: -1, flag: 'backdoor', out: G.t("Il vero dirigente non ha chiamato nessuno. Intanto il \"dirigente\" ha già cambiato il secondo fattore."), why: G.t("Nome, matricola e data di nascita si trovano nei profili social e negli archivi trapelati. Attacchi recenti a grandi catene di casinò e alberghi sono partiti da una telefonata all'assistenza.") },
         { t: G.t("Richiama al numero registrato, con approvazione del responsabile"), f: -1, card: 'social', out: G.t("Il numero registrato non risponde a nessuna chiamata persa. La procedura ha fermato il tentativo."), why: G.t("Le reimpostazioni si verificano su un canale già noto, e i dati pubblici non bastano a dimostrare chi sei.") },
@@ -135,7 +135,7 @@
     if (c.card) a.push([true, G.t("Carta: {0}", [G.D[c.card].n])]);
     if (c.joker) { const j = G.J[c.joker]; a.push([!j.debt, G.t("Joker: {0}{1}", [j.n, j.debt ? ` ${G.t("(+{0} fondi, debito)", [j.gain])}` : ''])]); }
     if (c.bonus) a.push([true, G.t("+{0} punti a una carta", [BONUS])]);
-    if (c.flag === 'backdoor') a.push([false, G.t("Prossimo attacco: +1 riserva")]);
+    if (c.flag === 'backdoor') a.push([false, G.t("Prossimo attacco: +1 riserva (un tentativo di scorta in più per l'attaccante)")]);
     if (c.flag === 'noIntel') a.push([false, G.t("Prossimo attacco: nessuna fase nota")]);
     if (c.next && c.next.intel) a.push([true, G.t("Prossimo attacco: +1 fase già nota")]);
     if (c.next && c.next.disc) a.push([true, G.t("Prossimo attacco: +1 scarto")]);

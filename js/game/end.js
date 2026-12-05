@@ -3,6 +3,21 @@
   const S = G.st, K = G.k, U = G.ui, A = G.audio, $ = U.$;
   const { LIVES, PLAYTEST, acts, announce, clearSave, el, fadeTo, fire, has, openSim, quake, renderJokers, renderStatus, save, say, setNum, techShots, ui } = K;
 
+  // "Prossima volta": una sola riga calcolata dal log, la prima cosa utile da cambiare.
+  function nextTip(win) {
+    const miss = S.enc.log.filter(l => !l.ok), inDeck = k => S.run.deck.some(c => c.d.k === k), inColl = k => S.run.coll.some(c => c.d.k === k);
+    for (const l of miss) {
+      const t = l.techs[l.techs.length - 1], d = G.countersOf(t.k).find(x => inDeck(x.k) && !(l.placedK || []).includes(x.k));
+      if (d) return G.t("Avevi {0} nel mazzo ma non l'hai schierata in fase {1}.", [d.n, l.p + 1]);
+    }
+    for (const l of miss) {
+      const t = l.techs[l.techs.length - 1], d = G.countersOf(t.k).find(x => inColl(x.k) && !inDeck(x.k));
+      if (d) return G.t("{0} era in collezione: portala nel mazzo per fermare «{1}» (fase {2}).", [d.n, G.t(t.pl), l.p + 1]);
+    }
+    if (miss.length && S.enc.credits > 0) return G.t("Avevi {0} crediti non spesi: schiera più difese prima di avanzare.", [S.enc.credits]);
+    if (miss.length) { const l = miss[0], t = l.techs[l.techs.length - 1], d = G.countersOf(t.k)[0]; return G.t("Per fermare «{0}» (fase {1}) serve {2}: cercala nel negozio.", [G.t(t.pl), l.p + 1, d ? d.n : '']); }
+    return win ? G.t("Nessun punto debole: continua così.") : G.t("Prova a coprire più fasi con difese diverse.");
+  }
   async function endEncounter() {
     S.mode = 'ending'; ui();
     if (has('depth') && S.enc.layers >= 3) {
@@ -89,9 +104,16 @@
       : reached ? G.t("La fase 7 è passata: qualunque punteggio tu abbia fatto, l'attaccante ha ottenuto ciò che voleva. Qui sotto, fase per fase, le difese che in questo gioco coprono ogni tecnica. Nella realtà nessun controllo è infallibile: apri i dettagli per i limiti.")
         : G.t("L'attaccante ha trovato troppe fasi scoperte. Qui sotto, fase per fase, le difese che in questo gioco coprono ogni tecnica. Nella realtà nessun controllo è infallibile: apri i dettagli per i limiti.");
     announce(`${head}.`);
+    const okMark = on => `<span class="mark ${on ? 'yes' : 'no'}" aria-label="${on ? G.t("sì") : G.t("no")}">${on ? '✓' : '✗'}</span>`;
     el.debrief.innerHTML = `<h2>${head}</h2>
+      <ul class="dsum">
+        <li>${G.t("Difesa {0} = {1} × {2} su {3}", [total, S.enc.chips, S.enc.mult, foe.goal])} ${okMark(total >= foe.goal)}</li>
+        <li>${reached ? G.t("Fase 7 passata: l'attaccante ha raggiunto l'obiettivo") : G.t("Fase 7 bloccata")} ${okMark(!reached)}</li>
+        <li><strong>${G.t("Prossima volta:")}</strong> ${nextTip(win)}</li>
+      </ul>
+      <details class="more dphases"><summary>${G.t("Fase per fase")}</summary>
       <p>${lead}</p>
-      <ol>${S.enc.log.map(K.logLine).join('')}</ol>
+      <ol>${S.enc.log.map(K.logLine).join('')}</ol></details>
       ${cons.length ? `<h3>${G.t("Conseguenze")}</h3><ul class="cons">${cons.map(c => `<li>${c}</li>`).join('')}</ul>` : ''}
       <div class="realcase"><h3>${G.t("Caso reale · {0}", [foe.real.t])}</h3><p>${foe.real.d}</p><p><strong>${G.t("Lezione.")}</strong> ${foe.real.l}</p></div>
       ${closing ? '' : `<p class="reward">${G.t("Ricompensa: +{0} fondi{1}{2}.", [reward, win && S.enc.credits ? ` ${G.t("(di cui {0} per i crediti risparmiati)", [Math.min(3, S.enc.credits)])}` : '', hqFunds ? G.t("{0} {1} dal Quartier generale{2}", [win && S.enc.credits ? ',' : G.t(" (di cui"), hqFunds, win && S.enc.credits ? '' : ')']) : ''])}</p>`}
@@ -178,7 +200,7 @@
     if (!ks.length) return `<p>${G.t("In tutta la campagna nessuna tecnica è passata.")}</p>`;
     return `<h3>${G.t("Le tecniche che ti sono sfuggite")}</h3><ul class="recap">${ks.map(k => {
       const t = G.T[k];
-      return `<li><strong>${t.n}</strong> <small>${G.t("{0} · fase {1} · {2}", [t.id, t.p + 1, missed[k] > 1 ? G.t("{0} volte", [missed[k]]) : G.t("una volta")])}</small><br>${G.t("La coprono: {0}.", [G.countersOf(k).map(d => d.n).join(', ')])}<br><em>${G.t("Come riconoscerla:")}</em> ${t.ind}</li>`;
+      return `<li><strong>${G.t(t.pl)}</strong> <small>${G.t("{0} · fase {1} · {2}", [`${t.n} ${t.id}`, t.p + 1, missed[k] > 1 ? G.t("{0} volte", [missed[k]]) : G.t("una volta")])}</small><br>${G.t("La fermano: {0}.", [G.countersOf(k).map(d => d.n).join(', ')])}<br><em>${G.t("Come riconoscerla:")}</em> ${t.ind}</li>`;
     }).join('')}</ul>`;
   }
   // Quiz finale: tre domande sulle fasi e tre sulle difese. Le domande sulle difese partono dalle tecniche

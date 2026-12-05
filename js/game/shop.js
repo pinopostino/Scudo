@@ -23,11 +23,20 @@
       jokers: U.shuffle(G.JOKERS.filter(j => inAct(j) && !j.debt && !S.run.jokers.includes(j.k))).slice(0, 2 + F.shopJokers).map(j => ({ j, price: j.price + F.price, sold: false })),
     };
   }
-  function offer(item, button, sold) {
+  function offer(item, button, sold, note) {
     const d = document.createElement('div'); d.className = 'offer' + (sold ? ' sold' : '');
     const body = document.createElement('div'); body.className = 'offerbody';
-    body.appendChild(item); d.appendChild(body); d.appendChild(button);
+    body.appendChild(item);
+    if (note) { const n = document.createElement('p'); n.className = 'useful'; n.textContent = note; body.appendChild(n); }
+    d.appendChild(body); d.appendChild(button);
     return d;
+  }
+  // Dato già pubblico nel briefing: le fasi senza informazioni restano nascoste anche qui.
+  function nextProfile() {
+    const nx = G.FOES[S.run.enc + 1]; if (!nx) return null;
+    const f = G.prog.foeFor(nx, S.run.enc + 1, K.fx(), S.run.prog ? S.run.prog.seed : 0), set = new Set();
+    f.pool.forEach((l, p) => { if (!f.hide.includes(p)) l.forEach(k => set.add(k)); });
+    return { city: nx.city, set };
   }
 
   /* ---------- feedback d'acquisto: solo transform e opacity ---------- */
@@ -120,7 +129,7 @@
     if (!calm) requestAnimationFrame(frame);
   }
   function renderShop() {
-    const next = G.FOES[S.run.enc + 1];
+    const next = G.FOES[S.run.enc + 1], early = S.run.enc === 0, prof = nextProfile();   // primo negozio: solo carte e joker
     renderStatus(); save('shop');
     const sec = (id, title, sub, cls) => `<section class="shopsec ${cls}"><h3>${title}${sub ? ` <small>${sub}</small>` : ''}</h3><div class="offers" id="${id}"></div></section>`;
     el.shop.innerHTML = `<div class="shopbar">
@@ -133,22 +142,23 @@
         <p class="info" id="shopInfo">${SHOP_INFO}</p></div>
       <div class="shopgrid">
         ${sec('offCards', G.t("Carte per la collezione"), '', 'cards')}
-        ${sec('offJokers', G.t("Joker in vendita"), '', 'jok')}
+        ${sec('offJokers', G.t("Joker in vendita"), G.t("un potere che resta attivo per tutta la campagna"), 'jok')}
         ${sec('myJokers', G.t("I tuoi joker"), G.t("{0} su {1}", [jokerCount(), MAX_JOKERS]), 'jok')}
-        ${sec('offDebts', G.t("Debiti tecnici"), G.t("fondi subito, un punto debole finché non lo estingui"), 'jok')}
-        ${sec('services', G.t("Servizi"), '', 'serv wide')}
+        ${early ? '' : sec('offDebts', G.t("Debiti tecnici"), G.t("fondi subito, un punto debole finché non lo estingui"), 'jok')}
+        ${early ? '' : sec('services', G.t("Servizi"), '', 'serv wide')}
       </div>
       <div class="shopfoot" id="shopFoot"></div>`;
     drawMap();
 
     S.shopState.cards.forEach(o => {
-      const s = U.blueEl(o.card);
+      const s = U.blueEl(o.card, { stops: true });
       hoverInfo(s, () => U.describe(o.card));
+      const useful = prof && o.card.d.x.some(k => prof.set.has(k)) ? G.t("Utile a {0}", [prof.city]) : '';
       $('offCards').appendChild(offer(s, mkBtn(o.sold ? G.t("Comprata") : `Compra · ${o.price}`, () => {
         if (!spend(o.price)) return;
         launch(s, () => U.blueEl(o.card), 'coll');
         S.run.coll.push(o.card); o.sold = true; renderShop();
-      }, { cls: 'buy', off: o.sold || S.run.funds < o.price }), o.sold));
+      }, { cls: 'buy', off: o.sold || S.run.funds < o.price }), o.sold, useful));
     });
 
     const full = jokerCount() >= MAX_JOKERS;
@@ -184,8 +194,8 @@
     });
     arrived = null;
 
-    const debts = G.JOKERS.filter(j => j.debt && !S.run.jokers.includes(j.k));
-    if (!debts.length) $('offDebts').innerHTML = `<p class="nojoker">${G.t("Hai già accettato tutti i debiti.")}</p>`;
+    const debts = early ? [] : G.JOKERS.filter(j => j.debt && !S.run.jokers.includes(j.k));
+    if (!early && !debts.length) $('offDebts').innerHTML = `<p class="nojoker">${G.t("Hai già accettato tutti i debiti.")}</p>`;
     debts.forEach(j => {
       const t = U.jokerEl(j, false);
       const info = () => G.t("{0} Accettarlo ti dà {1} fondi subito; estinguerlo costa {2}.", [jokerInfo(j), j.gain, j.price]);
@@ -202,6 +212,7 @@
       d.innerHTML = `<strong>${name}</strong><span>${text}</span>`;
       $('services').appendChild(offer(d, mkBtn(label, fn, { cls: 'buy', off })));
     };
+    if (!early) {
     const upCost = 3 + fx().price, freeRoll = fx().freeRefresh && !S.shopState.refreshed, rollCost = freeRoll ? 0 : 1;
     service(G.t("Potenziamento"), G.t("Una carta a tua scelta vale +15 Copertura per il resto della campagna."), G.t("Scegli · {0}", [upCost]), () => {
       picker(G.t("Potenzia una carta"), G.t("La carta scelta vale +15 Copertura."), c => {
@@ -215,6 +226,7 @@
       const n = (S.shopState.refreshed || 0) + 1;
       rollShop(); S.shopState.refreshed = n; renderShop();
     }, S.run.funds < rollCost);
+    }
 
     $('shopFoot').appendChild(mkBtn(G.t("Prossima missione"), () => {
       if (S.mode !== 'shop') return;
@@ -232,7 +244,7 @@
     el.table.classList.add('offfield');
     el.eyebrow.textContent = G.t("Dopo la missione {0} di {1}", [S.run.enc + 1, G.FOES.length]);
     el.foeName.textContent = G.t("Negozio");
-    el.reserves.textContent = ''; el.steps.innerHTML = '';
+    el.reserves.textContent = ''; el.steps.innerHTML = ''; K.counters('shop');
     if (!keep || !S.shopState) rollShop();
     prev = null; pending = null; arrived = null;
     renderShop();
