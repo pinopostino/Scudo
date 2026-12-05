@@ -662,6 +662,7 @@
     function onKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeP(); } }
     document.addEventListener('keydown', onKey, true);
     function render() {
+      const wasOpen = !!(ov.querySelector('.pf-more') && ov.querySelector('.pf-more').open);
       const st = Pg.state, ri = Pg.rankInfo(), so = Pg.startOptions(), pool = Pg.pool(), owned = k => st.cos.owned.includes(k);
       const eq = st.cos.equipped;
       const ladder = P.RANKS.map((r, i) => `<li class="${i <= ri.index ? 'got' : ''}${i === ri.index ? ' cur' : ''}" title="${G.t("{0}: {1} XP", [r.n, r.xp])}"><span class="lb" data-r="${i}"></span><b>${r.n}</b><small>${G.t("{0} XP", [r.xp])}</small>
@@ -683,6 +684,7 @@
           <p>${ri.next ? `${G.t("{0} / {1} XP · mancano {2} XP per", [ri.xp, ri.next.xp, ri.next.need])} <b>${ri.next.n}</b>.` : G.t("{0} XP · grado massimo raggiunto.", [ri.xp])}</p>
           ${ri.next ? `<p class="pf-unl">${G.t("Al prossimo grado: {0}.", [ri.next.unlocks.join(', ')])}</p>` : ''}</div>
           <dl class="pf-stats"><div><dt>${G.t("Server aperti")}</dt><dd>${st.servers}</dd></div><div><dt>${G.t("Campagne")}</dt><dd>${st.campaigns}</dd></div><div><dt>${G.t("Reputazione")}</dt><dd>${st.rep}</dd></div></dl></section>
+        <details class="more pf-more"${wasOpen ? ' open' : ''}><summary>${G.t("Dettagli: gradi, mazzi, minaccia, cosmetici")}</summary>
         <div class="pf-grid">
           <section class="pf-card wide"><h3>${G.t("Gradi")}</h3><ol class="pf-ladder">${ladder}</ol></section>
           <section class="pf-card"><h3>${G.t("Mazzi di partenza")}</h3><ul class="pf-decks">${decks}</ul></section>
@@ -692,7 +694,7 @@
           <section class="pf-card wide"><h3>${G.t("Che cosa può uscire da un server")}</h3>
             <p class="note">${G.t("Server a 1 o 2 stelle: oggetto dal pool comune. Server a 3 stelle e campagne completate: dal pool raro (se è vuoto, dal comune). La probabilità è tra gli oggetti non ancora posseduti dello stesso pool; nessun acquisto, nessun caso nascosto.")}</p>
             <div class="pf-tab"><table><thead><tr><th>${G.t("Oggetto")}</th><th>${G.t("Tipo")}</th><th>${G.t("Pool")}</th><th>${G.t("Peso")}</th><th>${G.t("Probabilità")}</th></tr></thead><tbody>${pool.map(poolRow).join('')}</tbody></table></div></section>
-        </div>
+        </div></details>
         <footer class="pg-foot"><button type="button" class="btn primary" data-a="hq">${G.t("Quartier generale")}</button><button type="button" class="btn" data-a="close">${G.t("Chiudi")}</button></footer></div>`;
       ov.querySelectorAll('.lb').forEach(s => { s.appendChild(badge(+s.dataset.r, 40)); });
       ov.querySelector('.pf-big').appendChild(badge(ri.index, 88));
@@ -735,7 +737,7 @@
     ov.innerHTML = `<div class="pg-in"><header class="pg-top"><div class="pg-title"><p class="kicker">${G.t("Nuova campagna")}</p><h2>${G.t("Scegli mazzo e minaccia")}</h2></div></header>
       <h3 class="nc-h">${G.t("Mazzo di partenza")}</h3><div class="nc-decks" role="radiogroup" aria-label="${G.t("Mazzo")}"></div>
       <h3 class="nc-h">${G.t("Livello di minaccia")}</h3>
-      <div class="nc-thr"><div class="gauge" role="radiogroup" aria-label="${G.t("Livello di minaccia")}"></div><div class="gauge-read"></div><ol class="nc-mods"></ol></div>
+      <div class="nc-thr"><div class="gauge" role="radiogroup" aria-label="${G.t("Livello di minaccia")}"></div><div class="gauge-read"></div><p class="note nc-more" hidden></p><details class="more nc-det"><summary>${G.t("Dettagli: tutti i livelli")}</summary><ol class="nc-mods"></ol></details></div>
       <p class="note nc-hq"></p>
       <footer class="pg-foot"><button type="button" class="btn" data-a="x">${G.t("Annulla")}</button><button type="button" class="btn primary" data-a="go">${G.t("Inizia la campagna")}</button></footer></div>`;
     document.body.appendChild(ov); layer(true, ov);
@@ -750,13 +752,13 @@
       o.decks.forEach(x => {
         const b = h('button', `nc-deck${x.k === deck ? ' sel' : ''}${x.unlocked ? '' : ' locked'}`); b.type = 'button'; b.disabled = !x.unlocked;
         b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(x.k === deck));
-        b.innerHTML = `<span class="art"></span><span class="tx"><b>${x.n}</b><span class="e">${x.e}</span><em>${x.lesson}</em>${x.unlocked ? '' : `<span class="cond">${G.t("Bloccato: {0}", [x.cond])}</span>`}</span>`;
+        b.innerHTML = `<span class="art"></span><span class="tx"><b>${x.n}</b><span class="e">${x.e}</span>${x.k === deck ? `<em>${x.lesson}</em>` : ''}${x.unlocked ? '' : `<span class="cond">${G.t("Bloccato: {0}", [x.cond])}</span>`}</span>`;
         b.querySelector('.art').appendChild(deckArt(x.k));
         b.addEventListener('click', () => { deck = x.k; blip(520, .05, 'square', .03); draw(); });
         box.appendChild(b);
       });
       const gz = q('.gauge'); gz.innerHTML = '';
-      for (let l = 0; l <= 8; l++) {
+      for (let l = 0; l <= Math.min(8, d.maxThreat + 1); l++) {
         const b = h('button', `gcell${l <= threat ? ' on' : ''}${l > d.maxThreat ? ' lock' : ''}${l === threat ? ' cur' : ''}`, `<b>${l}</b>`); b.type = 'button';
         b.style.setProperty('--c', l ? GAUGE[l - 1] : C.mut); b.disabled = l > d.maxThreat;
         b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(l === threat));
@@ -766,6 +768,8 @@
       }
       const th = threat ? o.threats[threat - 1] : null;
       q('.gauge-read').innerHTML = `<b class="gn" style="--c:${threat ? GAUGE[threat - 1] : C.mut}">${threat}</b><div><strong>${th ? th.n : G.t("Nessuna minaccia")}</strong><span>${th ? G.t("I livelli precedenti restano attivi.") : G.t("Nessun modificatore: le regole di sempre.")}</span></div>`;
+      const hid = 8 - Math.min(8, d.maxThreat + 1);
+      q('.nc-more').hidden = !hid; q('.nc-more').textContent = hid ? G.t("Altri {0} livelli da sbloccare.", [hid]) : '';
       q('.nc-mods').innerHTML = o.threats.map(t => `<li class="${t.lvl <= threat ? 'act' : ''}${t.lvl > d.maxThreat ? ' lk' : ''}"><i style="--c:${GAUGE[t.lvl - 1]}">${t.lvl}</i><span><b>${t.n}</b> ${t.e}${t.lvl > d.maxThreat ? ` <em>${G.t("Bloccato: {0}", [t.cond])}</em>` : ''}</span></li>`).join('');
       q('.nc-hq').textContent = o.hqEnabled ? G.t("Il Quartier generale è attivo: i suoi potenziamenti valgono in questa campagna.") : G.t("Il Quartier generale è spento: campagna «pura».");
     }

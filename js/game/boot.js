@@ -44,6 +44,14 @@
     ], { cine: true }).then(enterMission);
   }
   const RULES = `<p class="kicker">${G.t("Come si gioca")}</p><h2>${G.t("Le regole in breve")}</h2>
+      <ul class="rules rules5">
+        <li><strong>${G.t("Prepara.")}</strong> ${G.t("Scegli le 10 carte difesa da portare in missione.")}</li>
+        <li><strong>${G.t("Schiera.")}</strong> ${G.t("Un attacco ha 7 fasi: metti ogni difesa nella fase dove funziona (quadratini blu).")}</li>
+        <li><strong>${G.t("Avanza.")}</strong> ${G.t("Ogni blocco aggiunge Copertura e Molt: Difesa = Copertura × Molt.")}</li>
+        <li><strong>${G.t("Vinci.")}</strong> ${G.t("Raggiungi la soglia e blocca la fase 7, l'Obiettivo.")}</li>
+        <li><strong>${G.t("Impara.")}</strong> ${G.t("Dopo ogni attacco il resoconto spiega cosa avrebbe fermato ogni tecnica.")}</li>
+      </ul>
+      <details class="more allrules"><summary>${G.t("Tutte le regole")}</summary>
       <ul class="rules">
         <li><strong>${G.t("Prepara.")}</strong> ${G.t("Prima di ogni missione leggi il briefing e scegli quali carte portare. Il mazzo è piccolo: non puoi coprire tutto.")}</li>
         <li><strong>${G.t("Schiera.")}</strong> ${G.t("Un attacco è una kill chain: 7 fasi che l'attaccante percorre in ordine, dalla ricognizione all'obiettivo. Durante l'attacco metti ogni difesa nella fase in cui agisce (la carta la indica con i quadratini blu). Ogni carta costa crediti. Puoi schierare anche sulle fasi dei turni successivi e riprendere una carta finché la sua fase non è risolta. Le carte in mano e i crediti non spesi restano per il turno dopo.")}</li>
@@ -55,7 +63,7 @@
         <li><strong>${G.t("Conseguenze.")}</strong> ${G.t("Fase 5 passata: l'attaccante lascia una backdoor (1 riserva in più la prossima volta). Fase 7 passata: dati esfiltrati (nessuna fase nota la prossima volta) oppure fino a 3 fondi persi. Un attacco perso costa 1 Resilienza; a zero la campagna finisce.")}</li>
         <li><strong>${G.t("Rinforza.")}</strong> ${G.t("Tra una missione e l'altra spendi i fondi in carte nuove, joker e potenziamenti. Se vinci ricevi 5 fondi (7 contro un boss), più 1 per ogni credito avanzato (massimo 3); se perdi ne ricevi 2. I debiti tecnici danno fondi subito ma lasciano un punto debole finché non li estingui.")}</li>
         <li><strong>${G.t("Impara.")}</strong> ${G.t("Nelle prime due missioni il gioco ti dice quali difese fermano ogni tecnica. Poi lo dice solo nel debrief: le simulazioni restano sempre a disposizione. Nel debrief trovi anche come riconoscere ogni tecnica e i limiti delle difese: nella realtà nessun controllo è infallibile.")}</li>
-      </ul>`;
+      </ul></details>`;
   // hook Scudo 3.0: G.rulesButtons = [{ label, fn }] aggiunge pulsanti alla finestra delle regole (es. il tutorial).
   const showRules = () => U.modal(RULES, (G.rulesButtons || []).concat([{ label: G.t("Chiudi"), primary: true, fn: U.closeModal }]), { dismiss: true });
   function title() {
