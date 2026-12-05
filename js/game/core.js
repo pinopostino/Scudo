@@ -222,7 +222,7 @@
       el.coins.innerHTML = Array.from({ length: Math.min(S.enc.credits, 14) }, () => '<i></i>').join('');
       const ph = S.enc.turn >= 0 ? G.TURNS[S.enc.turn].ph : [0, 2];
       el.advanceBtn.textContent = G.t("Avanza: fasi {0}-{1}", [ph[0] + 1, ph[ph.length - 1] + 1]);
-      el.discardBtn.textContent = `Scarta (${S.enc.discards})`;
+      el.discardBtn.textContent = `${G.t('Scarta')} (${S.enc.discards})`;
       cols.forEach((c, p) => c.bslot.classList.toggle('target',
         plan && !!S.sel && S.sel._ph.includes(p) && S.enc.result[p] === null && !S.enc.locked[p] && S.enc.placed[p].length < 2));
       if (plan) S.defaultInfo = planInfo() + (S.sel ? previewText(S.sel) : '');
