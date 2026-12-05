@@ -81,7 +81,6 @@
     const foe = foeNow(), notes = [];
     if (S.run.flags.backdoor) notes.push(G.t("Una backdoor rimasta dall'attacco precedente dà all'attaccante 1 riserva in più."));
     if (S.run.flags.noIntel) notes.push(G.t("I dati esfiltrati nell'attacco precedente ti lasciano senza fasi note all'inizio."));
-    notes.push(G.t("Ferma la fase 7, Obiettivo: se passa, l'attacco è perso anche con la Difesa sopra la soglia."));
     const route = G.FOES.map((f, i) => `<li class="${i < S.run.enc ? 'past' : i === S.run.enc ? 'cur' : ''}"><b>${i + 1}</b>${f.city}</li>`).join('');
     const prof = G.PHASES.map((name, p) => `<li><b>${p + 1}</b><span class="phn" title="${G.t(G.PHASE_PLAIN[p])}">${name}<small>${G.t(G.PHASE_PLAIN[p])}</small></span><span class="chips">${
       foe.hide.includes(p) ? `<span class="chip unk">${G.t("Nessuna informazione")}</span>`
@@ -96,7 +95,7 @@
             ${first ? '' : `${resv > 0 ? `<div class="fact" data-f="res" tabindex="0" role="button" title="${FACT.res()}"><dt>${G.t("Riserve")}</dt><dd>${resv}</dd></div>` : ''}
             <div class="fact" data-f="intel" tabindex="0" role="button" title="${FACT.intel()}"><dt>${G.t("Carte già scoperte")}</dt><dd>${intelN}</dd></div>`}
           </dl>
-          <p class="goalline">${G.t("Fai almeno {0} punti di Difesa e ferma la fase 7.", [foe.goal])}</p>
+          <p class="goalline">${G.t("Fai almeno {0} punti di Difesa e ferma la fase 7: se passa, perdi comunque.", [foe.goal])}</p>
           ${bonusLine()}
           ${foe.boss ? `<p class="rule"><strong>${G.t("Regola del boss · {0}.", [foe.boss.n])}</strong> ${foe.boss.e}</p>` : ''}
           ${notes.map(n => `<p class="note">${n}</p>`).join('')}

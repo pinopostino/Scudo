@@ -69,7 +69,7 @@
     "Riserve: tentativi di scorta dell'attaccante. Se lo blocchi, riprova con un'altra tecnica nella stessa fase.": "Reserves: the attacker's backup attempts. If you block them, they retry with another technique in the same phase.",
     "Carte già scoperte: quante carte dell'attaccante vedi prima di iniziare.": "Cards already revealed: how many attacker cards you see before starting.",
     "Carte già scoperte": "Cards already revealed",
-    "Fai almeno {0} punti di Difesa e ferma la fase 7.": "Reach at least {0} Defense points and stop phase 7.",
+    "Fai almeno {0} punti di Difesa e ferma la fase 7: se passa, perdi comunque.": "Reach at least {0} Defense points and stop phase 7: if it gets through, you lose anyway.",
     "Per ogni fase, le tecniche possibili. Quella vera la scopri durante l'attacco.": "For each phase, the possible techniques. You find the real one during the attack.",
     "Tocca una carta per vedere come funziona": "Tap a card to see how it works",
     "Come funziona: tocca una carta": "How it works: tap a card",
