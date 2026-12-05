@@ -16,10 +16,18 @@
       { scene: 'dossier', args: { emblem: f.k }, cam: { z0: 1.35, z1: 1, y0: 46, dur: 6 }, place: `${f.n} · ${f.tag}`, lines: f.cut[2], hold: 3000 },
     ];
   }
+  // N6: dalla nuova campagna al briefing un solo "Salta" (in alto a destra) salta tutte le scene d'apertura: intro, chiamata di Alba, cutscene della missione.
+  const chain = { on: false, skip: false };
+  const skipLabels = on => { $('cutSkip').textContent = on ? G.t("Salta l'introduzione") : G.t("Salta"); const s = document.querySelector('.stskip'); if (s) s.textContent = on ? G.t("Salta l'introduzione") : G.t("Salta"); };
+  const chainStart = intro => { chain.on = true; chain.skip = false; if (intro) skipLabels(true); };
+  const chainEnd = () => { chain.on = false; chain.skip = false; skipLabels(false); };
+  document.addEventListener('click', e => { if (chain.on && e.target.closest('#cutSkip, .stskip')) chain.skip = true; }, true);
   function enterMission() {
     S.mode = 'cut'; A.track('cut');
     el.arena.hidden = true; el.shop.hidden = true; el.prep.hidden = true;
-    (S.run.ephemeral ? Promise.resolve() : G.story.call(S.run.enc)).then(() => G.cut.play(missionShots(S.run.enc), { cine: true })).then(K.openPrep);   // capitolo 6: la chiamata di Alba prima della cutscene
+    if (!chain.on) chainStart();
+    const go = () => chain.skip ? Promise.resolve() : G.cut.play(missionShots(S.run.enc), { cine: true });
+    (S.run.ephemeral || chain.skip ? Promise.resolve() : G.story.call(S.run.enc)).then(go).then(() => { chainEnd(); K.openPrep(); });   // capitolo 6: la chiamata di Alba prima della cutscene
   }
   // o = { deck, threat } scelti in K.chooseStart. Gli effetti di mazzo, minaccia e Quartier generale si fotografano qui (S.run.prog)
   // e restano quelli per tutta la campagna, anche dopo un ricaricamento: comprare QG a campagna in corso vale dalla prossima.
@@ -28,6 +36,7 @@
     // hook Scudo 3.0: o.camp sceglie la campagna (js/hooks.js), o.neutral = mazzo Standard senza QG né minaccia, o.ephemeral = niente salvataggio.
     const camp = G.campaign.use(o && o.camp || 'act1');
     const prog = o && o.neutral ? G.prog.legacy() : G.prog.snapshot(o && o.deck, o && o.threat), setup = G.prog.startSetup(prog.fx, G.DEFS, { funds: 4, lives: LIVES });
+    chainStart(true);
     S.run = { enc: 0, lives: setup.lives, maxLives: setup.lives, funds: setup.funds, coll: setup.keys.map(k => newCard(k)), deck: [], jokers: setup.jokers.filter(k => G.J[k]), flags: {}, seen: {}, missed: {}, stats: [], tele: K.teleNew(null, false), prog, camp, ephemeral: !!(o && o.ephemeral) };
     setup.upgrades.forEach(k => { S.run.coll.find(c => c.d.k === k).bonus += setup.upgAmt; });
     renderStatus();

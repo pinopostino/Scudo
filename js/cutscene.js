@@ -246,7 +246,7 @@
     return new Promise(res => {
       shots = list; done = res; cine = !!(opts && opts.cine);
       tAll = performance.now();
-      box.classList.toggle('cine', cine);
+      box.classList.toggle('cine', cine); box.classList.remove('istitle');
       box.hidden = false; titleBox.hidden = true; cap.hidden = false; skip.hidden = false;
       show(0);
     });
@@ -254,13 +254,16 @@
   function title() {
     shots = null; cine = false; leaving = 0;
     cur = { scene: 'rocca', args: { k: .7 } };
-    box.classList.remove('cine');
+    box.classList.remove('cine'); box.classList.add('istitle');
     box.hidden = false; titleBox.hidden = false; cap.hidden = true; skip.hidden = true;
+    titleLock(true);
     win.hidden = true; stage.hidden = false; card.hidden = true;
     U.retrigger(cv, 'cutin');
     startLoop();
   }
-  function closeTitle() { cancelAnimationFrame(raf); cur = null; box.hidden = true; }
+  // Finché il titolo è aperto il tavolo sotto non si raggiunge né con Tab né scorrendo (N3).
+  function titleLock(on) { const t = $('table'); if (t) t.inert = on; document.body.classList.toggle('ontitle', on); }
+  function closeTitle() { cancelAnimationFrame(raf); cur = null; box.hidden = true; box.classList.remove('istitle'); titleLock(false); }
 
   box.addEventListener('click', e => { if (!e.target.closest('button')) next(); });
   skip.addEventListener('click', end);
