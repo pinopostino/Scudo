@@ -3,10 +3,10 @@
   const S = G.st = {}, K = G.k = {}, U = G.ui, A = G.audio, $ = U.$;
 
     const HAND = 5, INCOME = 4, MAX_JOKERS = 4, LIVES = 3, DISCARDS = 3, DECK_SIZE = 10;
-  const SHOP_INFO = (U.touch ? G.t("Tocca") : G.t("Passa sopra")) + G.t(" una carta o un joker per leggere cosa fa. Le carte comprate entrano nella collezione: sceglierai quali portare nel briefing.");
+  const SHOP_INFO = (U.touch ? G.t("Tocca") : G.t("Passa sopra")) + G.t(" una carta o un joker per leggere cosa fa; «i» apre i dettagli. Le carte comprate entrano nella collezione.");
   const prepInfo = () => S.run.enc < HINT_UNTIL
-    ? U.tap + G.t(" una tecnica del profilo per vedere l'attacco in azione") + (U.touch ? '.' : G.t("; passandoci sopra si evidenziano le carte che la fermano.")) + G.t(" Nel mazzo c'è posto per poche carte: non puoi coprire tutto.")
-    : U.tap + G.t(" una tecnica del profilo per vedere l'attacco in azione. Da questa missione nessuno ti dice quali carte la fermano: decidi tu, o guarda la simulazione. Nel mazzo c'è posto per poche carte: non puoi coprire tutto.");
+    ? G.t("Mazzo consigliato già pronto: tocca una carta per toglierla o aggiungerla.") + ' ' + U.tap + G.t(" una tecnica del profilo per vederla in azione") + (U.touch ? '.' : G.t("; passandoci sopra si evidenziano le carte che la fermano."))
+    : U.tap + G.t(" una tecnica del profilo per vederla in azione. Da questa missione nessuno ti dice quali carte la fermano: decidi tu, o guarda la simulazione. Il mazzo ha solo 10 posti.");
 
   const el = {};
   ['table', 'track', 'hand', 'info', 'stamp', 'debrief', 'base', 'mult', 'total', 'goal', 'multBox', 'advanceBtn', 'discardBtn',
@@ -16,6 +16,19 @@
   el.redrawBtn = document.createElement('button');
   Object.assign(el.redrawBtn, { type: 'button', className: 'btn', id: 'redrawBtn', hidden: true, textContent: G.t("Ripesca la mano") });
   el.discardBtn.insertAdjacentElement('afterend', el.redrawBtn);
+  // Chiarezza: riga fissa sotto il punteggio e motivo dei pulsanti spenti (E2, T7/T8).
+  el.scoreLine = document.createElement('p'); el.scoreLine.className = 'scoreline'; el.scoreLine.id = 'scoreLine';
+  const topBar = document.querySelector('header.top'); if (topBar) topBar.insertAdjacentElement('afterend', el.scoreLine);
+  el.actHint = document.createElement('p'); el.actHint.className = 'acthint'; el.actHint.id = 'actHint';
+  { const bt = el.discardBtn.closest('.btns'); if (bt) bt.insertAdjacentElement('afterend', el.actHint); }
+  // Un contatore compare solo dove serve: Collezione nella scelta del mazzo, Fondi nel negozio (ha il suo), Resilienza sempre.
+  function counters(mode) {
+    const f = el.funds && el.funds.closest('.stat'), c = el.deckN && el.deckN.closest('.stat');
+    if (f) f.hidden = true;
+    if (c) c.hidden = mode !== 'prep';
+    if (el.scoreLine) el.scoreLine.hidden = mode !== 'attack';
+  }
+  counters('title');
   // Effetti di progressione della campagna in corso (fotografia presa all'avvio, S.run.prog.fx). Senza progressione: tutti a zero.
   let NEUTRAL = null;
   const fx = () => (S.run && S.run.prog ? S.run.prog.fx : (NEUTRAL = NEUTRAL || G.prog.neutral()));
@@ -43,7 +56,7 @@
   const PLAYTEST = /playtest/.test(location.search);
   const stopsText = t => G.t("La fermano: {0}.", [G.countersOf(t.k).map(d => d.n).join(', ')]);
   // full = true mostra sempre le contromisure (debrief); altrimenti solo nelle prime missioni.
-  const techInfo = (t, full) => `<strong>${t.n}</strong>, ${t.id}. ${t.d}${full || hints() ? ' ' + stopsText(t) : ''} <em>${G.t("Come riconoscerla:")}</em> ${t.ind}`;
+  const techInfo = (t, full) => `<strong>${G.t(t.pl)}</strong> <small>${t.n} · ${G.t("catalogo MITRE ATT&amp;CK: {0}", [t.id])}</small>. ${t.d}${full || hints() ? ' ' + stopsText(t) : ''} <em>${G.t("Come riconoscerla:")}</em> ${t.ind}`;
   // Dove si trova una difesa rispetto al giocatore: distingue il non sapere, il non averla portata e il non averla.
   function whereIs(d) {
     if (S.run.deck.some(c => c.d.k === d.k)) return G.t("era nel mazzo");
@@ -64,9 +77,9 @@
     });
     const rows = Object.keys(groups).map(dm => {
       const ps = groups[dm], tot = (S.enc.chips + pts) * (S.enc.mult + +dm);
-      return G.t("{0} {1}: +{2} Copertura, +{3} Molt, totale stimato {4} / {5}", [ps.length > 1 ? G.t("fasi") : G.t("fase"), ps.join(', '), pts, dm, tot, S.enc.foe.goal]);
+      return G.t("{0} {1}: Difesa {2} / {3}", [ps.length > 1 ? G.t("fasi") : G.t("fase"), ps.join(', '), tot, S.enc.foe.goal]);
     });
-    return rows.length ? ` <em>${G.t("Anteprima se blocca")}</em> ${G.t("(parte dal punteggio attuale, senza altre carte): {0}.", [rows.join('; ')])}` : '';
+    return rows.length ? ` <em>${G.t("Se blocca:")}</em> ${rows.join('; ')}.` : '';
   }
   const handInfo = s => U.describe(s._c, s._free) + (S.sel === s ? previewText(s) : '');
 
@@ -166,7 +179,7 @@
       : G.t("Attaccante senza riserve");
   }
   function renderSteps() {
-    el.steps.innerHTML = G.TURNS.map((T, i) => `<li class="${i === S.enc.turn ? 'cur' : i < S.enc.turn ? 'past' : ''}">${i + 1} ${T.n}</li>`).join('');
+    el.steps.innerHTML = G.TURNS.map((T, i) => `<li class="${i === S.enc.turn ? 'cur' : i < S.enc.turn ? 'past' : ''}">${G.t("Turno {0} · fasi {1}-{2}", [i + 1, T.ph[0] + 1, T.ph[T.ph.length - 1] + 1])}</li>`).join('');
   }
   // Joker sul tavolo: carte piccole con icona pixel. Il testo dell'effetto compare sotto la fila e nel riquadro info.
   const JICON = { honey: 'bug', depth: 'wall', shadow: 'ghost', intern: 'person', bounty: 'dollar', legacy: 'disk', purple: 'arrows', zerotrust: 'lock', insurance: 'shield', soc247: 'radar', tabletop: 'doc' };
@@ -206,9 +219,13 @@
   }
   function planInfo() {
     const t = S.enc.turn, T = G.TURNS[t], ph = T.ph;
-    let s = `<strong>${G.t("Turno {0} di 3, {1}.", [t + 1, T.n])}</strong> `;
-    if (S.run.enc === 0 && t === 0 && !S.enc.placed.some(a => a.length)) {
-      s += G.t("Scegli una difesa dalla mano e schierala in una fase: i quadratini blu sulla carta indicano dove funziona. Puoi schierare anche sulle fasi dei turni successivi. ") + U.tap + G.t(" una carta coperta per farla analizzare dal SOC, il centro che sorveglia la rete: la prima analisi di ogni turno è gratis.");
+    // La prima riga dice sempre cosa fare adesso.
+    const any = S.enc.placed.some(a => a.length);
+    const act = S.sel ? G.t("Ora tocca una fase evidenziata per schierare la carta.")
+      : any ? G.t("Schiera altre difese oppure premi Avanza. Tocca una carta schierata per riprenderla.") : G.t("Scegli una carta dalla mano.");
+    let s = `<strong>${act}</strong> ${G.t("Turno {0} di 3 · fasi {1}-{2}.", [t + 1, ph[0] + 1, ph[ph.length - 1] + 1])} `;
+    if (S.run.enc === 0 && t === 0 && !any) {
+      s += G.t("I quadratini blu sulla carta indicano le fasi in cui funziona. ") + U.tap + G.t(" una carta coperta per farla analizzare dal SOC, il centro che sorveglia la rete: la prima analisi di ogni turno è gratis.");
     } else {
       s += G.t("Avanza risolve le fasi {0}-{1}. I crediti non spesi e le carte in mano restano per il turno dopo, e ogni fase accetta fino a due difese.", [ph[0] + 1, ph[ph.length - 1] + 1]);
     }
@@ -231,6 +248,12 @@
     el.discardBtn.disabled = !(plan && S.sel && S.enc.discards > 0);
     el.howBtn.disabled = !(plan && S.sel);
     el.redrawBtn.hidden = !(plan && S.enc && S.enc.redraw > 0 && S.enc.turn === 0 && S.enc.placed.every(a => !a.length));
+    // Pulsanti spenti: dicono perché (title e riga visibile).
+    const why = !plan ? '' : !S.sel ? G.t("Scegli una carta: potrai scartarla o vedere come funziona.") : S.enc && S.enc.discards <= 0 ? G.t("Scarti finiti: puoi ancora vedere come funziona.") : '';
+    el.discardBtn.title = el.discardBtn.disabled ? (why || '') : G.t("Cambia questa carta con una nuova del mazzo");
+    el.howBtn.title = el.howBtn.disabled ? (why || '') : G.t("Guarda la simulazione di questa difesa");
+    if (el.actHint) { el.actHint.textContent = why; el.actHint.hidden = !why; }
+    if (S.enc && el.scoreLine) el.scoreLine.textContent = G.t("Punti = Copertura × Molt · supera {0}", [S.enc.foe.goal]);
   }
 
   /* ---------- simulazioni: come funziona una tecnica, come la ferma una difesa ---------- */
@@ -327,5 +350,5 @@
   function clearSave() { if (S.run && S.run.ephemeral) return; try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* niente da cancellare */ } }
 
   // Esportati agli altri file.
-  Object.assign(K, { AUTO, DISCARDS, HAND, INCOME, LIVES, MAX_JOKERS, PLAYTEST, SHOP_INFO, acts, announce, bossIs, clearSave, cols, credits, deckSize, defShots, deny, el, fadeTo, fire, focusCol, foeNow, fx, handInfo, has, hints, hoverInfo, jokerInfo, loadSave, mkBtn, multOf, newCard, openSim, possText, prepInfo, quake, renderJokers, renderReserves, renderStatus, renderSteps, save, saveAttack, say, scoutCost, setNum, slotCost, stopsWhere, teleNew, teleTick, techInfo, techShots, ui });
+  Object.assign(K, { counters, AUTO, DISCARDS, HAND, INCOME, LIVES, MAX_JOKERS, PLAYTEST, SHOP_INFO, acts, announce, bossIs, clearSave, cols, credits, deckSize, defShots, deny, el, fadeTo, fire, focusCol, foeNow, fx, handInfo, has, hints, hoverInfo, jokerInfo, loadSave, mkBtn, multOf, newCard, openSim, possText, prepInfo, quake, renderJokers, renderReserves, renderStatus, renderSteps, save, saveAttack, say, scoutCost, setNum, slotCost, stopsWhere, teleNew, teleTick, techInfo, techShots, ui });
 })(window.SLC);

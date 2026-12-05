@@ -520,7 +520,7 @@
   // Pulsante "Crediti" nella schermata del titolo.
   const tb = document.querySelector('#cutTitle .btns');
   if (tb) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.id = 'credBtn'; b.textContent = G.t("Crediti");
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.id = 'credBtn'; b.textContent = G.t("Riconoscimenti");
     b.addEventListener('click', () => { credits(true); });
     tb.appendChild(b);
   }

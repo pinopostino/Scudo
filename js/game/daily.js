@@ -77,7 +77,7 @@
     { k: 'playbook', n: G.t("Playbook collaudato"), e: G.t("Un piano di risposta già provato fa risparmiare tempo: hai 1 scarto in più."),
       tip: G.t("Un playbook è la procedura scritta per un tipo di incidente, provata in esercitazione prima che serva."),
       fn: e => { e.st.discards++; } },
-    { k: 'isac', n: G.t("Intelligence condivisa"), e: G.t("Un centro di scambio di indicatori (ISAC) ti avvisa: una fase in più è nota dall'inizio."),
+    { k: 'isac', n: G.t("Intelligence condivisa"), e: G.t("Un centro dove le aziende si scambiano le tracce degli attacchi (ISAC) ti avvisa: una fase in più è nota dall'inizio."),
       tip: G.t("Gli ISAC sono gruppi di organizzazioni dello stesso settore che si scambiano indicatori di attacco."),
       fn: e => {
         const c = [0, 1, 2, 3, 4, 5, 6].filter(p => !e.intel.includes(p) && (e.foe.pool[p].length > 1 || e.foe.hide.includes(p)));
@@ -132,7 +132,7 @@
         { label: G.t("Allenamento"), fn: () => start(false) },
         done && done.res ? { label: G.t("Rivedi risultato"), primary: true, fn: () => { U.closeModal(); showResult(done.res, true, d, { review: true }); } }
           : done ? { label: G.t("Tentativo usato"), fn: U.closeModal }
-            : { label: G.t("Gioca (1 tentativo)"), primary: true, fn: () => start(true) }], { dismiss: true });
+            : { label: G.t("Gioca (1 tentativo)"), primary: true, fn: () => start(true) }], { dismiss: true, back: true });
   }
 
   /* ---------- testo da condividere ---------- */

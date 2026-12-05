@@ -168,8 +168,8 @@
     if (calm) root.classList.add('calm');
     root.innerHTML = `<div class="cxwrap">
       <header class="cxhead">
-        <div class="cxtitle"><p class="kicker">${G.t("Collezione")}</p><h2>${G.t("Archivio MITRE")}</h2></div>
-        <button type="button" class="btn cxclose" id="cxClose" aria-label="${G.t("Chiudi l'Archivio")}">${G.t("Chiudi")}</button>
+        <div class="cxtitle"><p class="kicker">${G.t("Enciclopedia")}</p><h2>${G.t("Archivio MITRE")}</h2><p class="cxsub">${G.t("le tecniche e le difese che hai visto")}</p></div>
+        <button type="button" class="btn cxclose" id="cxClose" aria-label="${G.t("Chiudi l'Archivio")}">${G.t("‹ Indietro")}</button>
         <div class="cxprog"><div class="cxbar" id="cxBar"><i id="cxFill"></i></div><b id="cxPct">0%</b><span id="cxCnt"></span></div>
       </header>
       <div class="cxtabs" role="tablist">
@@ -187,12 +187,12 @@
     $('cxDetail').addEventListener('click', e => { if (e.target === $('cxDetail')) closeDetail(); });
     built = true;
   }
-  function tile(kind, key, unlocked, name, sub, ic, tone) {
+  function tile(kind, key, unlocked, name, sub, ic, tone, lockSub) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'cxtile ' + (unlocked ? 'on ' + tone : 'off'); b.dataset.key = key;
     b.appendChild(icon(ic, unlocked ? (tone === 'atk' ? '#ee4f3a' : '#e4ebec') : '#1d3447'));
     const s = document.createElement('span'); s.className = 'cxname'; s.textContent = unlocked ? name : '???'; b.appendChild(s);
-    const q = document.createElement('small'); q.textContent = unlocked ? sub : G.t("Da scoprire"); b.appendChild(q);
+    const q = document.createElement('small'); q.textContent = unlocked ? sub : (lockSub || G.t("Da scoprire")); b.appendChild(q);
     b.setAttribute('aria-label', unlocked ? name : (kind === 'ach' ? G.t("Obiettivo bloccato") : G.t("Voce bloccata")));
     b.addEventListener('click', () => openDetail(kind, key));
     return b;
@@ -206,14 +206,14 @@
         const sec = document.createElement('section'), got = list.filter(t => S.t.includes(t.k)).length;
         sec.innerHTML = `<h3><b>${G.t("Fase {0}", [p + 1])}</b> ${esc(G.PHASES[p])}<span>${got}/${list.length}</span></h3>`;
         const g = document.createElement('div'); g.className = 'cxgrid';
-        list.forEach(t => g.appendChild(tile('tech', t.k, S.t.includes(t.k), t.n, t.id, t.i, 'atk')));
+        list.forEach(t => g.appendChild(tile('tech', t.k, S.t.includes(t.k), G.t(t.pl), t.n, t.i, 'atk', G.t("Fase {0} · da scoprire", [p + 1]))));
         sec.appendChild(g); body.appendChild(sec);
       });
     } else if (tab === 'def') {
       const sec = document.createElement('section'), got = allD().filter(d => S.d.includes(d.k)).length;
       sec.innerHTML = `<h3><b>${G.t("Difese")}</b> ${G.t("controlli di sicurezza")}<span>${got}/${allD().length}</span></h3>`;
       const g = document.createElement('div'); g.className = 'cxgrid';
-      allD().forEach(d => g.appendChild(tile('def', d.k, S.d.includes(d.k), d.n, `${d.x.length} ${d.x.length === 1 ? G.t("tecnica") : G.t("tecniche")}`, d.i, 'def')));
+      allD().forEach(d => g.appendChild(tile('def', d.k, S.d.includes(d.k), d.n, `${d.x.length} ${d.x.length === 1 ? G.t("tecnica") : G.t("tecniche")}`, d.i, 'def', U.phasesText ? G.t("{0} · da scoprire", [U.phasesText([...new Set(d.x.map(k => G.T[k].p))].sort((a, b) => a - b))]) : null)));
       sec.appendChild(g); body.appendChild(sec);
     } else {
       const n = ACH.filter(a => S.a[a.k]).length, xp = ACH.filter(a => S.a[a.k]).reduce((s, a) => s + a.xp, 0);
@@ -259,7 +259,7 @@
       if (!locked) {
         const cs = G.DEFS.filter(d => d.x.includes(t.k));
         html = `<p class="cxmeta"><a class="cxlink" href="${techLink(t)}" target="_blank" rel="noopener">${G.t("{0} · apri su MITRE ATT&amp;CK", [esc(t.id)])}</a> ${G.t("· Fase {0}, {1}", [t.p + 1, esc(G.PHASES[t.p])])}</p>
-          <p>${esc(t.d)}</p>
+          <p><strong>${esc(G.t(t.pl))}</strong>. ${esc(t.d)}</p>
           <h4>${G.t("Cosa lo ferma")}</h4><ul class="cxchips">${cs.length ? cs.map(d => `<li>${esc(d.n)}</li>`).join('') : `<li>${G.t("Nessuna difesa del gioco")}</li>`}</ul>`;
       }
     } else if (kind === 'def') {

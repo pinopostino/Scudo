@@ -16,10 +16,18 @@
       { scene: 'dossier', args: { emblem: f.k }, cam: { z0: 1.35, z1: 1, y0: 46, dur: 6 }, place: `${f.n} · ${f.tag}`, lines: f.cut[2], hold: 3000 },
     ];
   }
+  // N6: dalla nuova campagna al briefing un solo "Salta" (in alto a destra) salta tutte le scene d'apertura: intro, chiamata di Alba, cutscene della missione.
+  const chain = { on: false, skip: false };
+  const skipLabels = on => { $('cutSkip').textContent = on ? G.t("Salta l'introduzione") : G.t("Salta"); const s = document.querySelector('.stskip'); if (s) s.textContent = on ? G.t("Salta l'introduzione") : G.t("Salta"); };
+  const chainStart = intro => { chain.on = true; chain.skip = false; if (intro) skipLabels(true); };
+  const chainEnd = () => { chain.on = false; chain.skip = false; skipLabels(false); };
+  document.addEventListener('click', e => { if (chain.on && e.target.closest('#cutSkip, .stskip')) chain.skip = true; }, true);
   function enterMission() {
     S.mode = 'cut'; A.track('cut');
     el.arena.hidden = true; el.shop.hidden = true; el.prep.hidden = true;
-    (S.run.ephemeral ? Promise.resolve() : G.story.call(S.run.enc)).then(() => G.cut.play(missionShots(S.run.enc), { cine: true })).then(K.openPrep);   // capitolo 6: la chiamata di Alba prima della cutscene
+    if (!chain.on) chainStart();
+    const go = () => chain.skip ? Promise.resolve() : G.cut.play(missionShots(S.run.enc), { cine: true });
+    (S.run.ephemeral || chain.skip ? Promise.resolve() : G.story.call(S.run.enc)).then(go).then(() => { chainEnd(); K.openPrep(); });   // capitolo 6: la chiamata di Alba prima della cutscene
   }
   // o = { deck, threat } scelti in K.chooseStart. Gli effetti di mazzo, minaccia e Quartier generale si fotografano qui (S.run.prog)
   // e restano quelli per tutta la campagna, anche dopo un ricaricamento: comprare QG a campagna in corso vale dalla prossima.
@@ -28,6 +36,7 @@
     // hook Scudo 3.0: o.camp sceglie la campagna (js/hooks.js), o.neutral = mazzo Standard senza QG né minaccia, o.ephemeral = niente salvataggio.
     const camp = G.campaign.use(o && o.camp || 'act1');
     const prog = o && o.neutral ? G.prog.legacy() : G.prog.snapshot(o && o.deck, o && o.threat), setup = G.prog.startSetup(prog.fx, G.DEFS, { funds: 4, lives: LIVES });
+    chainStart(true);
     S.run = { enc: 0, lives: setup.lives, maxLives: setup.lives, funds: setup.funds, coll: setup.keys.map(k => newCard(k)), deck: [], jokers: setup.jokers.filter(k => G.J[k]), flags: {}, seen: {}, missed: {}, stats: [], tele: K.teleNew(null, false), prog, camp, ephemeral: !!(o && o.ephemeral) };
     setup.upgrades.forEach(k => { S.run.coll.find(c => c.d.k === k).bonus += setup.upgAmt; });
     renderStatus();
@@ -44,6 +53,14 @@
     ], { cine: true }).then(enterMission);
   }
   const RULES = `<p class="kicker">${G.t("Come si gioca")}</p><h2>${G.t("Le regole in breve")}</h2>
+      <ul class="rules rules5">
+        <li><strong>${G.t("Prepara.")}</strong> ${G.t("Scegli le 10 carte difesa da portare in missione.")}</li>
+        <li><strong>${G.t("Schiera.")}</strong> ${G.t("Un attacco ha 7 fasi: metti ogni difesa nella fase dove funziona (quadratini blu).")}</li>
+        <li><strong>${G.t("Avanza.")}</strong> ${G.t("Ogni blocco aggiunge Copertura e Molt: Difesa = Copertura × Molt.")}</li>
+        <li><strong>${G.t("Vinci.")}</strong> ${G.t("Raggiungi la soglia e blocca la fase 7, l'Obiettivo.")}</li>
+        <li><strong>${G.t("Impara.")}</strong> ${G.t("Dopo ogni attacco il resoconto spiega cosa avrebbe fermato ogni tecnica.")}</li>
+      </ul>
+      <details class="more allrules"><summary>${G.t("Tutte le regole")}</summary>
       <ul class="rules">
         <li><strong>${G.t("Prepara.")}</strong> ${G.t("Prima di ogni missione leggi il briefing e scegli quali carte portare. Il mazzo è piccolo: non puoi coprire tutto.")}</li>
         <li><strong>${G.t("Schiera.")}</strong> ${G.t("Un attacco è una kill chain: 7 fasi che l'attaccante percorre in ordine, dalla ricognizione all'obiettivo. Durante l'attacco metti ogni difesa nella fase in cui agisce (la carta la indica con i quadratini blu). Ogni carta costa crediti. Puoi schierare anche sulle fasi dei turni successivi e riprendere una carta finché la sua fase non è risolta. Le carte in mano e i crediti non spesi restano per il turno dopo.")}</li>
@@ -55,9 +72,17 @@
         <li><strong>${G.t("Conseguenze.")}</strong> ${G.t("Fase 5 passata: l'attaccante lascia una backdoor (1 riserva in più la prossima volta). Fase 7 passata: dati esfiltrati (nessuna fase nota la prossima volta) oppure fino a 3 fondi persi. Un attacco perso costa 1 Resilienza; a zero la campagna finisce.")}</li>
         <li><strong>${G.t("Rinforza.")}</strong> ${G.t("Tra una missione e l'altra spendi i fondi in carte nuove, joker e potenziamenti. Se vinci ricevi 5 fondi (7 contro un boss), più 1 per ogni credito avanzato (massimo 3); se perdi ne ricevi 2. I debiti tecnici danno fondi subito ma lasciano un punto debole finché non li estingui.")}</li>
         <li><strong>${G.t("Impara.")}</strong> ${G.t("Nelle prime due missioni il gioco ti dice quali difese fermano ogni tecnica. Poi lo dice solo nel debrief: le simulazioni restano sempre a disposizione. Nel debrief trovi anche come riconoscere ogni tecnica e i limiti delle difese: nella realtà nessun controllo è infallibile.")}</li>
-      </ul>`;
+      </ul></details>`;
   // hook Scudo 3.0: G.rulesButtons = [{ label, fn }] aggiunge pulsanti alla finestra delle regole (es. il tutorial).
-  const showRules = () => U.modal(RULES, (G.rulesButtons || []).concat([{ label: G.t("Chiudi"), primary: true, fn: U.closeModal }]), { dismiss: true });
+  // N10: la prima voce delle regole e' il turno di prova (se disponibile), in cima alla finestra.
+  const showRules = () => {
+    const extra = (G.rulesButtons || []).slice(), lead = extra.shift();
+    const sheet = U.modal(RULES, extra.concat([{ label: G.t("Chiudi"), primary: true, fn: U.closeModal }]), { dismiss: true });
+    if (lead) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary ruleslead'; b.textContent = lead.label;
+      b.addEventListener('click', lead.fn); sheet.insertBefore(b, sheet.firstChild);
+    }
+  };
   function title() {
     S.mode = 'title';
     renderJokers(); ui();
@@ -78,7 +103,7 @@
     U.modal(`<p class="kicker">${G.t("Campagna salvata")}</p><h2>${G.t("Ricominciare da capo?")}</h2><p>${G.t("C'è una campagna in corso. Iniziandone una nuova il salvataggio verrà sostituito.")}</p>`, [
       { label: G.t("Annulla"), fn: U.closeModal },
       { label: G.t("Ricomincia"), primary: true, fn: () => { U.closeModal(); clearSave(); go(); } },
-    ]);
+    ], { dismiss: true });
   });
   $('contBtn').addEventListener('click', () => { const s = loadSave(); if (s) begin(() => K.resume(s)); });
   $('helpBtn').addEventListener('click', showRules);

@@ -70,7 +70,20 @@
   // Una carta del mazzo è { id, d: definizione, ed: edizione o null, bonus: punti da potenziamento }.
   const costOf = c => Math.max(0, c.d.c - (c.ed === 'cert' ? 1 : 0));
   const ptsOf = c => c.d.p + c.bonus + (c.ed === 'foil' ? 20 : 0);
+  // Cosa ferma una carta, in parole semplici e al massimo due tecniche: "Ferma: A, B +1 · fase 3" (le carte dell'Atto II hanno la stessa riga).
+  function phasesText(ph) { return ph.length > 1 ? G.t("fasi {0}", [ph.length > 2 ? ph.slice(0, -1).map(p => p + 1).join(', ') + G.t(" e ") + (ph[ph.length - 1] + 1) : ph.map(p => p + 1).join(G.t(" e "))]) : G.t("fase {0}", [ph[0] + 1]); }
+  function stopsLine(c) {
+    const ks = c.d.x, ph = [...new Set(ks.map(k => G.T[k].p))].sort((a, b) => a - b);
+    return G.t("Ferma: {0}{1} · {2}", [ks.slice(0, 2).map(k => G.t(G.T[k].pl)).join(', '), ks.length > 2 ? ` +${ks.length - 2}` : '', phasesText(ph)]);
+  }
+  // Descrizione breve (cosa ferma, quanto costa, quanto vale); i dettagli reali stanno in describeFull.
   function describe(c, free) {
+    const ed = c.ed ? ` ${G.t("Edizione {0}: {1}.", [G.EDITIONS[c.ed].n, G.EDITIONS[c.ed].e])}` : '';
+    const cost = free ? 0 : costOf(c);
+    const mm = [...new Set(c.d.x.map(k => (G.T[k].p < 3 ? 2 : 1) + (c.ed === 'holo' ? 1 : 0)))].sort().map(m => '+' + m).join('/');
+    return `<strong>${c.d.n}</strong>. ${stopsLine(c)}. ${G.t("Costa {0} {1} · +{2} Copertura · {3} Molt per blocco.", [cost, cost === 1 ? G.t("credito") : G.t("crediti"), ptsOf(c), mm])}${ed}`;
+  }
+  function describeFull(c, free) {
     const ed = c.ed ? ` ${G.t("Edizione {0}: {1}.", [G.EDITIONS[c.ed].n, G.EDITIONS[c.ed].e])}` : '';
     const stops = c.d.x.map(k => G.t("{0} (fase {1}, +{2} Molt)", [G.T[k].n, G.T[k].p + 1, G.T[k].p < 3 ? 2 : 1])).join(', ');
     const cost = free ? 0 : costOf(c);
@@ -87,13 +100,27 @@
       <span class="pips">${G.PHASES.map((_, i) => `<i class="${s._ph.includes(i) ? 'on' : ''}"></i>`).join('')}</span>
       ${c.ed ? '<span class="edfx"></span>' : ''}</span>`;
     drawArt(s.querySelector('canvas'), c.d.i, 'blue', c.d.k);
+    if (s._stops) addStops(s);
+  }
+  // Briefing e negozio: sotto la carta la riga "Ferma: ..." e un pulsante "i" per i dettagli (anche con pressione lunga su telefono).
+  function addStops(s) {
+    const c = s._c;
+    s.insertAdjacentHTML('beforeend', `<span class="stopln">${stopsLine(c)}</span><span class="ibtn" role="button" tabindex="0" aria-label="${G.t("Dettagli: {0}", [c.d.n])}" title="${G.t("Dettagli")}">i</span>`);
+    const b = s.querySelector('.ibtn');
+    b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); cardDetails(c); });
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); cardDetails(c); } });
+  }
+  function cardDetails(c) {
+    const K = G.k, shots = K.defShots && K.defShots(c.d);
+    modal(`<p class="kicker">${G.t("Dettagli")}</p><h2>${c.d.n}</h2><p>${describeFull(c)}</p>`,
+      (shots ? [{ label: G.t("Come funziona"), fn: () => { closeModal(); K.openSim(shots); } }] : []).concat([{ label: G.t("Chiudi"), primary: true, fn: closeModal }]), { dismiss: true });
   }
   // Nomi lunghi (più comuni in inglese, con i nomi ufficiali ATT&CK): font più piccolo, per restare in due righe.
   const nmCls = n => (n.length > 32 ? ' xlong' : n.length > 25 ? ' long' : '');
-  function blueEl(c) {
+  function blueEl(c, o) {
     const s = document.createElement('button');
     s.type = 'button'; s.className = 'slot blue';
-    s._c = c; s._at = null; s._free = false; s._paid = 0;
+    s._c = c; s._at = null; s._free = false; s._paid = 0; s._stops = !!(o && o.stops);
     s._ph = [...new Set(c.d.x.map(k => G.T[k].p))];
     paintBlue(s);
     s.addEventListener('pointermove', e => {
@@ -104,6 +131,14 @@
       s.style.setProperty('--rx', ((.5 - py) * 16) + 'deg'); s.style.setProperty('--ry', ((px - .5) * 16) + 'deg');
     });
     s.addEventListener('pointerleave', () => { s.style.removeProperty('--rx'); s.style.removeProperty('--ry'); });
+    if (s._stops) {
+      s.classList.add('withstops');
+      // Pressione lunga al tocco: apre i dettagli senza aggiungere la carta al mazzo.
+      let lp = null;
+      s.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') lp = setTimeout(() => { lp = null; s._noclick = true; setTimeout(() => { s._noclick = false; }, 900); cardDetails(c); }, 520); });
+      ['pointerup', 'pointercancel', 'pointermove'].forEach(n => s.addEventListener(n, () => { if (lp) { clearTimeout(lp); lp = null; } }));
+      s.addEventListener('contextmenu', e => { if (s._noclick || e.pointerType === 'touch') e.preventDefault(); });
+    }
     return s;
   }
 
@@ -121,10 +156,10 @@
   }
   function paintRed(s, t) {
     const f = s.querySelector('.front');
-    f.innerHTML = `<span class="band"><span>${G.t("ATT&amp;CK")}</span></span>
+    f.innerHTML = `<span class="band"><span>${G.t("ATTACCO")}</span></span>
         <span class="art"><canvas></canvas></span>
-        <span class="tidline">${t.id}</span>
-        <span class="name${nmCls(t.n)}">${t.n}</span>`;
+        <span class="name${nmCls(t.pl)}">${G.t(t.pl)}</span>
+        <span class="tidline">${t.n}</span>`;
     drawArt(f.querySelector('canvas'), t.i, 'red', t.k);
   }
 
@@ -197,11 +232,13 @@
 
   // Finestra modale. o.dismiss = true: si chiude anche con Esc. Il focus resta dentro e torna dov'era alla chiusura.
   let modalBack = null, modalDismiss = false;
+  // o.back = true: in alto a sinistra c'e' "Indietro", lo stesso pulsante delle altre schermate del titolo (clarity pass N11).
   function modal(html, actions, o) {
     const sheet = $('sheet');
     if ($('modal').hidden) modalBack = document.activeElement;
     modalDismiss = !!(o && o.dismiss);
-    sheet.innerHTML = html + '<div class="sheetbtns"></div>';
+    sheet.innerHTML = (o && o.back ? `<button type="button" class="btn small mnback">${G.t("‹ Indietro")}</button>` : '') + html + '<div class="sheetbtns"></div>';
+    const back = sheet.querySelector('.mnback'); if (back) back.addEventListener('click', closeModal);
     const bar = sheet.querySelector('.sheetbtns');
     (actions || []).forEach(a => {
       const b = document.createElement('button');
@@ -221,6 +258,8 @@
     if (modalBack && document.contains(modalBack) && typeof modalBack.focus === 'function') modalBack.focus();
     modalBack = null;
   }
+  // Tocco fuori dalla scheda: chiude le finestre che si possono chiudere (le stesse che chiude Esc).
+  $('modal').addEventListener('click', e => { if (e.target === $('modal') && modalDismiss) closeModal(); });
   document.addEventListener('keydown', e => {
     if ($('modal').hidden) return;
     if (e.key === 'Escape' && modalDismiss) { e.preventDefault(); closeModal(); return; }
@@ -233,5 +272,5 @@
     else if (!$('sheet').contains(document.activeElement)) { e.preventDefault(); first.focus(); }
   });
 
-  G.ui = { $, calm, touch, tap, sleep, shuffle, retrigger, costOf, ptsOf, describe, paintBlue, paintRed, blueEl, redEl, jokerEl, fly, fan, reflow, pop, countTo, modal, closeModal };
+  G.ui = { $, calm, touch, tap, sleep, shuffle, retrigger, costOf, ptsOf, describe, describeFull, stopsLine, phasesText, paintBlue, paintRed, blueEl, redEl, jokerEl, fly, fan, reflow, pop, countTo, modal, closeModal };
 })(window.SLC);

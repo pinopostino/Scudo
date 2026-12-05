@@ -537,9 +537,9 @@ window.SLC = window.SLC || {};
       { k: 'standard', n: 'Standard', rank: 0, cond: 'Disponibile dall\'inizio.', e: 'Le 14 difese iniziali di sempre.', lesson: 'Il punto di partenza.', fx: {} },
       { k: 'budget', n: 'Budget ridotto', rank: 2, cond: 'Raggiungi il grado Analista senior (400 XP).', e: '3 crediti per turno invece di 4, ma 6 fondi in più all\'inizio.',
         lesson: 'La sicurezza con poco budget: compra e schiera con attenzione.', fx: { creditAll: -1, startFunds: 6 } },
-      { k: 'zerotrust', n: 'Zero Trust', rank: 4, cond: 'Raggiungi il grado Incident responder (1600 XP).', e: 'Parte con il joker Zero Trust, ma senza Hardening perimetro nella collezione iniziale.',
+      { k: 'zerotrust', n: 'Zero Trust', rank: 4, cond: 'Raggiungi il grado Incident responder (1600 XP).', e: 'Parte con il joker Zero Trust (nelle fasi 4-7 ogni blocco dà +2 Molt), ma senza Hardening perimetro nella collezione iniziale.',
         lesson: 'Il perimetro non è l\'unica linea di difesa.', fx: { startJokers: ['zerotrust'], startRemove: ['hard'] } },
-      { k: 'purple', n: 'Purple team', rank: 6, cond: 'Raggiungi il grado Responsabile CSIRT (3600 XP).', e: 'Parte con il joker Purple team, ma con 2 Resilienza invece di 3.',
+      { k: 'purple', n: 'Purple team', rank: 6, cond: 'Raggiungi il grado Responsabile CSIRT (3600 XP).', e: 'Parte con il joker Purple team (+3 Molt se blocchi tecnica e ripiego), ma con 2 Resilienza invece di 3.',
         lesson: 'Red e blue team imparano insieme, con più rischio.', fx: { startJokers: ['purple'], lives: -1 } },
     ],
     // Livelli di minaccia: si sommano (il livello 3 include 1 e 2).
@@ -656,11 +656,11 @@ window.SLC = window.SLC || {};
 
   // Difese dell'Atto II. Costi e punti nella fascia di quelle esistenti (p/c 15-25); x = cosa fermano davvero, nell'astrazione del gioco.
   [
-    { k: 'fido', n: 'MFA a prova di phishing', c: 3, p: 45, i: 'key', x: ['mfafat', 'cloud', 'quish', 'vishing'], d: 'Il secondo fattore è una chiave fisica legata al sito vero: niente richieste da approvare per stanchezza, niente codici da leggere al telefono.' },
-    { k: 'sbom', n: 'SBOM e verifica del codice', c: 2, p: 40, i: 'list', x: ['supply'], d: 'Ogni software ha l\'elenco dei suoi componenti e ogni aggiornamento è verificato (firma e provenienza) prima di installarlo.' },
-    { k: 'waf', n: 'WAF e patch virtuale', c: 2, p: 35, i: 'wall', x: ['pubexp'], d: 'Un filtro davanti al sito blocca le richieste costruite per sfruttare una falla, anche prima che il produttore pubblichi la correzione.' },
-    { k: 'casb', n: 'CASB e controllo cloud', c: 2, p: 35, i: 'lens', x: ['cloud', 'bucket'], d: 'Controlla chi accede ai servizi cloud e come sono configurati gli archivi: segnala login anomali e dati aperti a tutti.' },
-    { k: 'honeytok', n: 'Honeytoken', c: 1, p: 20, i: 'flag', x: ['valid', 'cloud', 'bucket'], d: 'Credenziali e file esca che nessun utente vero usa: se qualcuno li tocca, l\'allarme scatta subito.' },
+    { k: 'fido', n: 'Login a prova di phishing (MFA)', c: 3, p: 45, i: 'key', x: ['mfafat', 'cloud', 'quish', 'vishing'], d: 'Il secondo fattore è una chiave fisica legata al sito vero: niente richieste da approvare per stanchezza, niente codici da leggere al telefono.' },
+    { k: 'sbom', n: 'Verifica del codice (SBOM)', c: 2, p: 40, i: 'list', x: ['supply'], d: 'Ogni software ha l\'elenco dei suoi componenti e ogni aggiornamento è verificato (firma e provenienza) prima di installarlo.' },
+    { k: 'waf', n: 'Filtro web e patch virtuale (WAF)', c: 2, p: 35, i: 'wall', x: ['pubexp'], d: 'Un filtro davanti al sito blocca le richieste costruite per sfruttare una falla, anche prima che il produttore pubblichi la correzione.' },
+    { k: 'casb', n: 'Controllo del cloud (CASB)', c: 2, p: 35, i: 'lens', x: ['cloud', 'bucket'], d: 'Controlla chi accede ai servizi cloud e come sono configurati gli archivi: segnala login anomali e dati aperti a tutti.' },
+    { k: 'honeytok', n: 'Credenziale esca (honeytoken)', c: 1, p: 20, i: 'flag', x: ['valid', 'cloud', 'bucket'], d: 'Credenziali e file esca che nessun utente vero usa: se qualcuno li tocca, l\'allarme scatta subito.' },
     { k: 'mgmt', n: 'Console di gestione protetta', c: 2, p: 35, i: 'door', x: ['pubexp', 'deploy'], d: 'La console che comanda molti computer non è raggiungibile da Internet: solo da rete interna o VPN, con secondo fattore.' },
   ].forEach(d => { d.act = 2; d.lim = LIM2[d.k]; G.DEFS.push(d); });
   // Collezione di partenza dell'Atto II: i 14 starter di sempre più queste (vedi js/game/act2.js).
@@ -850,4 +850,20 @@ window.SLC = window.SLC || {};
   G.DEFS.forEach(d => { G.D[d.k] = d; });
   G.JOKERS.forEach(j => { G.J[j.k] = j; });
   G.countersOf = k => G.DEFS.filter(d => d.x.includes(k));
+
+  // Parole semplici per ogni tecnica (prima il significato, poi il nome tecnico n e il codice id). Solo testo: nessun numero cambia.
+  const PL = {
+    scan: 'Cerca porte aperte', osint: 'Raccoglie nomi e ruoli', infophish: 'Finta mail per informazioni',
+    maldev: 'Malware fatto su misura', domain: 'Sito falso quasi identico', tool: 'Strumenti d\'attacco comprati',
+    phish: 'Finta mail con allegato', usb: 'Chiavetta infetta', remote: 'Accesso da internet lasciato aperto', supply: 'Aggiornamento infetto',
+    pubexp: 'Falla in un sito', macro: 'File con macro dannosa', valid: 'Password rubata usata davvero',
+    autorun: 'Riparte a ogni accensione', acct: 'Account nascosto', service: 'Falso servizio di sistema',
+    c2web: 'Ordini nascosti nel traffico web', c2dns: 'Ordini nascosti nei nomi dei siti', rat: 'Controllo da remoto',
+    ransom: 'Dati cifrati per un riscatto', exfil: 'Dati copiati fuori', wipe: 'Dati cancellati',
+    quish: 'Finto QR code', vishing: 'Telefonata con voce clonata', mfafat: 'Raffica di richieste di conferma',
+    cloud: 'Account cloud rubato', deploy: 'Console del fornitore abusata', bucket: 'Dati presi dal cloud',
+  };
+  G.TECH.forEach(list => list.forEach(t => { t.pl = PL[t.k] || t.n; }));
+  // Cosa fa l'attaccante in ciascuna delle 7 fasi, in parole semplici.
+  G.PHASE_PLAIN = ['Studia il bersaglio', 'Prepara gli strumenti', 'Fa arrivare l\'attacco', 'Sfrutta una falla per entrare', 'Si sistema per restare', 'Riceve ordini da fuori', 'Ruba, cifra o distrugge i dati'];
 })(window.SLC);

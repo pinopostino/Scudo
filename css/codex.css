@@ -2,7 +2,8 @@
 #codex { position: fixed; inset: 0; z-index: 58; display: block; background: var(--ink); overflow: hidden; }
 #codex[hidden] { display: none; }
 .cxwrap { height: 100%; max-width: 1040px; margin-inline: auto; display: flex; flex-direction: column; padding: 14px 16px 0; }
-.cxhead { flex: none; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: start; }
+.cxhead { flex: none; display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: start; }
+.cxclose { order: -1; }   /* "‹ Indietro" in alto a sinistra, come le altre schermate del titolo (N11) */
 .cxtitle .kicker { margin: 0 0 2px; font-family: var(--display); font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--mustard); }
 .cxtitle h2 { margin: 0; font-family: var(--display); font-size: clamp(1.9rem, 6vw, 2.8rem); line-height: 1; color: var(--bone); }
 .cxclose { min-height: 44px; min-width: 44px; }
