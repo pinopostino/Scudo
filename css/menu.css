@@ -32,10 +32,10 @@ body.fresh .rankbox, body.fresh #hqBtn, body.fresh #pfBtn, body.fresh #codexBtn,
 .ruleslead { margin: 0 0 12px; min-height: 44px; }
 
 /* Pulsante Menu: sempre in alto a sinistra durante la campagna (Salta resta in alto a destra). */
-.menubtn { position: fixed; top: max(4px, env(safe-area-inset-top)); left: 8px; z-index: 45; min-height: 44px; min-width: 64px; }
+body .btn.menubtn { position: fixed; top: max(4px, env(safe-area-inset-top)); left: 8px; z-index: 45; min-height: 44px; min-width: 64px; }
 /* Fascia riservata in alto: il Menu ha il suo spazio e il contenuto scorre sotto una fascia piena, mai sotto il pulsante. */
 body.inrun::before { content: ""; position: fixed; top: 0; left: 0; right: 0; z-index: 44; height: calc(52px + env(safe-area-inset-top)); background: var(--ink); border-bottom: 2px solid var(--muted); pointer-events: none; }
-body.inrun .table { padding-top: 64px; }
+body.inrun .table { padding-top: 56px; }
 @media (max-width: 480px) {
   .cuttitle .titlemain .btn:last-child:nth-child(odd):not(.primary) { grid-column: auto; }
 }
