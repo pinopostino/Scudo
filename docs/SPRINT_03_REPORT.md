@@ -26,16 +26,17 @@ The shared files (`core.js`, `attack.js`, `cards.js`, `end.js`, `boot.js`, `prep
 | F6 Bosses | `js/game/bosses.js` | Signature mechanics, each with an intro card:<br>• Eclissi switches off a phase each turn (T1562);<br>• Gru Cenerina flips a revealed card back face down (T1070);<br>• I Sussurri tires out one defense in hand (T1621). |
 | F7 Tutorial "Turno di prova" | `js/game/tutorial.js` | Offered on the first new campaign and replayable from the rules window. 8 one-sentence steps guided by Nico, each waiting for the real action. |
 | F8 Holographic editions and juice | `js/game/holo.js`, `css/holo.css` | Foil, holo and cert sheens, pointer and gyroscope tilt, a shine sweep on purchase, trauma-based screen shake and particle caps on phones. |
-| F9 English | `js/i18n/*` | A `G.t()` layer, `?lang=en` and a language switch on the title screen (see the status below). |
+| F9 English | `js/i18n/*`, `tests/check-i18n.js` | A `G.t()` layer whose keys are the Italian text, so Italian is unchanged.<br>• UI and all data texts are translated, including story, events, achievements, Act II, bosses and tutorial: about 2,500 entries.<br>• `?lang=en` or the switch on the title screen.<br>• ATT&CK names use their official English form.<br>`node tests/check-i18n.js` reports missing translations. |
 | F10 Installable app | `manifest.webmanifest`, `sw.js`, `icons/`, `js/pwa.js` | Offline play on GitHub Pages:<br>• the page is fetched network-first and the files are revalidated in the background;<br>• the service worker is registered only on https;<br>• an install hint on phones.<br>Run `python tools/make-icons.py --sw` after adding files. |
 
 All new modes and rewards are off in `?playtest`. New data uses new keys: `scudo-codex-v1`, `scudo-daily-v1`, `scudo-atto2-v1`, `scudo-eventi-v1`, `scudo-tutorial-v1`, `scudo-pwa-v1`, `scudo-lang-v1`. The keys `spezza-la-catena-v1` and `scudo-profilo-v1` are unchanged, and old saves load as Act I.
 
 ## Checks
 
-- `index.html?autotest` reaches `COMPLETATO` at 1280×800 and at 360×740 with touch, with no console errors.
-- `?autotest=act2` reaches `COMPLETATO` at both sizes.
-- These stops all pass with no console errors: `event`, `codex`, `daily`, `dailyplay`, `boss&b=eclissi|gru|sussurri`, `tutorial`, `holo`, `sim` (0 problems), `shop`, `reward`, `cont`.
+- `index.html?autotest` reaches `COMPLETATO` at 1280×800 and at 360×740 with touch, in Italian and with `?lang=en`, with no console errors.
+- `?autotest=act2` reaches `COMPLETATO` at both sizes, in both languages.
+- `node tests/check-i18n.js` reports `I18N: OK`. A scan of the visible text of the English screens (briefing, attack, debrief, shop, event, archive, tutorial, boss, daily) finds no Italian left.
+- In both languages, these stops all pass with no console errors: `event`, `codex`, `daily`, `dailyplay`, `boss&b=eclissi|gru|sussurri`, `tutorial`, `holo`, `sim` (0 problems), `shop`, `reward`, `cont`.
 - `node tests/check-data.js` reports `RESULT: OK`, including the new Act II checks.
 - `?playtest` shows no Archivio, daily, Act II, tutorial, events or bosses.
 - PWA, tested on localhost: the service worker activates, the game loads offline, and a changed file reaches the player on the next online reload.
@@ -58,4 +59,5 @@ The Act I cards, numbers and thresholds are untouched; with the bosses switched 
 - **The Act I filter override.** `js/game/act2.js` hides the Act II cards during Act I runs by overriding `filter`/`flat` on `G.DEFS`, `G.JOKERS` and `G.TECH`. It is simple but implicit, so new code that lists cards should know about it.
 - **Bosses and saves.** A resumed boss attack loses the current turn's eclipse or fatigue, which comes back on the next turn.
 - **Untested on real devices.** Audio levels, gyroscope tilt, `mix-blend-mode` sheens and the real Android and iOS install flows need a check on real phones.
+- **Translation upkeep.** English entries are keyed by the Italian text, so editing an Italian string drops its translation until `en.js` is updated. `tests/check-i18n.js` catches this. `en.js` is about 270 KB and loads in Italian too. The English text needs a proofread by a native or fluent speaker.
 - **A misleading rank-up line.** "Analista SOC" says "il tuo primo server sequestrato" even when it is reached through a lost mission (`G.PROG` rank text, from sprint 2).
