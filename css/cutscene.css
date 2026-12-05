@@ -10,6 +10,9 @@
 .cutfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 2em; }
 .cuthint { font-family: var(--display); font-size: .85rem; color: var(--muted); }
 .cutfoot .btn { margin-left: auto; cursor: pointer; }
+/* "Salta" sta sempre in alto a destra, come nelle scene della storia, alto almeno 44 px (N6). */
+#cutSkip { position: fixed; top: max(10px, env(safe-area-inset-top)); right: 12px; z-index: 6; min-height: 44px; min-width: 64px; margin: 0; }
+.stskip { min-height: 44px; min-width: 64px; }
 .cuttitle { text-align: center; cursor: default; padding: 4px 0 8px; }
 .cuttitle .kicker { color: var(--muted); }
 .biglogo { margin: 0; font-size: clamp(2.2rem, 8vw, 4.4rem); color: var(--mustard); text-shadow: 0 4px 0 var(--red), 0 8px 0 var(--ink); letter-spacing: .02em; }

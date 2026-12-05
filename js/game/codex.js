@@ -169,7 +169,7 @@
     root.innerHTML = `<div class="cxwrap">
       <header class="cxhead">
         <div class="cxtitle"><p class="kicker">${G.t("Collezione")}</p><h2>${G.t("Archivio MITRE")}</h2></div>
-        <button type="button" class="btn cxclose" id="cxClose" aria-label="${G.t("Chiudi l'Archivio")}">${G.t("Chiudi")}</button>
+        <button type="button" class="btn cxclose" id="cxClose" aria-label="${G.t("Chiudi l'Archivio")}">${G.t("‹ Indietro")}</button>
         <div class="cxprog"><div class="cxbar" id="cxBar"><i id="cxFill"></i></div><b id="cxPct">0%</b><span id="cxCnt"></span></div>
       </header>
       <div class="cxtabs" role="tablist">

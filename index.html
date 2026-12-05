@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="css/bosses.css">
 <link rel="stylesheet" href="css/tutorial.css">
 <link rel="stylesheet" href="css/holo.css">
+<link rel="stylesheet" href="css/menu.css">
 <link rel="stylesheet" href="css/mobile.css">
 
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -74,11 +75,6 @@
           <button class="btn" id="discardBtn" type="button" disabled>Scarta</button>
           <button class="btn" id="howBtn" type="button" disabled>Come funziona</button>
         </div>
-        <div class="btns">
-          <button class="btn small" id="sfxBtn" type="button" aria-pressed="false">Effetti attivi</button>
-          <button class="btn small" id="musBtn" type="button" aria-pressed="false">Musica spenta</button>
-          <button class="btn small" id="crtBtn" type="button" aria-pressed="true">Effetto CRT attivo</button>
-        </div>
       </div>
     </div>
 
@@ -104,12 +100,21 @@
       <p class="kicker">Serious game sulla cybersecurity</p>
       <h1 class="biglogo">Scudo</h1>
       <p class="tagline">Sei città. Sei attacchi. Una sola mano dietro.</p>
-      <div class="btns">
+      <p class="whoami">Guidi la squadra di difesa informatica di Calvera.</p>
+      <div class="btns titlemain">
         <button class="btn primary" id="contBtn" type="button" hidden>Continua</button>
         <button class="btn primary" id="startBtn" type="button">Nuova campagna</button>
         <button class="btn" id="helpBtn" type="button">Come si gioca</button>
+        <button class="btn" id="altroBtn" type="button" aria-haspopup="dialog">Altro</button>
       </div>
-      <div class="btns titleextra" id="titleExtra"></div>
+      <!-- "Altro" (js/game/menu.js): il pannello con tutto il resto; i pulsanti aggiunti con G.titleButton finiscono qui -->
+      <div class="mnpanel" id="altro" role="dialog" aria-modal="true" aria-label="Altro" hidden>
+        <div class="mnsheet">
+          <p class="kicker">Altro</p>
+          <div class="btns titleextra" id="titleExtra"></div>
+          <div class="mnfoot"><button class="btn" id="altroBack" type="button">‹ Indietro</button></div>
+        </div>
+      </div>
     </div>
     <div class="cutcap" id="cutCap" aria-live="polite">
       <p class="cutplace" id="cutPlace"></p>
@@ -121,6 +126,13 @@
 
 <p class="sr-only" id="announce" aria-live="polite"></p>
 
+<!-- Interruttori di audio e CRT: vivono nel Menu e in "Altro" (js/game/menu.js); qui restano finché nessuno li reclama -->
+<div id="mnStore" hidden><div class="mntoggles" id="mnToggles">
+  <button class="btn small" id="sfxBtn" type="button" aria-pressed="false">Effetti attivi</button>
+  <button class="btn small" id="musBtn" type="button" aria-pressed="false">Musica spenta</button>
+  <button class="btn small" id="crtBtn" type="button" aria-pressed="true">Effetto CRT attivo</button>
+</div></div>
+
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 
 <script src="js/data.js"></script>
@@ -129,6 +141,7 @@
 <script src="js/i18n/i18n.js"></script>
 <script src="js/i18n/it.js"></script>
 <script src="js/i18n/en.js"></script>
+<script src="js/i18n/en-ux-nav.js"></script>
 <script src="js/i18n/en-data.js"></script>
 <script src="js/sims.js"></script>
 <script src="js/audio.js"></script>
@@ -159,6 +172,7 @@
 <script src="js/game/bosses.js"></script>
 <script src="js/game/tutorial.js"></script>
 <script src="js/game/holo.js"></script>
+<script src="js/game/menu.js"></script>
 <script src="js/game/boot.js"></script>
 <script src="js/i18n/lang-ui.js"></script>
 <script src="js/autotest.js"></script>

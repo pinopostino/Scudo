@@ -197,11 +197,13 @@
 
   // Finestra modale. o.dismiss = true: si chiude anche con Esc. Il focus resta dentro e torna dov'era alla chiusura.
   let modalBack = null, modalDismiss = false;
+  // o.back = true: in alto a sinistra c'e' "Indietro", lo stesso pulsante delle altre schermate del titolo (clarity pass N11).
   function modal(html, actions, o) {
     const sheet = $('sheet');
     if ($('modal').hidden) modalBack = document.activeElement;
     modalDismiss = !!(o && o.dismiss);
-    sheet.innerHTML = html + '<div class="sheetbtns"></div>';
+    sheet.innerHTML = (o && o.back ? `<button type="button" class="btn small mnback">${G.t("‹ Indietro")}</button>` : '') + html + '<div class="sheetbtns"></div>';
+    const back = sheet.querySelector('.mnback'); if (back) back.addEventListener('click', closeModal);
     const bar = sheet.querySelector('.sheetbtns');
     (actions || []).forEach(a => {
       const b = document.createElement('button');
@@ -221,6 +223,8 @@
     if (modalBack && document.contains(modalBack) && typeof modalBack.focus === 'function') modalBack.focus();
     modalBack = null;
   }
+  // Tocco fuori dalla scheda: chiude le finestre che si possono chiudere (le stesse che chiude Esc).
+  $('modal').addEventListener('click', e => { if (e.target === $('modal') && modalDismiss) closeModal(); });
   document.addEventListener('keydown', e => {
     if ($('modal').hidden) return;
     if (e.key === 'Escape' && modalDismiss) { e.preventDefault(); closeModal(); return; }

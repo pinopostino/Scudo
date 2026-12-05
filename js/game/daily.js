@@ -132,7 +132,7 @@
         { label: G.t("Allenamento"), fn: () => start(false) },
         done && done.res ? { label: G.t("Rivedi risultato"), primary: true, fn: () => { U.closeModal(); showResult(done.res, true, d, { review: true }); } }
           : done ? { label: G.t("Tentativo usato"), fn: U.closeModal }
-            : { label: G.t("Gioca (1 tentativo)"), primary: true, fn: () => start(true) }], { dismiss: true });
+            : { label: G.t("Gioca (1 tentativo)"), primary: true, fn: () => start(true) }], { dismiss: true, back: true });
   }
 
   /* ---------- testo da condividere ---------- */
