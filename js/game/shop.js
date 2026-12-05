@@ -103,7 +103,7 @@
       return `<span class="maplab ${MAPSIDE[i]} ${st}" style="left:${(x / 192 * 100).toFixed(2)}%;top:${(y / 108 * 100).toFixed(2)}%">${f.city}</span>`;
     }).join('');
     return `<div class="mapwrap"><canvas id="shopMap" width="192" height="108" role="img" aria-label="${G.t("Mappa di Calvera: {0} città difese, {1} perse. Prossima: {2}.", [res.length - lost, lost, G.FOES[next].city])}"></canvas>${cities}</div>
-      <p class="maplegend"><span><i class="lg b"></i>${G.t("Difesa")}</span><span><i class="lg r"></i>${G.t("Persa")}</span><span><i class="lg a"></i>${G.t("Prossima")}</span></p>`;
+      <p class="maplegend"><span><i class="lg b"></i>${(G.lang === 'en' ? 'Defended' : G.t("Difesa"))}</span><span><i class="lg r"></i>${G.t("Persa")}</span><span><i class="lg a"></i>${G.t("Prossima")}</span></p>`;
   }
   function drawMap() {
     const cv = $('shopMap'); if (!cv) return;

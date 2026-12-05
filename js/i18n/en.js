@@ -1885,7 +1885,7 @@
     "San Brivio": "San Brivio",
     "Ospedale civile": "Civic hospital",
     "Banda Ryvex": "Ryvex Gang",
-    "All'ospedale di San Brivio girano email con finti referti in allegato.": "At San Brivio hospital emails with fake medical reports attached are circulating.",
+    "All'ospedale di San Brivio girano email con finti referti in allegato.": "At San Brivio hospital, emails with fake medical reports attached are circulating.",
     "All'ospedale di San Brivio arrivano email con finti referti. La Banda Ryvex entra sempre dalle persone, cifra tutto e chiede un riscatto. In corsia nessuno può permettersi uno schermo nero.": "Emails with fake medical reports are arriving at San Brivio hospital. The Ryvex Gang always gets in through people, encrypts everything and demands a ransom. On the ward nobody can afford a black screen.",
     "Il malware della Ryvex è troppo raffinato per una banda di estorsori. Dentro c'è lo stesso cerchio nero di Valdoria: qualcuno li sta rifornendo.": "Ryvex's malware is too refined for a gang of extortionists. Inside there's the same black circle as in Valdoria: someone is supplying them.",
     "Servizio sanitario irlandese, 2021": "Irish health service, 2021",
@@ -2492,5 +2492,6 @@
     " · allenamento": " · practice",
     "fondo": "fund",
     "fondi": "funds",
+    "Difesa ": "Defended",
   };
 })(window.SLC = window.SLC || {});

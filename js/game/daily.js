@@ -304,7 +304,7 @@
     const ov = await showResult(r, true, d, { fake: true, streak: 3 });
     await t.sleep(300);
     const cv = document.getElementById('dlyCv');
-    const ok = ov && cv && cv.width === 1080 && cv.height === 1350 && /Difesa \d+\/\d+/.test(shareText(r, d, 3)) && !/[a-z]{4}/.test(shareText(r, d, 3).split('\n')[1]);
+    const ok = ov && cv && cv.width === 1080 && cv.height === 1350 && /(Difesa|Defense) \d+\/\d+/.test(shareText(r, d, 3)) && !/[a-z]{4}/.test(shareText(r, d, 3).split('\n')[1]);
     t.log(`DAILY ${d} ${b.foe.n} ${b.mod.n} ${ok ? 'OK' : 'ERRORE'}`);
   };
   G.autoStops.dailyplay = async t => {
