@@ -11,18 +11,18 @@ If one of them must touch a file owned by the other, they keep the change minima
 
 ## E1: home, navigation, layout
 
-- [ ] **N1 (S1, A1/A2/B-)** Home: one primary button (Continua if there is a save, otherwise Nuova campagna), then "Come si gioca" and "Altro". "Altro" opens a panel with everything else: Atto II (when unlocked), Operazione del giorno, Quartier generale, Profilo, Archivio, Riconoscimenti (the current "Crediti"), language, audio and CRT. `G.titleButton` keeps working: its buttons are rendered inside "Altro". On a fresh profile the XP badge, QG, Profilo, Archivio and Operazione del giorno stay hidden until the first mission ends. Keep the ids of `startBtn`, `contBtn` and `helpBtn`.
-- [ ] **N2 (S1, A1)** At 1280x800 the title art shrinks so all home buttons are above the fold (cause `css/cutscene.css:3`); check 1366x768 and 360x740 too.
-- [ ] **N3 (S2, A3)** The game table under the title: `inert` and not scrollable while the title is open (no Tab stops, no leaked controls on the phone).
-- [ ] **N4 (S1, A A#6/#5)** A "Menu" button, always visible during the campaign (briefing, attack, debrief, shop, map), and Esc opens it too. Contents: Riprendi (primary), Come si gioca, Audio and CRT switches, Torna al titolo. Torna al titolo saves and goes home; "Continua" then resumes. No confirm needed: nothing is lost. The browser and Android back button opens the Menu (`history.pushState` + `popstate`) instead of leaving the game.
-- [ ] **N5 (S2, B#12)** The Effetti / Musica / CRT switches leave the attack's action bar and live in the Menu (and in Altro on the home).
-- [ ] **N6 (S1, A#8)** After "Nuova campagna" one "Salta l'introduzione" skips all intro scenes straight to the briefing; "Salta" is always in the same place, at least 44 px.
-- [ ] **N7 (S1, A#3 / B#7)** Attack fits the screen: at 1280x800 the hand and the phase slots are visible together (shorter empty slots, hand docked at the bottom); on the phone the hand does not cover the slots; on the first turn, scroll so both are in view.
-- [ ] **N8 (S1, B#2)** End of attack: the debrief is scrolled into view, Avanza / Scarta / Come funziona are hidden during the debrief.
-- [ ] **N9 (S3, A#24 / B#13)** "Obiettivo sbloccato" and XP toasts queue and wait for the debrief or the map; never more than one on screen.
-- [ ] **N10 (S2, A#11)** Turno di prova: at the end, "Torna al titolo" or "Inizia la campagna"; it is the first entry of the rules window.
-- [ ] **N11 (S3, A#23 / A#25)** Every modal closes with a tap outside and Esc; every home sub-screen (QG, Profilo, Archivio, Giornata, Riconoscimenti) has the same "← Indietro" in the same place.
-- [ ] **N12 (S3, A#21)** One line on the home under the title: who you are ("Guidi la squadra di difesa informatica di Calvera").
+- [x] (77fcc3f) **N1 (S1, A1/A2/B-)** Home: one primary button (Continua if there is a save, otherwise Nuova campagna), then "Come si gioca" and "Altro". "Altro" opens a panel with everything else: Atto II (when unlocked), Operazione del giorno, Quartier generale, Profilo, Archivio, Riconoscimenti (the current "Crediti"), language, audio and CRT. `G.titleButton` keeps working: its buttons are rendered inside "Altro". On a fresh profile the XP badge, QG, Profilo, Archivio and Operazione del giorno stay hidden until the first mission ends. Keep the ids of `startBtn`, `contBtn` and `helpBtn`.
+- [x] (77fcc3f) **N2 (S1, A1)** At 1280x800 the title art shrinks so all home buttons are above the fold (cause `css/cutscene.css:3`); check 1366x768 and 360x740 too.
+- [x] (77fcc3f) **N3 (S2, A3)** The game table under the title: `inert` and not scrollable while the title is open (no Tab stops, no leaked controls on the phone).
+- [x] (77fcc3f) **N4 (S1, A A#6/#5)** A "Menu" button, always visible during the campaign (briefing, attack, debrief, shop, map), and Esc opens it too. Contents: Riprendi (primary), Come si gioca, Audio and CRT switches, Torna al titolo. Torna al titolo saves and goes home; "Continua" then resumes. No confirm needed: nothing is lost. The browser and Android back button opens the Menu (`history.pushState` + `popstate`) instead of leaving the game.
+- [x] (77fcc3f) **N5 (S2, B#12)** The Effetti / Musica / CRT switches leave the attack's action bar and live in the Menu (and in Altro on the home).
+- [x] (77fcc3f) **N6 (S1, A#8)** After "Nuova campagna" one "Salta l'introduzione" skips all intro scenes straight to the briefing; "Salta" is always in the same place, at least 44 px.
+- [x] (47e2a02) **N7 (S1, A#3 / B#7)** Attack fits the screen: at 1280x800 the hand and the phase slots are visible together (shorter empty slots, hand docked at the bottom); on the phone the hand does not cover the slots; on the first turn, scroll so both are in view.
+- [x] (47e2a02) **N8 (S1, B#2)** End of attack: the debrief is scrolled into view, Avanza / Scarta / Come funziona are hidden during the debrief.
+- [x] (47e2a02) **N9 (S3, A#24 / B#13)** "Obiettivo sbloccato" and XP toasts queue and wait for the debrief or the map; never more than one on screen.
+- [x] (47e2a02) **N10 (S2, A#11)** Turno di prova: at the end, "Torna al titolo" or "Inizia la campagna"; it is the first entry of the rules window.
+- [x] (47e2a02) **N11 (S3, A#23 / A#25)** Every modal closes with a tap outside and Esc; every home sub-screen (QG, Profilo, Archivio, Giornata, Riconoscimenti) has the same "← Indietro" in the same place.
+- [x] (77fcc3f) **N12 (S3, A#21)** One line on the home under the title: who you are ("Guidi la squadra di difesa informatica di Calvera").
 
 ## E2: text, rules and deckbuilding
 
