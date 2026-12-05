@@ -85,7 +85,7 @@
     const route = G.FOES.map((f, i) => `<li class="${i < S.run.enc ? 'past' : i === S.run.enc ? 'cur' : ''}"><b>${i + 1}</b>${f.city}</li>`).join('');
     const prof = G.PHASES.map((name, p) => `<li><b>${p + 1}</b><span class="phn" title="${G.t(G.PHASE_PLAIN[p])}">${name}<small>${G.t(G.PHASE_PLAIN[p])}</small></span><span class="chips">${
       foe.hide.includes(p) ? `<span class="chip unk">${G.t("Nessuna informazione")}</span>`
-        : foe.pool[p].map(k => `<button type="button" class="chip" data-k="${k}" title="${G.T[k].n} · ${G.T[k].id}">${G.t(G.T[k].pl)}<small>${G.T[k].n}</small></button>`).join('')}</span></li>`).join('');
+        : foe.pool[p].map(k => `<button type="button" class="chip" data-k="${k}" title="${G.T[k].n} · ${G.T[k].id}">${U.mini(G.T[k].i, G.t(G.T[k].pl))}${G.t(G.T[k].pl)}<small>${G.T[k].n}</small></button>`).join('')}</span></li>`).join('');
     const resv = foe.reserves + (S.run.flags.backdoor ? 1 : 0), intelN = S.run.flags.noIntel ? 0 : foe.intel, first = S.run.enc === 0 && (S.run.camp || 'act1') === 'act1';
     el.prep.innerHTML = `<ol class="route" aria-label="${G.t("Campagna")}">${route}</ol>
       <div class="brief">

@@ -90,12 +90,22 @@
     return `<strong>${c.d.n}</strong>${G.t(". Costa {0} {1}. Ogni blocco dà +{2} Copertura.{3}", [cost, cost === 1 ? G.t("credito") : G.t("crediti"), ptsOf(c), ed])} <em>${G.t("Nel gioco:")}</em> ${G.t("ferma {0}.", [stops])} <em>${G.t("Nella realtà:")}</em> ${c.d.d} <em>${G.t("Limite:")}</em> ${c.d.lim}`;
   }
 
+  // Simbolo piccolo di una tecnica (stessa icona della carta rossa), per abbinare a colpo d'occhio difese e attacchi.
+  function mini(key, title) {
+    const rows = G.ICONS[key] || [];
+    let d = '';
+    rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '#') d += `M${x} ${y}h1v1h-1z`; }));
+    return `<svg class="mini" viewBox="0 0 8 8" role="img" aria-label="${title || key}"><title>${title || key}</title><path d="${d}"/></svg>`;
+  }
+  // Tecniche visibili in questa campagna (l'Atto I nasconde quelle dell'Atto II).
+  const shown = k => G.TECH.flat().some(t => t.k === k);
+  const stopIcons = c => c.d.x.filter(shown).map(k => mini(G.T[k].i, G.t(G.T[k].pl || G.T[k].n))).join('');
   function paintBlue(s) {
     const c = s._c, cost = s._free ? 0 : costOf(c);
     s.setAttribute('aria-label', G.t("{0}, costo {1} {2}, +{3} Copertura, fasi {4}", [c.d.n, cost, cost === 1 ? G.t("credito") : G.t("crediti"), ptsOf(c), s._ph.map(p => p + 1).join(G.t(" e "))]));
     s.innerHTML = `<span class="card${c.ed ? ' ed-' + c.ed : ''}">
       <span class="band"><span class="cost${s._free ? ' free' : ''}">${cost}</span><span class="pts${c.bonus ? ' up' : ''}">+${ptsOf(c)}</span></span>
-      <span class="art"><canvas></canvas>${c.ed ? `<span class="edtag">${G.EDITIONS[c.ed].n}</span>` : ''}</span>
+      <span class="art"><canvas></canvas>${c.ed ? `<span class="edtag">${G.EDITIONS[c.ed].n}</span>` : ''}<span class="stopic" title="${G.t("Ferma questi attacchi")}">${stopIcons(c)}</span></span>
       <span class="name${nmCls(c.d.n)}">${c.d.n}</span>
       <span class="pips">${G.PHASES.map((_, i) => `<i class="${s._ph.includes(i) ? 'on' : ''}"></i>`).join('')}</span>
       ${c.ed ? '<span class="edfx"></span>' : ''}</span>`;
@@ -272,5 +282,5 @@
     else if (!$('sheet').contains(document.activeElement)) { e.preventDefault(); first.focus(); }
   });
 
-  G.ui = { $, calm, touch, tap, sleep, shuffle, retrigger, costOf, ptsOf, describe, describeFull, stopsLine, phasesText, paintBlue, paintRed, blueEl, redEl, jokerEl, fly, fan, reflow, pop, countTo, modal, closeModal };
+  G.ui = { mini, $, calm, touch, tap, sleep, shuffle, retrigger, costOf, ptsOf, describe, describeFull, stopsLine, phasesText, paintBlue, paintRed, blueEl, redEl, jokerEl, fly, fan, reflow, pop, countTo, modal, closeModal };
 })(window.SLC);

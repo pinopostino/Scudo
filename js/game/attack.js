@@ -60,8 +60,9 @@
     U.retrigger(el.arena, 'enter');
     cols.forEach((c, p) => {
       c.el.className = 'col'; c.verdict.textContent = '';
+      c.el.querySelectorAll('.need').forEach(n => n.remove()); c.need = null;
       c.rslot.textContent = ''; c.red = K.makeRed(p); c.rslot.appendChild(c.red);
-      c.poss.textContent = possText(p);
+      K.paintPoss(p);
       c.bslot.querySelectorAll('.slot').forEach(x => x.remove());
       c.bslot.className = 'bslot' + (S.enc.locked[p] ? ' locked' : '');
       c.bslot.tabIndex = S.enc.locked[p] ? -1 : 0;
@@ -133,7 +134,7 @@
       if (s._free) { s._free = false; U.paintBlue(s); }
       if (s._off) { s._off = false; s.classList.remove('unavail'); s.style.opacity = ''; s.removeAttribute('aria-disabled'); }
     });
-    K.drawUp();
+    K.drawUp(true);
     if (has('intern')) {
       const slots = U.shuffle([...el.hand.children]);
       if (slots.length >= 2) {
@@ -243,6 +244,13 @@
     await U.sleep(520);
     return q;
   }
+  // Fase persa: sotto la colonna resta scritto quale difesa l'avrebbe fermata e dove si trova (mano, mazzo, collezione, negozio).
+  function needFor(c, t) {
+    c.need = stopsWhere(t);
+    const n = document.createElement('p'); n.className = 'need';
+    n.innerHTML = `<b>${G.t("Serviva:")}</b> ${c.need}`;
+    c.el.appendChild(n);
+  }
   async function resolvePhase(p) {
     const c = cols[p], cards = S.enc.placed[p], tech = S.enc.chain[p];
     const entry = { p, techs: [tech], ok: false, by: [], byK: [], wrong: [], same: '', placedK: cards.map(s => s._c.d.k) };
@@ -284,6 +292,7 @@
         why = again
           ? `<strong>${G.t("Ripiego passato.")}</strong> ${G.t("{0} fermerebbe anche {1}, ma un solo controllo è un unico punto di rottura: contro il ripiego serviva una seconda difesa, indipendente.", [again._c.d.n, alt.n])}`
           : `<strong>${G.t("Ripiego passato.")}</strong> ${G.t("{0} ha fermato {1}, ma in questa fase nessuna difesa ferma {2}.", [b1._c.d.n, tech.n, alt.n])}`;
+        needFor(c, alt);
       }
     } else if (b1) {
       await impact(p, 'block', b1);
@@ -297,14 +306,17 @@
       entry.wrong = cards.map(s => s._c.d.n);
       A.blip(180, .14, 'sawtooth', .04);
       why = `<strong>${G.t("Aggirata.")}</strong> ${G.t("{0}: qui l'attaccante ha usato {1}.", [cards.map(s => G.t("{0} agisce su {1}", [s._c.d.n, acts(s._c.d)])).join('; '), tech.n])}`;
+      needFor(c, tech);
     } else {
       await impact(p, 'pass');
       c.verdict.textContent = G.t("Superata"); strike(p);
       A.blip(120, .16, 'sawtooth', .05);
       why = `<strong>${G.t("Superata.")}</strong> ${G.t("Nessuna difesa in questa fase: {0} passa indisturbata.", [G.t(tech.pl)])}`;
+      needFor(c, tech);
     }
 
     c.el.classList.add(entry.ok ? 'blocked' : 'passed');
+    if (c.need) why += ` <strong>${G.t("Serviva:")}</strong> ${c.need}.`;
     say(why);
     announce(G.t("Fase {0}, {1}: {2}.", [p + 1, G.PHASES[p], c.verdict.textContent]));
     if (entry.ok) { S.enc.blocked++; if (cards.length >= 2) S.enc.layers++; }

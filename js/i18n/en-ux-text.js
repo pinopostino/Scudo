@@ -134,6 +134,11 @@
     "Controllo del cloud (CASB)": "Cloud control (CASB)",
     "Credenziale esca (honeytoken)": "Decoy credential (honeytoken)",
     "Parte con il joker Zero Trust (nelle fasi 4-7 ogni blocco dà +2 Molt), ma senza Hardening perimetro nella collezione iniziale.": "Starts with the Zero Trust joker (in phases 4-7 each block gives +2 Mult), but without Perimeter Hardening in the starting collection.",
-    "Parte con il joker Purple team (+3 Molt se blocchi tecnica e ripiego), ma con 2 Resilienza invece di 3.": "Starts with the Purple team joker (+3 Mult if you block technique and fallback), but with 2 Resilience instead of 3."
+    "Parte con il joker Purple team (+3 Molt se blocchi tecnica e ripiego), ma con 2 Resilienza invece di 3.": "Starts with the Purple team joker (+3 Mult if you block technique and fallback), but with 2 Resilience instead of 3.",
+    "Serviva:": "Needed:",
+    "Ferma questi attacchi": "Stops these attacks",
+    "Scudo città": "City shield",
+    "Scudo: {0} su {1} punti": "Shield: {0} of {1} points",
+    "{0} carte che non servivano più sono tornate nel mazzo: al loro posto ne hai pescate di utili.": "{0} cards you could no longer use went back to the deck: you drew useful ones instead."
   });
 })(window.SLC = window.SLC || {});

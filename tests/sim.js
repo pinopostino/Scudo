@@ -63,6 +63,8 @@ const G = sandbox.window.SLC, PG = G.prog;
 const ACT2 = process.argv.indexOf('--act2') >= 0;
 // Scudo 3.0 boss signature mechanics (js/game/bosses.js) are ON by default; --no-bosses reproduces the old baseline.
 const BOSSES = process.argv.indexOf('--no-bosses') < 0;
+// Guided draw (js/game/cards.js drawCard/dropBricks) is ON by default; --no-guided reproduces the old random draw.
+const GUIDED = process.argv.indexOf('--no-guided') < 0;
 const FOES1 = G.FOES;
 if (ACT2) G.FOES = G.FOES2;
 const NEUTRAL = PG.neutral();
@@ -114,6 +116,12 @@ function newEnc(run, rng, o) {
 }
 function drawCard(enc) {
   if (!enc.draw.length) { enc.draw = enc.rng.shuffle(enc.pile); enc.pile = []; }
+  if (GUIDED) {
+    const d = enc.draw, T = G.TURNS[Math.max(0, enc.turn)] || G.TURNS[0];
+    const open = p => enc.result[p] === null && !enc.locked[p];
+    const now = T.ph.filter(open), later = [0, 1, 2, 3, 4, 5, 6].filter(p => p > T.ph[T.ph.length - 1] && open(p));
+    for (const want of [now, later]) for (let i = d.length - 1; i >= 0; i--) if (d[i].ph.some(p => want.includes(p))) return d.splice(i, 1)[0];
+  }
   return enc.draw.pop();
 }
 const handSize = enc => HAND + (enc.has('tabletop') ? 1 : 0) - (enc.boss === 'friday' ? 1 : 0) + (enc.turn === 0 ? enc.fx.handFirst : 0);
@@ -141,6 +149,7 @@ function startTurn(enc, t) {
   enc.credits += Math.max(0, INCOME - (enc.has('legacy') ? 1 : 0) - (enc.boss === 'friday' ? 1 : 0) + F.creditAll + (t === 0 ? F.credit1 : 0) + (t === 1 ? F.credit2 : 0));
   enc.freeScouts = enc.boss === 'silent' ? 0 : (enc.has('soc247') && t === 0 ? 7 : (F.noFreeAfter1 && t > 0 ? 0 : 1)) + (t < F.socHq ? 1 : 0);
   [...enc.hand, ...enc.placed.flat()].forEach(s => { s.free = false; s.off = false; });
+  if (GUIDED && t > 0) enc.hand = enc.hand.filter(s => { const dead = s.c.ph.every(p => enc.result[p] !== null || enc.locked[p]); if (dead) enc.pile.push(s.c); return !dead; });
   while (enc.hand.length < handSize(enc)) {
     const c = drawCard(enc);
     if (!c) break;
