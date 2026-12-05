@@ -23,6 +23,7 @@
   paint(0);
   if (calm) return;
   let last = 0;
-  const loop = ms => { if (ms - last > 33) { last = ms; paint(ms); } requestAnimationFrame(loop); };
+  // Mentre il giocatore sceglie (body.deciding) lo sfondo resta fermo sull'ultimo fotogramma.
+  const loop = ms => { if (ms - last > 33 && !document.body.classList.contains('deciding')) { last = ms; paint(ms); } requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 })();

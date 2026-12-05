@@ -148,7 +148,7 @@
     r.classList.add('down');
     r.setAttribute('aria-label', G.t("Fase {0}: carta coperta dell'attaccante", [p + 1]));
     const f = r.querySelector('.front'); if (f && !calm()) setTimeout(() => { if (S.enc && !S.enc.revealed[p]) f.textContent = ''; }, 520); else if (f) f.textContent = '';
-    K.cols[p].poss.textContent = K.possText(p);
+    K.paintPoss(p);
   }
   function turnGru(t, d) {
     if (t < 1) { paintBar(d); return; }

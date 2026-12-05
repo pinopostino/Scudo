@@ -29,7 +29,7 @@
     r.classList.remove('down');
     r.setAttribute('aria-label', G.t("Fase {0}: {1}, {2}", [p + 1, G.t(t.pl), t.n]));
     G.bus.emit('tech:seen', { k: t.k, p });   // hook Scudo 3.0
-    if (fx().showFallbacks) cols[p].poss.textContent = possText(p);
+    if (fx().showFallbacks) K.paintPoss(p);
   }
   function scout(p, s) {
     if (S.mode !== 'plan' || S.enc.revealed[p]) return;
@@ -95,9 +95,25 @@
     A.blip(330, .06, 'triangle');
     ui(); say(S.defaultInfo);
   }
+  // Pesca guidata: prima una carta che serve nelle fasi di questo turno, poi una per le fasi ancora aperte dopo;
+  // solo se nel mazzo non ce n'è nessuna arriva una carta qualsiasi. Così la carta giusta non arriva a fase già persa.
+  const phOf = c => c.d.x.map(k => G.T[k].p);
   function drawCard() {
     if (!S.enc.draw.length) { S.enc.draw = U.shuffle(S.enc.pile); S.enc.pile = []; }
-    return S.enc.draw.pop();
+    const d = S.enc.draw, T = G.TURNS[Math.max(0, S.enc.turn)] || G.TURNS[0];
+    const open = p => S.enc.result[p] === null && !S.enc.locked[p];
+    const now = T.ph.filter(open), later = [0, 1, 2, 3, 4, 5, 6].filter(p => p > T.ph[T.ph.length - 1] && open(p));
+    for (const want of [now, later]) {
+      for (let i = d.length - 1; i >= 0; i--) if (phOf(d[i]).some(p => want.includes(p))) return d.splice(i, 1)[0];
+    }
+    return d.pop();
+  }
+  // Inizio turno: le carte in mano che non servono più in nessuna fase aperta tornano nel mazzo, al loro posto se ne pescano di utili.
+  function dropBricks() {
+    const dead = [...el.hand.children].filter(s => s._ph.every(p => S.enc.result[p] !== null || S.enc.locked[p]));
+    dead.forEach(s => { S.enc.pile.push(s._c); s.remove(); });
+    if (S.sel && dead.includes(S.sel)) S.sel = null;
+    return dead.length;
   }
   // QG, Formazione del personale livello 3: una carta in più nella prima mano.
   function handSize() { return HAND + (has('tabletop') ? 1 : 0) - (bossIs('friday') ? 1 : 0) + (S.enc.turn === 0 ? fx().handFirst : 0); }
@@ -109,7 +125,9 @@
     setTimeout(() => A.blip(480 + k * 40, .04, 'triangle', .04), k * 70);
     return s;
   }
-  function drawUp() {
+  function drawUp(newTurn) {
+    const dropped = newTurn && S.enc.turn > 0 ? dropBricks() : 0;
+    if (dropped) S.enc.turnNote = `${S.enc.turnNote ? S.enc.turnNote + ' ' : ''}${G.t("{0} carte che non servivano più sono tornate nel mazzo: al loro posto ne hai pescate di utili.", [dropped])}`;
     U.reflow(el.hand, () => {
       let n = 0;
       while (el.hand.children.length < handSize()) {

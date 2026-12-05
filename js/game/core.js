@@ -145,17 +145,24 @@
       <div class="phmeta"><span class="molt" title="${G.t("Molt per ogni blocco in questa fase")}">${G.t("Molt +{0}", [multOf(p)])}</span>${STAKES[p] ? `<button type="button" class="stake" aria-label="${G.t("Conseguenza se la fase {0} passa", [p + 1])}">!</button>` : ''}</div>
       <div class="chain" aria-hidden="true"><i></i><i></i></div>
       <div class="rslot"></div>
+      <p class="possic" aria-hidden="true"></p>
       <p class="poss"></p>
       <div class="bslot" role="button" tabindex="0" aria-label="${G.t("Fase {0}, {1}: schiera qui una difesa", [p + 1, name])}"><span class="plus">+</span></div>
       <div class="verdict"></div>`;
     el.track.appendChild(c);
-    const o = { el: c, rslot: c.querySelector('.rslot'), bslot: c.querySelector('.bslot'), plus: c.querySelector('.plus'), verdict: c.querySelector('.verdict'), poss: c.querySelector('.poss'), red: null };
+    const o = { el: c, rslot: c.querySelector('.rslot'), bslot: c.querySelector('.bslot'), plus: c.querySelector('.plus'), verdict: c.querySelector('.verdict'), poss: c.querySelector('.poss'), possic: c.querySelector('.possic'), red: null };
     o.bslot.addEventListener('click', () => K.dropOn(p));
     o.bslot.addEventListener('keydown', e => { if (e.target === o.bslot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); K.dropOn(p); } });
     const stake = c.querySelector('.stake');
     if (stake) { hoverInfo(stake, () => STAKES[p]); stake.addEventListener('click', () => say(STAKES[p])); }
     cols.push(o);
   });
+  // Sotto ogni carta coperta: i simboli e i nomi delle tecniche possibili. I simboli sono gli stessi che le difese mostrano sull'immagine.
+  function paintPoss(p) {
+    const c = cols[p];
+    c.poss.textContent = possText(p);
+    c.possic.innerHTML = S.enc.foe.hide.includes(p) ? '<span class="unk">?</span>' : S.enc.foe.pool[p].map(k => U.mini(G.T[k].i, G.t(G.T[k].pl || G.T[k].n))).join('');
+  }
   // Sotto ogni carta coperta: le tecniche che il profilo dell'avversario prevede per quella fase.
   function possText(p) {
     // QG, Threat intelligence livello 3: nelle fasi già note si vede anche la tecnica di ripiego.
@@ -234,6 +241,8 @@
   }
   function ui() {
     const plan = S.mode === 'plan';
+    // Mentre il giocatore decide lo schermo resta fermo: lo sfondo si ferma, si muove solo ciò che tocca (js/bg.js, css/clarity.css).
+    document.body.classList.toggle('deciding', plan);
     if (S.enc) {
       el.credN.textContent = S.enc.credits;
       el.coins.innerHTML = Array.from({ length: Math.min(S.enc.credits, 14) }, () => '<i></i>').join('');
@@ -350,5 +359,5 @@
   function clearSave() { if (S.run && S.run.ephemeral) return; try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* niente da cancellare */ } }
 
   // Esportati agli altri file.
-  Object.assign(K, { counters, AUTO, DISCARDS, HAND, INCOME, LIVES, MAX_JOKERS, PLAYTEST, SHOP_INFO, acts, announce, bossIs, clearSave, cols, credits, deckSize, defShots, deny, el, fadeTo, fire, focusCol, foeNow, fx, handInfo, has, hints, hoverInfo, jokerInfo, loadSave, mkBtn, multOf, newCard, openSim, possText, prepInfo, quake, renderJokers, renderReserves, renderStatus, renderSteps, save, saveAttack, say, scoutCost, setNum, slotCost, stopsWhere, teleNew, teleTick, techInfo, techShots, ui });
+  Object.assign(K, { counters, AUTO, DISCARDS, HAND, INCOME, LIVES, MAX_JOKERS, PLAYTEST, SHOP_INFO, acts, announce, bossIs, clearSave, cols, credits, deckSize, defShots, deny, el, fadeTo, fire, focusCol, foeNow, fx, handInfo, has, hints, hoverInfo, jokerInfo, loadSave, mkBtn, multOf, newCard, openSim, paintPoss, possText, prepInfo, quake, renderJokers, renderReserves, renderStatus, renderSteps, save, saveAttack, say, scoutCost, setNum, slotCost, stopsWhere, teleNew, teleTick, techInfo, techShots, ui });
 })(window.SLC);

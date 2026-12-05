@@ -51,3 +51,39 @@ details.more > summary { cursor: pointer; font-weight: 700; margin: 6px 0; }
 @media (max-width: 560px) {
   .prof li { grid-template-columns: 1.6em 7.4em 1fr; }
 }
+
+/* Fase persa: quale difesa serviva e dove si trova */
+.need { width: var(--cw); margin: .35rem 0 0; padding: .3rem .4rem; font-size: .7rem; line-height: 1.3; text-align: center;
+  color: #ffe2a8; background: rgba(255, 176, 0, .12); border: 1px solid rgba(255, 176, 0, .55); border-radius: 4px; overflow-wrap: anywhere; }
+.need b { color: #ffb000; }
+.need small { color: var(--muted); }
+
+/* ===== A. Simboli: si abbinano a colpo d'occhio difese e attacchi ===== */
+svg.mini { width: 1em; height: 1em; display: inline-block; vertical-align: -.12em; fill: currentColor; shape-rendering: crispEdges; }
+.stopic { position: absolute; left: 2px; right: 2px; bottom: 2px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; pointer-events: none; }
+.stopic svg.mini { width: 13px; height: 13px; padding: 1px; box-sizing: content-box; color: var(--red-hi); background: var(--ink);
+  border: 1px solid var(--red-hi); border-radius: 2px; }
+.possic { width: var(--cw); margin: .25rem 0 0; min-height: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; color: var(--red-hi); }
+.possic svg.mini { width: 16px; height: 16px; padding: 1px; box-sizing: content-box; background: #1a1215; border: 1px solid var(--red-hi); border-radius: 3px; }
+.possic .unk { font-family: var(--display); color: var(--muted); }
+.chip svg.mini { margin-right: .3em; color: var(--bone); }
+
+/* ===== B. Una cosa alla volta ===== */
+/* Il turno in corso resta pieno; le fasi future si spengono finché non servono; quelle già giocate restano leggibili ma in secondo piano. */
+body.deciding .col:not(.now):not(.blocked):not(.passed) { opacity: .42; filter: saturate(.4); transition: opacity .2s, filter .2s; }
+body.deciding .col:not(.now):has(.bslot.target), body.deciding .col:not(.now):hover { opacity: 1; filter: none; }
+body.deciding .col.blocked, body.deciding .col.passed { opacity: .78; }
+/* Mentre decidi non si muove nulla da solo: sfondo fermo (js/bg.js) e riflessi delle carte in pausa. */
+body.deciding .edfx, body.deciding .crt { animation-play-state: paused !important; }
+
+/* Barra Scudo: il punteggio come una barra da riempire; Copertura e Molt restano sopra, più piccoli. */
+.score .box.base, .score .box.mult { min-width: 4.4em; padding: 2px 9px 1px; }
+.score .box.base b, .score .box.mult b { font-size: 1.35rem; }
+.shieldbar { flex-basis: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin-top: 2px; }
+.shieldbar .sblab { font-family: var(--display); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--mustard); }
+.shieldbar .sbtrack { position: relative; height: 14px; border: 3px solid var(--ink); border-radius: 4px; background: #0e1d2b; overflow: hidden; box-shadow: 0 3px 0 var(--ink); }
+.shieldbar .sbtrack i { position: absolute; inset: 0; transform-origin: left center; transform: scaleX(0); background:
+  repeating-linear-gradient(90deg, var(--blue) 0 6px, #3a82e0 6px 8px); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.shieldbar.full .sbtrack i { background: repeating-linear-gradient(90deg, var(--mustard) 0 6px, #ffd060 6px 8px); }
+.shieldbar .sbnum { font-family: var(--display); font-size: .85rem; color: var(--bone); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .shieldbar .sbtrack i { transition: none; } }

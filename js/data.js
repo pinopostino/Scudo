@@ -328,6 +328,8 @@ window.SLC = window.SLC || {};
 
   // Icone 8x8: '#' è un pixel pieno.
   G.ICONS = {
+    cloud:   ['........', '...##...', '.##..##.', '#......#', '#......#', '.######.', '........', '........'],
+    term:    ['########', '#......#', '#.#....#', '#..#...#', '#.#..###', '#......#', '########', '........'],
     shield:  ['.######.', '########', '########', '########', '.######.', '.######.', '..####..', '...##...'],
     bubble:  ['.######.', '########', '########', '########', '.######.', '..##....', '.##.....', '........'],
     eye:     ['........', '..####..', '.#....#.', '#..##..#', '#..##..#', '.#....#.', '..####..', '........'],
@@ -648,8 +650,8 @@ window.SLC = window.SLC || {};
     [2, { k: 'quish', id: 'T1566.002', i: 'grid', n: 'QR code truffa', d: 'Un\'email con un codice QR porta a una pagina falsa dove l\'utente inserisce le credenziali.' }],
     [2, { k: 'vishing', id: 'T1566.004', i: 'bubble', n: 'Voce clonata', d: 'Telefona fingendosi l\'assistenza IT o un dirigente, anche con una voce imitata, per farsi dare un codice o un accesso.' }],
     [3, { k: 'mfafat', id: 'T1621', i: 'phone', n: 'Raffica di richieste MFA', d: 'Con la password già rubata, tempesta di richieste il telefono dell\'utente finché ne approva una.' }],
-    [3, { k: 'cloud', id: 'T1078.004', i: 'globe', n: 'Account cloud rubato', d: 'Entra in un servizio cloud con le credenziali vere di un utente o di un servizio.' }],
-    [4, { k: 'deploy', id: 'T1072', i: 'arrows', n: 'Console di gestione abusata', d: 'Usa lo strumento con cui un fornitore gestisce molti computer per eseguire un programma su tutti.' }],
+    [3, { k: 'cloud', id: 'T1078.004', i: 'cloud', n: 'Account cloud rubato', d: 'Entra in un servizio cloud con le credenziali vere di un utente o di un servizio.' }],
+    [4, { k: 'deploy', id: 'T1072', i: 'term', n: 'Console di gestione abusata', d: 'Usa lo strumento con cui un fornitore gestisce molti computer per eseguire un programma su tutti.' }],
     [6, { k: 'bucket', id: 'T1530', i: 'disk', n: 'Dati nel cloud', d: 'Scarica i dati da archivi cloud aperti a tutti o raggiungibili con credenziali rubate.' }],
   ];
   A2T.forEach(([p, t]) => { t.act = 2; t.sim = SIM2[t.k].s; t.hit = SIM2[t.k].h || []; t.ind = IND2[t.k]; G.TECH[p].push(t); });
