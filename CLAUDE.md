@@ -42,7 +42,7 @@ Research in `docs/kb/` (01 cyber serious games, 02 deckbuilder, 03 card balancin
 
 - `js/game/*.js` are IIFEs sharing state in `G.st` and functions in `G.k` on `window.SLC` (`G`); UI helpers in `G.ui` (`U`). Script order in `index.html` matters.
 - Progression: tables in `G.PROG` (`js/data.js`), logic in `js/game/profile.js` (`G.prog`), screens in `js/game/profileui.js` + `css/progress.css`. Story scenes: `js/story.js` + `css/story.css`, text in `G.STORY`. Card simulations: pixel scenes in `js/pixscenes.js` and `js/pix/*.js` (kit `G.pix.kit`), captions attached to `G.SIMWIN`.
-- `css/mobile.css` holds the phone/touch layout; after it load `css/cards.css` (card size and symbol tiles), `css/layout.css` (hand position chosen by the player, `js/game/layout.js`) and `css/cardzoom.css` (double-click card close-up, `js/game/cardzoom.js`). Reduced motion lives in `css/finale.css`. See `docs/features/cards-layout-zoom.html`.
+- `css/mobile.css` holds the phone/touch layout; after it load `css/cards.css` (card size and symbol tiles), `css/layout.css` (hand position chosen by the player, `js/game/layout.js`) and `css/cardzoom.css` (double-click card close-up, `js/game/cardzoom.js`). Reduced motion lives in `css/finale.css`. The Game Design Document (HTML + PDF, Italian, course template) is in `docs/manual/`.
 - Content changes go in `js/data.js` (`G.TECH`, `G.DEFS`, `G.JOKERS`, `G.FOES`, `G.STORY`); a new card also needs a simulation entry in `js/sims.js`.
 - Joker effects are coded in `js/game/` (search `has('`); keep one trigger and one effect per joker.
 - One number per commit when tuning; log before/after in the design doc.
