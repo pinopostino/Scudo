@@ -103,7 +103,10 @@
     const iv = setInterval(() => {
       if (S.mode === 'plan' && !K.el.arena.hidden) {
         clearInterval(iv);
-        if (!sideHand.matches) window.scrollTo({ top: Math.max(0, $('track').getBoundingClientRect().top + window.scrollY - 56), behavior: U.calm ? 'auto' : 'smooth' });
+        // Disposizione scelta dal giocatore (js/game/layout.js): con la mano di lato non serve scorrere; con la mano sopra si porta in vista la mano.
+        const where = G.layout ? G.layout.pos() : sideHand.matches ? 'right' : 'bottom';
+        const anchor = where === 'top' ? $('hand') : $('track');
+        if (where === 'bottom' || where === 'top') window.scrollTo({ top: Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - 56), behavior: U.calm ? 'auto' : 'smooth' });
       } else if (++n > 50) clearInterval(iv);
     }, 100);
   });

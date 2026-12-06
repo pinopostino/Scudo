@@ -7,7 +7,7 @@ Scudo is a single-player card game about cyber defense. It uses vanilla HTML, CS
 | Path | Contents |
 |---|---|
 | `index.html` | Markup and the load order of the scripts and stylesheets |
-| `css/` | 10 stylesheets split by area. `mobile.css` loads last and holds the phone and touch layout |
+| `css/` | Stylesheets split by area. `mobile.css` holds the phone and touch layout; `cards.css`, `layout.css` and `cardzoom.css` load after it (card size and symbol tiles, hand position, card close-up; see `docs/features/cards-layout-zoom.html`) |
 | `js/data.js` | All content as JS objects on `window.SLC` |
 | `js/sims.js` | Step-by-step examples ("simulations") shown for each card |
 | `js/game/*.js` | Game logic as IIFEs: core, cards, prep, attack, end, shop, boot |

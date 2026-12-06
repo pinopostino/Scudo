@@ -157,11 +157,11 @@
     if (stake) { hoverInfo(stake, () => STAKES[p]); stake.addEventListener('click', () => say(STAKES[p])); }
     cols.push(o);
   });
-  // Sotto ogni carta coperta: i simboli e i nomi delle tecniche possibili. I simboli sono gli stessi che le difese mostrano sull'immagine.
+  // Sotto ogni carta coperta: i simboli e i nomi delle tecniche possibili. Le tessere sono le stesse che le difese mostrano nella riga sotto l'illustrazione.
   function paintPoss(p) {
     const c = cols[p];
     c.poss.textContent = possText(p);
-    c.possic.innerHTML = S.enc.foe.hide.includes(p) ? '<span class="unk">?</span>' : S.enc.foe.pool[p].map(k => U.mini(G.T[k].i, G.t(G.T[k].pl || G.T[k].n))).join('');
+    c.possic.innerHTML = S.enc.foe.hide.includes(p) ? '<span class="unk">?</span>' : S.enc.foe.pool[p].map(k => U.tile(G.T[k].i, G.t(G.T[k].pl || G.T[k].n))).join('');
   }
   // Sotto ogni carta coperta: le tecniche che il profilo dell'avversario prevede per quella fase.
   function possText(p) {

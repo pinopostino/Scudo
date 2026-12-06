@@ -42,7 +42,7 @@ Research in `docs/kb/` (01 cyber serious games, 02 deckbuilder, 03 card balancin
 
 - `js/game/*.js` are IIFEs sharing state in `G.st` and functions in `G.k` on `window.SLC` (`G`); UI helpers in `G.ui` (`U`). Script order in `index.html` matters.
 - Progression: tables in `G.PROG` (`js/data.js`), logic in `js/game/profile.js` (`G.prog`), screens in `js/game/profileui.js` + `css/progress.css`. Story scenes: `js/story.js` + `css/story.css`, text in `G.STORY`. Card simulations: pixel scenes in `js/pixscenes.js` and `js/pix/*.js` (kit `G.pix.kit`), captions attached to `G.SIMWIN`.
-- `css/mobile.css` loads last and holds the phone/touch layout. Reduced motion lives in `css/finale.css`.
+- `css/mobile.css` holds the phone/touch layout; after it load `css/cards.css` (card size and symbol tiles), `css/layout.css` (hand position chosen by the player, `js/game/layout.js`) and `css/cardzoom.css` (double-click card close-up, `js/game/cardzoom.js`). Reduced motion lives in `css/finale.css`. See `docs/features/cards-layout-zoom.html`.
 - Content changes go in `js/data.js` (`G.TECH`, `G.DEFS`, `G.JOKERS`, `G.FOES`, `G.STORY`); a new card also needs a simulation entry in `js/sims.js`.
 - Joker effects are coded in `js/game/` (search `has('`); keep one trigger and one effect per joker.
 - One number per commit when tuning; log before/after in the design doc.
@@ -54,7 +54,7 @@ Research in `docs/kb/` (01 cyber serious games, 02 deckbuilder, 03 card balancin
 ## How to test
 
 - Open `index.html?autotest` in a browser (desktop and 360x740): it plays the full campaign and must end `COMPLETATO`.
-- Partial runs: `?autotest=prep`, `play`, `debrief`, `shop`, `cut`, `sim`, `cont`, `reward`, `story`, `news`, `act2`, `event`, `codex`, `daily`, `dailyplay`, `boss&b=eclissi|gru|sussurri`, `tutorial`, `holo`. Force progression with `?autotest&deck=zerotrust&threat=3&hq=max`.
+- Partial runs: `?autotest=prep`, `play`, `debrief`, `shop`, `cut`, `sim`, `cont`, `reward`, `story`, `news`, `act2`, `event`, `codex`, `daily`, `dailyplay`, `boss&b=eclissi|gru|sussurri`, `tutorial`, `holo`, `zoom` (card close-up), `layout` (every hand position and card size). Force progression with `?autotest&deck=zerotrust&threat=3&hq=max`.
 - `?playtest` exports a JSON log of a run.
 - `node tests/check-data.js` checks the content (must print `RESULT: OK`); `node tests/sim.js` prints SIMULATED win rates (see `tests/README.md`). Run both after any change to cards, jokers or missions.
 

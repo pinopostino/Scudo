@@ -90,22 +90,28 @@
     return `<strong>${c.d.n}</strong>${G.t(". Costa {0} {1}. Ogni blocco dà +{2} Copertura.{3}", [cost, cost === 1 ? G.t("credito") : G.t("crediti"), ptsOf(c), ed])} <em>${G.t("Nel gioco:")}</em> ${G.t("ferma {0}.", [stops])} <em>${G.t("Nella realtà:")}</em> ${c.d.d} <em>${G.t("Limite:")}</em> ${c.d.lim}`;
   }
 
-  // Simbolo piccolo di una tecnica (stessa icona della carta rossa), per abbinare a colpo d'occhio difese e attacchi.
-  function mini(key, title) {
-    const rows = G.ICONS[key] || [];
+  // Simbolo di una tecnica (la stessa icona della carta rossa), per abbinare a colpo d'occhio difese e attacchi.
+  // L'icona 8x8 passa per Scale2x (16x16): a 15-20 pixel i pixel restano netti e le diagonali non si sfaldano.
+  function mini(key, title, cls) {
+    const g = G.ICONS[key] ? scale2x(G.ICONS[key]) : [];
     let d = '';
-    rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '#') d += `M${x} ${y}h1v1h-1z`; }));
-    return `<svg class="mini" viewBox="0 0 8 8" role="img" aria-label="${title || key}"><title>${title || key}</title><path d="${d}"/></svg>`;
+    g.forEach((r, y) => r.forEach((on, x) => { if (on) d += `M${x} ${y}h1v1h-1z`; }));
+    const t = title || key;
+    return `<svg class="mini${cls ? ' ' + cls : ''}" viewBox="0 0 16 16" role="img" aria-label="${t}"><title>${t}</title><path d="${d}"/></svg>`;
   }
+  // Tessera del simbolo: fondo chiaro, icona rossa, bordo scuro. È uguale sulla carta blu (riga "ferma"), sulla carta rossa
+  // (angolo dell'illustrazione) e sotto le colonne: se due tessere sono uguali, quella difesa ferma quell'attacco.
+  const tile = (key, title) => `<span class="tile" title="${title || ''}">${mini(key, title)}</span>`;
   // Tecniche visibili in questa campagna (l'Atto I nasconde quelle dell'Atto II).
   const shown = k => G.TECH.flat().some(t => t.k === k);
-  const stopIcons = c => c.d.x.filter(shown).map(k => mini(G.T[k].i, G.t(G.T[k].pl || G.T[k].n))).join('');
+  const stopIcons = c => c.d.x.filter(shown).map(k => tile(G.T[k].i, G.t(G.T[k].pl || G.T[k].n))).join('');
   function paintBlue(s) {
     const c = s._c, cost = s._free ? 0 : costOf(c);
     s.setAttribute('aria-label', G.t("{0}, costo {1} {2}, +{3} Copertura, fasi {4}", [c.d.n, cost, cost === 1 ? G.t("credito") : G.t("crediti"), ptsOf(c), s._ph.map(p => p + 1).join(G.t(" e "))]));
     s.innerHTML = `<span class="card${c.ed ? ' ed-' + c.ed : ''}">
       <span class="band"><span class="cost${s._free ? ' free' : ''}">${cost}</span><span class="pts${c.bonus ? ' up' : ''}">+${ptsOf(c)}</span></span>
-      <span class="art"><canvas></canvas>${c.ed ? `<span class="edtag">${G.EDITIONS[c.ed].n}</span>` : ''}<span class="stopic" title="${G.t("Ferma questi attacchi")}">${stopIcons(c)}</span></span>
+      <span class="art"><canvas></canvas>${c.ed ? `<span class="edtag">${G.EDITIONS[c.ed].n}</span>` : ''}</span>
+      <span class="stoprow" title="${G.t("Ferma questi attacchi")}"><span class="sr-only">${G.t("Ferma:")}</span>${stopIcons(c)}</span>
       <span class="name${nmCls(c.d.n)}">${c.d.n}</span>
       <span class="pips">${G.PHASES.map((_, i) => `<i class="${s._ph.includes(i) ? 'on' : ''}"></i>`).join('')}</span>
       ${c.ed ? '<span class="edfx"></span>' : ''}</span>`;
@@ -117,8 +123,10 @@
     const c = s._c;
     s.insertAdjacentHTML('beforeend', `<span class="stopln">${stopsLine(c)}</span><span class="ibtn" role="button" tabindex="0" aria-label="${G.t("Dettagli: {0}", [c.d.n])}" title="${G.t("Dettagli")}">i</span>`);
     const b = s.querySelector('.ibtn');
-    b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); cardDetails(c); });
-    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); cardDetails(c); } });
+    // La «i» apre la carta in grande (js/game/cardzoom.js); senza quel file resta la finestra dei dettagli.
+    const info = () => (G.cardzoom ? G.cardzoom.open(s) : cardDetails(c));
+    b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); info(); });
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); info(); } });
   }
   function cardDetails(c) {
     const K = G.k, shots = K.defShots && K.defShots(c.d);
@@ -145,7 +153,7 @@
       s.classList.add('withstops');
       // Pressione lunga al tocco: apre i dettagli senza aggiungere la carta al mazzo.
       let lp = null;
-      s.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') lp = setTimeout(() => { lp = null; s._noclick = true; setTimeout(() => { s._noclick = false; }, 900); cardDetails(c); }, 520); });
+      s.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') lp = setTimeout(() => { lp = null; s._noclick = true; setTimeout(() => { s._noclick = false; }, 900); if (G.cardzoom) G.cardzoom.open(s); else cardDetails(c); }, 520); });
       ['pointerup', 'pointercancel', 'pointermove'].forEach(n => s.addEventListener(n, () => { if (lp) { clearTimeout(lp); lp = null; } }));
       s.addEventListener('contextmenu', e => { if (s._noclick || e.pointerType === 'touch') e.preventDefault(); });
     }
@@ -156,7 +164,7 @@
   // così nome e codice della tecnica non si trovano nella pagina prima del tempo.
   function redEl(p) {
     const s = document.createElement('button');
-    s.type = 'button'; s.className = 'slot red down';
+    s.type = 'button'; s.className = 'slot red down'; s._p = p;
     s.setAttribute('aria-label', G.t("Fase {0}: carta coperta dell'attaccante", [p + 1]));
     s.innerHTML = `<span class="flip">
       <span class="card back"><canvas></canvas></span>
@@ -166,8 +174,9 @@
   }
   function paintRed(s, t) {
     const f = s.querySelector('.front');
+    s._t = t;   // la tecnica, per l'ingrandimento con doppio clic (js/game/cardzoom.js)
     f.innerHTML = `<span class="band"><span>${G.t("ATTACCO")}</span></span>
-        <span class="art"><canvas></canvas></span>
+        <span class="art"><canvas></canvas>${tile(t.i, G.t(t.pl))}</span>
         <span class="name${nmCls(t.pl)}">${G.t(t.pl)}</span>
         <span class="tidline">${t.n}</span>`;
     drawArt(f.querySelector('canvas'), t.i, 'red', t.k);
@@ -282,5 +291,5 @@
     else if (!$('sheet').contains(document.activeElement)) { e.preventDefault(); first.focus(); }
   });
 
-  G.ui = { mini, $, calm, touch, tap, sleep, shuffle, retrigger, costOf, ptsOf, describe, describeFull, stopsLine, phasesText, paintBlue, paintRed, blueEl, redEl, jokerEl, fly, fan, reflow, pop, countTo, modal, closeModal };
+  G.ui = { mini, tile, nmCls, drawArt, cardDetails, $, calm, touch, tap, sleep, shuffle, retrigger, costOf, ptsOf, describe, describeFull, stopsLine, phasesText, paintBlue, paintRed, blueEl, redEl, jokerEl, fly, fan, reflow, pop, countTo, modal, closeModal };
 })(window.SLC);

@@ -1,0 +1,60 @@
+/* Scudo, carta in grande (js/game/cardzoom.js): doppio clic su una carta, la carta vola al centro e accanto c'è la spiegazione.
+   Desktop: carta a sinistra, testo a destra. Telefono: carta sopra (più piccola), testo sotto che scorre.
+   Le animazioni sono nel JS (Web Animations, solo transform e opacity); qui solo la disposizione. */
+.cz { position: fixed; inset: 0; z-index: 70; display: grid; }
+.czbg { position: absolute; inset: 0; background: rgba(6, 12, 20, .78); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.czwrap {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 520px); align-items: center; justify-content: center;
+  gap: clamp(18px, 4vw, 56px); padding: clamp(14px, 4vh, 48px) clamp(14px, 4vw, 56px); max-height: 100vh; overflow: hidden;
+}
+.czstage { --cw: clamp(170px, min(26vw, 40vh), 300px); width: var(--cw); height: calc(var(--cw) * var(--cr, 1.46)); transform-origin: 0 0; perspective: 900px; }
+.czstage .slot { cursor: default; pointer-events: auto; }
+.czstage .slot .card { box-shadow: 0 .22em 0 var(--ink); }
+.czinfo {
+  max-height: calc(100vh - 2 * clamp(14px, 4vh, 48px)); overflow-y: auto; overscroll-behavior: contain;
+  padding: 18px 20px 14px; background: var(--ink); border: 3px solid var(--mustard); border-radius: 12px; box-shadow: 0 6px 0 #000;
+  line-height: 1.45;
+}
+.czinfo .kicker { margin: 0; font-family: var(--display); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.czinfo h2 { margin: 2px 0 10px; font-family: var(--display); font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.05; color: var(--bone); }
+.czinfo h3 { margin: 14px 0 4px; font-family: var(--display); font-size: 1rem; color: var(--mustard); }
+.czinfo p { margin: 0 0 8px; }
+.czid { color: var(--muted); font-size: .9rem; }
+.czlim, .czhow { color: var(--muted); font-size: .9rem; }
+.czlim b { color: var(--bone); }
+.czed b { color: var(--mustard); }
+.czinfo p .tile { width: 24px; height: 24px; padding: 2px; vertical-align: middle; }
+.czstats { list-style: none; margin: 0 0 4px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.czstats li { display: grid; gap: 2px; padding: 6px 8px; background: var(--felt); border-radius: 6px; font-size: .78rem; line-height: 1.2; color: var(--muted); }
+.czstats b { font-family: var(--display); font-size: 1.35rem; line-height: 1; color: var(--bone); }
+.czstats li:first-child b { color: var(--mustard); }
+.czstops { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 6px; }
+.czstops li { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; padding: 5px 8px; background: #1a1215; border: 2px solid var(--red); border-radius: 6px; }
+.czstops .tile { width: 34px; height: 34px; padding: 3px; }
+.czstops span { display: grid; line-height: 1.2; }
+.czstops small { color: var(--muted); }
+.czbtns { position: sticky; bottom: -14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin: 12px -20px -14px; padding: 10px 20px 14px; background: var(--ink); border-top: 2px solid var(--felt); }
+.czsrc { visibility: hidden; }
+body.czopen { overflow: hidden; }
+
+/* Telefono e finestre strette: carta sopra, testo sotto. */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .czwrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: start; justify-items: center; gap: 12px; height: 100%; padding: max(12px, env(safe-area-inset-top)) 10px 0; }
+  .czstage { --cw: clamp(120px, min(42vw, 30vh), 220px); }
+  .czinfo { width: 100%; max-height: none; height: 100%; border-radius: 12px 12px 0 0; border-bottom: 0; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+  .czbtns { bottom: calc(-1 * max(14px, env(safe-area-inset-bottom))); }
+  .czbtns .btn { flex: 1; min-height: 44px; }
+}
+
+/* Suggerimento una tantum (prima missione). */
+.czhint {
+  position: fixed; left: 50%; bottom: 20px; z-index: 60; translate: -50% 0; max-width: min(92vw, 460px);
+  padding: 10px 16px; background: var(--mustard); color: var(--ink); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 0 4px 0 var(--ink);
+  font: 700 .95rem/1.3 var(--body); text-align: center; cursor: pointer;
+  animation: czhint-in .45s cubic-bezier(.16, 1, .3, 1) both;
+  transition: opacity .35s, transform .35s;
+}
+.czhint.out { opacity: 0; transform: translateY(12px); }
+body.hl-bottom .czhint { bottom: auto; top: 64px; }
+@keyframes czhint-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .czhint { animation: none; transition: none; } }

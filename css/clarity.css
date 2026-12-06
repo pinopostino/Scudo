@@ -60,11 +60,12 @@ details.more > summary { cursor: pointer; font-weight: 700; margin: 6px 0; }
 
 /* ===== A. Simboli: si abbinano a colpo d'occhio difese e attacchi ===== */
 svg.mini { width: 1em; height: 1em; display: inline-block; vertical-align: -.12em; fill: currentColor; shape-rendering: crispEdges; }
-.stopic { position: absolute; left: 2px; right: 2px; bottom: 2px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; pointer-events: none; }
-.stopic svg.mini { width: 13px; height: 13px; padding: 1px; box-sizing: content-box; color: var(--red-hi); background: var(--ink);
-  border: 1px solid var(--red-hi); border-radius: 2px; }
-.possic { width: var(--cw); margin: .25rem 0 0; min-height: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; color: var(--red-hi); }
-.possic svg.mini { width: 16px; height: 16px; padding: 1px; box-sizing: content-box; background: #1a1215; border: 1px solid var(--red-hi); border-radius: 3px; }
+/* Tessera: fondo chiaro, icona rossa, bordo scuro. La stessa tessera sta sulla carta blu (riga sotto l'illustrazione),
+   sulla carta rossa (angolo dell'illustrazione) e sotto ogni colonna. Le dimensioni e la riga "ferma" sono in css/cards.css. */
+.tile { display: inline-grid; place-items: center; flex: none; background: #fff6ee; color: var(--red); border: 2px solid var(--ink); border-radius: 4px; line-height: 0; }
+.tile svg.mini { width: 100%; height: 100%; vertical-align: top; }
+.possic { width: var(--cw); margin: .25rem 0 0; min-height: 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.possic .tile { width: 24px; height: 24px; padding: 2px; box-shadow: 0 2px 0 var(--red-hi); }
 .possic .unk { font-family: var(--display); color: var(--muted); }
 .chip svg.mini { margin-right: .3em; color: var(--bone); }
 
