@@ -7,7 +7,7 @@ Scudo is a single-player card game about cyber defense. It uses vanilla HTML, CS
 | Path | Contents |
 |---|---|
 | `index.html` | Markup and the load order of the scripts and stylesheets |
-| `css/` | 10 stylesheets split by area. `mobile.css` loads last and holds the phone and touch layout |
+| `css/` | Stylesheets split by area. `mobile.css` holds the phone and touch layout; `cards.css`, `layout.css` and `cardzoom.css` load after it (card size and symbol tiles, hand position, card close-up) |
 | `js/data.js` | All content as JS objects on `window.SLC` |
 | `js/sims.js` | Step-by-step examples ("simulations") shown for each card |
 | `js/game/*.js` | Game logic as IIFEs: core, cards, prep, attack, end, shop, boot |
@@ -15,7 +15,7 @@ Scudo is a single-player card game about cyber defense. It uses vanilla HTML, CS
 | `js/scenes.js`, `js/cutscene.js` | Pixel-art cutscenes drawn in code, and the title screen |
 | `js/fx.js`, `js/audio.js`, `js/bg.js` | Particles, synthesised Web Audio, animated background |
 | `js/autotest.js` | `?autotest` plays a whole campaign and ends with `COMPLETATO` |
-| `docs/` | Concept, design docs, playtest protocol, logo, screenshots |
+| `docs/` | Concept, design docs, playtest protocol, logo, screenshots; `docs/manual/` holds the Game Design Document (Italian, course template): `index.html`, `gdd.css`, images in `img/`, `Scudo-GDD.pdf` built with `python docs/manual/make-pdf.py` |
 
 Shared state lives in `G.st`, shared functions in `G.k` and UI helpers in `G.ui`, where `G = window.SLC`.
 

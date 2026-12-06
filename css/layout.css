@@ -1,0 +1,106 @@
+/* Scudo, disposizione del tavolo scelta dal giocatore (js/game/layout.js): la mano delle carte difesa
+   sotto (hl-bottom), sopra (hl-top), a sinistra (hl-left) o a destra (hl-right) della pista.
+   js/game/layout.js mette sempre una di queste classi su <body> ("Automatica" diventa hl-right o hl-bottom),
+   quindi queste regole sostituiscono quelle della mano in css/tavolo.css e css/mobile.css. Caricato dopo css/cards.css. */
+
+body[class*="hl-"] .arena > .board { grid-area: board; }
+body[class*="hl-"] .arena > .mid { grid-area: mid; }
+body[class*="hl-"] .arena > .hand { grid-area: hand; }
+body[class*="hl-"] .arena > .debrief { grid-area: debrief; }
+body[class*="hl-"] .hand:empty { display: none; }
+body[class*="hl-"] .hand .slot + .slot { margin-left: 0; }
+
+/* ---------- Sotto: striscia fissa in fondo allo schermo, a ventaglio ---------- */
+body.hl-bottom .arena { grid-template-columns: minmax(0, 1fr); grid-template-areas: "board" "mid" "hand" "debrief"; align-items: stretch; }
+body.hl-bottom .hand {
+  position: sticky; bottom: 0; top: auto; z-index: 20; width: auto; max-height: none; min-height: 0;
+  display: flex; flex-wrap: nowrap; align-items: flex-end; align-content: normal; justify-content: flex-start; gap: 0 10px;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  padding: 32px 12px 12px; background: var(--ink); border: 3px solid var(--ink); border-radius: 10px 10px 0 0;
+}
+/* Centrata quando ci sta, scorre da sinistra quando non ci sta (un justify-content: center taglierebbe le prime carte). */
+body.hl-bottom .hand .slot:first-child, body.hl-top .hand .slot:first-child { margin-left: auto; }
+body.hl-bottom .hand .slot:last-child, body.hl-top .hand .slot:last-child { margin-right: auto; }
+
+/* ---------- Sopra: striscia fissa in cima, sopra la pista ---------- */
+body.hl-top .arena { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hand" "board" "mid" "debrief"; align-items: stretch; }
+body.hl-top .hand {
+  position: sticky; top: 0; bottom: auto; z-index: 20; width: auto; max-height: none; min-height: 0;
+  display: flex; flex-wrap: nowrap; align-items: flex-start; align-content: normal; justify-content: flex-start; gap: 0 10px;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  padding: 12px 12px 18px; background: var(--ink); border: 3px solid var(--ink); border-radius: 0 0 10px 10px;
+}
+/* Sopra la carta scelta scende invece di salire, così resta dentro la striscia. */
+body.hl-top .hand .slot:hover, body.hl-top .hand .slot:focus-visible { --lift: 4px; }
+body.hl-top .hand .slot.sel { --lift: 6px; }
+/* Il pulsante Menu è fisso in alto a sinistra: sugli schermi stretti la striscia lascia libero quell'angolo. */
+@media (max-width: 1340px) { body.hl-top .hand { padding-left: 82px; } }
+
+/* ---------- Di lato: colonna fissa accanto alla pista, due carte per riga ---------- */
+body.hl-right .arena { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "board hand" "mid mid" "debrief debrief"; align-items: start; }
+body.hl-left .arena { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "hand board" "mid mid" "debrief debrief"; align-items: start; }
+body.hl-side .hand {
+  position: sticky; top: 56px; bottom: auto; z-index: 20; align-self: start;
+  width: calc(var(--cw) * 2 + 8px + 30px); min-height: 0; max-height: calc(100vh - 64px);
+  display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; justify-content: center; gap: 12px 8px;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain;
+  padding: 30px 12px 14px; background: rgba(11, 20, 32, .78); border: 3px solid var(--ink); border-radius: 10px;
+}
+/* Pista più larga dello spazio rimasto: scorre in orizzontale invece di uscire dallo schermo. */
+body.hl-side .trackwrap { overflow-x: auto; }
+/* In colonna niente ventaglio: le carte stanno dritte. */
+body.hl-side .hand .slot, body.hl-top .hand .slot { --r: 0deg !important; --arc: 0px !important; }
+
+/* ---------- telefono ---------- */
+@media (max-width: 560px) {
+  /* Di lato: una carta per riga, la pista accanto scorre in orizzontale. */
+  body.hl-side .arena { gap: 6px; }
+  body.hl-side .hand {
+    --cw: calc(76px * var(--hs));
+    width: calc(var(--cw) + 14px); top: 52px; max-height: calc(100vh - 60px);
+    flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 10px; padding: 10px 4px 12px;
+  }
+  body.hl-side .hand .slot:hover, body.hl-side .hand .slot:focus-visible, body.hl-side .hand .slot.sel { --lift: 0px; }
+  body.hl-side .hand .slot.sel { translate: 0 0; }
+  body.hl-top .hand { padding-left: 80px; }
+  /* Con la mano sopra, la pagina che scorre porta in vista la colonna sotto la striscia. */
+  body.hl-top { scroll-padding-top: calc(var(--cw) * var(--cr) + 40px); }
+}
+@media (min-width: 561px) and (max-width: 1179px) {
+  /* Tablet: di lato la colonna ha una carta per riga se le carte sono grandi. */
+  body.hl-side[data-cards="xl"] .hand { width: calc(var(--cw) + 30px); }
+}
+
+/* ---------- finestra "Disposizione" ---------- */
+.hlsheet h3.hlh { margin: 14px 0 6px; font-family: var(--display); font-size: 1rem; color: var(--blue); }
+.hlgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.hlopt {
+  display: grid; justify-items: center; gap: 6px; padding: 10px 6px 8px; cursor: pointer;
+  font: 700 .85rem/1.1 var(--body); color: var(--bone); background: var(--felt);
+  border: 3px solid var(--ink); border-radius: 8px; box-shadow: 0 3px 0 var(--ink);
+  transition: translate .12s, border-color .12s;
+}
+.hlopt:hover { translate: 0 -2px; }
+.hlopt:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
+.hlopt[aria-pressed="true"] { border-color: var(--mustard); background: #1d3a50; }
+.hlopt[aria-pressed="true"] span:last-child { color: var(--mustard); }
+/* Pittogramma: rettangolo = tavolo, striscia gialla = mano. */
+.hlpict { position: relative; width: 64px; height: 42px; border: 2px solid var(--muted); border-radius: 4px; background: var(--ink); }
+.hlpict .t { position: absolute; inset: 5px; background: repeating-linear-gradient(90deg, #2a4a63 0 6px, transparent 6px 9px); }
+.hlpict .h { position: absolute; background: var(--mustard); border-radius: 2px; }
+.hlp-bottom .h, .hlp-auto .h { left: 5px; right: 5px; bottom: 3px; height: 9px; }
+.hlp-bottom .t, .hlp-auto .t { bottom: 15px; }
+.hlp-top .h { left: 5px; right: 5px; top: 3px; height: 9px; }
+.hlp-top .t { top: 15px; }
+.hlp-left .h { top: 4px; bottom: 4px; left: 3px; width: 14px; }
+.hlp-left .t { left: 20px; }
+.hlp-right .h { top: 4px; bottom: 4px; right: 3px; width: 14px; }
+.hlp-right .t { right: 20px; }
+.hlp-auto .h { background: repeating-linear-gradient(90deg, var(--mustard) 0 5px, transparent 5px 8px); }
+/* Grandezza: tre carte di misura crescente. */
+.hlcard { display: block; background: var(--bone); border: 2px solid var(--ink); border-radius: 3px; box-shadow: inset 0 5px 0 var(--blue); }
+.hlc-m { width: 22px; height: 32px; margin-top: 10px; }
+.hlc-l { width: 26px; height: 38px; margin-top: 4px; }
+.hlc-xl { width: 29px; height: 42px; }
+.hltip { margin-top: 14px; color: var(--ink); opacity: .75; font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { .hlopt { transition: none; } .hlopt:hover { translate: none; } }
