@@ -51,6 +51,10 @@ body.hl-side .hand {
 body.hl-side .trackwrap { overflow-x: auto; }
 /* In colonna niente ventaglio: le carte stanno dritte. */
 body.hl-side .hand .slot, body.hl-top .hand .slot { --r: 0deg !important; --arc: 0px !important; }
+/* In colonna le carte vanno a capo: niente sovrapposizione del ventaglio e la carta scelta non si alza sopra quella della riga sopra. */
+body.hl-side .hand .slot + .slot { margin-left: 0; }
+body.hl-side .hand .slot:hover, body.hl-side .hand .slot:focus-visible, body.hl-side .hand .slot.sel { --lift: 0px; }
+body.hl-side .hand .slot.sel { translate: 0 0; }
 
 /* ---------- telefono ---------- */
 @media (max-width: 560px) {

@@ -1,0 +1,60 @@
+/* Scudo, scelta del mazzo nel briefing (js/game/prep.js): mazzo sempre in vista, filtri per fase e per azione,
+   carte che non servono contro l'avversario. Si carica dopo css/simple.css. */
+.deckbox {
+  margin-top: 18px; padding: 14px 16px 16px;
+  background: rgba(11, 20, 32, .55); border: 3px solid var(--mustard); border-radius: 10px;
+}
+.deckbox .deckbar { margin-bottom: 10px; }
+.deckbox .deckbar h2 { color: var(--mustard); }
+
+.dfilters { display: grid; gap: 8px; margin-bottom: 12px; }
+.dfrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dflab { min-width: 68px; font-family: var(--display); font-size: .75rem; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+.dtab, .dchip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px;
+  font: inherit; font-size: .9rem; color: var(--bone); cursor: pointer;
+  background: #13263a; border: 2px solid #3a5568; border-radius: 6px;
+}
+.dtab { font-family: var(--display); font-size: .85rem; letter-spacing: .04em; padding: 6px 16px; }
+.dtab.on, .dchip.on { color: var(--ink); background: var(--mustard); border-color: var(--mustard); }
+.dtab:hover:not(.on), .dchip:hover:not(.on) { border-color: var(--bone); }
+.dtab:focus-visible, .dchip:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
+.dchip span { font-size: .8rem; }
+.dchip .mini, .dchip canvas { width: 16px; height: 16px; }
+
+.deckwarn {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 12px;
+  background: rgba(168, 44, 28, .22); border: 2px solid var(--red-hi); border-radius: 8px;
+}
+.deckwarn p { flex: 1 1 260px; margin: 0; }
+.dempty { color: var(--muted); font-style: italic; }
+
+/* Carta che non ferma nessuna tecnica dell'avversario: bordo rosso tratteggiato e cartellino. */
+.prep .pick .slot.useless .card { outline: 3px dashed var(--red-hi); outline-offset: 3px; }
+.prep .pick .slot.useless::after {
+  content: attr(data-useless); position: absolute; left: 50%; top: -12px; translate: -50% 0; z-index: 3;
+  padding: 1px 6px; white-space: nowrap; font-family: var(--display); font-size: .6rem; letter-spacing: .06em;
+  color: var(--bone); background: var(--red); border: 2px solid var(--ink); border-radius: 4px;
+}
+.prep .pick .slot { position: relative; }
+
+@media (max-width: 560px) {
+  .deckbox { padding: 10px; }
+  .dflab { min-width: 100%; }
+  .dviews .dtab { flex: 1 1 auto; justify-content: center; padding: 6px 8px; }
+  .dchip span { display: none; }
+  .dchip { padding: 4px 10px; }
+}
+
+/* Fase in primo piano durante l'attacco (js/game/phasefocus.js). */
+.col.pfocus { box-shadow: 0 0 0 3px var(--bone), 0 0 22px rgba(255, 176, 0, .35); }
+.col .ph { cursor: pointer; }
+.hand .slot.pf-no { opacity: .38; }
+.hand .slot.pf-fit .card { box-shadow: 0 .4em 0 var(--ink), 0 0 0 .3em #39ff14; }
+.hand .slot.pf-maybe .card { box-shadow: 0 .4em 0 var(--ink), 0 0 0 .3em var(--mustard); }
+.hand .slot.pf-fit::before, .hand .slot.pf-maybe::before {
+  content: attr(data-pf); position: absolute; top: -12px; left: 50%; translate: -50% 0; z-index: 6;
+  padding: 1px 7px; white-space: nowrap; font-family: var(--display); font-size: .65rem; letter-spacing: .06em;
+  color: var(--ink); background: #39ff14; border: 2px solid var(--ink); border-radius: 4px;
+}
+.hand .slot.pf-maybe::before { background: var(--mustard); }

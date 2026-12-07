@@ -27,9 +27,11 @@
 .prof .chip.ic { padding: 3px; min-width: 0; gap: 0; }
 .prof .chip.ic small { display: none; }
 .profhint { color: var(--muted); font-size: .85rem; }
-.deckbar #prepDeckToggle { margin-left: auto; }
 
 /* Dopo la missione: una riga per la Gazzetta, la storia a richiesta. */
 .afterrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
 .afterrow .newsline { flex: 1 1 260px; margin: 0; font-style: italic; }
 .afterrow .newsline span { font-family: var(--display); font-style: normal; font-size: .75rem; letter-spacing: .08em; color: var(--mustard); margin-right: 6px; }
+
+/* Il suggerimento del doppio clic (una volta sola) sta in alto: in basso copriva Avanza. */
+.czhint { bottom: auto; top: 64px; }

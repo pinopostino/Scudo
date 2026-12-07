@@ -63,3 +63,16 @@ The first screen is a title card (*Accademia CSIRT di Calvera*). Each lesson ope
 | 7 | Achievement toasts only in the debrief and on the title screen | `js/game/menu.js` |
 | 8 | Phone: only the current turn's columns while deciding; smaller Menu button | `css/simple.css` |
 | 9 | The automatic Gazette and story scenes no longer interrupt the flow to the shop (see 2) | `js/game/end.js`, `js/autotest.js` |
+
+## Follow-up: deck, phase focus, hints, cutscenes (December 2026)
+
+| Change | Where |
+|---|---|
+| Deck section always visible, with tabs *In the deck* / *Whole collection* (*Nel mazzo* / *Tutta la collezione*) | `js/game/prep.js`, `css/deck.css` |
+| Filter by phase (1-7) and by action (*Agisce su*: mail and messages, malware, passwords and accounts, network and internet, people, suppliers, data) | `js/game/prep.js` (`ACTIONS`) |
+| Cards that stop none of the adversary's possible techniques are marked *Not needed here* (*Non serve qui*); a warning lists them and *Replace them* (*Sostituiscile*) swaps them for useful cards of the collection. Phases with no information count every technique of that phase as possible | `js/game/prep.js` (`possibleFor`) |
+| In play, with no card selected, tapping a phase marks the cards in hand that stop it (*Stops it* / *Maybe* for a face-down card) and dims the others | `js/game/phasefocus.js` |
+| *Next time* (*Prossima volta*) in the debrief only suggests a card that was in hand when the phase was resolved; if the card had been used in another phase, or never reached the hand, the tip says so | `js/game/end.js`, `js/game/attack.js` (`entry.handK`) |
+| Cutscenes already seen (intro, Alba's call, mission scene) are skipped and the game goes straight to the briefing; *Watch the scene again* (*Rivedi il filmato*) replays them. New key `scudo-visti-v1` | `js/game/boot.js` |
+| Side hand on desktop: no fan overlap, the selected card no longer covers the row above | `css/layout.css` |
+

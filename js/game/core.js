@@ -225,7 +225,7 @@
     // La prima riga dice sempre cosa fare adesso.
     const any = S.enc.placed.some(a => a.length);
     const act = S.sel ? G.t("Ora tocca una fase evidenziata per schierare la carta.")
-      : any ? G.t("Schiera altre difese oppure premi Avanza. Tocca una carta schierata per riprenderla.") : G.t("Scegli una carta dalla mano.");
+      : any ? G.t("Schiera altre difese oppure premi Avanza. Tocca una carta schierata per riprenderla.") : G.t("Scegli una carta dalla mano, oppure {0} una fase per vedere quali carte la fermano.", [U.tap.toLowerCase()]);
     let s = `<strong>${act}</strong> ${(G.TURNS.length === 3 ? G.t("Turno {0} di 3 · fasi {1}-{2}.", [t + 1, ph[0] + 1, ph[ph.length - 1] + 1]) : G.t("Turno {0} di {1} · fasi {2}-{3}.", [t + 1, G.TURNS.length, ph[0] + 1, ph[ph.length - 1] + 1]))} `;
     if (S.run.enc === 0 && t === 0 && !any) {
       s += G.t("I quadratini blu sulla carta indicano le fasi in cui funziona. ") + U.tap + G.t(" una carta coperta per farla analizzare dal SOC, il centro che sorveglia la rete: la prima analisi di ogni turno è gratis.");
