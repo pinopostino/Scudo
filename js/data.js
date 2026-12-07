@@ -268,7 +268,7 @@ window.SLC = window.SLC || {};
         ["Cartelle cliniche, sale operatorie, farmacia: ogni reparto dipende dai computer.","Da qualche giorno arrivano email con finti referti in allegato.","Basta che una persona, una sola, apra quello sbagliato."],
         ["La Banda Ryvex. Estorsori.","Entrano sempre dalle persone, cifrano tutto e chiedono un riscatto.","In corsia nessuno può permettersi uno schermo nero."],
       ],
-      city: 'San Brivio', site: 'Ospedale civile', n: 'Banda Ryvex', tag: 'Ransomware', goal: 300, reserves: 1, intel: 2, hide: [5], wants: ['allow'],
+      city: 'San Brivio', site: 'Ospedale civile', n: 'Banda Ryvex', tag: 'Ransomware', goal: 300, reserves: 1, intel: 2, hide: [5], wants: ['allow', 'least'],
       pool: [['osint', 'infophish'], ['maldev', 'tool'], ['phish', 'usb'], ['macro'], ['autorun', 'service'], ['c2web', 'c2dns'], ['ransom']],
       hint: 'All\'ospedale di San Brivio girano email con finti referti in allegato.',
       brief: 'All\'ospedale di San Brivio arrivano email con finti referti. La Banda Ryvex entra sempre dalle persone, cifra tutto e chiede un riscatto. In corsia nessuno può permettersi uno schermo nero.',
