@@ -52,7 +52,14 @@ img { image-rendering: pixelated; }
 .meta .team li { list-style: none; }
 .meta ul { margin: 0; padding: 0; }
 .cover .foot { position: absolute; left: 20mm; right: 20mm; bottom: 10mm; display: flex; justify-content: space-between;
-  font-family: var(--display); font-size: 7.5pt; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+  font-family: var(--display); font-size: 7.5pt; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; align-items: flex-end; }
+/* University of Bari lockup: pixel seal (make-seal.py) + three-line wordmark, same layout as the official logo */
+.uniba { display: flex; align-items: center; gap: 5mm; }
+.uniba img { width: 30mm; height: 30mm; image-rendering: pixelated; }
+.uniba p { margin: 0; display: flex; flex-direction: column; color: #c3cde0; line-height: 1; letter-spacing: .04em; }
+.uniba b { font-weight: 400; font-size: 26pt; }
+.uniba span { font-size: 14.2pt; letter-spacing: .07em; margin: 1.6mm 0 1.8mm; }
+.cover .deg { display: flex; flex-direction: column; align-items: flex-end; gap: 1.5mm; padding-bottom: 1mm; }
 
 /* ---------- indice ---------- */
 .toc { list-style: none; margin: 4mm 0 0; padding: 0; counter-reset: none; }
