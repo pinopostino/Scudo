@@ -75,4 +75,11 @@ The first screen is a title card (*Accademia CSIRT di Calvera*). Each lesson ope
 | *Next time* (*Prossima volta*) in the debrief only suggests a card that was in hand when the phase was resolved; if the card had been used in another phase, or never reached the hand, the tip says so | `js/game/end.js`, `js/game/attack.js` (`entry.handK`) |
 | Cutscenes already seen (intro, Alba's call, mission scene) are skipped and the game goes straight to the briefing; *Watch the scene again* (*Rivedi il filmato*) replays them. New key `scudo-visti-v1` | `js/game/boot.js` |
 | Side hand on desktop: no fan overlap, the selected card no longer covers the row above | `css/layout.css` |
+| Supply chain icon (`boxin`) redrawn as a sealed parcel with an X: it looked like the exfiltration icon (`boxout`); GDD tiles updated | `js/data.js`, `docs/manual/` |
+| Hand at the bottom (tablet, phone): the action bar docks above the hand while deciding, so *Avanza* is always on screen; compact on phones | `css/simple.css`, `js/game/layout.js` (`--handH`) |
+| Shop: smaller map, the cards for sale are on the first screen | `css/simple.css` |
+| Turn text: the rule about unspent credits and kept cards is shown once (mission 1, turn 2) | `js/game/core.js` |
+| Empty joker box at the top hidden (the shop introduces jokers) | `css/simple.css` |
+| Phone: achievement toast is a one-line pill next to the Menu, it no longer covers the debrief title | `css/simple.css` |
+| *Next time* says when the card was in hand but the credits had run out | `js/game/end.js` (`entry.credits`) |
 

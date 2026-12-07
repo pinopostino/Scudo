@@ -6,6 +6,7 @@
     "{0} serviva anche in fase {1}, ma l'avevi già usata in fase {2}: una seconda difesa contro «{3}» libera la carta.": "{0} was also needed in phase {1}, but you had already used it in phase {2}: a second defense against “{3}” frees the card.",
     "{0} era nel mazzo ma non ti è arrivata in mano in tempo per la fase {1}: con «Scarta» cambi le carte che non servono.": "{0} was in the deck but didn't reach your hand in time for phase {1}: «Discard» swaps the cards you don't need.",
     "Scegli una carta dalla mano, oppure {0} una fase per vedere quali carte la fermano.": "Pick a card from your hand, or {0} a phase to see which cards stop it.",
+    "Avevi {0} in mano, ma per la fase {1} non ti restavano crediti ({2} su {3}): spendi meno nelle fasi che hanno già una difesa.": "You had {0} in hand, but for phase {1} you had no credits left ({2} of {3}): spend less on phases that already have a defense.",
     "Ferma": "Stops it",
     "Forse": "Maybe",
     "Fase {0} · {1}.": "Phase {0} · {1}.",

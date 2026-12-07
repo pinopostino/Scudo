@@ -11,6 +11,7 @@
     for (const l of miss) {
       const t = l.techs[l.techs.length - 1], here = l.placedK || [];
       const d = l.handK && G.countersOf(t.k).find(x => l.handK.includes(x.k) && !here.includes(x.k));
+      if (d && l.credits !== undefined && d.c > l.credits) return G.t("Avevi {0} in mano, ma per la fase {1} non ti restavano crediti ({2} su {3}): spendi meno nelle fasi che hanno già una difesa.", [d.n, l.p + 1, l.credits, d.c]);
       if (d) return G.t("Avevi {0} in mano ma non l'hai schierata in fase {1}.", [d.n, l.p + 1]);
     }
     for (const l of miss) {

@@ -229,7 +229,8 @@
     let s = `<strong>${act}</strong> ${(G.TURNS.length === 3 ? G.t("Turno {0} di 3 · fasi {1}-{2}.", [t + 1, ph[0] + 1, ph[ph.length - 1] + 1]) : G.t("Turno {0} di {1} · fasi {2}-{3}.", [t + 1, G.TURNS.length, ph[0] + 1, ph[ph.length - 1] + 1]))} `;
     if (S.run.enc === 0 && t === 0 && !any) {
       s += G.t("I quadratini blu sulla carta indicano le fasi in cui funziona. ") + U.tap + G.t(" una carta coperta per farla analizzare dal SOC, il centro che sorveglia la rete: la prima analisi di ogni turno è gratis.");
-    } else {
+    } else if (S.run.enc === 0 && t === 1 && !any) {
+      // La regola dei crediti e delle carte che restano si spiega una volta sola (missione 1, turno 2): poi basta la riga del turno.
       s += G.t("Avanza risolve le fasi {0}-{1}. I crediti non spesi e le carte in mano restano per il turno dopo, e ogni fase accetta fino a due difese.", [ph[0] + 1, ph[ph.length - 1] + 1]);
     }
     if (S.enc.freeScouts > 0) s += G.t(" Analisi del SOC gratuita disponibile.");

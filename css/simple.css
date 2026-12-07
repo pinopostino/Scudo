@@ -35,3 +35,35 @@
 
 /* Il suggerimento del doppio clic (una volta sola) sta in alto: in basso copriva Avanza. */
 .czhint { bottom: auto; top: 64px; }
+
+/* Mano in basso (tablet, telefono): mentre decidi, testo e pulsanti restano agganciati sopra la mano (--handH da js/game/layout.js). */
+body.hl-bottom.deciding .arena > .mid { position: sticky; bottom: var(--handH, 0px); z-index: 19; box-shadow: 0 -8px 18px rgba(0, 0, 0, .45); }
+@media (max-width: 560px) {
+  /* Telefono: barra compatta (due righe di testo, crediti e pulsanti su una riga); «Come funziona» resta nel doppio tocco sulla carta. */
+  body.hl-bottom.deciding .arena > .mid { gap: 4px; padding: 6px 8px; }
+  body.hl-bottom.deciding .mid .info { max-height: 2.9em; overflow-y: auto; font-size: .85rem; line-height: 1.4; margin: 0; }
+  body.hl-bottom.deciding .mid .side { flex-wrap: nowrap; gap: 6px; justify-content: space-between; }
+  body.hl-bottom.deciding .mid .btns { flex-wrap: nowrap; gap: 6px; }
+  body.hl-bottom.deciding .mid .btns .btn { min-height: 38px; padding: 4px 10px; font-size: .75rem; }
+  body.hl-bottom.deciding #howBtn, body.hl-bottom.deciding .acthint { display: none; }
+  body.hl-bottom.deciding .budget { font-size: .75rem; gap: 4px; }
+  body.hl-bottom.deciding .budget .coins { display: none; }
+}
+
+/* Negozio: mappa più piccola, le carte in vendita arrivano nella prima schermata. */
+@media (min-width: 761px) {
+  .shophead { grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); }
+  .shop .info { min-height: 0; }
+}
+
+/* Senza joker il riquadro vuoto in alto non dice niente di utile: i joker li presenta il negozio. */
+.jokers.empty { display: none; }
+
+/* Telefono: «Obiettivo sbloccato» diventa una pillola di una riga accanto al Menu, senza coprire il titolo della schermata. */
+@media (max-width: 560px) {
+  #cxToasts { left: auto; right: 8px; transform: none; width: min(64vw, 240px); }
+  .cxtoast { gap: 6px; padding: 4px 8px; border-width: 2px; }
+  .cxtoast .cxbadge { width: 22px; height: 22px; }
+  .cxtx b, .cxtx em { display: none; }
+  .cxtx span { font-size: .85rem; }
+}
