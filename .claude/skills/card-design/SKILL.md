@@ -15,7 +15,7 @@ Hard constraints: plain JS objects in js/data.js (no runtime JSON, no fetch, no 
 // G.DEFS[]  (20 defenses; start:true = starting collection of 14, others bought in the shop)
 { k: 'nomacro', start: true, n: 'Macro disattivate', c: 1, p: 25, i: 'doc', x: ['macro'], d: 'I documenti arrivati da Internet non possono eseguire macro.' }
 // G.JOKERS[]  (11; debt:true jokers are accepted for funds `gain`, repaid at `price`)
-{ k: 'purple', n: 'Purple team', price: 6, e: 'Quando in una fase blocchi sia la tecnica dell\'attaccante sia il suo ripiego: +3 Molt.', l: 'Nel purple teaming ...' }
+{ k: 'purple', i: 'arrows', n: 'Purple team', price: 6, e: 'Quando in una fase blocchi sia la tecnica dell\'attaccante sia il suo ripiego: +3 Molt.', l: 'Nel purple teaming ...' }
 // G.EDITIONS: foil (+20 Copertura), holo (+1 Molt per block), cert (-1 credit)
 ```
 

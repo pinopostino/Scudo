@@ -46,6 +46,9 @@
 .joker.debt em { background: var(--red); color: var(--bone); }
 .joker em { display: block; padding: 1px 8px; background: var(--mustard); border-bottom: 3px solid var(--ink); font-family: var(--display); font-style: normal; font-weight: 700; letter-spacing: .1em; }
 .joker strong { display: block; padding: 5px 8px 0; font-family: var(--display); font-size: 1rem; line-height: 1.05; }
+.joker .jhead { display: flex; align-items: center; gap: 7px; padding: 6px 8px 0; }
+.joker .jhead strong { padding: 0; min-width: 0; overflow-wrap: anywhere; }
+.joker .jico { width: 28px; height: 28px; }
 .joker span { display: block; padding: 2px 8px 7px; }
 .joker.fire { animation: fire .5s ease-in-out; }
 @keyframes fire { 20% { rotate: -6deg; scale: 1.12; } 50% { rotate: 5deg; scale: 1.12; } 80% { rotate: -2deg; } }
