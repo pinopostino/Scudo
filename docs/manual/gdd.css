@@ -188,6 +188,9 @@ ol.steps li::marker { font-family: var(--display); color: var(--mustard); }
 .tile { display: inline-grid; place-items: center; width: 5.2mm; height: 5.2mm; padding: .45mm; flex: none; vertical-align: middle;
   background: #fff6ee; color: var(--red); border: 1.5px solid var(--ink); border-radius: 1mm; box-shadow: 0 0 0 1px #2a4a63; }
 .tile svg { width: 100%; height: 100%; fill: currentColor; shape-rendering: crispEdges; display: block; }
+/* own icon of a defense or joker (blue, like the blue cards); debts in red with a dashed border, like in the game */
+.tile.def { background: #e8f1ff; color: var(--blue); }
+.tile.debt { color: var(--red); border-style: dashed; }
 .tiles .tile { margin-right: .8mm; }
 .cardanat .panel p { font-size: 9pt; }
 .feel .panel p { font-size: 8.5pt; }

@@ -71,17 +71,17 @@ window.SLC = window.SLC || {};
   // e = effetto nel gioco, l = cosa significa nella realtà. Gli effetti sono implementati in js/game/.
   // debt: true = un debito tecnico. Non si compra: si accetta in cambio di fondi (gain) e si estingue pagando price.
   G.JOKERS = [
-    { k: 'honey', n: 'Honeypot', price: 4, e: 'Quando una fase non viene bloccata, la prima carta ancora coperta dei turni successivi si gira.', l: 'Un honeypot è un sistema esca: l\'attaccante ci perde tempo e si fa notare.' },
-    { k: 'depth', n: 'Difesa in profondità', price: 6, e: 'A fine attacco, se almeno 3 fasi sono state bloccate e in ognuna avevi schierato 2 difese, il Molt raddoppia (x2).', l: 'Nessuna difesa è perfetta: più strati indipendenti rendono improbabile che cedano tutti.' },
-    { k: 'shadow', n: 'Shadow IT', debt: true, gain: 4, price: 6, e: 'Debito. A ogni attacco una fase a caso tra la 1 e la 6 non può ricevere difese.', l: 'Lo shadow IT sono i sistemi usati senza che il reparto IT lo sappia: comodi, ma nessuno li protegge.' },
-    { k: 'intern', n: 'Stagista', price: 4, e: 'All\'inizio di ogni turno una carta a caso in mano costa 0 crediti per quel turno e un\'altra carta a caso viene scartata.', l: 'Chi non è formato può aiutare molto o fare danni: l\'errore umano è tra le cause più frequenti di incidente.' },
-    { k: 'bounty', n: 'Bug bounty', price: 5, e: 'A inizio attacco la fase 4 (Exploit) è già nota. Paghi 1 fondo, tranne se era già nota. Senza fondi non si attiva.', l: 'Un programma di bug bounty paga ricercatori esterni perché segnalino le tue falle prima che le sfruttino i criminali.' },
-    { k: 'legacy', n: 'Sistema legacy', debt: true, gain: 4, price: 6, e: 'Debito. Ricevi 1 credito in meno a ogni turno (3 invece di 4).', l: 'I sistemi vecchi fanno ancora lavoro prezioso, ma mantenerli sicuri costa sempre di più.' },
-    { k: 'purple', n: 'Purple team', price: 6, e: 'Quando in una fase blocchi sia la tecnica dell\'attaccante sia il suo ripiego: +3 Molt.', l: 'Nel purple teaming chi simula l\'attacco e chi difende lavorano insieme, così la difesa conosce in anticipo le mosse.' },
-    { k: 'zerotrust', n: 'Zero Trust', price: 6, e: 'Ogni blocco nelle fasi 4-7 dà +2 Molt invece di +1.', l: 'Zero Trust: non fidarsi di nessuno solo perché è già dentro la rete, e verificare ogni accesso.' },
-    { k: 'insurance', n: 'Polizza cyber', price: 4, e: 'Se perdi un attacco non perdi 1 Resilienza, ma il joker si distrugge. Non vale nell\'ultima missione.', l: 'Un\'assicurazione copre i danni economici, ma non impedisce l\'incidente.' },
-    { k: 'soc247', n: 'SOC 24/7', price: 5, e: 'Nel primo turno di ogni attacco tutte le analisi del SOC costano 0 crediti. Non vale contro il boss Silenzioso.', l: 'Un Security Operations Center sorveglia la rete a ogni ora: prima vedi, prima reagisci.' },
-    { k: 'tabletop', n: 'Esercitazione', price: 5, e: 'Hai 1 carta in più in mano a ogni turno (6 invece di 5).', l: 'Nelle esercitazioni tabletop si simula un incidente a tavolino per arrivare preparati a quello vero.' },
+    { k: 'honey', i: 'bug', n: 'Honeypot', price: 4, e: 'Quando una fase non viene bloccata, la prima carta ancora coperta dei turni successivi si gira.', l: 'Un honeypot è un sistema esca: l\'attaccante ci perde tempo e si fa notare.' },
+    { k: 'depth', i: 'wall', n: 'Difesa in profondità', price: 6, e: 'A fine attacco, se almeno 3 fasi sono state bloccate e in ognuna avevi schierato 2 difese, il Molt raddoppia (x2).', l: 'Nessuna difesa è perfetta: più strati indipendenti rendono improbabile che cedano tutti.' },
+    { k: 'shadow', i: 'ghost', n: 'Shadow IT', debt: true, gain: 4, price: 6, e: 'Debito. A ogni attacco una fase a caso tra la 1 e la 6 non può ricevere difese.', l: 'Lo shadow IT sono i sistemi usati senza che il reparto IT lo sappia: comodi, ma nessuno li protegge.' },
+    { k: 'intern', i: 'person', n: 'Stagista', price: 4, e: 'All\'inizio di ogni turno una carta a caso in mano costa 0 crediti per quel turno e un\'altra carta a caso viene scartata.', l: 'Chi non è formato può aiutare molto o fare danni: l\'errore umano è tra le cause più frequenti di incidente.' },
+    { k: 'bounty', i: 'dollar', n: 'Bug bounty', price: 5, e: 'A inizio attacco la fase 4 (Exploit) è già nota. Paghi 1 fondo, tranne se era già nota. Senza fondi non si attiva.', l: 'Un programma di bug bounty paga ricercatori esterni perché segnalino le tue falle prima che le sfruttino i criminali.' },
+    { k: 'legacy', i: 'disk', n: 'Sistema legacy', debt: true, gain: 4, price: 6, e: 'Debito. Ricevi 1 credito in meno a ogni turno (3 invece di 4).', l: 'I sistemi vecchi fanno ancora lavoro prezioso, ma mantenerli sicuri costa sempre di più.' },
+    { k: 'purple', i: 'arrows', n: 'Purple team', price: 6, e: 'Quando in una fase blocchi sia la tecnica dell\'attaccante sia il suo ripiego: +3 Molt.', l: 'Nel purple teaming chi simula l\'attacco e chi difende lavorano insieme, così la difesa conosce in anticipo le mosse.' },
+    { k: 'zerotrust', i: 'lock', n: 'Zero Trust', price: 6, e: 'Ogni blocco nelle fasi 4-7 dà +2 Molt invece di +1.', l: 'Zero Trust: non fidarsi di nessuno solo perché è già dentro la rete, e verificare ogni accesso.' },
+    { k: 'insurance', i: 'shield', n: 'Polizza cyber', price: 4, e: 'Se perdi un attacco non perdi 1 Resilienza, ma il joker si distrugge. Non vale nell\'ultima missione.', l: 'Un\'assicurazione copre i danni economici, ma non impedisce l\'incidente.' },
+    { k: 'soc247', i: 'radar', n: 'SOC 24/7', price: 5, e: 'Nel primo turno di ogni attacco tutte le analisi del SOC costano 0 crediti. Non vale contro il boss Silenzioso.', l: 'Un Security Operations Center sorveglia la rete a ogni ora: prima vedi, prima reagisci.' },
+    { k: 'tabletop', i: 'doc', n: 'Esercitazione', price: 5, e: 'Hai 1 carta in più in mano a ogni turno (6 invece di 5).', l: 'Nelle esercitazioni tabletop si simula un incidente a tavolino per arrivare preparati a quello vero.' },
   ];
 
   // Premessa della campagna, mostrata nella schermata iniziale e in quella finale.
@@ -670,11 +670,11 @@ window.SLC = window.SLC || {};
 
   // Joker dell'Atto II (effetti in js/game/act2.js). Un solo innesco e un solo effetto ciascuno.
   [
-    { k: 'hunt', n: 'Threat hunting', price: 6, e: 'A inizio attacco l\'attaccante ha 1 riserva in meno.', l: 'Il threat hunting cerca attivamente chi si nasconde in rete, invece di aspettare un allarme: meno tempo e meno margine per l\'avversario.' },
-    { k: 'redteam', n: 'Red team', price: 5, e: 'A inizio attacco una fase ancora ignota è già nota.', l: 'Un red team attacca la tua organizzazione per finta, con il permesso: così scopri le falle prima dei criminali.' },
-    { k: 'irplan', n: 'Piano di risposta agli incidenti', price: 4, e: 'La prima volta che una fase passa, in un attacco, ricevi 2 crediti.', l: 'Un piano di risposta provato fa reagire in fretta e bene quando qualcosa va storto, invece di improvvisare.' },
-    { k: 'phishsim', n: 'Phishing simulato', price: 4, e: 'Inizi ogni attacco con 25 Copertura.', l: 'Le campagne di phishing simulato allenano i dipendenti a riconoscere e segnalare i messaggi sospetti.' },
-    { k: 'playbook', n: 'Playbook di risposta', price: 4, e: 'Puoi ripescare la prima mano una volta in più.', l: 'Un playbook è una procedura scritta per ogni tipo di incidente: chi la conosce parte subito con le mosse giuste.' },
+    { k: 'hunt', i: 'lens', n: 'Threat hunting', price: 6, e: 'A inizio attacco l\'attaccante ha 1 riserva in meno.', l: 'Il threat hunting cerca attivamente chi si nasconde in rete, invece di aspettare un allarme: meno tempo e meno margine per l\'avversario.' },
+    { k: 'redteam', i: 'flag', n: 'Red team', price: 5, e: 'A inizio attacco una fase ancora ignota è già nota.', l: 'Un red team attacca la tua organizzazione per finta, con il permesso: così scopri le falle prima dei criminali.' },
+    { k: 'irplan', i: 'check', n: 'Piano di risposta agli incidenti', price: 4, e: 'La prima volta che una fase passa, in un attacco, ricevi 2 crediti.', l: 'Un piano di risposta provato fa reagire in fretta e bene quando qualcosa va storto, invece di improvvisare.' },
+    { k: 'phishsim', i: 'hook', n: 'Phishing simulato', price: 4, e: 'Inizi ogni attacco con 25 Copertura.', l: 'Le campagne di phishing simulato allenano i dipendenti a riconoscere e segnalare i messaggi sospetti.' },
+    { k: 'playbook', i: 'list', n: 'Playbook di risposta', price: 4, e: 'Puoi ripescare la prima mano una volta in più.', l: 'Un playbook è una procedura scritta per ogni tipo di incidente: chi la conosce parte subito con le mosse giuste.' },
   ].forEach(j => { j.act = 2; G.JOKERS.push(j); });
 
   // Emblemi 16x16 delle quattro minacce dell'Atto II.

@@ -189,15 +189,11 @@
     el.steps.innerHTML = G.TURNS.map((T, i) => `<li class="${i === S.enc.turn ? 'cur' : i < S.enc.turn ? 'past' : ''}">${G.t("Turno {0} · fasi {1}-{2}", [i + 1, T.ph[0] + 1, T.ph[T.ph.length - 1] + 1])}</li>`).join('');
   }
   // Joker sul tavolo: carte piccole con icona pixel. Il testo dell'effetto compare sotto la fila e nel riquadro info.
-  const JICON = { honey: 'bug', depth: 'wall', shadow: 'ghost', intern: 'person', bounty: 'dollar', legacy: 'disk', purple: 'arrows', zerotrust: 'lock', insurance: 'shield', soc247: 'radar', tabletop: 'doc' };
   const JLABEL = { honey: G.t("Carta scoperta"), depth: '×2 Molt', shadow: G.t("Fase chiusa"), intern: 'Costo 0', bounty: G.t("Fase 4 nota"), legacy: G.t("−1 credito"), purple: '+3 Molt', zerotrust: '+1 Molt', insurance: G.t("Polizza"), soc247: G.t("Analisi gratis"), tabletop: G.t("+1 carta") };
   function jokerChip(j) {
-    const t = document.createElement('div'), cv = document.createElement('canvas'), ic = G.ICONS[JICON[j.k] || 'shield'];
+    const t = document.createElement('div'), cv = U.jokerIco(j);   // icona dal campo `i` del joker (js/data.js)
     t.className = 'jchip' + (j.debt ? ' debt' : ''); t.tabIndex = 0; t.id = 'jk-' + j.k;
     t.setAttribute('role', 'button'); t.setAttribute('aria-label', `${j.debt ? G.t("Debito") : G.t("Joker")} ${j.n}: ${j.e}`);
-    cv.width = 8; cv.height = 8; cv.className = 'jico'; cv.setAttribute('aria-hidden', 'true');
-    const cx = cv.getContext('2d');
-    ic.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') { cx.fillStyle = j.debt ? '#a82c1c' : '#2468c4'; cx.fillRect(x, y, 1, 1); } }));
     t.innerHTML = `<em>${j.debt ? 'DEBITO' : 'JOKER'}</em>`;
     const body = document.createElement('div'); body.className = 'jbody';
     body.appendChild(cv); body.insertAdjacentHTML('beforeend', `<strong>${j.n}</strong>`);

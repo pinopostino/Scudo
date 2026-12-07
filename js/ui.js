@@ -182,11 +182,20 @@
     drawArt(f.querySelector('canvas'), t.i, 'red', t.k);
   }
 
+  // Icona pixel 8x8 del joker (campo `i` in G.JOKERS): blu per i joker, rossa per i debiti.
+  function jokerIco(j) {
+    const cv = document.createElement('canvas'), ic = G.ICONS[j.i] || G.ICONS.shield, cx = cv.getContext('2d');
+    cv.width = 8; cv.height = 8; cv.className = 'jico'; cv.setAttribute('aria-hidden', 'true');
+    cx.fillStyle = j.debt ? '#a82c1c' : '#2468c4';
+    ic.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') cx.fillRect(x, y, 1, 1); }));
+    return cv;
+  }
   function jokerEl(j, owned) {
     const d = document.createElement('div');
     d.className = 'joker' + (j.debt ? ' debt' : ''); d.tabIndex = 0;
     if (owned) d.id = 'jk-' + j.k;
-    d.innerHTML = `<em>${j.debt ? 'DEBITO' : 'JOKER'}</em><strong>${j.n}</strong><span>${j.e}</span>`;
+    d.innerHTML = `<em>${j.debt ? 'DEBITO' : 'JOKER'}</em><div class="jhead"><strong>${j.n}</strong></div><span>${j.e}</span>`;
+    d.querySelector('.jhead').prepend(jokerIco(j));
     return d;
   }
 
@@ -291,5 +300,5 @@
     else if (!$('sheet').contains(document.activeElement)) { e.preventDefault(); first.focus(); }
   });
 
-  G.ui = { mini, tile, nmCls, drawArt, cardDetails, $, calm, touch, tap, sleep, shuffle, retrigger, costOf, ptsOf, describe, describeFull, stopsLine, phasesText, paintBlue, paintRed, blueEl, redEl, jokerEl, fly, fan, reflow, pop, countTo, modal, closeModal };
+  G.ui = { mini, tile, nmCls, drawArt, cardDetails, $, calm, touch, tap, sleep, shuffle, retrigger, costOf, ptsOf, describe, describeFull, stopsLine, phasesText, paintBlue, paintRed, blueEl, redEl, jokerEl, jokerIco, fly, fan, reflow, pop, countTo, modal, closeModal };
 })(window.SLC);
