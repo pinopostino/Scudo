@@ -82,4 +82,10 @@ The first screen is a title card (*Accademia CSIRT di Calvera*). Each lesson ope
 | Empty joker box at the top hidden (the shop introduces jokers) | `css/simple.css` |
 | Phone: achievement toast is a one-line pill next to the Menu, it no longer covers the debrief title | `css/simple.css` |
 | *Next time* says when the card was in hand but the credits had run out | `js/game/end.js` (`entry.credits`) |
+| Card names and technique labels on the track never go below about 10 px; the picture shrinks instead | `css/simple.css` |
+| Achievement toast at the top right on every screen, it no longer covers screen titles (Archivio, debrief) | `css/simple.css` |
+| Larger touch areas: the phase 5 and 7 "!" (about 40 px) and the profile symbols in the briefing (38 px) | `css/simple.css` |
+| *Server sequestrato*: smaller scene, compact *Rank up* strip, *Continua* always on screen | `css/simple.css` |
+| Briefing: *Rivedi il filmato* is a link next to the title; on phones the campaign route is a row of numbers | `js/game/prep.js`, `css/deck.css` |
+| *Accademia* stays in the main title row until it is completed | `js/game/academy.js` |
 

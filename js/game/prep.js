@@ -112,13 +112,12 @@
     el.prep.innerHTML = `<ol class="route" aria-label="${G.t("Campagna")}">${route}</ol>
       <div class="brief">
         <div>
-          <h2>${G.t("Briefing")}</h2><p>${foe.brief}</p>
+          <div class="briefhead"><h2>${G.t("Briefing")}</h2><button type="button" class="filmlink" id="prepFilm">▶ ${G.t("Rivedi il filmato")}</button></div><p>${foe.brief}</p>
           <dl class="facts">
             <div class="fact" data-f="goal" tabindex="0" role="button" title="${FACT.goal()}"><dt>${G.t("Soglia")}</dt><dd>${foe.goal}</dd></div>
             ${first ? '' : `${resv > 0 ? `<div class="fact" data-f="res" tabindex="0" role="button" title="${FACT.res()}"><dt>${G.t("Riserve")}</dt><dd>${resv}</dd></div>` : ''}
             <div class="fact" data-f="intel" tabindex="0" role="button" title="${FACT.intel()}"><dt>${G.t("Carte già scoperte")}</dt><dd>${intelN}</dd></div>`}
           </dl>
-          <button type="button" class="btn small" id="prepFilm">${G.t("Rivedi il filmato")}</button>
           <p class="goalline">${foe.phases && !foe.phases.includes(6) ? G.t("Fai almeno {0} punti di Difesa.", [foe.goal]) : G.t("Fai almeno {0} punti di Difesa e ferma la fase 7.", [foe.goal])}</p>
           ${bonusLine()}
           ${foe.boss ? `<p class="rule"><strong>${G.t("Regola del boss · {0}.", [foe.boss.n])}</strong> ${foe.boss.e}</p>` : ''}

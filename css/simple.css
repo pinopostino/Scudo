@@ -24,7 +24,7 @@
 }
 
 /* 5. Briefing: il profilo dell'avversario a simboli, il nome al tocco. */
-.prof .chip.ic { padding: 3px; min-width: 0; gap: 0; }
+.prof .chip.ic { display: inline-grid; place-items: center; padding: 3px; min-width: 38px; min-height: 38px; gap: 0; }
 .prof .chip.ic small { display: none; }
 .profhint { color: var(--muted); font-size: .85rem; }
 
@@ -59,11 +59,48 @@ body.hl-bottom.deciding .arena > .mid { position: sticky; bottom: var(--handH, 0
 /* Senza joker il riquadro vuoto in alto non dice niente di utile: i joker li presenta il negozio. */
 .jokers.empty { display: none; }
 
-/* Telefono: «Obiettivo sbloccato» diventa una pillola di una riga accanto al Menu, senza coprire il titolo della schermata. */
+/* «Obiettivo sbloccato» in alto a destra: al centro copriva i titoli delle schermate (Archivio, resoconto).
+   Sul telefono diventa una pillola di una riga. */
+#cxToasts { left: auto; right: 12px; transform: none; width: min(320px, 40vw); }
 @media (max-width: 560px) {
-  #cxToasts { left: auto; right: 8px; transform: none; width: min(64vw, 240px); }
+  #cxToasts { right: 8px; width: min(64vw, 240px); }
   .cxtoast { gap: 6px; padding: 4px 8px; border-width: 2px; }
   .cxtoast .cxbadge { width: 22px; height: 22px; }
   .cxtx b, .cxtx em { display: none; }
   .cxtx span { font-size: .85rem; }
 }
+
+/* Leggibilità: i testi delle carte non scendono sotto ~10px anche quando le carte della pista sono strette.
+   Se il nome va a capo, si restringe l'illustrazione (.face è elastica), non il testo. */
+.slot .name { font-size: max(11px, 1.1em); }
+.slot .name.long { font-size: max(10.5px, .93em); }
+.slot .name.xlong { font-size: max(10px, .8em); }
+.slot .tidline { font-size: max(10px, 1.02em); }
+.slot .red .band, .red .band { font-size: max(9.5px, .95em); }
+
+/* Il «!» delle fasi 5 e 7 resta piccolo, ma l'area da toccare è di circa 40px. */
+.stake { position: relative; }
+.stake::after { content: ''; position: absolute; inset: -10px; }
+
+/* Server sequestrato: a fine animazione tutto sta in una schermata, «Continua» compreso.
+   La scena del server si rimpicciolisce sugli schermi bassi; il Rank up resta un riquadro compatto. */
+.rw-stage { max-width: min(100%, calc(24vh * 16 / 9)); margin-inline: auto; width: 100%; }
+.rw-in { gap: 8px; }
+.rw-stars li { padding-block: 5px; }
+.rw-rank { gap: 10px; padding: 6px 12px; border-width: 3px; box-shadow: 0 0 14px rgba(255, 176, 0, .35); }
+.rw-rank .rw-rbadge > * { width: 44px !important; height: 44px !important; }
+.rw-ru { font-size: 1.2rem; text-shadow: 0 2px 0 var(--red); }
+.rw-rto { font-size: .95rem; margin: 2px 0 0; }
+.rw-rwhy { display: none; }
+.rw-kick { font-size: clamp(1.3rem, 5vw, 1.8rem); }
+.rw-hint { margin: 0; }
+@media (max-width: 560px) {
+  .rw-stats { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 8px; }
+  .rw-rep { border-top: 0; padding-top: 0; border-left: 3px solid var(--ink); padding-left: 8px; grid-template-columns: auto auto; grid-template-areas: 'c n' 'l p'; }
+  .rw-xpt { font-size: .72rem; }
+  .rw-stars li { font-size: .9rem; }
+  .rw-itemwrap { height: 104px; }
+}
+/* «Continua» resta sempre visibile in fondo, anche quando premio, rank up e sblocchi arrivano insieme. */
+.rw-go { position: sticky; bottom: 10px; z-index: 2; justify-self: center; box-shadow: 0 4px 0 var(--ink), 0 0 0 6px rgba(11, 18, 32, .85); }
+.rw-unl li { padding-block: 5px; }

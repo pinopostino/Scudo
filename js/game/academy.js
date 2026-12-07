@@ -191,6 +191,14 @@
     });
   });
   G.titleButton('acadBtn', G.t("Accademia"), () => begin());
+  // Finché l'Accademia non è finita resta visibile anche nella riga principale del titolo, accanto a "Come si gioca":
+  // chi l'ha saltata la prima volta la ritrova senza cercarla in "Altro".
+  const help = $('helpBtn'), front = document.createElement('button');
+  front.type = 'button'; front.className = 'btn acadfront'; front.id = 'acadFront'; front.textContent = G.t("Accademia");
+  front.addEventListener('click', () => begin());
+  if (help) help.after(front);
+  const syncFront = () => { front.hidden = !!load().grad; };
+  G.bus.on('title', syncFront); syncFront();
   G.rulesButtons = G.rulesButtons || [];
   const rb = { label: G.t("Accademia"), fn: () => begin() };
   const sync = () => { const i = G.rulesButtons.indexOf(rb), want = S.mode === 'title'; if (want && i < 0) G.rulesButtons.unshift(rb); else if (!want && i >= 0) G.rulesButtons.splice(i, 1); };

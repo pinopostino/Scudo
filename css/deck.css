@@ -58,3 +58,14 @@
   color: var(--ink); background: #39ff14; border: 2px solid var(--ink); border-radius: 4px;
 }
 .hand .slot.pf-maybe::before { background: var(--mustard); }
+
+/* Briefing: «Rivedi il filmato» è un link accanto al titolo, non un pulsante tra soglia e obiettivo. */
+.briefhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.filmlink { font: inherit; font-size: .85rem; padding: 6px 2px; min-height: 32px; background: none; border: 0; color: #6fa8ff; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.filmlink:hover, .filmlink:focus-visible { color: var(--mustard); }
+/* Telefono: il percorso della campagna diventa una riga di numeri; il nome della città resta solo sulla missione attuale. */
+@media (max-width: 560px) {
+  .route { gap: 4px; }
+  .route li:not(.cur) { font-size: 0; gap: 0; padding: 2px; }
+  .route li b { font-size: .9rem; }
+}
