@@ -15,7 +15,7 @@ Scudo is a single-player card game about cyber defense. It uses vanilla HTML, CS
 | `js/scenes.js`, `js/cutscene.js` | Pixel-art cutscenes drawn in code, and the title screen |
 | `js/fx.js`, `js/audio.js`, `js/bg.js` | Particles, synthesised Web Audio, animated background |
 | `js/autotest.js` | `?autotest` plays a whole campaign and ends with `COMPLETATO` |
-| `docs/` | Concept, design docs, playtest protocol, logo, screenshots; `docs/manual/` holds the Game Design Document (Italian, course template): `index.html`, `gdd.css`, images in `img/`, `Scudo-GDD.pdf` built with `python docs/manual/make-pdf.py` |
+| `docs/` | Concept, design docs, playtest protocol, logo, screenshots; `docs/manual/` holds the Game Design Document (Italian, course template): `index.html`, `gdd.css`, images in `img/`, `Scudo-GDD.pdf` built with `python docs/manual/make-pdf.py`; the pixel University of Bari seal on the cover (`img/uniba-seal.png`) is drawn by `python docs/manual/make-seal.py` |
 
 Shared state lives in `G.st`, shared functions in `G.k` and UI helpers in `G.ui`, where `G = window.SLC`.
 
