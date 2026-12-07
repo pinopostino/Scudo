@@ -94,6 +94,11 @@
       }
       if (!await waitMode('debrief')) return;
       if (stopAt === 'debrief') return;
+      if (stopAt === 'news' || stopAt === 'story') {   // la Gazzetta e la storia si aprono dal resoconto (pulsanti Leggi / Guarda la storia)
+        byId(stopAt === 'news' ? 'newsBtn' : 'storyBtn').click();
+        for (let i = 0; i < 200 && !G.story.halted; i++) { if (!byId('cut').hidden && !byId('cutSkip').hidden) byId('cutSkip').click(); await sleep(100); }
+        out.push(G.story.halted ? 'STORY ferma su: ' + G.story.halted : 'STORY: nessuna scena'); dump(); return;
+      }
       if (stopAt === 'reward') {   // si ferma quando compare la prima ricompensa (server sequestrato o esperienza sul campo)
         byId('nextBtn').click(); await sleep(400);   // lascia il resoconto: si apre la schermata del server, già nello stato finale
         const box = document.querySelector('.rw[data-final]');

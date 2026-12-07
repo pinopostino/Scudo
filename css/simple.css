@@ -1,0 +1,35 @@
+/* Scudo, semplificazione (piano "Accademia e semplificazione", dicembre 2026).
+   Meno cose sullo schermo durante l'attacco: un solo indicatore di punteggio, niente testi che ripetono le icone,
+   i pulsanti rari solo nel Menu. Si carica dopo css/cardzoom.css. */
+
+/* 1. Un solo punteggio: la barra Scudo. Copertura x Molt si apre toccando la barra. */
+.score .eq, .score .box.total, .scoreline { display: none; }
+.score.math .eq, .score.math .box.total { display: flex; }
+.shieldbar { cursor: pointer; grid-template-columns: auto 1fr auto auto; }
+.shieldbar:focus-visible { outline: 3px solid var(--bone); outline-offset: 3px; }
+.shieldbar .sbmore { font-family: var(--display); font-size: .7rem; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+
+/* 3. Le tessere dicono già quali tecniche sono possibili; "Serviva" resta nel resoconto. */
+.col .poss, .col .need { display: none; }
+
+/* 4. Regole e Disposizione stanno nel Menu. */
+#rulesBtn, #layoutBtn { display: none; }
+
+/* 8. Telefono: mentre si decide si vedono solo le fasi del turno in corso. */
+@media (max-width: 560px) {
+  body.deciding .track .col:not(.now) { display: none; }
+  body.deciding .trackwrap { overflow-x: visible; }
+  .menubtn { min-width: 44px; min-height: 36px; padding: 2px 8px; font-size: .7rem; opacity: .92; }
+  body.inrun .status { padding-left: 56px; }
+}
+
+/* 5. Briefing: il profilo dell'avversario a simboli, il nome al tocco. */
+.prof .chip.ic { padding: 3px; min-width: 0; gap: 0; }
+.prof .chip.ic small { display: none; }
+.profhint { color: var(--muted); font-size: .85rem; }
+.deckbar #prepDeckToggle { margin-left: auto; }
+
+/* Dopo la missione: una riga per la Gazzetta, la storia a richiesta. */
+.afterrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.afterrow .newsline { flex: 1 1 260px; margin: 0; font-style: italic; }
+.afterrow .newsline span { font-family: var(--display); font-style: normal; font-size: .75rem; letter-spacing: .08em; color: var(--mustard); margin-right: 6px; }

@@ -138,7 +138,7 @@
     check();
   });
   G.bus.on('mission:end', e => {
-    if (e.camp === 'tutorial') return;   // il turno di prova non assegna obiettivi
+    if (e.camp === 'tutorial' || e.camp === 'academy') return;   // il turno di prova e l'Accademia non assegnano obiettivi
     const r = e.result || [], okAt = p => r[p] === 'ok';
     if (!e.win) return;
     S.n.wins++; save();
@@ -154,7 +154,7 @@
     check();
   });
   G.bus.on('campaign:end', e => {
-    if (e.camp === 'tutorial') return;
+    if (e.camp === 'tutorial' || e.camp === 'academy') return;
     if (!e.win) return;
     unlock('campagna');
     if (e.run && e.run.prog && e.run.prog.deck === 'zerotrust') unlock('zerotrust');

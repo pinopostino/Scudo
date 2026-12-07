@@ -208,7 +208,7 @@
       el.jokers.innerHTML = `<p class="jempty">${G.t("Joker: si comprano nel negozio")}</p>`;
       return;
     }
-    const showTip = j => { tip.innerHTML = `<strong>${j.n}</strong> ${j.e}`; tip.classList.add('on'); };
+    const showTip = j => { tip.innerHTML = `<strong>${j.n}</strong> ${j.s || j.e}`; tip.classList.add('on'); };
     const hideTip = () => tip.classList.remove('on');
     S.run.jokers.forEach(k => {
       const j = G.J[k], t = jokerChip(j);
@@ -226,7 +226,7 @@
     const any = S.enc.placed.some(a => a.length);
     const act = S.sel ? G.t("Ora tocca una fase evidenziata per schierare la carta.")
       : any ? G.t("Schiera altre difese oppure premi Avanza. Tocca una carta schierata per riprenderla.") : G.t("Scegli una carta dalla mano.");
-    let s = `<strong>${act}</strong> ${G.t("Turno {0} di 3 · fasi {1}-{2}.", [t + 1, ph[0] + 1, ph[ph.length - 1] + 1])} `;
+    let s = `<strong>${act}</strong> ${(G.TURNS.length === 3 ? G.t("Turno {0} di 3 · fasi {1}-{2}.", [t + 1, ph[0] + 1, ph[ph.length - 1] + 1]) : G.t("Turno {0} di {1} · fasi {2}-{3}.", [t + 1, G.TURNS.length, ph[0] + 1, ph[ph.length - 1] + 1]))} `;
     if (S.run.enc === 0 && t === 0 && !any) {
       s += G.t("I quadratini blu sulla carta indicano le fasi in cui funziona. ") + U.tap + G.t(" una carta coperta per farla analizzare dal SOC, il centro che sorveglia la rete: la prima analisi di ogni turno è gratis.");
     } else {
