@@ -27,7 +27,9 @@
     }
     const total = S.enc.chips * S.enc.mult, foe = S.enc.foe;
     // Si vince solo se l'attaccante non ha raggiunto l'obiettivo: una Difesa alta non compensa la fase 7 passata.
-    const reached = S.enc.result[6] !== 'ok', win = total >= foe.goal && !reached;
+    // Accademia: una lezione mette in gioco solo le prime fasi (foe.phases); la regola della fase 7 vale solo se la fase 7 è in gioco.
+    const inPlay = foe.phases || [0, 1, 2, 3, 4, 5, 6];
+    const reached = inPlay.includes(6) && S.enc.result[6] !== 'ok', win = total >= foe.goal && !reached;
     await U.countTo(el.total, total, 800);
     setNum(el.total, total);
     el.stamp.textContent = win ? G.t("CATENA SPEZZATA") : 'VIOLAZIONE';
@@ -98,17 +100,20 @@
     S.shopState = null;
     if (closing) clearSave(); else save('shop');
 
-    const head = win ? G.t("Attacco respinto: {0} fasi bloccate su 7", [S.enc.blocked])
+    const head = win ? G.t("Attacco respinto: {0} fasi bloccate su {1}", [S.enc.blocked, inPlay.length])
       : reached ? G.t("Violazione: l'attaccante ha raggiunto l'obiettivo") : G.t("Violazione: Difesa {0} su {1}", [total, foe.goal]);
     const lead = win ? G.t("Hai fermato l'attaccante prima dell'obiettivo. Ogni fase bloccata è un anello spezzato; quelle rimaste scoperte hanno comunque un costo.")
       : reached ? G.t("La fase 7 è passata: qualunque punteggio tu abbia fatto, l'attaccante ha ottenuto ciò che voleva. Qui sotto, fase per fase, le difese che in questo gioco coprono ogni tecnica. Nella realtà nessun controllo è infallibile: apri i dettagli per i limiti.")
         : G.t("L'attaccante ha trovato troppe fasi scoperte. Qui sotto, fase per fase, le difese che in questo gioco coprono ogni tecnica. Nella realtà nessun controllo è infallibile: apri i dettagli per i limiti.");
     announce(`${head}.`);
     const okMark = on => `<span class="mark ${on ? 'yes' : 'no'}" aria-label="${on ? G.t("sì") : G.t("no")}">${on ? '✓' : '✗'}</span>`;
+    // Dopo la missione una schermata sola: il titolo della Gazzetta in una riga e la storia a richiesta (Leggi / Guarda la storia).
+    const paper = !S.run.ephemeral && ((G.STORY.news || [])[S.run.enc] || {})[win ? 'win' : 'loss'];
+    const storyRow = S.run.ephemeral || closing ? '' : `<div class="afterrow">${paper ? `<p class="newsline"><span>${G.t("Gazzetta di Calvera")}</span> «${paper[0]}»</p><button type="button" class="btn small" id="newsBtn">${G.t("Leggi la Gazzetta")}</button>` : ''}<button type="button" class="btn small" id="storyBtn">${G.t("Guarda la storia")}</button></div>`;
     el.debrief.innerHTML = `<h2>${head}</h2>
       <ul class="dsum">
         <li>${G.t("Difesa {0} = {1} × {2} su {3}", [total, S.enc.chips, S.enc.mult, foe.goal])} ${okMark(total >= foe.goal)}</li>
-        <li>${reached ? G.t("Fase 7 passata: l'attaccante ha raggiunto l'obiettivo") : G.t("Fase 7 bloccata")} ${okMark(!reached)}</li>
+        ${inPlay.includes(6) ? `<li>${reached ? G.t("Fase 7 passata: l'attaccante ha raggiunto l'obiettivo") : G.t("Fase 7 bloccata")} ${okMark(!reached)}</li>` : ''}
         <li><strong>${G.t("Prossima volta:")}</strong> ${nextTip(win)}</li>
       </ul>
       <details class="more dphases"><summary>${G.t("Fase per fase")}</summary>
@@ -118,9 +123,16 @@
       <div class="realcase"><h3>${G.t("Caso reale · {0}", [foe.real.t])}</h3><p>${foe.real.d}</p><p><strong>${G.t("Lezione.")}</strong> ${foe.real.l}</p></div>
       ${closing ? '' : `<p class="reward">${G.t("Ricompensa: +{0} fondi{1}{2}.", [reward, win && S.enc.credits ? ` ${G.t("(di cui {0} per i crediti risparmiati)", [Math.min(3, S.enc.credits)])}` : '', hqFunds ? G.t("{0} {1} dal Quartier generale{2}", [win && S.enc.credits ? ',' : G.t(" (di cui"), hqFunds, win && S.enc.credits ? '' : ')']) : ''])}</p>`}
       ${G.prog.serverHtml(S.run.server)}${G.prog.serverHtml(S.run.campaign)}
+      ${storyRow}
       <button class="btn primary" id="nextBtn" type="button">${closing ? G.t("Fine della campagna") : G.t("Vai al negozio")}</button>
       ${PLAYTEST ? `<button class="btn" id="expBtn" type="button">${G.t("Esporta dati partita")}</button>` : ''}`;
     if (PLAYTEST) $('expBtn').addEventListener('click', exportData);
+    const nb = $('newsBtn'); if (nb) nb.addEventListener('click', () => G.story.news(S.run.enc, win));
+    const sb = $('storyBtn'); if (sb) sb.addEventListener('click', () => {
+      const n = G.FOES.length, m0 = S.mode; S.mode = 'cut'; A.track('cut');
+      const eclipse = win ? G.cut.play([{ scene: 'eclipse', args: { from: S.run.enc / n, k: (S.run.enc + 1) / n }, cam: { z0: 1, z1: 1.18, dur: 8 }, place: G.t("{0} · cosa scopri", [foe.city]), lines: K.sentences(foe.after), hold: 3000 }], { cine: true }) : Promise.resolve();
+      eclipse.then(() => G.story.between(S.run.enc, win)).then(() => { S.mode = m0; A.track('attack'); });
+    });
     el.debrief.querySelectorAll('.see').forEach(b => b.addEventListener('click', () => openSim(techShots(G.T[b.dataset.k]))));
     $('nextBtn').addEventListener('click', async () => {
       A.blip(380, .08, 'triangle', .06);
@@ -131,15 +143,12 @@
       if (await G.hooks.first('afterDebrief', { enc: S.run.enc, win, closing, dead, camp: S.run.camp || 'act1' })) return;   // hook Scudo 3.0 (Operazione del giorno)
       if (dead || last) { S.mode = 'cut'; return G.story.epilogue(S.run.enc, dead ? false : win).then(() => ending(dead ? false : win)); }
       if (S.mode !== 'debrief') return;
-      if (!win) { S.mode = 'leaving'; return fadeTo(el.arena, () => G.story.between(S.run.enc, false).then(() => G.hooks.run('beforeShop', { enc: S.run.enc, win: false, camp: S.run.camp || 'act1' })).then(() => K.openShop())); }   // hook Scudo 3.0: eventi tra missioni
-      // Dopo una vittoria: il cerchio nero copre un altro pezzo di luna.
-      S.mode = 'cut'; A.track('cut');
-      const n = G.FOES.length;
-      G.cut.play([{ scene: 'eclipse', args: { from: S.run.enc / n, k: (S.run.enc + 1) / n }, cam: { z0: 1, z1: 1.18, dur: 8 }, place: G.t("{0} · cosa scopri", [foe.city]), lines: K.sentences(foe.after), hold: 3000 }], { cine: true }).then(() => G.story.between(S.run.enc, true)).then(() => G.hooks.run('beforeShop', { enc: S.run.enc, win: true, camp: S.run.camp || 'act1' })).then(() => K.openShop());   // hook Scudo 3.0: eventi tra missioni   // capitolo 6: sala operativa prima del negozio
+      // La storia (luna, sala operativa, canale) non parte più da sola: è nel pulsante «Guarda la storia» del resoconto.
+      S.mode = 'leaving';
+      return fadeTo(el.arena, () => G.hooks.run('beforeShop', { enc: S.run.enc, win, camp: S.run.camp || 'act1' }).then(() => K.openShop()));   // hook Scudo 3.0: eventi tra missioni
     });
     await U.sleep(900);
     el.hand.hidden = true; el.debrief.hidden = false;
-    if (!S.run.ephemeral) await G.story.news(S.run.enc, win);   // hook Scudo 3.0: niente Gazzetta nelle partite singole   // capitolo 6: la Gazzetta di Calvera in cima al riepilogo
     S.defaultInfo = U.touch ? G.t("Tocca le carte dell'attaccante per rivederle in azione.") : G.t("Passa sopra le carte dell'attaccante per rileggere ogni tecnica e le difese che la fermano.");
     say(S.defaultInfo);
     S.mode = 'debrief';

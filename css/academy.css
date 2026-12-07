@@ -1,0 +1,28 @@
+/* Scudo, Accademia CSIRT (js/game/academy.js): la lezione n mostra solo le fasi 1..n. */
+body[data-acph="1"] #track .col:nth-child(n+2), body[data-acph="1"] #prep .prof > li:nth-child(n+2),
+body[data-acph="2"] #track .col:nth-child(n+3), body[data-acph="2"] #prep .prof > li:nth-child(n+3),
+body[data-acph="3"] #track .col:nth-child(n+4), body[data-acph="3"] #prep .prof > li:nth-child(n+4),
+body[data-acph="4"] #track .col:nth-child(n+5), body[data-acph="4"] #prep .prof > li:nth-child(n+5),
+body[data-acph="5"] #track .col:nth-child(n+6), body[data-acph="5"] #prep .prof > li:nth-child(n+6),
+body[data-acph="6"] #track .col:nth-child(n+7), body[data-acph="6"] #prep .prof > li:nth-child(n+7) { display: none; }
+
+/* La scheda della lezione nel briefing. */
+.aclesson {
+  margin: 0 0 14px; padding: 12px 16px; background: var(--bone); color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 8px; box-shadow: 0 4px 0 var(--ink);
+}
+.aclesson .kicker { margin: 0; color: var(--blue); font-family: var(--display); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
+.aclesson h2 { margin: 2px 0 6px; color: var(--ink); }
+.aclesson p { margin: 4px 0; }
+.actable { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: .9rem; }
+.actable th, .actable td { padding: 5px 8px; text-align: left; border-bottom: 2px solid #b9c6cc; vertical-align: middle; }
+.actable thead th { font-family: var(--display); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #4d6270; }
+.actable tbody th { font-family: var(--display); white-space: nowrap; }
+.actable td canvas, .actable td .mini { vertical-align: middle; }
+.actable tr.today { background: #ffe9a8; }
+.actable tr.today th::after { content: ' ←'; color: var(--red); }
+.acrule { padding: 6px 10px; border-left: 4px solid var(--mustard); background: #fff6dc; }
+@media (max-width: 560px) {
+  .actable { font-size: .8rem; }
+  .actable th, .actable td { padding: 4px 5px; }
+}

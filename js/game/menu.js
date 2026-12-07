@@ -119,9 +119,9 @@
 
   /* ---------- N9: un annuncio alla volta, mai durante l'attacco ---------- */
   // Gli "Obiettivo sbloccato" nascono in js/game/codex.js dentro #cxToasts: qui si tolgono dal contenitore, si mettono in coda
-  // e si mostrano uno per volta quando c'e' il debrief, il negozio o il titolo (non in attacco, non nelle cutscene).
+  // e si mostrano uno per volta nel debrief o nel titolo.
   const tq = []; let tShown = null;
-  const toastOk = () => S.mode !== 'plan' && S.mode !== 'cut';
+  const toastOk = () => S.mode === 'debrief' || S.mode === 'title';   // semplificazione: gli obiettivi si raccolgono nel resoconto, non coprono le altre schermate
   function pumpToasts() {
     if (tShown && tShown.isConnected) return;
     tShown = null;
@@ -140,7 +140,8 @@
     pumpToasts();
   }).observe(box, { childList: true });
   if ($('cxToasts')) watchToasts($('cxToasts'));
-  else new MutationObserver((m, o) => { const b = $('cxToasts'); if (b) { o.disconnect(); watchToasts(b); } }).observe(document.body, { childList: true });
+  // Il primo annuncio crea #cxToasts e ci entra subito, prima che l'osservatore sia attaccato: va messo in coda a mano.
+  else new MutationObserver((m, o) => { const b = $('cxToasts'); if (b) { o.disconnect(); watchToasts(b); [...b.querySelectorAll('.cxtoast:not([data-q])')].forEach(n => { tq.push(n.cloneNode(true)); n.remove(); }); pumpToasts(); } }).observe(document.body, { childList: true });
 
   /* ---------- N11: Riconoscimenti, con "Indietro" nello stesso posto delle altre schermate ---------- */
   const cred = $('credBtn');

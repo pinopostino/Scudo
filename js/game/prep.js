@@ -81,11 +81,10 @@
     const foe = foeNow(), notes = [];
     if (S.run.flags.backdoor) notes.push(G.t("Una backdoor rimasta dall'attacco precedente dà all'attaccante 1 riserva in più."));
     if (S.run.flags.noIntel) notes.push(G.t("I dati esfiltrati nell'attacco precedente ti lasciano senza fasi note all'inizio."));
-    notes.push(G.t("Ferma la fase 7, Obiettivo: se passa, l'attacco è perso anche con la Difesa sopra la soglia."));
     const route = G.FOES.map((f, i) => `<li class="${i < S.run.enc ? 'past' : i === S.run.enc ? 'cur' : ''}"><b>${i + 1}</b>${f.city}</li>`).join('');
     const prof = G.PHASES.map((name, p) => `<li><b>${p + 1}</b><span class="phn" title="${G.t(G.PHASE_PLAIN[p])}">${name}<small>${G.t(G.PHASE_PLAIN[p])}</small></span><span class="chips">${
       foe.hide.includes(p) ? `<span class="chip unk">${G.t("Nessuna informazione")}</span>`
-        : foe.pool[p].map(k => `<button type="button" class="chip" data-k="${k}" title="${G.T[k].n} · ${G.T[k].id}">${U.mini(G.T[k].i, G.t(G.T[k].pl))}${G.t(G.T[k].pl)}<small>${G.T[k].n}</small></button>`).join('')}</span></li>`).join('');
+        : foe.pool[p].map(k => `<button type="button" class="chip ic" data-k="${k}" title="${G.t(G.T[k].pl)} · ${G.T[k].n} · ${G.T[k].id}" aria-label="${G.t(G.T[k].pl)}">${U.mini(G.T[k].i, G.t(G.T[k].pl))}</button>`).join('')}</span></li>`).join('');
     const resv = foe.reserves + (S.run.flags.backdoor ? 1 : 0), intelN = S.run.flags.noIntel ? 0 : foe.intel, first = S.run.enc === 0 && (S.run.camp || 'act1') === 'act1';
     el.prep.innerHTML = `<ol class="route" aria-label="${G.t("Campagna")}">${route}</ol>
       <div class="brief">
@@ -96,18 +95,18 @@
             ${first ? '' : `${resv > 0 ? `<div class="fact" data-f="res" tabindex="0" role="button" title="${FACT.res()}"><dt>${G.t("Riserve")}</dt><dd>${resv}</dd></div>` : ''}
             <div class="fact" data-f="intel" tabindex="0" role="button" title="${FACT.intel()}"><dt>${G.t("Carte già scoperte")}</dt><dd>${intelN}</dd></div>`}
           </dl>
-          <p class="goalline">${G.t("Fai almeno {0} punti di Difesa e ferma la fase 7.", [foe.goal])}</p>
+          <p class="goalline">${foe.phases && !foe.phases.includes(6) ? G.t("Fai almeno {0} punti di Difesa.", [foe.goal]) : G.t("Fai almeno {0} punti di Difesa e ferma la fase 7.", [foe.goal])}</p>
           ${bonusLine()}
           ${foe.boss ? `<p class="rule"><strong>${G.t("Regola del boss · {0}.", [foe.boss.n])}</strong> ${foe.boss.e}</p>` : ''}
           ${notes.map(n => `<p class="note">${n}</p>`).join('')}
         </div>
         <div>
           <div class="profhead"><canvas class="emb" id="prepEmb" width="16" height="16" aria-hidden="true"></canvas><div><h2>${G.t("Profilo dell'avversario")}</h2><p class="foeline">${foe.n} · ${foe.tag}</p></div></div>
-          <p>${G.t("Per ogni fase, le tecniche possibili. Quella vera la scopri durante l'attacco.")}</p>
+          <p class="profhint">${U.tap} ${G.t("un simbolo per vedere la tecnica.")}</p>
           <ol class="prof">${prof}</ol>
         </div>
       </div>
-      <div class="deckbar"><h2>${G.t("Scegli il mazzo")}</h2><b id="deckCount"></b><button type="button" class="btn small" id="prepHow" disabled title="${G.t("Tocca una carta per vedere come funziona")}">${G.t("Come funziona: tocca una carta")}</button></div>
+      <div class="deckbar"><h2>${G.t("Il tuo mazzo")}</h2><b id="deckCount"></b><button type="button" class="btn small" id="prepDeckToggle" aria-expanded="false">${G.t("Cambia mazzo")}</button><button type="button" class="btn small" id="prepHow" disabled title="${G.t("Tocca una carta per vedere come funziona")}">${G.t("Come funziona: tocca una carta")}</button></div>
       <p class="info" id="prepInfo">${prepInfo()}</p>
       <div class="pick" id="coll"></div>
       <div class="shopfoot" id="prepFoot"></div>`;
@@ -142,6 +141,10 @@
       chip.addEventListener('pointerleave', hide); chip.addEventListener('blur', hide);
     });
     $('prepHow').addEventListener('click', () => { if (S.prepFocus) openSim(defShots(S.prepFocus.d)); });
+    // Il mazzo è già proposto: la griglia della collezione si apre solo con «Cambia mazzo» (o se il mazzo non è completo).
+    const deckOpen = on => { [grid, $('prepInfo'), $('prepHow')].forEach(n => { n.hidden = !on; }); $('prepDeckToggle').setAttribute('aria-expanded', String(on)); $('prepDeckToggle').textContent = on ? G.t("Chiudi") : G.t("Cambia mazzo"); };
+    $('prepDeckToggle').addEventListener('click', () => deckOpen(grid.hidden));
+    deckOpen(S.prepSel.size < deckSize());
     $('prepFoot').appendChild(mkBtn(G.t("Scegli ancora {0} carte", [deckSize()]), () => {
       if (S.prepSel.size !== deckSize() || S.mode !== 'prep') return;
       S.run.deck = S.run.coll.filter(c => S.prepSel.has(c));

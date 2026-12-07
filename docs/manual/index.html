@@ -174,7 +174,7 @@
   <div class="grid2">
     <div class="panel"><p class="t">Campagna · Atto I</p><p>Sei missioni, tre Resilienze. È il cuore del gioco e il percorso didattico completo.</p></div>
     <div class="panel"><p class="t">Campagna · Atto II, «La Rete di Eclissi»</p><p>Quattro missioni nuove con nuove tecniche, difese e joker; si sblocca vincendo l'Atto I.</p></div>
-    <div class="panel"><p class="t">Turno di prova</p><p>Missione guidata facoltativa: Nico indica ogni elemento e aspetta che il giocatore lo faccia.</p></div>
+    <div class="panel"><p class="t">Accademia CSIRT</p><p>Sette lezioni brevi prima dell'Atto I: una fase della kill chain alla volta, tre caratteri di avversario, diploma e assunzione nella task force.</p></div>
     <div class="panel"><p class="t">Operazione del giorno</p><p>Una missione al giorno, uguale per tutti, con un mazzo standard e un modificatore. Il risultato si condivide come testo senza spoiler o come cartolina in pixel.</p></div>
     <div class="panel"><p class="t">Archivio MITRE</p><p>Collezione di ogni tecnica e difesa incontrata, con codice, collegamento alla pagina ufficiale e replica della simulazione; 25 obiettivi.</p></div>
     <div class="panel"><p class="t">Quartier generale e profilo</p><p>Carriera nella squadra, stanze del quartier generale, mazzi iniziali, livelli di minaccia e oggetti estetici.</p></div>
@@ -600,20 +600,19 @@
 <section class="page">
   <div class="runhead"><span>Scudo · GDD</span><span>3 · Design</span></div>
   <h3 id="s3-3-2" data-toc="3" data-n="3.3.2" data-t="Levels"><span class="n">3.3.2</span>Livelli<span class="en">Levels</span></h3>
-  <h4 id="s3-3-2-t" data-toc="4" data-n="" data-t="Training level">Livello di allenamento · Turno di prova</h4>
-  <p>Una missione 0 facoltativa, proposta alla prima «Nuova campagna». Nico guida il giocatore in otto passi; ogni passo indica un elemento dello schermo e aspetta l'azione vera, non un clic su «avanti». Dopo due turni guidati il giocatore gioca da solo l'ultimo turno.</p>
+  <h4 id="s3-3-2-t" data-toc="4" data-n="" data-t="Training level">Livello di allenamento · Accademia CSIRT</h4>
+  <p>Sette lezioni facoltative, proposte alla prima «Nuova campagna» e sempre disponibili in «Altro». La lezione <i>n</i> mette in gioco solo le fasi 1..<i>n</i>: ogni lezione aggiunge una fase e al massimo una regola, con poche carte nuove (la collezione passa da 3 a 15 carte). Sono missioni brevi, non un tutorial: si vince o si ripete la lezione.</p>
   <ol class="steps">
-    <li><b>La soglia</b>: «Questa è la soglia: per respingere l'attacco la tua Difesa deve raggiungerla.»</li>
-    <li><b>Il mazzo</b>: dieci carte già scelte, con il bordo giallo quelle che fermano le tecniche dell'attaccante.</li>
-    <li><b>L'analisi del SOC</b>: girare una carta coperta.</li>
-    <li><b>Schierare</b>: scegliere una carta e metterla sulla colonna giusta.</li>
-    <li><b>Avanzare</b>: «Avanza risolve le fasi di questo turno: ogni blocco ti dà punti.»</li>
-    <li><b>I punti</b>: «Difesa = Copertura × Molt, e deve superare la soglia: gli ultimi due turni sono tuoi.»</li>
-    <li><b>Il debrief</b>: il perché di ogni fase e il caso reale.</li>
-    <li><b>Fine</b>: il Turno di prova si conclude e parte la campagna.</li>
+    <li><b>Fase 1</b>: ogni difesa ferma solo certe tecniche, lo dicono le tessere sulla carta.</li>
+    <li><b>Fase 2</b>: il carattere dell'avversario (Rumoroso, Paziente, Manipolatore) dice quale mossa aspettarsi in ogni fase.</li>
+    <li><b>Fase 3</b>: ogni difesa costa crediti.</li>
+    <li><b>Fase 4</b>: la fase nuova è coperta, il SOC la analizza.</li>
+    <li><b>Fase 5</b>: il ripiego, serve una seconda difesa diversa.</li>
+    <li><b>Fase 6</b>: Difesa = Copertura × Molt; il conto si apre toccando la barra Scudo.</li>
+    <li><b>Esame</b>: tutta la catena e un avversario sconosciuto, da riconoscere dalle carte scoperte. Poi il diploma: Alba Ferri assume il giocatore nella task force e parte Valdoria.</li>
   </ol>
-  <p>Anche la missione 1 fa da allenamento: l'avversario non si adatta mai, quasi tutta la catena è visibile e ogni tecnica del profilo è fermata da una carta della collezione iniziale. Alla prima missione un suggerimento ricorda che una carta si può aprire in grande con un doppio clic.</p>
-  <figure><div class="shot" style="height:76mm"><img src="img/tutorial.png" alt="Il Turno di prova"></div><figcaption><b>FIG. 14</b> Turno di prova: Nico indica l'elemento e aspetta l'azione del giocatore.</figcaption></figure>
+  <p>Anche la missione 1 fa da allenamento: l'avversario non si adatta mai, quasi tutta la catena è visibile e ogni tecnica del profilo è fermata da una carta della collezione iniziale. Le soglie delle lezioni (da 50 a 350) sono da tarare dopo il playtest.</p>
+  <figure><div class="shot" style="height:50mm"><img src="img/academy.png" alt="La scheda di una lezione dell'Accademia"></div><figcaption><b>FIG. 14</b> Accademia, lezione 4: per la fase nuova, la mossa di ogni carattere e la difesa che la ferma.</figcaption></figure>
   <h4 id="s3-3-2-e" data-toc="4" data-n="" data-t="For each level">Per ogni livello</h4>
   <p>Ogni missione è descritta da un <b>obiettivo</b> (cosa deve imparare il giocatore, come vince, i parametri) e da uno <b>storyboard</b> (la sequenza di schermate, con il testo che il giocatore legge). Lo storyboard completo della missione 1, con le schermate vere del gioco, è nelle pagine seguenti; le altre missioni seguono la stessa sequenza e ne cambiano i contenuti.</p>
   <div class="runfoot"><span>v1.0</span><span class="pn"></span></div>

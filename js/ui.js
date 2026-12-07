@@ -194,7 +194,8 @@
     const d = document.createElement('div');
     d.className = 'joker' + (j.debt ? ' debt' : ''); d.tabIndex = 0;
     if (owned) d.id = 'jk-' + j.k;
-    d.innerHTML = `<em>${j.debt ? 'DEBITO' : 'JOKER'}</em><div class="jhead"><strong>${j.n}</strong></div><span>${j.e}</span>`;
+    d.innerHTML = `<em>${j.debt ? 'DEBITO' : 'JOKER'}</em><div class="jhead"><strong>${j.n}</strong></div><span>${j.s || j.e}</span>`;
+    d.title = j.e;
     d.querySelector('.jhead').prepend(jokerIco(j));
     return d;
   }

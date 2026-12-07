@@ -234,25 +234,10 @@
     return true;
   });
 
-  /* ---------- offerta alla prima "Nuova campagna" e rigioco dalle regole ---------- */
-  G.hooks.add('newCampaign', async ctx => {
-    if (AUTO || offered() || run) return false;
-    return new Promise(res => {
-      U.modal(`<div class="tut-end"><canvas class="tut-port big" id="tutOfferPort" width="32" height="32" aria-hidden="true"></canvas><div><p class="kicker">${G.t("Nico")}</p><h2>${G.t("Prima volta?")}</h2><p>${G.t("Facciamo un turno di prova insieme: pochi minuti, un attacco finto, e niente viene salvato.")}</p></div></div>`, [
-        { label: G.t("Salta, conosco il gioco"), fn: () => { markOffered(); U.closeModal(); res(false); } },
-        { label: G.t("Turno di prova"), primary: true, fn: () => { markOffered(); res(true); begin(ctx.start); } },
-      ]);
-      try { G.story.portrait($('tutOfferPort'), 'nico', 'n'); } catch (e) { /* ritratto non disponibile */ }
-    });
-  });
-  G.rulesButtons = G.rulesButtons || [];
-  const rb = { label: G.t("Turno di prova"), fn: () => begin(null) };
-  function sync() {   // il pulsante c'è solo dal titolo e fuori da un turno di prova: in campagna non si tocca nulla
-    const i = G.rulesButtons.indexOf(rb), want = S.mode === 'title' && !run;
-    if (want && i < 0) G.rulesButtons.push(rb); else if (!want && i >= 0) G.rulesButtons.splice(i, 1);
-  }
-  G.bus.on('title', sync); G.bus.on('run:start', sync);
-  sync();
+  /* L'offerta alla prima "Nuova campagna" e il pulsante nelle regole sono passati all'Accademia (js/game/academy.js).
+     Il turno di prova resta raggiungibile con ?autotest=tutorial e da G.tutorial.begin. */
+  const sync = () => {};
+  api.begin = begin;
 
   G.tutorial = api;
 
