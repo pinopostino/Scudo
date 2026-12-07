@@ -22,7 +22,7 @@ A mission is won when the Defense score (Coverage × Mult) reaches the threshold
 |---|---|---|---|---|---|---|
 | City | Valdoria | San Brivio | Altamare | Lumera | Monteluce | Rocca Ardenza |
 | Adversary type | Hacktivists | Ransomware | Organised crime | Supply chain | State group (boss) | Final boss |
-| Threshold | 350 | 300 | 450 | 450 | 550 | 250 |
+| Threshold | 350 | 300 | 450 | 450 | 550 | 300 |
 | Reserves | 0 | 1 | 2 | 1 | 2 | 3 |
 | Known phases at start | 3 | 2 | 1 | 2 | 1 | 1 |
 | Phases with no information | none | 6 | 5 | 2, 6 | 3, 4, 6 | 1, 3, 4, 5, 6 |
@@ -32,14 +32,14 @@ A mission is won when the Defense score (Coverage × Mult) reaches the threshold
 
 Difficulty grows along four independent axes, so that no mission raises all of them at once:
 
-- **Threshold:** the score to reach is 350, 300, 450, 450, 550 and 250: it grows overall, but not at every step (see the note below).
+- **Threshold:** the score to reach is 350, 300, 450, 450, 550 and 300: it grows overall, but not at every step (see the note below).
 - **Adaptation:** reserves make the attacker switch technique after a block.
 - **Uncertainty:** fewer known phases and more phases without information make the player rely on the SOC and on reading the profile.
 - **Resources:** the two boss rules make intelligence (no free SOC analysis) and credits and cards more scarce.
 
 Mission 4 lowers the reserves from 2 to 1 while hiding two phases: after the jump in mission 3, the player gets a breather on adaptation and a harder task on intelligence.
 
-The threshold alone does not order the missions. Mission 2 (300) is below mission 1 (350), missions 3 and 4 share 450, and mission 6 (250) is the lowest of all. Difficulty still rises, because the other axes grow where the threshold does not, as set in `FOES`: mission 1 has no reserves and 3 known phases, mission 2 adds a reserve and a hidden phase, and mission 6 has 3 reserves, only 1 known phase, 5 hidden phases, 2-3 possible techniques per phase and the *Friday night* rule (one card and one credit fewer per turn). In every mission a phase that gets through also has lasting consequences, and phase 7 must be blocked to win. The thresholds are set by design and will be reviewed after the playtest.
+The threshold alone does not order the missions. Mission 2 (300) is below mission 1 (350), missions 3 and 4 share 450, and mission 6 (300) is among the lowest (250 before the proposal in 3.8). Difficulty still rises, because the other axes grow where the threshold does not, as set in `FOES`: mission 1 has no reserves and 3 known phases, mission 2 adds a reserve and a hidden phase, and mission 6 has 3 reserves, only 1 known phase, 5 hidden phases, 2-3 possible techniques per phase and the *Friday night* rule (one card and one credit fewer per turn). In every mission a phase that gets through also has lasting consequences, and phase 7 must be blocked to win. The thresholds are set by design and will be reviewed after the playtest.
 
 Unblocked phases make the next mission harder, whatever its base parameters:
 
@@ -219,7 +219,7 @@ In the profile tables, controls marked with † are not in the starting collecti
 |---|---|
 | **Target** | Election night (*Notte delle elezioni*) in the capital |
 | **Adversary** | Operation Eclissi (*Operazione Eclissi*), final boss |
-| **Parameters** | Threshold 250 · 3 reserves · 1 known phase · phases 1, 3, 4, 5 and 6 hidden |
+| **Parameters** | Threshold 300 · 3 reserves · 1 known phase · phases 1, 3, 4, 5 and 6 hidden |
 | **Boss rule** | Friday night (*Venerdì sera*): one card fewer in hand and 1 credit fewer each turn |
 | **Real case** | NotPetya, 2017 |
 | **Concepts introduced** | none: all concepts are tested together |
@@ -305,3 +305,18 @@ The starting collection (14 controls) covers every technique of mission 1, so th
 - **Blocks followed by a successful fallback.** When a reserve is spent, a phase scores only if two different defenses stop the first technique and the fallback. If the fallback gets through, the phase adds no Coverage and no Mult and counts as passed (*Ripiego passato*). Two copies of the same defense do not count as two layers.
 - **Role of chance.** The actual technique of each phase is drawn at random from the profile, and so are the known phases. Randomness keeps every campaign different and models real uncertainty, while the briefing and the SOC give the player tools to reduce it.
 - **Balance.** Thresholds and rewards have not been tuned with players yet; the thresholds will be reviewed after the playtest. The beta test will record the Defense score and the phases blocked in every mission.
+
+## 3.8 Tuning proposals (after playtest)
+
+These changes are proposals on the branch `balance/after-playtest-proposals`. They wait for the 5-8 student playtest and are not merged before it. Every figure below is SIMULATED: two simple bots, `node tests/sim.js --n 400 --no-loo`, seed 20260101. These are not player results.
+
+| # | Change | Why | Greedy bot before | Greedy bot after |
+|---|---|---|---|---|
+| 1 | Mission 6 Eclissi threshold 250 → 300 | The final boss was won in every simulated campaign that reached it, while mission 5 was the real wall | M6 in campaign 100.0%, campaign completed 96.8% | M6 in campaign 85.5%, campaign completed 82.8% |
+| 2 | Mission 2 shop offers *Privilegi minimi* (`least`) as well as *Lista applicazioni* | Phase 5 of San Brivio has two techniques (`autorun`, `service`) and only EDR from the starter set stops both. When the attacker spends its reserve there, the phase needs two different defenses, and EDR is also the only starter answer to phase 2 and one of three to phase 7 | M2 in campaign 55.3% | M2 in campaign 61.3% |
+
+Studied and left unchanged:
+
+- **Mission 2 hidden phase 6.** With phase 6 revealed (`hide: []`) the greedy bot wins mission 2 every time (SIMULATED 100%). Most simulated losses come from the bot not covering both possible C2 techniques. A player can see both candidates in the profile and, in play, with the phase focus, so the playtest should check whether people still fail there before anything changes.
+- **DLP (p 35, c 1).** It stays the p/c outlier (R-21). Lowering it changes the simulator's hand-computed sanity case 3, so the change waits for playtest use rates.
+- **Lista applicazioni.** Removing it raises the greedy bot's results (SIMULATED leave-one-out +0.74 missions). This likely says more about the bot spending credits on it than about the card; check the playtest pick and block rates first.

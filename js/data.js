@@ -317,7 +317,7 @@ window.SLC = window.SLC || {};
         ["Nei palazzi dello Stato si contano i voti.","Gli uffici sono vuoti: è venerdì sera, e il SOC lavora a ranghi ridotti.","Sopra la città, la luna è sparita."],
         ["Operazione Eclissi.","Gli attacchi delle scorse settimane erano prove generali.","Ora usa tutto quello che ha imparato su Calvera."],
       ],
-      city: 'Rocca Ardenza', site: 'Notte delle elezioni', n: 'Operazione Eclissi', tag: 'Boss finale', goal: 250, reserves: 3, intel: 1, hide: [0, 2, 3, 4, 5],
+      city: 'Rocca Ardenza', site: 'Notte delle elezioni', n: 'Operazione Eclissi', tag: 'Boss finale', goal: 300, reserves: 3, intel: 1, hide: [0, 2, 3, 4, 5],
       pool: [['scan', 'osint', 'infophish'], ['maldev', 'domain'], ['supply', 'phish', 'remote'], ['valid', 'pubexp', 'macro'], ['autorun', 'acct', 'service'], ['c2web', 'c2dns', 'rat'], ['wipe', 'ransom']],
       hint: 'A Rocca Ardenza è la notte delle elezioni. Eclissi sa già tutto di Calvera.',
       brief: 'È la notte delle elezioni e a Rocca Ardenza i sistemi dello Stato contano i voti. Gli attacchi delle settimane scorse erano prove generali. Eclissi usa tutto quello che ha imparato su Calvera e colpisce di venerdì sera, a uffici vuoti.',
