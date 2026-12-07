@@ -44,7 +44,8 @@ body.hl-side .hand {
   width: calc(var(--cw) * 2 + 8px + 30px); min-height: 0; max-height: calc(100vh - 64px);
   display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; justify-content: center; gap: 12px 8px;
   overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain;
-  padding: 30px 12px 14px; background: rgba(11, 20, 32, .78); border: 3px solid var(--ink); border-radius: 10px;
+  /* Lascia spazio per due carte anche quando la barra di scorrimento occupa parte della colonna. */
+  padding: 30px 2px 14px; background: rgba(11, 20, 32, .78); border: 3px solid var(--ink); border-radius: 10px;
 }
 /* Pista più larga dello spazio rimasto: scorre in orizzontale invece di uscire dallo schermo. */
 body.hl-side .trackwrap { overflow-x: auto; }
