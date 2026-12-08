@@ -593,6 +593,50 @@ window.SLC = window.SLC || {};
       ['stop', G.t("Connessione rifiutata: la console non si vede da fuori.")],
     ]),
   });
+  // Sfida a due: le difese che esistono solo nella sfida (js/data.js, duel: true).
+  Object.assign(def, {
+    ids: T(G.t("Sensore di rete · allarmi"), 'def', [
+      ['out', G.t("203.0.113.45 → 40 porte diverse in 3 secondi")],
+      ['out', G.t("pc-cassa-07 → stesso server ogni 60 secondi, sempre lo stesso pacchetto")],
+      ['bad', G.t("Schema noto: scansione e malware che chiede ordini")],
+      ['stop', G.t("Indirizzo bloccato al perimetro e computer isolato.")],
+    ]),
+    drp: T(G.t("Monitoraggio esposizione · rapporto settimanale"), 'def', [
+      ['out', G.t("Nuovo dominio: acquedotto-valdorla.example (registrato ieri)")],
+      ['bad', G.t("Elenco di 120 email di dipendenti in vendita su un forum")],
+      ['stop', G.t("Richiesta di chiusura inviata al registrar, dipendenti avvisati: l'attaccante perde i suoi appigli.")],
+    ]),
+    sandbox: T(G.t("Sandbox · fattura_marzo.docx"), 'def', [
+      ['out', G.t("Apertura in macchina isolata…")],
+      ['bad', G.t("Il file scrive un programma nuovo e si collega a un server sconosciuto")],
+      ['stop', G.t("Mai visto da nessun antivirus, ma il comportamento basta: il file non arriva in nessuna casella.")],
+    ]),
+    avsig: T(G.t("Antivirus · scansione"), 'def', [
+      ['out', G.t("svc-update.exe → firma nota: strumento d'attacco in vendita")],
+      ['bad', G.t("Chiave di avvio aggiunta da svc-update.exe")],
+      ['stop', G.t("File in quarantena e chiave di avvio rimossa.")],
+    ]),
+    aware: A(G.t("Segnalazioni dei dipendenti · oggi"), 'def', [
+      ['out', G.t("Email con solo un codice QR: «riattiva l'accesso»")],
+      ['out', G.t("Telefonata dall'«assistenza IT» che chiede il codice appena arrivato")],
+      ['stop', G.t("Due segnalazioni in dieci minuti: il SOC avvisa tutti e nessuno legge il codice.")],
+    ]),
+    numatch: A(G.t("Conferma di accesso · telefono di Luca"), 'def', [
+      ['out', G.t("Digita il numero che vedi sullo schermo del login")],
+      ['bad', G.t("Luca non sta accedendo: non c'è nessun numero da digitare")],
+      ['stop', G.t("Richiesta rifiutata: una conferma non chiesta non si approva per stanchezza.")],
+    ]),
+    pam: T(G.t("Accessi privilegiati · richieste"), 'def', [
+      ['out', G.t("Richiesta: eseguire pacchetto su 1.200 computer")],
+      ['bad', G.t("Nessun ticket, nessun approvatore, fuori orario")],
+      ['stop', G.t("Richiesta respinta: l'account amministratore non si attiva senza approvazione.")],
+    ]),
+    egress: T(G.t("Firewall · traffico in uscita"), 'def', [
+      ['out', G.t("pc-ufficio-12 → query DNS lunghe verso un server mai visto")],
+      ['out', G.t("pc-ufficio-12 → programma di controllo remoto non autorizzato")],
+      ['stop', G.t("Collegamenti non previsti: bloccati, il malware resta senza ordini.")],
+    ]),
+  });
   P(tech.mfafat[0], { scene: 'mfabomb-ask', beats: [
     { cap: G.t("L'attaccante ha la password di Luca, comprata in una fuga di dati, ma il login chiede una conferma sul telefono.") },
     { cap: G.t("Prova e riprova: la richiesta arriva di nuovo, a notte fonda.") } ] });

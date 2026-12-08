@@ -59,6 +59,8 @@ vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
 const profileFile = path.join(__dirname, '..', 'js', 'game', 'profile.js');
 vm.runInContext(fs.readFileSync(profileFile, 'utf8'), sandbox, { filename: profileFile });
 const G = sandbox.window.SLC, PG = G.prog;
+// Sfida a due: the duel-only defenses never appear in a campaign, so the campaign simulation leaves them out.
+for (let i = G.DEFS.length - 1; i >= 0; i--) if (G.DEFS[i].duel) G.DEFS.splice(i, 1);
 // --act2: simulate Act II (G.FOES2, the 14 starters + G.ACT2.start, all defenses; the 5 Act II jokers are NOT modelled, so they are left out of the shop).
 const ACT2 = process.argv.indexOf('--act2') >= 0;
 // Scudo 3.0 boss signature mechanics (js/game/bosses.js) are ON by default; --no-bosses reproduces the old baseline.

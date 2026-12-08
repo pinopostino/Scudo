@@ -75,7 +75,7 @@
   const save = () => { if (AUTO) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* non salvabile */ } };
   load();
 
-  const allT = () => G.TECH.flat(), allD = () => G.DEFS;
+  const allT = () => G.TECH.flat(), allD = () => Array.prototype.filter.call(G.DEFS, d => !d.duel);   // hook Scudo 3.0: le difese della Sfida a due non sono nell'Archivio
   const total = () => allT().length + allD().length;
   const seenCount = () => allT().filter(t => S.t.includes(t.k)).length + allD().filter(d => S.d.includes(d.k)).length;
   const pct = () => (total() ? Math.round(100 * seenCount() / total()) : 0);
@@ -128,17 +128,20 @@
   const markD = k => { if (G.D[k] && !S.d.includes(k)) { S.d.push(k); save(); return true; } return false; };
   G.bus.on('run:start', newMis);
   G.bus.on('mission:start', newMis);
-  G.bus.on('tech:seen', e => { markT(e.k); check(); });
-  G.bus.on('def:placed', e => { markD(e.k); check(); });
-  G.bus.on('scout', () => { S.n.scouts++; save(); check(); });
+  // hook Scudo 3.0: la Sfida a due non tocca Archivio e obiettivi (niente XP fuori dalle campagne).
+  const duel = () => !!(G.st.run && G.st.run.camp === 'duel');
+  G.bus.on('tech:seen', e => { if (duel()) return; markT(e.k); check(); });
+  G.bus.on('def:placed', e => { if (duel()) return; markD(e.k); check(); });
+  G.bus.on('scout', () => { if (duel()) return; S.n.scouts++; save(); check(); });
   G.bus.on('phase', e => {
+    if (duel()) return;
     (e.techs || []).forEach(markT); (e.byK || []).forEach(markD);
     if (e.fallbackStopped) { mis.fb++; unlock('ripiego'); if (mis.fb >= 3) unlock('profondita'); }
     if (e.ok && new Set(e.byK || []).size >= 2) unlock('doppia');
     check();
   });
   G.bus.on('mission:end', e => {
-    if (e.camp === 'tutorial' || e.camp === 'academy') return;   // il turno di prova e l'Accademia non assegnano obiettivi
+    if (e.camp === 'tutorial' || e.camp === 'academy' || e.camp === 'duel') return;   // il turno di prova, l'Accademia e la Sfida a due non assegnano obiettivi
     const r = e.result || [], okAt = p => r[p] === 'ok';
     if (!e.win) return;
     S.n.wins++; save();
@@ -154,7 +157,7 @@
     check();
   });
   G.bus.on('campaign:end', e => {
-    if (e.camp === 'tutorial' || e.camp === 'academy') return;
+    if (e.camp === 'tutorial' || e.camp === 'academy' || e.camp === 'duel') return;
     if (!e.win) return;
     unlock('campagna');
     if (e.run && e.run.prog && e.run.prog.deck === 'zerotrust') unlock('zerotrust');

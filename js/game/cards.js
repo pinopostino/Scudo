@@ -33,6 +33,7 @@
   }
   function scout(p, s) {
     if (S.mode !== 'plan' || S.enc.revealed[p]) return;
+    if (S.enc.scoutCap != null && (S.enc.scoutsUsed || 0) >= S.enc.scoutCap) return deny(s, G.t("Analisi finite per questo round."));   // hook Scudo 3.0: Sfida a due
     const c = scoutCost();
     if (S.enc.credits < c) return deny(s, G.t("Crediti insufficienti per l'analisi del SOC."));
     S.enc.credits -= c;

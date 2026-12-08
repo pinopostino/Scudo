@@ -275,6 +275,44 @@ check('10. start setup: decks change what they claim, Standard is untouched', fa
   { const hq = PR.HQ.find(h => h.k === 'harden').lv.slice(-1)[0].fx; if (up.upgrades.length !== hq.upg || up.upgAmt !== hq.upgAmt || up.lives !== 4) fail(`full HQ: ${hq.upg} upgraded defenses (+${hq.upgAmt}), 4 Resilienza`); }
 });
 
+// ---- Sfida a due (docs/design/10-duel.md): links, costs, stoppers, isolation from the campaign ----
+const DU = G.DUEL || {};
+const phaseOf = k => G.TECH.findIndex(l => l.some(t => t.k === k));
+check('11. duel links: from phases 1-6 to the next phase, every technique reachable from phase 1', fail => {
+  if (!DU.links) return fail('G.DUEL.links missing');
+  Object.entries(DU.links).forEach(([k, to]) => {
+    const p = phaseOf(k);
+    if (p < 0 || p > 5) fail(`link source ${k} is not a technique of phases 1-6`);
+    if (!Array.isArray(to) || !to.length) fail(`${k} opens nothing`);
+    (to || []).forEach(t => { if (phaseOf(t) !== p + 1) fail(`${k} -> ${t}: not a technique of phase ${p + 2}`); });
+  });
+  G.TECH.slice(0, 6).flat().forEach(t => { if (!DU.links[t.k]) fail(`no links from ${t.k}`); });
+  const seen = new Set(G.TECH[0].map(t => t.k)), queue = [...seen];
+  while (queue.length) (DU.links[queue.shift()] || []).forEach(t => { if (!seen.has(t)) { seen.add(t); queue.push(t); } });
+  G.TECH.flat().forEach(t => { if (!seen.has(t.k)) fail(`${t.k} is not reachable from phase 1`); });
+});
+check('12. duel costs: every technique costs 2 or 3; a cheapest chain plus two cost-2 reserves fits the budget', fail => {
+  if (!DU.cost) return fail('G.DUEL.cost missing');
+  G.TECH.flat().forEach(t => { if (![2, 3].includes(DU.cost[t.k])) fail(`${t.k}: cost ${DU.cost[t.k]}`); });
+  const best = (k, p) => DU.cost[k] + (p === 6 ? 0 : Math.min(...(DU.links[k] || []).map(n => best(n, p + 1))));
+  const cheapest = Math.min(...G.TECH[0].map(t => best(t.k, 0)));
+  if (!(cheapest + 4 <= DU.budget)) fail(`cheapest chain ${cheapest} + 4 > budget ${DU.budget}`);
+});
+check('13. duel stoppers: with the duel defenses every technique has at least two different stoppers', fail => {
+  G.TECH.flat().forEach(t => { const n = G.DEFS.filter(d => d.x.includes(t.k)).length; if (n < 2) fail(`${t.k}: ${n} stopper(s)`); });
+  const duel = G.DEFS.filter(d => d.duel);
+  if (duel.length !== 8) fail(`expected 8 duel defenses, found ${duel.length}`);
+  duel.forEach(d => { ['n', 'c', 'p', 'i', 'd', 'lim'].forEach(f => { if (d[f] === undefined || d[f] === '') fail(`${d.k}: missing ${f}`); }); });
+});
+check('14. duel isolation: no campaign card is duel, no mission, start set or shop list uses a duel defense', fail => {
+  const dk = new Set(G.DEFS.filter(d => d.duel).map(d => d.k));
+  if (G.DEFS.some(d => d.duel && (d.start || d.act))) fail('a duel defense is also a start or Act II card');
+  [...G.FOES, ...(G.FOES2 || [])].forEach(f => (f.wants || []).forEach(k => { if (dk.has(k)) fail(`${f.k} wants duel card ${k}`); }));
+  ((G.ACT2 || {}).start || []).forEach(k => { if (dk.has(k)) fail(`Act II start uses ${k}`); });
+  const s0 = prog.startSetup(prog.effectsFor('standard', 0, null), G.DEFS, { funds: 4, lives: 3 });
+  s0.keys.forEach(k => { if (dk.has(k)) fail(`start setup uses ${k}`); });
+});
+
 // ---- report ----
 let bad = 0;
 console.log('Scudo data integrity report (R-01), file: js/data.js');

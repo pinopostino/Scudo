@@ -1,0 +1,127 @@
+/* Scudo, Sfida a due (js/game/duel.js): schermate dell'attaccante e del difensore, orologi, badge della riserva. Solo i colori di :root. */
+.duel {
+  position: fixed; inset: 0; z-index: 45; overflow: auto; padding: 60px 12px 32px;   /* in alto c'è l'orologio */
+  background: var(--ink); color: var(--bone);
+}
+.duelwrap { max-width: 860px; margin: 0 auto; }
+.duel h2 { margin: 2px 0 8px; font-family: var(--display); font-size: 1.6rem; letter-spacing: .02em; }
+.duel h3 { margin: 16px 0 6px; font-family: var(--display); font-size: 1.05rem; color: var(--mustard); }
+.duel p { line-height: 1.45; }
+.duelrole { margin: 0; font-family: var(--display); font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; color: var(--red-hi); }
+.dfoot { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+.dfoot .btn { min-height: 48px; }
+
+/* passaggio del dispositivo: un solo messaggio grande, niente altro sullo schermo */
+.duelpass { min-height: 80vh; display: grid; place-content: center; gap: 10px; text-align: center; max-width: 520px; margin: 0 auto; }
+.duelpass h2 { font-size: 2rem; }
+.duelpass .btn { justify-self: center; min-width: 200px; min-height: 56px; font-size: 1.1rem; }
+
+/* inizio: i nomi */
+.dstart label { display: grid; gap: 4px; margin: 10px 0; font-family: var(--display); font-size: .9rem; color: var(--muted); }
+.dstart input { min-height: 46px; padding: 8px 12px; border: 3px solid var(--muted); border-radius: 6px; background: var(--felt); color: var(--bone); font: inherit; font-size: 1.05rem; }
+.dstart input:focus { outline: none; border-color: var(--mustard); }
+
+/* attaccante: catena e budget */
+.dtop { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.dbudget { display: grid; justify-items: end; padding: 6px 12px; border: 3px solid var(--mustard); border-radius: 8px; }
+.dbudget span { font-family: var(--display); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.dbudget b { font-family: var(--display); font-size: 1.8rem; line-height: 1; color: var(--mustard); }
+.dbudget small { color: var(--muted); }
+.dhelp { color: var(--muted); }
+.dchain { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dphase { padding: 8px 10px; border: 2px solid var(--felt); border-radius: 8px; background: var(--felt); }
+.dphase.wait { opacity: .45; }
+.dphase.cur { border-color: var(--red-hi); }
+.dphead { display: flex; align-items: center; gap: 10px; }
+.dphead > b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--red); font-family: var(--display); }
+.dphead span { display: grid; font-family: var(--display); }
+.dphead small { font-family: var(--body); color: var(--muted); }
+.dpick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.dchosen { min-height: 44px; padding: 6px 12px; border: 2px solid var(--red-hi); border-radius: 6px; background: var(--ink); color: var(--bone); font: inherit; cursor: pointer; }
+.dchosen.res { border-style: dashed; }
+.dchosen small { margin-left: 6px; color: var(--mustard); font-family: var(--display); }
+.dopts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-top: 8px; }
+.dtech {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; min-height: 44px; padding: 8px 10px; text-align: left;
+  border: 2px solid var(--red); border-radius: 6px; background: var(--ink); color: var(--bone); font: inherit; cursor: pointer;
+  transition: transform .12s var(--ease-out, ease-out);
+}
+.dtech:hover, .dtech:focus-visible { transform: translateY(-2px); border-color: var(--red-hi); outline: none; }
+.dtech.off { opacity: .4; cursor: not-allowed; transform: none; }
+.dtn { display: grid; gap: 2px; }
+.dtn small { color: var(--muted); }
+.dtn em { font-style: normal; font-size: .85rem; color: var(--muted); }
+.dtc { display: grid; place-items: center; min-width: 28px; height: 28px; border-radius: 6px; background: var(--mustard); color: var(--ink); font-family: var(--display); }
+
+/* ban */
+.dbangrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
+.dban {
+  display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: center; min-height: 44px; padding: 6px 10px; text-align: left;
+  border: 2px solid var(--blue); border-radius: 6px; background: var(--felt); color: var(--bone); font: inherit; cursor: pointer;
+}
+.dban small { grid-column: 2; color: var(--muted); font-size: .78rem; }
+.dban.on { border-color: var(--red-hi); background: var(--red); }
+.dban.on b { text-decoration: line-through; }
+
+/* difensore: carte bandite e indizi */
+.dbanned { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dbanned li { display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 10px; border: 2px dashed var(--red-hi); border-radius: 8px; background: var(--felt); }
+.dbanned p { margin: 2px 0; }
+.dbanned small { color: var(--muted); }
+.dclues { margin: 0 0 14px; padding: 12px 16px; background: var(--bone); color: var(--ink); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 0 4px 0 var(--ink); }
+.dclues h2 { margin: 0 0 4px; color: var(--ink); }
+.dclues ol { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.dclues li { position: relative; display: grid; grid-template-columns: auto auto 1fr; gap: 4px 10px; align-items: baseline; padding: 6px 34px 6px 8px; border-bottom: 2px solid #b9c6cc; }
+.dclues li > b { font-family: var(--display); color: var(--blue); }
+.dclues li > span { font-family: var(--display); white-space: nowrap; }
+.dclues li p { margin: 0; }
+.dclues .dtwo { position: absolute; right: 4px; top: 6px; }
+.dbannedline { margin: 4px 0 0; padding: 6px 10px; border-left: 4px solid var(--red-hi); background: #fde3de; }
+
+/* badge della riserva: un «2» nel cerchio */
+.dtwo {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--mustard); color: var(--ink); font-family: var(--display); font-style: normal; font-size: .95rem; line-height: 1;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+#track .col { position: relative; }
+body[data-duel] .possic .dclue { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; font-size: .68rem; line-height: 1.25; color: var(--bone); text-align: center; }
+#track .col > .dtwo { position: absolute; top: 4px; right: 4px; z-index: 3; }
+
+/* orologio: in alto al centro, grande, sempre leggibile */
+.duelclock {
+  position: fixed; top: max(8px, env(safe-area-inset-top)); left: 50%; z-index: 46; transform: translateX(-50%);
+  display: flex; gap: 8px; align-items: baseline; padding: 4px 14px; border: 3px solid var(--mustard); border-radius: 999px;
+  background: var(--ink); color: var(--bone); pointer-events: none;
+}
+.duelclock span { font-family: var(--display); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.duelclock b { font-family: var(--display); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.duelclock.low { border-color: var(--red-hi); }
+.duelclock.low b { color: var(--red-hi); animation: duelpulse .5s steps(2) infinite alternate; }
+@keyframes duelpulse { to { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .duelclock.low b { animation: none; } .dtech { transition: none; } }
+
+/* risultati */
+.dscore { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 12px 0; font-family: var(--display); font-size: 1.1rem; }
+.dscore b { font-size: 2.4rem; color: var(--mustard); }
+.dreveal { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.dreveal li { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: baseline; padding: 6px 8px; border-left: 4px solid var(--muted); background: var(--felt); }
+.dreveal li.ok { border-color: var(--blue); }
+.dreveal li.ko { border-color: var(--red-hi); }
+.dreveal li > b { font-family: var(--display); }
+.dreveal em { font-style: normal; color: var(--mustard); font-size: .85rem; }
+.dreveal small { color: var(--muted); }
+.dfinal h2 { font-size: 2.4rem; text-align: center; }
+
+/* nel tavolo della sfida: niente punteggio, Resilienza, fondi, joker, filmato o avvisi sul mazzo pensati per la campagna */
+body[data-duel] .top .score, body[data-duel] .top .jokers, body[data-duel] .shieldbar,
+body[data-duel] .status .stat, body[data-duel] #prep .route, body[data-duel] #prep .facts, body[data-duel] #prep .goalline,
+body[data-duel] #prepFilm, body[data-duel] #deckWarn, body[data-duel] #prep .profhint { display: none !important; }
+
+@media (max-width: 560px) {
+  .duel h2 { font-size: 1.3rem; }
+  .dopts { grid-template-columns: 1fr; }
+  .dclues li { grid-template-columns: auto 1fr; }
+  .dclues li p { grid-column: 1 / -1; }
+  .dscore b { font-size: 1.9rem; }
+}
