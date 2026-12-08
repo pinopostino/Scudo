@@ -2006,7 +2006,7 @@
     "Si comincia da qui: nessun grado richiesto.": "You start here: no rank required.",
     "Analista SOC": "SOC Analyst",
     "Dorso carte «Terminale»": "\"Terminal\" card back",
-    "Hai guadagnato 100 XP: il tuo primo server sequestrato.": "You earned 100 XP: your first seized server.",
+    "Hai guadagnato i tuoi primi 100 XP: ogni missione giocata, vinta o persa, conta.": "You earned your first 100 XP: every mission played, won or lost, counts.",
     "Mazzo «Budget ridotto»": "\"Reduced Budget\" deck",
     "Con 400 XP hai esperienza per lavorare con meno risorse.": "With 400 XP you have the experience to work with fewer resources.",
     "Threat hunter": "Threat hunter",

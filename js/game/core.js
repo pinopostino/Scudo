@@ -334,13 +334,14 @@
       resolving: !!resolving,
       chain: S.enc.chain.map(t => t.k), revealed: S.enc.revealed, result: S.enc.result, locked: S.enc.locked,
       placed: S.enc.placed.map(a => a.map(s => ({ i: ix(s._c), paid: s._paid, free: s._free }))),
-      hand: [...el.hand.children].map(s => ({ i: ix(s._c), free: s._free, off: !!s._off })),
+      hand: [...el.hand.children].map(s => ({ i: ix(s._c), free: s._free, off: !!s._off, fat: !!s._fat })),
       draw: S.enc.draw.map(ix), pile: S.enc.pile.map(ix),
       verdicts: cols.map(c => c.verdict.textContent),
       log: S.enc.log.map(l => Object.assign({}, l, { techs: l.techs.map(t => t.k) })),
       reserves: S.enc.reserves, reservesMax: S.enc.reservesMax, turn: S.enc.turn, credits: S.enc.credits, chips: S.enc.chips, mult: S.enc.mult,
       blocked: S.enc.blocked, layers: S.enc.layers, hits: S.enc.hits, discards: S.enc.discards, freeScouts: S.enc.freeScouts, notes: S.enc.notes, turnNote: S.enc.turnNote,
       redraw: S.enc.redraw, alts: S.enc.alts || null,
+      dark: S.enc.dark == null ? null : S.enc.dark, bossLog: S.enc.bossLog || [],   // hook Scudo 3.0: stato del boss
     } });
   }
   function loadSave() {
