@@ -199,6 +199,8 @@
 
   /* ---------- in partita ---------- */
   G.bus.on('run:start', e => { if (e.camp !== CAMP) delete document.body.dataset.duel; });
+  // Ritorno al titolo a sfida in corso (menu della partita): niente orologi o pannelli rimasti aperti.
+  G.bus.on('title', () => { stopClock(); const p = $('duel'); if (p) { p.hidden = true; p.innerHTML = ''; } delete document.body.dataset.duel; M = null; busy = false; });
   G.bus.on('mission:start', e => {
     if (e.camp !== CAMP) return;
     stopClock();

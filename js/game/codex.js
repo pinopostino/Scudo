@@ -75,7 +75,7 @@
   const save = () => { if (AUTO) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* non salvabile */ } };
   load();
 
-  const allT = () => G.TECH.flat(), allD = () => G.DEFS;
+  const allT = () => G.TECH.flat(), allD = () => Array.prototype.filter.call(G.DEFS, d => !d.duel);   // hook Scudo 3.0: le difese della Sfida a due non sono nell'Archivio
   const total = () => allT().length + allD().length;
   const seenCount = () => allT().filter(t => S.t.includes(t.k)).length + allD().filter(d => S.d.includes(d.k)).length;
   const pct = () => (total() ? Math.round(100 * seenCount() / total()) : 0);
