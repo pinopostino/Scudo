@@ -1,6 +1,6 @@
 # 10 - Sfida a due (two-player duel)
 
-Status: design, **approved approach, not implemented**. Every number below is new and provisional, **to tune after playtest**. No player data yet.
+Status: design **approved by Pietro (2026-12-08)**, not implemented. Every number below is new and provisional, **to tune after playtest**. No player data yet.
 
 ## Why
 
@@ -9,8 +9,8 @@ The campaign teaches the defender's side of the kill chain against an attacker t
 ## Goals, non-goals, anti-goals
 
 - Goals: a two-player match reachable from one new title button, detached from the story; timed decisions (chess clock / Rainbow Six Siege pace); every rule is a security concept.
-- Non-goals (for now): online play on two devices; jokers, score (Copertura x Molt), shop, progression, rewards, saves of a match in progress.
-- Anti-goals: a mode that changes the campaign (cards, numbers, save keys); a technique the defender cannot possibly stop because of bans; a defender who must guess blindly.
+- Non-goals (for now): online play on two devices; jokers (Pietro and Claude agree: no jokers in the duel, the score they act on is not used), score (Copertura x Molt), shop, progression, rewards, saves of a match in progress.
+- Anti-goals: a mode that changes the campaign (cards, numbers, save keys); a defender who must guess blindly.
 
 ## Constraints
 
@@ -40,21 +40,22 @@ Pietro chose A: "it is practically identical to the campaign, no point making th
    - **Budget** 18 points; techniques cost 2 or 3 (table below). The builder never lets the attacker reach a phase they cannot afford (it reserves the cheapest cost of each phase still to fill).
    - **Reserves**: at most **2**, each one tied to a phase. A reserve is a second technique for the same phase, taken from the same opened set, different from the main one, paid from the same budget. Total attacker cards: up to 9.
    - Going back: tapping an earlier phase clears it and every later phase (their options may change).
-   - **Bans**: after the chain, the attacker bans **3 defenses**. A ban is refused (button disabled with the reason) if it would leave a phase of the attacker's own chain impossible to break with the remaining defenses: a phase without reserve needs one defense that stops its technique; a phase with reserve needs two different defenses, one per technique. The attacker may ban useful cards or bluff with useless ones. Bans last one round.
-   - **Timeout**: missing phases are filled at random, respecting the opened sets and the budget; missing bans are filled at random among the legal ones; no reserve is added.
+   - **Bans**: after the chain, the attacker bans **3 defenses**, freely: even two or three that stop the same phase (Pietro: "the defender still has six other phases to break the chain"). The attacker may ban useful cards or bluff with useless ones. Bans last one round.
+   - **Timeout**: missing phases are filled at random, respecting the opened sets and the budget; missing bans are filled at random; no reserve is added.
 3. **Hand-over screen** to the defender.
-4. **Deck choice (defender, 4:00 clock).**
+4. **Banned cards screen (defender):** the three banned defenses, each with its name, description and the techniques it would have stopped, under the title *Carte bandite*. One *Scegli il mazzo* button; the deck clock starts after it.
+5. **Deck choice (defender, 4:00 clock).**
    - The defender sees the **clues** of the seven phases (one short sentence per technique, field `clue`, written from what a SOC would notice, not the name: "Arrivano email con un allegato Office"), the **reserve badge** "2" on phases with a reserve, and the 3 banned defenses greyed out with a "Bandita" stamp.
    - They pick **10 defenses** from the full list (campaign defenses of both acts plus the duel-only ones below), minus the bans. Same card UI and filters as the briefing deck picker (`css/deck.css`).
    - **Timeout**: the deck is filled at random up to 10 among the allowed cards.
-5. **Play (defender only; the attacker watches).** The campaign table with:
+6. **Play (defender only; the attacker watches).** The campaign table with:
    - the attacker's chain face down, each card showing its clue; phases with a reserve show the badge "2";
    - **2 analyses** per round (reveal one card: the existing SOC analysis, here free and limited to 2, no other scouting);
    - credits, hand size, draw and the three turns (phases 1-3, 4-5, 6-7) as in the campaign, no jokers, no Mult/score, no boss rules, no threat level, no HQ effects;
    - **turn clock: 30 s per phase in the turn** (90 s, 60 s, 60 s). At zero the turn resolves with what is placed;
    - resolution as in the campaign; when a phase with reserve is blocked the attacker switches to the reserve technique of that phase (not a random fallback); the round ends **at the first phase that is blocked with no reserve left** (defender wins) or after phase 7 (attacker wins).
-6. **Round result** for both: who won, the full chain revealed with the reserves, the bans and which ones were bluffs, one line per phase ("Fase 3: Spearphishing fermato da Filtro email"). Score so far, *Round successivo* button.
-7. After the deciding round: **match result** screen, *Rivincita* (same names, roles start swapped) and *Menu*.
+7. **Round result** for both: who won, the full chain revealed with the reserves, one line per phase ("Fase 3: Spearphishing fermato da Filtro email"). Score so far, *Round successivo* button.
+8. After the deciding round: **match result** screen, *Rivincita* (same names, roles start swapped) and *Menu*.
 
 ## Chain links (draft, verify with the cyber-accuracy skill before coding)
 
@@ -106,7 +107,7 @@ Thirteen techniques have exactly one stopper today (scan, osint, maldev, domain,
 | pam | Gestione accessi privilegiati (PAM) | deploy, acct |
 | egress | Filtro del traffico in uscita | c2dns, rat |
 
-After this every technique has at least two stoppers; the ban rule above guarantees the chain stays breakable. Each new card needs icons, cost/points like the campaign range, an English text and a simulation entry in `js/sims.js` (CLAUDE.md).
+After this every technique has at least two stoppers, so a single ban never makes a phase unbreakable; three bans on one phase can, and that is a legal tactic. Each new card needs icons, cost/points like the campaign range, an English text and a simulation entry in `js/sims.js` (CLAUDE.md).
 
 ## Files
 
