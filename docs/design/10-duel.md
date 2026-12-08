@@ -45,7 +45,7 @@ Pietro chose A: "it is practically identical to the campaign, no point making th
 3. **Hand-over screen** to the defender.
 4. **Banned cards screen (defender):** the three banned defenses, each with its name, description and the techniques it would have stopped, under the title *Carte bandite*. One *Scegli il mazzo* button; the deck clock starts after it.
 5. **Deck choice (defender, 4:00 clock).**
-   - The defender sees the **clues** of the seven phases (one short sentence per technique, field `clue`, written from what a SOC would notice, not the name: "Arrivano email con un allegato Office"), the **reserve badge** "2" on phases with a reserve, and the 3 banned defenses greyed out with a "Bandita" stamp.
+   - The defender sees the **clues** of the seven phases (one short sentence per technique: the existing `ind` field of `G.TECH`, already in Italian and English, written from what a SOC would notice, not the name), the **reserve badge** "2" on phases with a reserve, and the 3 banned defenses greyed out with a "Bandita" stamp.
    - They pick **10 defenses** from the full list (campaign defenses of both acts plus the duel-only ones below), minus the bans. Same card UI and filters as the briefing deck picker (`css/deck.css`).
    - **Timeout**: the deck is filled at random up to 10 among the allowed cards.
 6. **Play (defender only; the attacker watches).** The campaign table with:
