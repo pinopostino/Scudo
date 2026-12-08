@@ -1,6 +1,6 @@
 # 10 - Sfida a due (two-player duel)
 
-Status: design **approved by Pietro (2026-12-08)**, not implemented. Every number below is new and provisional, **to tune after playtest**. No player data yet.
+Status: design **approved by Pietro (2026-12-08)**, implemented on branch `feat/sfida-a-due`. Plan: `docs/superpowers/plans/2026-12-08-sfida-a-due.md`. Choices made while building: phase 7 techniques cost 2 like the others (a 3 would not fit the budget of 18 with two reserves); *Chiavetta infetta* opens only *Macro malevola* (autorun on insertion would skip phase 4); the first attacker of each match is drawn at random; the campaign's "Nuova regola" pop-ups do not appear in the duel (the clues box explains reserves and analyses). Every number below is new and provisional, **to tune after playtest**. No player data yet.
 
 ## Why
 

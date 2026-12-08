@@ -1,6 +1,6 @@
 /* Scudo, Sfida a due (js/game/duel.js): schermate dell'attaccante e del difensore, orologi, badge della riserva. Solo i colori di :root. */
 .duel {
-  position: fixed; inset: 0; z-index: 45; overflow: auto; padding: 16px 12px 32px;
+  position: fixed; inset: 0; z-index: 45; overflow: auto; padding: 60px 12px 32px;   /* in alto c'è l'orologio */
   background: var(--ink); color: var(--bone);
 }
 .duelwrap { max-width: 860px; margin: 0 auto; }

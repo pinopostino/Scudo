@@ -298,20 +298,26 @@
     await roundSetup();
     return true;
   });
+  let busy = false;   // un solo passaggio di round alla volta, anche se il resoconto riceve due clic
   G.hooks.add('afterDebrief', async ctx => {
     if (ctx.camp !== CAMP) return false;
+    if (busy) return true;
+    busy = true;
+    try { await nextRound(); } finally { busy = false; }
+    return true;
+  });
+  async function nextRound() {
     const over = await roundResult();
     if (over) {
       const again = await matchResult();
-      if (!again) { toTitle(); return true; }
+      if (!again) { toTitle(); return; }
       const names = M.names.slice();
       M = newMatch(names);
     } else M.round++;
     await roundSetup();
     closePanel();
     K.enterMission();
-    return true;
-  });
+  }
   G.titleButton('duelBtn', G.t("Sfida a due"), () => begin());
   const help = $('helpBtn'), front = document.createElement('button');
   front.type = 'button'; front.className = 'btn duelfront'; front.id = 'duelFront'; front.textContent = G.t("Sfida a due");
@@ -319,4 +325,42 @@
   if (help) help.after(front);
 
   G.duel = { begin, state: () => M };
+
+  /* ---------- ?autotest=duel: una partita intera, scelte a caso allo scadere degli orologi (1 secondo in autotest) ---------- */
+  G.autoStops.duel = async t => {
+    begin([G.t("Giocatore 1"), G.t("Giocatore 2")]);
+    let guard = 0, final = null, seenRes = 0, placed = 0;
+    while (guard++ < 4000) {
+      await t.sleep(120);
+      const mb = document.querySelector('#modal:not([hidden]) .sheetbtns .primary');
+      if (mb) { mb.click(); continue; }
+      if ($('duelReady')) { $('duelReady').click(); continue; }
+      if ($('dDeck')) { $('dDeck').click(); continue; }
+      if ($('dNextRound')) {
+        if (seenRes !== M.round) {
+          seenRes = M.round;
+          const l = M.log[M.log.length - 1];
+          t.log(`DUEL round ${l.round}: attacca ${M.names[l.atk]}, catena ${M.chain.join('>')}, riserve ${JSON.stringify(M.res)}, ban ${M.bans.join(',')}, ${l.defWon ? 'catena spezzata' : 'obiettivo raggiunto'}, punteggio ${M.wins.join('-')}`);
+        }
+        $('dNextRound').click(); continue;
+      }
+      if ($('dAgain')) { final = { wins: M.wins.slice(), rounds: M.log.length }; $('dMenu').click(); await t.sleep(400); break; }
+      const st = G.game.state();
+      if (st.mode === 'plan' && st.enc && inDuel()) {
+        // Un difensore attento a metà: schiera le carte che fermano la tecnica, ma solo nei round dispari, così vincono tutti e due i ruoli.
+        if (M.round % 2) {
+          const enc = st.enc;
+          for (const s of [...document.querySelectorAll('#hand .slot')]) {
+            const p = s._ph.find(q => G.TURNS[enc.turn].ph.includes(q) && enc.result[q] === null && !enc.locked[q] && enc.placed[q].length < 2 && s._c.d.x.includes(enc.chain[q].k));
+            if (p === undefined) continue;
+            s.click(); document.querySelectorAll('.bslot')[p].click(); placed++;
+          }
+        }
+        $('advanceBtn').click(); await t.sleep(300); continue;
+      }
+      if (st.mode === 'debrief' && $('nextBtn') && (!$('duel') || $('duel').hidden)) { $('nextBtn').click(); await t.sleep(400); continue; }
+    }
+    const ok = final && Math.max(...final.wins) >= DU.win && !M && G.campaign.current !== CAMP && !document.body.dataset.duel && !G.DEFS.filter(d => d.duel).length;
+    t.log(ok ? `DUEL OK (round ${final.rounds}, punteggio ${final.wins.join('-')}, difese schierate ${placed})` : `DUEL ERRORE: final ${JSON.stringify(final)}, campagna ${G.campaign.current}, M ${!!M}`);
+  };
 })(window.SLC);
