@@ -1,4 +1,4 @@
-/* Scudo service worker: offline play. Network-first navigations, stale-while-revalidate assets, stale-while-revalidate for Google Fonts.
+/* Scudo service worker: offline play. Network-first navigations and assets, stale-while-revalidate for Google Fonts.
    The PRECACHE list and CACHE name are GENERATED: after adding files referenced by index.html
    (e.g. js/i18n/*.js) run  `python tools/make-icons.py --sw`  from the repo root and commit this file.
    Each entry is cached on its own with a catch, so a missing file never breaks the install. */
@@ -139,12 +139,14 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
-  // local assets: stale-while-revalidate (serve cache now, refresh in the background)
+  // local assets: network-first (3 s timeout), cache when offline. Serving cached scripts first mixed a new index.html with
+  // old scripts after a deploy (new modes missing until the second visit); every file now comes from the same build when online.
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
-    const hit = await c.match(key);
-    const net = fetch(req.url, { cache: 'no-cache' }).then(r => { if (r && r.ok) c.put(key, r.clone()); return r; });
-    if (hit) { net.catch(() => {}); return hit; }
-    try { return await net; } catch (err) { return Response.error(); }
+    try {
+      const r = await Promise.race([fetch(req.url, { cache: 'no-cache' }), new Promise((_, no) => setTimeout(no, 3000))]);
+      if (r && r.ok) { c.put(key, r.clone()); return r; }
+      return (await c.match(key)) || r;
+    } catch (err) { return (await c.match(key)) || Response.error(); }
   })());
 });
