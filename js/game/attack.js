@@ -151,6 +151,7 @@
     S.mode = 'plan';
     renderSteps(); ui(); say(S.defaultInfo);
     saveAttack();
+    G.bus.emit('turn', { t });   // hook Scudo 3.0: inizio turno (orologio della Sfida a due)
   }
 
   async function award(s, p) {
@@ -182,6 +183,7 @@
   function altOf(p, cur) {
     const planned = S.enc.alts && S.enc.alts[p];
     if (planned && planned !== cur.k) return G.T[planned];
+    if (S.enc.altsStrict) return null;   // hook Scudo 3.0: Sfida a due, la riserva c'è solo dove l'attaccante l'ha messa
     const list = S.enc.foe.pool[p].filter(k => k !== cur.k).map(k => G.T[k]);
     return list.length ? list[Math.random() * list.length | 0] : null;
   }
@@ -352,9 +354,9 @@
     if (S.sel) { S.sel.classList.remove('sel'); S.sel = null; }
     saveAttack(true);
     ui(); A.tempo(true);
-    for (const p of G.TURNS[S.enc.turn].ph) await resolvePhase(p);
+    for (const p of G.TURNS[S.enc.turn].ph) { await resolvePhase(p); if (S.enc.stop) break; }   // hook Scudo 3.0: S.enc.stop chiude l'attacco (Sfida a due)
     A.tempo(false);
-    if (S.enc.turn < G.TURNS.length - 1) startTurn(S.enc.turn + 1);
+    if (S.enc.turn < G.TURNS.length - 1 && !S.enc.stop) startTurn(S.enc.turn + 1);
     else await K.endEncounter();
   }
 

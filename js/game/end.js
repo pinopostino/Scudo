@@ -46,7 +46,9 @@
     // Si vince solo se l'attaccante non ha raggiunto l'obiettivo: una Difesa alta non compensa la fase 7 passata.
     // Accademia: una lezione mette in gioco solo le prime fasi (foe.phases); la regola della fase 7 vale solo se la fase 7 è in gioco.
     const inPlay = foe.phases || [0, 1, 2, 3, 4, 5, 6];
-    const reached = inPlay.includes(6) && S.enc.result[6] !== 'ok', win = total >= foe.goal && !reached;
+    const reached = !foe.duel && inPlay.includes(6) && S.enc.result[6] !== 'ok';
+    // hook Scudo 3.0: Sfida a due, il difensore vince se ha spezzato la catena (una fase bloccata senza riserva).
+    const win = foe.duel ? S.enc.result.includes('ok') : total >= foe.goal && !reached;
     await U.countTo(el.total, total, 800);
     setNum(el.total, total);
     el.stamp.textContent = win ? G.t("CATENA SPEZZATA") : 'VIOLAZIONE';
@@ -59,7 +61,7 @@
 
     // Conseguenze delle fasi passate
     const cons = [], last = S.run.enc === G.FOES.length - 1;
-    if (S.enc.result[4] === 'ko') {
+    if (S.enc.result[4] === 'ko' && !foe.duel) {   // hook Scudo 3.0: la Sfida a due non ha conseguenze di campagna
       S.run.flags.backdoor = true;
       cons.push(G.t("Fase 5 passata: l'attaccante lascia una backdoor. Nella prossima missione avrà 1 riserva in più."));
     }
@@ -74,7 +76,7 @@
     }
     const F = K.fx(), P = S.run.prog;
     let hqFunds = 0;
-    if (!win) {
+    if (!win && !foe.duel) {
       const why = reached ? G.t("L'attaccante ha raggiunto l'obiettivo") : G.t("Soglia non raggiunta");
       // QG, Backup offline: poche volte per campagna una missione persa non costa Resilienza (non nell'ultima missione).
       if (F.shield > P.shielded && !last) {

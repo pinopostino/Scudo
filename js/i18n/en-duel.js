@@ -58,5 +58,6 @@
     "pc-ufficio-12 → query DNS lunghe verso un server mai visto": "pc-ufficio-12 → long DNS queries to a server never seen before",
     "pc-ufficio-12 → programma di controllo remoto non autorizzato": "pc-ufficio-12 → unauthorised remote control program",
     "Collegamenti non previsti: bloccati, il malware resta senza ordini.": "Unexpected connections: blocked, the malware gets no orders.",
+    "Analisi finite per questo round.": "No analyses left this round.",
   });
 })(window.SLC = window.SLC || {});
