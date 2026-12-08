@@ -2,7 +2,7 @@
    The PRECACHE list and CACHE name are GENERATED: after adding files referenced by index.html
    (e.g. js/i18n/*.js) run  `python tools/make-icons.py --sw`  from the repo root and commit this file.
    Each entry is cached on its own with a catch, so a missing file never breaks the install. */
-const CACHE = 'scudo-v3-20261207';
+const CACHE = 'scudo-v3-20261208';
 const PRECACHE = [
   './',
   './index.html',
@@ -35,7 +35,9 @@ const PRECACHE = [
   './css/simple.css',
   './css/academy.css',
   './css/deck.css',
+  './css/duel.css',
   './js/data.js',
+  './js/duel-rules.js',
   './js/hooks.js',
   './js/i18n/i18n.js',
   './js/i18n/it.js',
@@ -45,6 +47,7 @@ const PRECACHE = [
   './js/i18n/en-cards.js',
   './js/i18n/en-academy.js',
   './js/i18n/en-deck.js',
+  './js/i18n/en-duel.js',
   './js/i18n/en-data.js',
   './js/sims.js',
   './js/audio.js',
@@ -74,6 +77,7 @@ const PRECACHE = [
   './js/game/bosses.js',
   './js/game/tutorial.js',
   './js/game/academy.js',
+  './js/game/duel.js',
   './js/game/holo.js',
   './js/game/menu.js',
   './js/game/shieldbar.js',

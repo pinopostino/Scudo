@@ -13,7 +13,7 @@
   /* ---------- le carte act: 2 non si vedono nelle partite dell'Atto I ----------
      Quiz finale e suggerimenti leggono G.DEFS / G.JOKERS / G.TECH direttamente: durante una partita dell'Atto I (non al titolo) le liste filtrate
      e G.TECH.flat() non mostrano le carte nuove, così l'Atto I resta identico. Nell'Atto II (e al titolo) si vede tutto. */
-  const hideNew = () => !!S.run && S.run.camp !== 'act2' && S.mode !== 'title';
+  const hideNew = () => !!S.run && S.run.camp !== 'act2' && S.run.camp !== 'duel' && S.mode !== 'title';   // hook Scudo 3.0: la Sfida a due usa tutte le carte
   [G.DEFS, G.JOKERS].forEach(list => {
     list.filter = function (fn, th) { const r = Array.prototype.filter.call(this, fn, th); return hideNew() ? r.filter(x => !x.act) : r; };
   });

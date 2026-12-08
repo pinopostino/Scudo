@@ -128,10 +128,13 @@
   const markD = k => { if (G.D[k] && !S.d.includes(k)) { S.d.push(k); save(); return true; } return false; };
   G.bus.on('run:start', newMis);
   G.bus.on('mission:start', newMis);
-  G.bus.on('tech:seen', e => { markT(e.k); check(); });
-  G.bus.on('def:placed', e => { markD(e.k); check(); });
-  G.bus.on('scout', () => { S.n.scouts++; save(); check(); });
+  // hook Scudo 3.0: la Sfida a due non tocca Archivio e obiettivi (niente XP fuori dalle campagne).
+  const duel = () => !!(G.st.run && G.st.run.camp === 'duel');
+  G.bus.on('tech:seen', e => { if (duel()) return; markT(e.k); check(); });
+  G.bus.on('def:placed', e => { if (duel()) return; markD(e.k); check(); });
+  G.bus.on('scout', () => { if (duel()) return; S.n.scouts++; save(); check(); });
   G.bus.on('phase', e => {
+    if (duel()) return;
     (e.techs || []).forEach(markT); (e.byK || []).forEach(markD);
     if (e.fallbackStopped) { mis.fb++; unlock('ripiego'); if (mis.fb >= 3) unlock('profondita'); }
     if (e.ok && new Set(e.byK || []).size >= 2) unlock('doppia');
