@@ -668,6 +668,53 @@ window.SLC = window.SLC || {};
   // Collezione di partenza dell'Atto II: i 14 starter di sempre più queste (vedi js/game/act2.js).
   G.ACT2 = { start: ['fido', 'sbom', 'casb'] };
 
+  /* ===== Sfida a due (docs/design/10-duel.md): attaccante contro difensore sullo stesso dispositivo =====
+     Le difese con duel: true esistono solo nella sfida (js/game/duel.js le nasconde nelle campagne): con loro ogni tecnica
+     ha almeno due difese che la fermano, così un ban non rende imbattibile una fase. Numeri nuovi, da tarare dopo il playtest. */
+  const LIMD = {
+    ids: 'Riconosce gli schemi che conosce: una scansione lenta o un canale di comando nascosto bene possono passare.',
+    drp: 'Vede solo ciò che è pubblico o in vendita dove guarda: chiudere un dominio sosia o un profilo richiede tempo.',
+    sandbox: 'Un malware che si accorge di essere osservato può restare fermo fino a quando esce dalla sandbox.',
+    avsig: 'Le firme riconoscono solo ciò che è già noto: uno strumento modificato o nuovo non ha ancora una firma.',
+    aware: 'Riduce gli errori, non li elimina: una persona stanca o di fretta può cadere comunque.',
+    numatch: 'Ferma le conferme date per stanchezza, non chi riesce a farsi dettare il numero al telefono.',
+    pam: 'Se l\'attaccante ruba proprio la sessione di un amministratore, agisce con i suoi permessi.',
+    egress: 'Funziona se l\'elenco di cosa può uscire è stretto: un canale che imita un servizio permesso può passare.',
+  };
+  [
+    { k: 'ids', n: 'Rilevamento intrusioni (IDS)', c: 2, p: 40, i: 'radar', x: ['scan', 'c2web'], d: 'Un sensore sulla rete riconosce le scansioni delle porte e il traffico regolare di un malware che chiede ordini.' },
+    { k: 'drp', n: 'Monitoraggio esposizione digitale', c: 2, p: 35, i: 'eye', x: ['osint', 'domain'], d: 'Cerca in rete i dati dei dipendenti esposti e i domini sosia appena registrati, e li fa rimuovere.' },
+    { k: 'sandbox', n: 'Analisi in sandbox', c: 2, p: 30, i: 'crate', x: ['maldev'], d: 'Gli allegati e i file nuovi si aprono prima in una macchina isolata: se fanno qualcosa di strano, non arrivano.' },
+    { k: 'avsig', n: 'Antivirus con firme aggiornate', c: 1, p: 25, i: 'bug', x: ['tool', 'autorun'], d: 'Riconosce strumenti d\'attacco e malware già noti, anche quando si scrivono tra i programmi che partono all\'avvio.' },
+    { k: 'aware', n: 'Campagne di sensibilizzazione', c: 1, p: 25, i: 'person', x: ['quish', 'vishing'], d: 'Esercitazioni periodiche: chi riceve un codice QR sospetto o una telefonata con fretta sa fermarsi e segnalarlo.' },
+    { k: 'numatch', n: 'MFA con conferma del numero', c: 1, p: 20, i: 'phone', x: ['mfafat'], d: 'Per approvare l\'accesso bisogna digitare il numero mostrato sullo schermo: una richiesta non chiesta non si approva per sbaglio.' },
+    { k: 'pam', n: 'Gestione accessi privilegiati (PAM)', c: 2, p: 40, i: 'key', x: ['deploy', 'acct'], d: 'Gli account da amministratore si usano solo quando servono, con approvazione e registrazione di ogni comando.' },
+    { k: 'egress', n: 'Filtro del traffico in uscita', c: 2, p: 40, i: 'wall', x: ['c2dns', 'rat'], d: 'Dalla rete escono solo i collegamenti previsti: query DNS verso server ignoti e programmi di controllo remoto restano dentro.' },
+  ].forEach(d => { d.duel = true; d.lim = LIMD[d.k]; G.DEFS.push(d); });
+  // Regole della sfida. links: quali tecniche della fase dopo apre ogni tecnica (la fase 1 è libera).
+  // cost: 3 per le tecniche che nella campagna base nessuna difesa ferma da sola (servono carte dell'Atto II), 2 per le altre.
+  G.DUEL = {
+    budget: 18, maxRes: 2, bans: 3, deck: 10, clockAtk: 120, clockDeck: 240, clockPhase: 30, scouts: 2, win: 3, rounds: 5,
+    links: {
+      scan: ['maldev', 'tool'], osint: ['domain', 'maldev', 'tool'], infophish: ['domain', 'tool'],
+      maldev: ['phish', 'usb', 'supply'], domain: ['phish', 'quish', 'vishing'], tool: ['remote', 'phish', 'usb'],
+      phish: ['macro', 'valid'], remote: ['valid', 'pubexp'], supply: ['pubexp', 'valid'], quish: ['valid', 'cloud'], vishing: ['valid', 'mfafat'],
+      // La chiavetta porta solo alla macro: è l'utente che apre il file. L'esecuzione automatica all'inserimento salterebbe la fase 4.
+      usb: ['macro'],
+      pubexp: ['service', 'autorun', 'acct'], macro: ['autorun', 'service'], valid: ['acct', 'service', 'deploy'], mfafat: ['acct', 'deploy'], cloud: ['acct', 'deploy'],
+      autorun: ['c2web', 'rat'], acct: ['c2web', 'c2dns'], service: ['c2dns', 'rat'], deploy: ['c2web', 'rat'],
+      c2web: ['exfil', 'ransom', 'bucket'], c2dns: ['exfil', 'wipe'], rat: ['ransom', 'wipe', 'exfil'],
+    },
+    cost: {
+      scan: 2, osint: 2, infophish: 2, maldev: 2, domain: 2, tool: 2,
+      phish: 2, usb: 2, remote: 2, supply: 2, quish: 3, vishing: 3,
+      pubexp: 2, macro: 2, valid: 2, mfafat: 3, cloud: 3,
+      autorun: 2, acct: 2, service: 2, deploy: 3,
+      c2web: 2, c2dns: 2, rat: 2,
+      ransom: 2, exfil: 2, wipe: 2, bucket: 3,
+    },
+  };
+
   // Joker dell'Atto II (effetti in js/game/act2.js). Un solo innesco e un solo effetto ciascuno.
   [
     { k: 'hunt', i: 'lens', n: 'Threat hunting', price: 6, s: 'L\'attaccante ha una riserva in meno.', e: 'A inizio attacco l\'attaccante ha 1 riserva in meno.', l: 'Il threat hunting cerca attivamente chi si nasconde in rete, invece di aspettare un allarme: meno tempo e meno margine per l\'avversario.' },
