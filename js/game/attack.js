@@ -104,6 +104,7 @@
       el.hand.appendChild(s);
     });
     U.fan(el.hand);
+    if (K.boss) K.boss.restore(a);   // hook Scudo 3.0: boss (fase spenta, carta stanca)
     S.mode = 'plan';
     renderSteps(); ui(); say(S.defaultInfo);
     // Se la pagina è stata chiusa durante la risoluzione, le difese erano già schierate: si risolve subito.

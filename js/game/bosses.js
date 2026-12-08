@@ -4,7 +4,7 @@
      gru       Gru Cenerina (Atto I, missione 5):         a ogni turno dopo il primo una carta scoperta torna coperta (MITRE T1070, Indicator Removal)
      sussurri  I Sussurri (Atto II, missione 4):          a ogni turno una difesa in mano è «stanca» e costa +1 credito (MITRE T1621, MFA Request Generation)
    Agganci: K.boss.turn(t) da startTurn (attack.js), K.boss.blocked(p) / K.boss.extra(s) da dropOn (cards.js); il resto passa da G.bus.
-   Spento in ?playtest, rispetta il movimento ridotto (U.calm). Stato in S.enc.dark e nei campi _fat delle carte; un attacco ripreso da salvataggio riparte dal turno dopo. */
+   Spento in ?playtest, rispetta il movimento ridotto (U.calm). Stato in S.enc.dark e nei campi _fat delle carte; un attacco ripreso da salvataggio ritrova la fase spenta e la carta stanca del turno (K.boss.restore). */
 (function (G) {
   const S = G.st, K = G.k, U = G.ui, A = G.audio;
   const PLAYTEST = /playtest/.test(location.search) || !!(G.prog && G.prog.playtest);
@@ -127,7 +127,15 @@
     const ok = [0, 1, 2, 3, 4, 5].filter(p => S.enc.result[p] === null && !S.enc.locked[p] && !S.enc.placed[p].length);
     if (!ok.length) { paintBar(d); return; }
     const p = ok[Math.random() * ok.length | 0];
-    S.enc.dark = p; (S.enc.bossLog = S.enc.bossLog || []).push(p + 1);
+    (S.enc.bossLog = S.enc.bossLog || []).push(p + 1);
+    paintEclipse(p);
+    A.blip(110, .35, 'sawtooth', .05);
+    S.enc.turnNote = G.t("{0} Eclissi: la fase {1} è spenta in questo turno, non riceve nuove difese.", [S.enc.turnNote, p + 1]).trim();
+    K.announce && K.announce(G.t("Eclissi: la fase {0}, {1}, è spenta in questo turno.", [p + 1, G.PHASES[p]]));
+    paintBar(d);
+  }
+  function paintEclipse(p) {
+    S.enc.dark = p;
     const b = K.cols[p].bslot, e = document.createElement('div');
     e.className = 'eclipse'; e.setAttribute('aria-hidden', 'true');
     e.innerHTML = `<i class="sun"></i><i class="moon"></i><b>${G.t("ECLISSI")}</b>`;
@@ -135,10 +143,6 @@
     const m = e.querySelector('.moon');
     if (!calm() && m.animate) m.animate([{ translate: '-110% 0', opacity: .4 }, { translate: '0 0', opacity: 1 }], { duration: K.AUTO ? 120 : 1100, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' });
     else e.classList.add('still');
-    A.blip(110, .35, 'sawtooth', .05);
-    S.enc.turnNote = G.t("{0} Eclissi: la fase {1} è spenta in questo turno, non riceve nuove difese.", [S.enc.turnNote, p + 1]).trim();
-    K.announce && K.announce(G.t("Eclissi: la fase {0}, {1}, è spenta in questo turno.", [p + 1, G.PHASES[p]]));
-    paintBar(d);
   }
 
   /* ---------- Gru Cenerina: una carta scoperta torna coperta ---------- */
@@ -174,14 +178,28 @@
     const hand = [...K.el.hand.children].filter(s => !s._free);
     if (hand.length) {
       const s = hand[Math.random() * hand.length | 0];
-      s._fat = true; s.classList.add('fatigued');
-      const i = document.createElement('i'); i.className = 'fatigue'; i.textContent = '+1'; i.setAttribute('aria-hidden', 'true');
-      s.appendChild(i);
+      markFat(s);
       (S.enc.bossLog = S.enc.bossLog || []).push(s._c.d.n);
       S.enc.turnNote = G.t("{0} Notifiche a raffica: {1} è stanca e costa 1 credito in più.", [S.enc.turnNote, s._c.d.n]).trim();
       K.announce && K.announce(G.t("I Sussurri: {0} è stanca e costa 1 credito in più in questo turno.", [s._c.d.n]));
       A.blip(880, .05, 'square', .04); setTimeout(() => A.blip(880, .05, 'square', .04), 120);
     }
+    paintBar(d);
+  }
+  function markFat(s) {
+    s._fat = true; s.classList.add('fatigued');
+    const i = document.createElement('i'); i.className = 'fatigue'; i.textContent = '+1'; i.setAttribute('aria-hidden', 'true');
+    s.appendChild(i);
+  }
+
+  /* ---------- ripresa da salvataggio: la fase spenta e la carta stanca del turno tornano come erano ---------- */
+  function restore(a) {
+    const d = defOf();
+    if (!d) return;
+    clean();
+    S.enc.dark = null; S.enc.bossLog = Array.isArray(a.bossLog) ? a.bossLog.slice() : [];
+    if (S.enc.foe.k === 'eclissi' && a.dark != null && K.cols[a.dark]) paintEclipse(a.dark);
+    if (S.enc.foe.k === 'sussurri') [...K.el.hand.children].forEach((s, i) => { if (a.hand[i] && a.hand[i].fat) markFat(s); });
     paintBar(d);
   }
 
@@ -194,7 +212,7 @@
     blocked: p => !!defOf() && S.enc.dark === p,
     blockMsg: p => `<strong>${G.t("Eclissi:")}</strong> ${G.t("la fase {0} è spenta in questo turno e non riceve nuove difese. Torna disponibile dal turno dopo.", [p + 1])}`,
     extra: s => (defOf() && s._fat && !s._free) ? 1 : 0,
-    flipDown, showIntro,
+    flipDown, showIntro, restore,
   };
   G.bus.on('mission:start', d => {
     clean();
