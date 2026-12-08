@@ -90,7 +90,7 @@ Each technique opens two or three techniques of the next phase. Phase 1 is free.
 
 \* `usb -> autorun` skips the exploitation column in the real world (the payload runs on insertion); the builder decides whether phase 4 accepts *macro* only or a duel-only "user execution" technique (T1204). Every technique must be reachable; `tests/check-data.js` gets a duel section that checks it.
 
-Costs (draft): **3** for techniques that only a duel-only or Act II defense stops on its own (fewer counters in the base set) and for phase 7; **2** for the others. Budget 18 = seven cheapest (14) + two cheap reserves. Tune with a duel mode in `tests/sim.js` (labelled SIMULATED).
+Costs (draft): **3** for techniques that only a duel-only or Act II defense stops on its own (fewer counters in the base set) and for phase 7; **2** for the others. Budget 18 = seven cheapest (14) + two cheap reserves. Tuning waits for real duels (after playtest); a duel mode in `tests/sim.js` is not part of the first version.
 
 ## Duel-only defenses
 
@@ -111,7 +111,7 @@ After this every technique has at least two stoppers, so a single ban never make
 
 ## Files
 
-- `js/game/duel.js` (match state, screens, clocks, bans, builder, round end) + `css/duel.css`; data (`DUEL.links`, `DUEL.cost`, budget, clocks, clues) in `js/data.js` as `G.DUEL`; clues as a `clue` field on `G.TECH`.
+- `js/game/duel.js` (match state, screens, clocks, bans, builder, round end) + `css/duel.css`; data (`DUEL.links`, `DUEL.cost`, budget, clocks, clues) in `js/data.js` as `G.DUEL`; clues reuse the `ind` field of `G.TECH`.
 - Engine hooks, marked `hook Scudo 3.0`: per-phase planned reserve (`S.enc.alts` already exists: reserve only where planned), turn clock, round end on the first final block, jokers/score/progression off when `S.run.camp === 'duel'`.
 - `G.titleButton('duelBtn', 'Sfida a due', ...)`; `G.campaign.register('duel', ...)`; no save (ephemeral run, like the daily mission), no new storage key.
 - `?autotest=duel`: plays a 3-round match with random choices and fast clocks, ends `DUEL OK`; desktop and 360x740, Italian and English.
