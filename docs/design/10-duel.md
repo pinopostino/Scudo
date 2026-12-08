@@ -1,0 +1,121 @@
+# 10 - Sfida a due (two-player duel)
+
+Status: design, **approved approach, not implemented**. Every number below is new and provisional, **to tune after playtest**. No player data yet.
+
+## Why
+
+The campaign teaches the defender's side of the kill chain against an attacker the game controls. The duel lets two students play the attacker against each other, on the same device. Building the attack card by card teaches what the techniques are and that one choice opens some paths and closes others, so the same intrusion can unfold in different ways. Defending against a human who bluffs teaches reading signals instead of matching names. Win condition = the lesson: **break the chain**.
+
+## Goals, non-goals, anti-goals
+
+- Goals: a two-player match reachable from one new title button, detached from the story; timed decisions (chess clock / Rainbow Six Siege pace); every rule is a security concept.
+- Non-goals (for now): online play on two devices; jokers, score (Copertura x Molt), shop, progression, rewards, saves of a match in progress.
+- Anti-goals: a mode that changes the campaign (cards, numbers, save keys); a technique the defender cannot possibly stop because of bans; a defender who must guess blindly.
+
+## Constraints
+
+All the hard constraints of `CLAUDE.md`: file://, no dependencies, Italian UI with English via `G.t()`, `?autotest` still ends COMPLETATO, campaign save keys untouched, no change to campaign card numbers (rule 9). The mode lives in its own files and attaches through `js/hooks.js` (`G.titleButton`, `G.campaign.register('duel', ...)`, `G.autoStops.duel`).
+
+## Approaches considered
+
+| | Approach | Trade-off |
+|---|---|---|
+| **A (chosen)** | New screens in their own file (menu, attack builder, bans, deck choice, hand-over screens, clocks, round score); the defender's play reuses the campaign table, with the attacker's chain turned into a one-off adversary | Least code, same look and feel, table improvements carry over; needs a few engine hooks (reserve per phase, turn clock, round end on first broken phase, no jokers/score) |
+| B | A separate table just for the duel | Independent, but doubles table, animation and phone-layout code, and the two drift apart |
+| C | A separate page `sfida.html` | Most isolated, but leaves the menu, duplicates PWA/cache handling |
+
+Pietro chose A: "it is practically identical to the campaign, no point making the game heavier".
+
+## The match (decided with Pietro)
+
+- Two players, **one device**, passed between them. Player names: *Giocatore 1* and *Giocatore 2* (editable, optional).
+- Up to **5 rounds**, first to **3** wins. Roles swap every round (P1 attacks in rounds 1, 3, 5). Pietro accepts that one player defends once more: "as in Siege, it is about playing well".
+- A **round** is won by the defender if they **break the chain**: a phase ends blocked with no reserve left on it. Otherwise (all seven phases get through) the attacker wins.
+
+## A round, step by step
+
+1. **Hand-over screen** "Passa il dispositivo a {attaccante}. Il difensore non guarda." with one *Pronto* button. Shown before every secret step.
+2. **Attack builder (attacker, 2:00 clock).**
+   - The attacker picks **one technique per phase, in order 1 to 7**. Phase 1 offers all its techniques; from phase 2 on, only the techniques **opened** by the technique chosen in the previous phase (table below). Each card shows name, ATT&CK id, description and cost.
+   - **Budget** 18 points; techniques cost 2 or 3 (table below). The builder never lets the attacker reach a phase they cannot afford (it reserves the cheapest cost of each phase still to fill).
+   - **Reserves**: at most **2**, each one tied to a phase. A reserve is a second technique for the same phase, taken from the same opened set, different from the main one, paid from the same budget. Total attacker cards: up to 9.
+   - Going back: tapping an earlier phase clears it and every later phase (their options may change).
+   - **Bans**: after the chain, the attacker bans **3 defenses**. A ban is refused (button disabled with the reason) if it would leave a phase of the attacker's own chain impossible to break with the remaining defenses: a phase without reserve needs one defense that stops its technique; a phase with reserve needs two different defenses, one per technique. The attacker may ban useful cards or bluff with useless ones. Bans last one round.
+   - **Timeout**: missing phases are filled at random, respecting the opened sets and the budget; missing bans are filled at random among the legal ones; no reserve is added.
+3. **Hand-over screen** to the defender.
+4. **Deck choice (defender, 4:00 clock).**
+   - The defender sees the **clues** of the seven phases (one short sentence per technique, field `clue`, written from what a SOC would notice, not the name: "Arrivano email con un allegato Office"), the **reserve badge** "2" on phases with a reserve, and the 3 banned defenses greyed out with a "Bandita" stamp.
+   - They pick **10 defenses** from the full list (campaign defenses of both acts plus the duel-only ones below), minus the bans. Same card UI and filters as the briefing deck picker (`css/deck.css`).
+   - **Timeout**: the deck is filled at random up to 10 among the allowed cards.
+5. **Play (defender only; the attacker watches).** The campaign table with:
+   - the attacker's chain face down, each card showing its clue; phases with a reserve show the badge "2";
+   - **2 analyses** per round (reveal one card: the existing SOC analysis, here free and limited to 2, no other scouting);
+   - credits, hand size, draw and the three turns (phases 1-3, 4-5, 6-7) as in the campaign, no jokers, no Mult/score, no boss rules, no threat level, no HQ effects;
+   - **turn clock: 30 s per phase in the turn** (90 s, 60 s, 60 s). At zero the turn resolves with what is placed;
+   - resolution as in the campaign; when a phase with reserve is blocked the attacker switches to the reserve technique of that phase (not a random fallback); the round ends **at the first phase that is blocked with no reserve left** (defender wins) or after phase 7 (attacker wins).
+6. **Round result** for both: who won, the full chain revealed with the reserves, the bans and which ones were bluffs, one line per phase ("Fase 3: Spearphishing fermato da Filtro email"). Score so far, *Round successivo* button.
+7. After the deciding round: **match result** screen, *Rivincita* (same names, roles start swapped) and *Menu*.
+
+## Chain links (draft, verify with the cyber-accuracy skill before coding)
+
+Each technique opens two or three techniques of the next phase. Phase 1 is free.
+
+| From | Opens |
+|---|---|
+| scan | maldev, tool |
+| osint | domain, maldev, tool |
+| infophish | domain, tool |
+| maldev | phish, usb, supply |
+| domain | phish, quish, vishing |
+| tool | remote, phish, usb |
+| phish | macro, valid |
+| usb | macro, autorun* |
+| remote | valid, pubexp |
+| supply | pubexp, valid |
+| quish | valid, cloud |
+| vishing | valid, mfafat |
+| pubexp | service, autorun, acct |
+| macro | autorun, service |
+| valid | acct, service, deploy |
+| mfafat | acct, deploy |
+| cloud | acct, deploy |
+| autorun | c2web, rat |
+| acct | c2web, c2dns |
+| service | c2dns, rat |
+| deploy | c2web, rat |
+| c2web | exfil, ransom, bucket |
+| c2dns | exfil, wipe |
+| rat | ransom, wipe, exfil |
+
+\* `usb -> autorun` skips the exploitation column in the real world (the payload runs on insertion); the builder decides whether phase 4 accepts *macro* only or a duel-only "user execution" technique (T1204). Every technique must be reachable; `tests/check-data.js` gets a duel section that checks it.
+
+Costs (draft): **3** for techniques that only a duel-only or Act II defense stops on its own (fewer counters in the base set) and for phase 7; **2** for the others. Budget 18 = seven cheapest (14) + two cheap reserves. Tune with a duel mode in `tests/sim.js` (labelled SIMULATED).
+
+## Duel-only defenses
+
+Thirteen techniques have exactly one stopper today (scan, osint, maldev, domain, tool, quish, vishing, mfafat, autorun, deploy, c2web, c2dns, rat). Campaign cards stay untouched; the duel adds its own defenses, marked `duel: true` in `G.DEFS` and hidden outside the duel (the same filter `act2.js` uses for Act II). Draft, each to be checked against ATT&CK mitigations/detections:
+
+| Key | Name (IT) | Stops |
+|---|---|---|
+| ids | Rilevamento intrusioni (IDS) | scan, c2web |
+| drp | Monitoraggio esposizione digitale | osint, domain |
+| sandbox | Analisi in sandbox | maldev |
+| avsig | Antivirus con firme aggiornate | tool, autorun |
+| aware | Campagne di sensibilizzazione | quish, vishing |
+| numatch | MFA con conferma del numero | mfafat |
+| pam | Gestione accessi privilegiati (PAM) | deploy, acct |
+| egress | Filtro del traffico in uscita | c2dns, rat |
+
+After this every technique has at least two stoppers; the ban rule above guarantees the chain stays breakable. Each new card needs icons, cost/points like the campaign range, an English text and a simulation entry in `js/sims.js` (CLAUDE.md).
+
+## Files
+
+- `js/game/duel.js` (match state, screens, clocks, bans, builder, round end) + `css/duel.css`; data (`DUEL.links`, `DUEL.cost`, budget, clocks, clues) in `js/data.js` as `G.DUEL`; clues as a `clue` field on `G.TECH`.
+- Engine hooks, marked `hook Scudo 3.0`: per-phase planned reserve (`S.enc.alts` already exists: reserve only where planned), turn clock, round end on the first final block, jokers/score/progression off when `S.run.camp === 'duel'`.
+- `G.titleButton('duelBtn', 'Sfida a due', ...)`; `G.campaign.register('duel', ...)`; no save (ephemeral run, like the daily mission), no new storage key.
+- `?autotest=duel`: plays a 3-round match with random choices and fast clocks, ends `DUEL OK`; desktop and 360x740, Italian and English.
+- `python tools/make-icons.py --sw` after adding the files; GDD gets a short "Sfida a due" section later.
+
+## Left to the builder
+
+Exact clue sentences (IT + EN), card art reuse vs new icons for duel-only defenses, hand-over screen look, clock look and sound in the last 10 s (respect reduced motion), what happens to a clock when the app goes to background (pause), and the cost table after a SIMULATED run.
