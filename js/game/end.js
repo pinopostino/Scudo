@@ -6,9 +6,26 @@
   // "Prossima volta": una sola riga calcolata dal log, la prima cosa utile da cambiare.
   function nextTip(win) {
     const miss = S.enc.log.filter(l => !l.ok), inDeck = k => S.run.deck.some(c => c.d.k === k), inColl = k => S.run.coll.some(c => c.d.k === k);
+    // Una carta conta come «a disposizione» solo se era in mano quando la fase si è risolta (handK); se l'avevi già schierata altrove, lo si dice.
+    const usedAt = k => S.enc.log.filter(l => (l.placedK || []).includes(k)).map(l => l.p);
     for (const l of miss) {
-      const t = l.techs[l.techs.length - 1], d = G.countersOf(t.k).find(x => inDeck(x.k) && !(l.placedK || []).includes(x.k));
-      if (d) return G.t("Avevi {0} nel mazzo ma non l'hai schierata in fase {1}.", [d.n, l.p + 1]);
+      const t = l.techs[l.techs.length - 1], here = l.placedK || [];
+      const d = l.handK && G.countersOf(t.k).find(x => l.handK.includes(x.k) && !here.includes(x.k));
+      if (d && l.credits !== undefined && d.c > l.credits) return G.t("Avevi {0} in mano, ma per la fase {1} non ti restavano crediti ({2} su {3}): spendi meno nelle fasi che hanno già una difesa.", [d.n, l.p + 1, l.credits, d.c]);
+      if (d) return G.t("Avevi {0} in mano ma non l'hai schierata in fase {1}.", [d.n, l.p + 1]);
+    }
+    for (const l of miss) {
+      const t = l.techs[l.techs.length - 1], here = l.placedK || [];
+      const d = G.countersOf(t.k).find(x => inDeck(x.k) && !here.includes(x.k) && usedAt(x.k).some(p => p !== l.p) && !(l.handK || []).includes(x.k));
+      if (d) {
+        const alt = G.countersOf(t.k).find(x => x.k !== d.k && inColl(x.k));
+        return alt ? G.t("{0} serviva anche in fase {1}, ma l'avevi già usata in fase {2}: porta anche {3}, che ferma «{4}».", [d.n, l.p + 1, usedAt(d.k)[0] + 1, alt.n, G.t(t.pl)])
+          : G.t("{0} serviva anche in fase {1}, ma l'avevi già usata in fase {2}: una seconda difesa contro «{3}» libera la carta.", [d.n, l.p + 1, usedAt(d.k)[0] + 1, G.t(t.pl)]);
+      }
+    }
+    for (const l of miss) {
+      const t = l.techs[l.techs.length - 1], d = l.handK && G.countersOf(t.k).find(x => inDeck(x.k) && !l.handK.includes(x.k) && !usedAt(x.k).length);
+      if (d) return G.t("{0} era nel mazzo ma non ti è arrivata in mano in tempo per la fase {1}: con «Scarta» cambi le carte che non servono.", [d.n, l.p + 1]);
     }
     for (const l of miss) {
       const t = l.techs[l.techs.length - 1], d = G.countersOf(t.k).find(x => inColl(x.k) && !inDeck(x.k));

@@ -92,4 +92,8 @@
     }
     G.layout.set(keep);
   };
+
+  // Mano in basso: l'altezza vera della mano va in --handH, così la barra con testo e pulsanti (.mid) si aggancia subito sopra
+  // invece di scorrere dietro la mano (tablet e telefono: Avanza restava fuori schermo). Regola in css/simple.css.
+  if (window.ResizeObserver) new ResizeObserver(es => es.forEach(e => document.body.style.setProperty('--handH', Math.round(e.target.getBoundingClientRect().height) + 'px'))).observe($('hand'));
 })(window.SLC);

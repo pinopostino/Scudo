@@ -253,7 +253,8 @@
   }
   async function resolvePhase(p) {
     const c = cols[p], cards = S.enc.placed[p], tech = S.enc.chain[p];
-    const entry = { p, techs: [tech], ok: false, by: [], byK: [], wrong: [], same: '', placedK: cards.map(s => s._c.d.k) };
+    // handK: le carte in mano quando la fase si risolve (per il «Prossima volta» del debrief: suggerisce solo carte che avevi davvero).
+    const entry = { p, techs: [tech], ok: false, by: [], byK: [], wrong: [], same: '', placedK: cards.map(s => s._c.d.k), handK: [...el.hand.children].map(s => s._c.d.k), credits: S.enc.credits };
     const stops = (s, t) => s._c.d.x.includes(t.k);
     let why;
     c.el.classList.add('active');

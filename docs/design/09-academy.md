@@ -63,3 +63,29 @@ The first screen is a title card (*Accademia CSIRT di Calvera*). Each lesson ope
 | 7 | Achievement toasts only in the debrief and on the title screen | `js/game/menu.js` |
 | 8 | Phone: only the current turn's columns while deciding; smaller Menu button | `css/simple.css` |
 | 9 | The automatic Gazette and story scenes no longer interrupt the flow to the shop (see 2) | `js/game/end.js`, `js/autotest.js` |
+
+## Follow-up: deck, phase focus, hints, cutscenes (December 2026)
+
+| Change | Where |
+|---|---|
+| Deck section always visible, with tabs *In the deck* / *Whole collection* (*Nel mazzo* / *Tutta la collezione*) | `js/game/prep.js`, `css/deck.css` |
+| Filter by phase (1-7) and by action (*Agisce su*: mail and messages, malware, passwords and accounts, network and internet, people, suppliers, data) | `js/game/prep.js` (`ACTIONS`) |
+| Cards that stop none of the adversary's possible techniques are marked *Not needed here* (*Non serve qui*); a warning lists them and *Replace them* (*Sostituiscile*) swaps them for useful cards of the collection. Phases with no information count every technique of that phase as possible | `js/game/prep.js` (`possibleFor`) |
+| In play, with no card selected, tapping a phase marks the cards in hand that stop it (*Stops it* / *Maybe* for a face-down card) and dims the others | `js/game/phasefocus.js` |
+| *Next time* (*Prossima volta*) in the debrief only suggests a card that was in hand when the phase was resolved; if the card had been used in another phase, or never reached the hand, the tip says so | `js/game/end.js`, `js/game/attack.js` (`entry.handK`) |
+| Cutscenes already seen (intro, Alba's call, mission scene) are skipped and the game goes straight to the briefing; *Watch the scene again* (*Rivedi il filmato*) replays them. New key `scudo-visti-v1` | `js/game/boot.js` |
+| Side hand on desktop: no fan overlap, the selected card no longer covers the row above | `css/layout.css` |
+| Supply chain icon (`boxin`) redrawn as a sealed parcel with an X: it looked like the exfiltration icon (`boxout`); GDD tiles updated | `js/data.js`, `docs/manual/` |
+| Hand at the bottom (tablet, phone): the action bar docks above the hand while deciding, so *Avanza* is always on screen; compact on phones | `css/simple.css`, `js/game/layout.js` (`--handH`) |
+| Shop: smaller map, the cards for sale are on the first screen | `css/simple.css` |
+| Turn text: the rule about unspent credits and kept cards is shown once (mission 1, turn 2) | `js/game/core.js` |
+| Empty joker box at the top hidden (the shop introduces jokers) | `css/simple.css` |
+| Phone: achievement toast is a one-line pill next to the Menu, it no longer covers the debrief title | `css/simple.css` |
+| *Next time* says when the card was in hand but the credits had run out | `js/game/end.js` (`entry.credits`) |
+| Card names and technique labels on the track never go below about 10 px; the picture shrinks instead | `css/simple.css` |
+| Achievement toast at the top right on every screen, it no longer covers screen titles (Archivio, debrief) | `css/simple.css` |
+| Larger touch areas: the phase 5 and 7 "!" (about 40 px) and the profile symbols in the briefing (38 px) | `css/simple.css` |
+| *Server sequestrato*: smaller scene, compact *Rank up* strip, *Continua* always on screen | `css/simple.css` |
+| Briefing: *Rivedi il filmato* is a link next to the title; on phones the campaign route is a row of numbers | `js/game/prep.js`, `css/deck.css` |
+| *Accademia* stays in the main title row until it is completed | `js/game/academy.js` |
+

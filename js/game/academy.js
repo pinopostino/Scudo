@@ -144,8 +144,10 @@
   G.hooks.add('runIntro', async ctx => {
     if (ctx.camp !== CAMP) return false;
     setLesson(Math.min(load().done, PLAN.length - 1));
-    await G.cut.play([{ card: { big: G.t("Accademia CSIRT di Calvera"), sub: G.t("Sette lezioni, una fase alla volta") }, hold: 2200 }], { cine: true });
-    shortCut();
+    if (!K.seen.has(`${CAMP}:${S.run.enc}`)) {
+      await G.cut.play([{ card: { big: G.t("Accademia CSIRT di Calvera"), sub: G.t("Sette lezioni, una fase alla volta") }, hold: 2200 }], { cine: true });
+      shortCut();
+    }
     return true;
   });
   G.hooks.add('afterDebrief', async ctx => {
@@ -161,7 +163,7 @@
     }
     if (PLAN[i].exam && !ctx.win) { exam = Math.random() * 3 | 0; G.FOES[i] = lessonFoe(i); }
     setLesson(ctx.win ? i + 1 : i);
-    shortCut();
+    if (!K.seen.has(`${CAMP}:${S.run.enc}`)) shortCut();   // lezione già vista (ripetizione): niente filmato, dritti al briefing
     K.enterMission();
     return true;
   });
@@ -189,6 +191,14 @@
     });
   });
   G.titleButton('acadBtn', G.t("Accademia"), () => begin());
+  // Finché l'Accademia non è finita resta visibile anche nella riga principale del titolo, accanto a "Come si gioca":
+  // chi l'ha saltata la prima volta la ritrova senza cercarla in "Altro".
+  const help = $('helpBtn'), front = document.createElement('button');
+  front.type = 'button'; front.className = 'btn acadfront'; front.id = 'acadFront'; front.textContent = G.t("Accademia");
+  front.addEventListener('click', () => begin());
+  if (help) help.after(front);
+  const syncFront = () => { front.hidden = !!load().grad; };
+  G.bus.on('title', syncFront); syncFront();
   G.rulesButtons = G.rulesButtons || [];
   const rb = { label: G.t("Accademia"), fn: () => begin() };
   const sync = () => { const i = G.rulesButtons.indexOf(rb), want = S.mode === 'title'; if (want && i < 0) G.rulesButtons.unshift(rb); else if (!want && i >= 0) G.rulesButtons.splice(i, 1); };

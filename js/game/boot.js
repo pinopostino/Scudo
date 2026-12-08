@@ -22,12 +22,30 @@
   const chainStart = intro => { chain.on = true; chain.skip = false; if (intro) skipLabels(true); };
   const chainEnd = () => { chain.on = false; chain.skip = false; skipLabels(false); };
   document.addEventListener('click', e => { if (chain.on && e.target.closest('#cutSkip, .stskip')) chain.skip = true; }, true);
+  // Scene già viste (chiave nuova 'scudo-visti-v1'): dopo una sconfitta o in una nuova campagna non si rivede tutto il filmato,
+  // si va dritti al briefing; il filmato resta a richiesta («Rivedi il filmato» nel briefing). Vale per Atto I, Atto II e Accademia.
+  const SEEN_KEY = 'scudo-visti-v1', SEEN_CAMPS = ['act1', 'act2', 'academy'];
+  let seenMem = {};
+  const seen = {
+    all() { if (AUTO) return seenMem; try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch (e) { return seenMem; } },
+    has(k) { return !!seen.all()[k]; },
+    mark(k) { const s = seen.all(); s[k] = 1; seenMem = s; if (AUTO) return; try { localStorage.setItem(SEEN_KEY, JSON.stringify(s)); } catch (e) { /* senza memoria il filmato si rivede */ } },
+    mission: () => `${S.run.camp || 'act1'}:${S.run.enc}`,
+  };
   function enterMission() {
     S.mode = 'cut'; A.track('cut');
     el.arena.hidden = true; el.shop.hidden = true; el.prep.hidden = true;
     if (!chain.on) chainStart();
-    const go = () => chain.skip ? Promise.resolve() : G.cut.play(missionShots(S.run.enc), { cine: true });
-    (S.run.ephemeral || chain.skip ? Promise.resolve() : G.story.call(S.run.enc)).then(go).then(() => { chainEnd(); K.openPrep(); });   // capitolo 6: la chiamata di Alba prima della cutscene
+    const key = seen.mission(), skip = SEEN_CAMPS.includes(S.run.camp || 'act1') && seen.has(key);
+    if (SEEN_CAMPS.includes(S.run.camp || 'act1')) seen.mark(key);
+    const go = () => chain.skip || skip ? Promise.resolve() : G.cut.play(missionShots(S.run.enc), { cine: true });
+    (S.run.ephemeral || chain.skip || skip ? Promise.resolve() : G.story.call(S.run.enc)).then(go).then(() => { chainEnd(); K.openPrep(); });   // capitolo 6: la chiamata di Alba prima della cutscene
+  }
+  // «Rivedi il filmato» dal briefing: chiamata di Alba (se c'è) e cutscene della missione, poi di nuovo il briefing.
+  function replayMission() {
+    if (S.mode !== 'prep') return;
+    S.mode = 'cut'; A.track('cut');
+    (S.run.ephemeral ? Promise.resolve() : G.story.call(S.run.enc)).then(() => G.cut.play(missionShots(S.run.enc), { cine: true })).then(() => { S.mode = 'prep'; A.track('prep'); });
   }
   // o = { deck, threat } scelti in K.chooseStart. Gli effetti di mazzo, minaccia e Quartier generale si fotografano qui (S.run.prog)
   // e restano quelli per tutta la campagna, anche dopo un ricaricamento: comprare QG a campagna in corso vale dalla prossima.
@@ -42,8 +60,8 @@
     renderStatus();
     G.bus.emit('run:start', { camp, run: S.run, o: o || {} });   // hook Scudo 3.0
     if (camp !== 'act1') { S.mode = 'cut'; A.track('cut'); return G.hooks.first('runIntro', { camp, o: o || {} }).then(enterMission); }
-    if (S.seenIntro) return enterMission();
-    S.seenIntro = true; S.mode = 'cut'; A.track('cut');
+    if (S.seenIntro || seen.has('intro')) { S.seenIntro = true; return enterMission(); }
+    S.seenIntro = true; seen.mark('intro'); S.mode = 'cut'; A.track('cut');
     G.cut.play([
       { card: { big: G.t("Repubblica di Calvera"), sub: G.t("Sei settimane prima delle elezioni") }, hold: 3400 },
       { scene: 'map', args: { cur: -1 }, cam: { z0: 1, z1: 1.18, dur: 12 }, place: G.t("Repubblica di Calvera"), lines: G.STORY.intro[0] },
@@ -145,5 +163,5 @@
   G.story.boot();   // capitolo 6: avvio di SCUDO-OS, solo al primo lancio
 
   // Esportati agli altri file.
-  Object.assign(K, { enterMission, newRun, sentences });
+  Object.assign(K, { enterMission, newRun, sentences, replayMission, seen });
 })(window.SLC);
