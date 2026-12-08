@@ -9,6 +9,13 @@
 
   if (secure && 'serviceWorker' in navigator) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {}); });
+    // A new build took over while this page ran on files of the old one: reload once on the title screen, so every script is from the same build.
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!had || sessionStorage.getItem('scudo-sw-reload')) return;
+      if (window.SLC && window.SLC.st && window.SLC.st.mode !== 'title') return;
+      sessionStorage.setItem('scudo-sw-reload', '1'); location.reload();
+    });
   }
   if (!secure || !G) return;
 
