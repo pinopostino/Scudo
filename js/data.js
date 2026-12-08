@@ -526,7 +526,7 @@ window.SLC = window.SLC || {};
     // unlocks: cosa sblocca il grado. kind: deck | cosmetic | threat | badge. Ogni voce ha un testo in italiano.
     RANKS: [
       { n: 'Stagista', xp: 0, unlocks: [{ kind: 'deck', id: 'standard', text: 'Mazzo Standard' }], why: 'Si comincia da qui: nessun grado richiesto.' },
-      { n: 'Analista SOC', xp: 100, unlocks: [{ kind: 'cosmetic', id: 'terminale', text: 'Dorso carte «Terminale»' }], why: 'Hai guadagnato 100 XP: il tuo primo server sequestrato.' },
+      { n: 'Analista SOC', xp: 100, unlocks: [{ kind: 'cosmetic', id: 'terminale', text: 'Dorso carte «Terminale»' }], why: 'Hai guadagnato i tuoi primi 100 XP: ogni missione giocata, vinta o persa, conta.' },
       { n: 'Analista senior', xp: 400, unlocks: [{ kind: 'deck', id: 'budget', text: 'Mazzo «Budget ridotto»' }], why: 'Con 400 XP hai esperienza per lavorare con meno risorse.' },
       { n: 'Threat hunter', xp: 900, unlocks: [{ kind: 'threat', id: 1, text: 'Livelli di minaccia (livello 1)' }], why: 'Con 900 XP dai la caccia alle minacce: ora puoi alzare la difficoltà.' },
       { n: 'Incident responder', xp: 1600, unlocks: [{ kind: 'deck', id: 'zerotrust', text: 'Mazzo «Zero Trust»' }], why: 'Con 1600 XP sai rispondere a un incidente senza fidarti di nessuno.' },

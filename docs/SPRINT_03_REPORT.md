@@ -57,7 +57,7 @@ The Act I cards, numbers and thresholds are untouched; with the bosses switched 
 - **Long tasks on slow phones.** On a 360px phone profile with the CPU throttled 4×, the attack has long tasks of 200-500 ms. They were already there before this sprint and come from the existing attack and startup code. A profiling pass is needed.
 - **Thresholds and difficulty.** The Act II goals barely bind in the simulator, where difficulty comes from phase 7 and fallback pairs. The daily missions reuse Act I goals with reseeded pools. Both need a human playtest.
 - **The Act I filter override.** `js/game/act2.js` hides the Act II cards during Act I runs by overriding `filter`/`flat` on `G.DEFS`, `G.JOKERS` and `G.TECH`. It is simple but implicit, so new code that lists cards should know about it.
-- **Bosses and saves.** A resumed boss attack loses the current turn's eclipse or fatigue, which comes back on the next turn.
+- **Bosses and saves.** Fixed after the sprint: the save now keeps the eclipsed phase, the tired card and the boss log, and `K.boss.restore` paints them back on resume.
 - **Untested on real devices.** Audio levels, gyroscope tilt, `mix-blend-mode` sheens and the real Android and iOS install flows need a check on real phones.
 - **Translation upkeep.** English entries are keyed by the Italian text, so editing an Italian string drops its translation until `en.js` is updated. `tests/check-i18n.js` catches this. `en.js` is about 270 KB and loads in Italian too. The English text needs a proofread by a native or fluent speaker.
-- **A misleading rank-up line.** "Analista SOC" says "il tuo primo server sequestrato" even when it is reached through a lost mission (`G.PROG` rank text, from sprint 2).
+- **A misleading rank-up line.** Fixed after the sprint: "Analista SOC" no longer mentions a seized server, since lost missions give XP too.
