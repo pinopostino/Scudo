@@ -72,57 +72,89 @@
     });
   }
 
-  /* ---------- attaccante: catena, riserve, ban ---------- */
+  /* ---------- attaccante: catena, riserve, ban ----------
+     Si gioca con le carte vere: in alto la catena (7 carte rosse piccole), al centro le carte rosse della fase scelta,
+     poi le carte blu delle difese da bandire. Le carte nascono vuote nel markup e U.redEl / U.blueEl le riempiono. */
   const tName = k => G.T[k].n, tPlain = k => G.t(G.T[k].pl || G.T[k].n);
-  function techBtn(k, on, why, extra) {
-    const t = G.T[k];
-    return `<button type="button" class="dtech${on ? '' : ' off'}" data-k="${k}"${on ? '' : ' aria-disabled="true"'} title="${esc(why || '')}">
-      <span class="dti">${U.mini(t.i, tPlain(k))}</span><span class="dtn"><b>${esc(t.n)}</b><small>${t.id} · ${esc(tPlain(k))}</small><em>${esc(t.d)}</em></span>
-      <span class="dtc">${R.cost(k)}</span>${extra || ''}</button>`;
+  function redCard(k) { const s = U.redEl(G.T[k].p); U.paintRed(s, G.T[k]); s.classList.remove('down'); s.setAttribute('aria-label', G.T[k].n); return s; }
+  function mountCards(root) {
+    root.querySelectorAll('[data-red]').forEach(h => { const s = redCard(h.dataset.red); if (h.dataset.still) s.tabIndex = -1; h.prepend(s); });
+    root.querySelectorAll('[data-blue]').forEach(h => h.prepend(U.blueEl(K.newCard(h.dataset.blue), { stops: true })));
   }
+  const pips = (spent, left) => Array.from({ length: DU.budget }, (_, i) => `<i class="${i < spent ? 'used' : i < DU.budget - left ? '' : 'free'}"></i>`).join('');
   function builder() {
     return new Promise(resolve => {
-      let chain = [], res = {}, bans = [], step = 'chain', resAt = -1, done = false;
+      let chain = [], res = {}, bans = [], step = 'chain', focus = 0, fresh = -1, done = false;
       const finish = () => { if (done) return; done = true; stopClock(); M.chain = chain; M.res = res; M.bans = bans; resolve(); };
       const timeout = () => { chain = R.autofill(chain, res, Math.random); bans = R.autoBans(bans, Math.random); finish(); };
       const left = () => DU.budget - R.spent(chain, res);
+      const resLeft = () => DU.maxRes - Object.keys(res).length;
+      // riserva in una fase già scelta: si può anche sostituire quella che c'è
+      const canRes = (p, k) => { const r = Object.assign({}, res); delete r[p]; return R.canReserve(chain, r, p, k); };
+      function strip() {
+        return G.PHASES.map((ph, p) => {
+          const k = chain[p], st = k ? 'filled' : p === chain.length && step === 'chain' ? 'cur' : 'wait';
+          return `<li class="dsl ${st}${p === focus && step === 'chain' ? ' focus' : ''}${p === fresh ? ' dnew' : ''}">
+            <button type="button" class="dslb" data-slot="${p}"${k || st === 'cur' ? '' : ' disabled'} aria-label="${G.t("Fase {0}", [p + 1])}${k ? ': ' + esc(tName(k)) : ''}">
+              <span class="dsn">${p + 1}</span>${k ? `<span class="dmini" data-red="${k}" data-still="1"></span>` : '<span class="dhole"></span>'}
+              ${res[p] ? `<span class="dmini dres" data-red="${res[p]}" data-still="1"></span><i class="dtwo">2</i>` : ''}</button>
+            <small>${ph}</small></li>`;
+        }).join('');
+      }
+      function stage() {
+        if (step === 'bans') {
+          const hits = new Set(chain.concat(Object.values(res)));
+          const all = G.DEFS.map(d => d.k), mine = all.filter(k => G.D[k].x.some(x => hits.has(x)));
+          const order = mine.concat(all.filter(k => !mine.includes(k)));
+          return `<section class="dstage"><div class="dsthead"><h3>${G.t("Bandisci 3 difese")}</h3><b class="dcount">${bans.length}/${DU.bans}</b></div>
+            <p class="dhelp">${G.t("Il difensore non potrà sceglierle in questo round. Puoi bandire quelle che servono davvero o bluffare.")} ${G.t("Prima ci sono le difese che fermano la tua catena.")}</p>
+            <div class="dbangrid">${order.map(k => `<div class="dbanc${bans.includes(k) ? ' on' : ''}${mine.includes(k) ? ' hit' : ''}" data-blue="${k}" data-ban="${k}">
+              ${mine.includes(k) ? `<span class="dhit">${G.t("Ferma la tua catena")}</span>` : ''}<b class="dstamp">${G.t("BANDITA")}</b></div>`).join('')}</div></section>`;
+        }
+        if (focus < 0 || focus >= 7) {
+          return `<section class="dstage ddone"><h3>${G.t("La catena è completa")}</h3>
+            <p class="dhelp">${G.t("Tocca una carta della catena per cambiarla o per aggiungere una riserva (te ne restano {0}).", [resLeft()])}</p></section>`;
+        }
+        const p = focus, k = chain[p], opts = R.options(chain, p);
+        const head = `<div class="dsthead"><span class="dphn">${p + 1}</span><h3>${G.PHASES[p]}<small>${G.t(G.PHASE_PLAIN[p])}</small></h3></div>`;
+        if (!k) {
+          return `<section class="dstage">${head}<p class="dhelp">${p ? G.t("Queste sono le tecniche che la tua scelta precedente rende possibili. Il numero giallo è il costo.") : G.t("Scegli una tecnica per fase, in ordine. Ogni scelta apre solo alcune tecniche nella fase dopo. Il numero giallo è il costo.")}</p>
+            <div class="dopts">${opts.map(o => { const ok = R.canPick(chain, res, p, o);
+              return `<div class="dopt${ok ? '' : ' off'}" data-red="${o}" data-pick="${o}"><span class="dcost">${R.cost(o)}</span><p>${esc(G.T[o].d)}</p>${ok ? '' : `<small class="dwhy">${G.t("Con questa scelta il budget non basta per le fasi dopo")}</small>`}</div>`; }).join('')}</div></section>`;
+        }
+        return `<section class="dstage">${head}<p class="dhelp">${G.t("Fase già scelta. Tocca un'altra carta per metterla come riserva: se il difensore blocca la prima, l'attacco prova questa (riserve rimaste: {0}).", [resLeft() + (res[p] ? 1 : 0)])}</p>
+          <div class="dopts">${opts.map(o => {
+            if (o === k) return `<div class="dopt chosen" data-red="${o}" data-still="1"><span class="dcost">${R.cost(o)}</span><span class="dtag">${G.t("Scelta")}</span></div>`;
+            if (o === res[p]) return `<div class="dopt isres" data-red="${o}" data-unres="${p}"><span class="dcost">${R.cost(o)}</span><span class="dtag">${G.t("Riserva")}</span><small class="dwhy">${G.t("Tocca per toglierla")}</small></div>`;
+            const ok = canRes(p, o);
+            return `<div class="dopt${ok ? '' : ' off'}" data-red="${o}" data-reserve="${o}"><span class="dcost">${R.cost(o)}</span><p>${esc(G.T[o].d)}</p>${ok ? '' : `<small class="dwhy">${resLeft() || res[p] ? G.t("Budget insufficiente") : G.t("Hai già 2 riserve")}</small>`}</div>`; }).join('')}</div>
+          <div class="dfoot left"><button type="button" class="btn small" data-back="${p}">${G.t("Cambia la scelta (si svuotano le fasi dopo)")}</button>
+            ${chain.length < 7 ? `<button type="button" class="btn small" id="dResume">${G.t("Torna alla fase {0}", [chain.length + 1])}</button>` : ''}</div></section>`;
+      }
       function render() {
         if (done) return;
-        const rows = G.PHASES.map((ph, p) => {
-          const k = chain[p], cur = p === chain.length && step === 'chain';
-          const head = `<div class="dphead"><b>${p + 1}</b><span>${ph}<small>${G.t(G.PHASE_PLAIN[p])}</small></span>${res[p] ? '<i class="dtwo" title="' + G.t("Riserva") + '">2</i>' : ''}</div>`;
-          if (k) {
-            const canRes = Object.keys(res).length < DU.maxRes && !res[p] && R.options(chain, p).some(o => R.canReserve(chain, res, p, o));
-            return `<li class="dphase filled">${head}<div class="dpick"><button type="button" class="dchosen" data-back="${p}" title="${G.t("Cambia: si svuotano anche le fasi dopo")}">${U.mini(G.T[k].i, tPlain(k))} ${esc(tName(k))} <small>${R.cost(k)}</small></button>
-              ${res[p] ? `<button type="button" class="dchosen res" data-unres="${p}" title="${G.t("Togli la riserva")}">${G.t("Riserva:")} ${esc(tName(res[p]))} <small>${R.cost(res[p])}</small></button>` : canRes && step === 'chain' ? `<button type="button" class="btn small" data-res="${p}">${G.t("+ Riserva")}</button>` : ''}</div>
-              ${resAt === p ? `<div class="dopts">${R.options(chain, p).filter(o => o !== k).map(o => techBtn(o, R.canReserve(chain, res, p, o), R.canReserve(chain, res, p, o) ? '' : G.t("Budget insufficiente"))).join('')}</div>` : ''}</li>`;
-          }
-          if (!cur) return `<li class="dphase wait">${head}</li>`;
-          return `<li class="dphase cur">${head}<div class="dopts">${R.options(chain, p).map(o => { const ok = R.canPick(chain, res, p, o); return techBtn(o, ok, ok ? '' : G.t("Con questa scelta il budget non basta per le fasi dopo")); }).join('')}</div></li>`;
-        }).join('');
-        const banList = step === 'bans' ? `<section class="dbans"><h3>${G.t("Bandisci 3 difese")}</h3><p>${G.t("Il difensore non potrà sceglierle in questo round. Puoi bandire quelle che servono davvero o bluffare.")}</p>
-          <div class="dbangrid">${G.DEFS.map(d => d.k).map(k => { const d = G.D[k], on = bans.includes(k);
-            return `<button type="button" class="dban${on ? ' on' : ''}" data-ban="${k}" aria-pressed="${on}">${U.mini(d.i, d.n)}<b>${esc(d.n)}</b><small>${G.t("Ferma:")} ${d.x.map(x => esc(tName(x))).join(', ')}</small></button>`; }).join('')}</div></section>` : '';
-        const ready = chain.length === 7;
-        const p = panel(`<div class="duelwrap"><header class="dtop"><div><p class="duelrole">${G.t("Attacco · round {0}", [M.round])}</p><h2>${nm(atk())}</h2></div>
-            <div class="dbudget"><span>${G.t("Budget")}</span><b>${left()}</b><small>/ ${DU.budget}</small></div></header>
-          <p class="dhelp">${step === 'chain' ? G.t("Scegli una tecnica per fase, in ordine. Ogni scelta apre solo alcune tecniche nella fase dopo. Puoi aggiungere fino a 2 riserve: il difensore vede dove sono.") : G.t("La catena è pronta. Ora scegli le 3 difese da bandire.")}</p>
-          <ol class="dchain">${rows}</ol>${banList}
+        const spent = R.spent(chain, res), ready = chain.length === 7;
+        const p = panel(`<div class="duelwrap datk"><header class="dtop"><div><p class="duelrole">${G.t("Attacco · round {0}", [M.round])}</p><h2>${nm(atk())}</h2></div>
+            <div class="dbudget"><span>${G.t("Budget")}</span><b>${left()}</b><small>/ ${DU.budget}</small><i class="dpips" aria-hidden="true">${pips(spent, left())}</i></div></header>
+          <ol class="dstrip" aria-label="${G.t("La tua catena")}">${strip()}</ol>${stage()}
           <div class="dfoot">${step === 'chain' ? `<button type="button" class="btn primary" id="dNext"${ready ? '' : ' disabled'}>${G.t("Avanti: i ban")}</button>`
             : `<button type="button" class="btn" id="dBack">${G.t("Torna alla catena")}</button><button type="button" class="btn primary" id="dGo"${bans.length === DU.bans ? '' : ' disabled'}>${G.t("Conferma l'attacco")}</button>`}</div></div>`);
         if (clk && clk.el && !p.contains(clk.el)) p.prepend(clk.el);
-        p.querySelectorAll('.dphase.cur .dtech:not(.off)').forEach(b => b.addEventListener('click', () => { chain.push(b.dataset.k); A.blip(520, .05); render(); }));
-        p.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { const t = R.truncate(chain, res, +b.dataset.back); chain = t.chain; res = t.res; resAt = -1; step = 'chain'; A.blip(330, .05); render(); }));
-        p.querySelectorAll('[data-res]').forEach(b => b.addEventListener('click', () => { resAt = resAt === +b.dataset.res ? -1 : +b.dataset.res; render(); }));
-        p.querySelectorAll('[data-unres]').forEach(b => b.addEventListener('click', () => { delete res[b.dataset.unres]; render(); }));
-        if (resAt >= 0) p.querySelectorAll(`.dphase:nth-child(${resAt + 1}) .dopts .dtech:not(.off)`).forEach(b => b.addEventListener('click', () => { res[resAt] = b.dataset.k; resAt = -1; A.blip(600, .05); render(); }));
-        p.querySelectorAll('[data-ban]').forEach(b => b.addEventListener('click', () => {
-          const k = b.dataset.ban;
+        mountCards(p); fresh = -1;
+        const on = (sel, fn) => p.querySelectorAll(sel).forEach(h => h.addEventListener('click', e => { const s = h.querySelector('.slot'); if ((s && s._noclick) || e.target.closest('.ibtn')) return; fn(h); }));
+        on('.dopt[data-pick]:not(.off)', h => { chain.push(h.dataset.pick); fresh = chain.length - 1; focus = chain.length < 7 ? chain.length : -1; A.blip(520, .05); render(); });
+        on('.dopt[data-reserve]:not(.off)', h => { res[focus] = h.dataset.reserve; fresh = focus; A.blip(600, .05); render(); });
+        on('.dopt[data-unres]', h => { delete res[h.dataset.unres]; A.blip(330, .05); render(); });
+        p.querySelectorAll('[data-slot]').forEach(b => b.addEventListener('click', () => { if (step !== 'chain') return; focus = +b.dataset.slot; render(); }));
+        p.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { const t = R.truncate(chain, res, +b.dataset.back); chain = t.chain; res = t.res; focus = chain.length; A.blip(330, .05); render(); }));
+        on('[data-ban]', h => {
+          const k = h.dataset.ban;
           if (bans.includes(k)) bans = bans.filter(x => x !== k); else if (bans.length < DU.bans) bans.push(k); else return;
           A.blip(bans.includes(k) ? 420 : 330, .05); render();
-        }));
-        const nx = $('dNext'); if (nx) nx.addEventListener('click', () => { step = 'bans'; resAt = -1; render(); });
-        const bk = $('dBack'); if (bk) bk.addEventListener('click', () => { step = 'chain'; render(); });
+        });
+        const rs = $('dResume'); if (rs) rs.addEventListener('click', () => { focus = chain.length; render(); });
+        const nx = $('dNext'); if (nx) nx.addEventListener('click', () => { step = 'bans'; render(); p.scrollTop = 0; });
+        const bk = $('dBack'); if (bk) bk.addEventListener('click', () => { step = 'chain'; focus = -1; render(); });
         const go = $('dGo'); if (go) go.addEventListener('click', finish);
       }
       render();
@@ -131,13 +163,15 @@
     });
   }
 
-  /* ---------- difensore: carte bandite ---------- */
+  /* ---------- difensore: carte bandite, mostrate come carte vere con il timbro ---------- */
   function bannedScreen() {
     return new Promise(res => {
-      const cards = M.bans.map(k => { const d = G.D[k]; return `<li>${U.mini(d.i, d.n)}<div><b>${esc(d.n)}</b><p>${esc(d.d)}</p><small>${G.t("Avrebbe fermato:")} ${d.x.map(x => esc(tName(x))).join(', ')}</small></div></li>`; }).join('');
-      const p = panel(`<div class="duelwrap"><p class="duelrole">${G.t("Difesa · round {0}", [M.round])}</p><h2>${G.t("Carte bandite")}</h2>
+      const cards = M.bans.map(k => {
+        return `<figure class="dbanc on big" data-blue="${k}"><b class="dstamp">${G.t("BANDITA")}</b></figure>`; }).join('');
+      const p = panel(`<div class="duelwrap ddef"><p class="duelrole">${G.t("Difesa · round {0}", [M.round])}</p><h2>${G.t("Carte bandite")}</h2>
         <p>${G.t("{0} ha bandito queste difese: in questo round non puoi sceglierle. Forse servivano davvero, forse è un bluff.", [nm(atk())])}</p>
-        <ul class="dbanned">${cards}</ul><div class="dfoot"><button type="button" class="btn primary" id="dDeck">${G.t("Scegli il mazzo")}</button></div></div>`);
+        <div class="dbanrow">${cards}</div><div class="dfoot"><button type="button" class="btn primary" id="dDeck">${G.t("Scegli il mazzo")}</button></div></div>`);
+      mountCards(p);
       p.querySelector('#dDeck').addEventListener('click', () => { closePanel(); res(); });
     });
   }

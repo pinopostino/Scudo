@@ -21,53 +21,89 @@
 .dstart input { min-height: 46px; padding: 8px 12px; border: 3px solid var(--muted); border-radius: 6px; background: var(--felt); color: var(--bone); font: inherit; font-size: 1.05rem; }
 .dstart input:focus { outline: none; border-color: var(--mustard); }
 
-/* attaccante: catena e budget */
-.dtop { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-.dbudget { display: grid; justify-items: end; padding: 6px 12px; border: 3px solid var(--mustard); border-radius: 8px; }
-.dbudget span { font-family: var(--display); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.dbudget b { font-family: var(--display); font-size: 1.8rem; line-height: 1; color: var(--mustard); }
+/* attaccante: si gioca con le carte vere (U.redEl / U.blueEl) */
+.datk { max-width: 1040px; }
+.dtop { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding-bottom: 10px; border-bottom: 3px solid var(--red); }
+.dbudget { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-items: end; gap: 0 6px; padding: 6px 12px; border: 3px solid var(--mustard); border-radius: 8px; background: var(--felt); }
+.dbudget span { grid-column: 1 / -1; font-family: var(--display); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.dbudget b { font-family: var(--display); font-size: 2rem; line-height: 1; color: var(--mustard); }
 .dbudget small { color: var(--muted); }
-.dhelp { color: var(--muted); }
-.dchain { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.dphase { padding: 8px 10px; border: 2px solid var(--felt); border-radius: 8px; background: var(--felt); }
-.dphase.wait { opacity: .45; }
-.dphase.cur { border-color: var(--red-hi); }
-.dphead { display: flex; align-items: center; gap: 10px; }
-.dphead > b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--red); font-family: var(--display); }
-.dphead span { display: grid; font-family: var(--display); }
-.dphead small { font-family: var(--body); color: var(--muted); }
-.dpick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.dchosen { min-height: 44px; padding: 6px 12px; border: 2px solid var(--red-hi); border-radius: 6px; background: var(--ink); color: var(--bone); font: inherit; cursor: pointer; }
-.dchosen.res { border-style: dashed; }
-.dchosen small { margin-left: 6px; color: var(--mustard); font-family: var(--display); }
-.dopts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-top: 8px; }
-.dtech {
-  display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; min-height: 44px; padding: 8px 10px; text-align: left;
-  border: 2px solid var(--red); border-radius: 6px; background: var(--ink); color: var(--bone); font: inherit; cursor: pointer;
-  transition: transform .12s var(--ease-out, ease-out);
-}
-.dtech:hover, .dtech:focus-visible { transform: translateY(-2px); border-color: var(--red-hi); outline: none; }
-.dtech.off { opacity: .4; cursor: not-allowed; transform: none; }
-.dtn { display: grid; gap: 2px; }
-.dtn small { color: var(--muted); }
-.dtn em { font-style: normal; font-size: .85rem; color: var(--muted); }
-.dtc { display: grid; place-items: center; min-width: 28px; height: 28px; border-radius: 6px; background: var(--mustard); color: var(--ink); font-family: var(--display); }
+.dpips { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(9, 7px); gap: 3px; margin-top: 4px; }
+.dpips i { height: 7px; background: var(--ink); box-shadow: inset 0 0 0 1px var(--muted); }
+.dpips i.used { background: var(--red-hi); box-shadow: none; }
+.dpips i.free { background: var(--mustard); box-shadow: none; }
+.dhelp { color: var(--muted); margin: 4px 0 10px; }
 
-/* ban */
-.dbangrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
-.dban {
-  display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: center; min-height: 44px; padding: 6px 10px; text-align: left;
-  border: 2px solid var(--blue); border-radius: 6px; background: var(--felt); color: var(--bone); font: inherit; cursor: pointer;
-}
-.dban small { grid-column: 2; color: var(--muted); font-size: .78rem; }
-.dban.on { border-color: var(--red-hi); background: var(--red); }
-.dban.on b { text-decoration: line-through; }
+/* la catena: 7 carte piccole, unite da una linea come gli anelli di una catena */
+.dstrip { --cw: 76px; list-style: none; margin: 14px 0; padding: 4px 2px 8px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; position: relative; }
+.dstrip::before { content: ''; position: absolute; left: 4%; right: 4%; top: calc(var(--cw) * .73 + 4px); height: 4px; background: repeating-linear-gradient(90deg, var(--red) 0 10px, transparent 10px 16px); }
+.dsl { position: relative; display: grid; justify-items: center; gap: 4px; }
+.dsl > small { font-family: var(--display); font-size: .62rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); text-align: center; line-height: 1.15; }
+.dslb { position: relative; display: grid; place-items: center; width: var(--cw); height: calc(var(--cw) * var(--cr, 1.46)); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.dslb:disabled { cursor: default; }
+.dsn { position: absolute; z-index: 3; top: -8px; left: -8px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--red); color: var(--bone); font-family: var(--display); font-size: .75rem; box-shadow: 0 0 0 2px var(--ink); }
+.dhole { width: 100%; height: 100%; border: 3px dashed var(--muted); border-radius: 8px; background: var(--ink); opacity: .55; }
+.dsl.cur .dhole { border-color: var(--red-hi); opacity: 1; animation: dcur 1s steps(2) infinite alternate; }
+@keyframes dcur { to { opacity: .45; } }
+.dmini { position: relative; z-index: 2; display: block; width: var(--cw); pointer-events: none; }
+.dmini .slot { width: var(--cw); }
+.dmini.dres { position: absolute; z-index: 1; top: -6px; left: 12px; opacity: .85; }
+.dslb > .dtwo { position: absolute; z-index: 3; right: -10px; bottom: -6px; }
+.dsl.focus .dslb { outline: 3px solid var(--mustard); outline-offset: 4px; border-radius: 8px; }
+.dsl.dnew .dmini { animation: dland .32s var(--ease-out, ease-out); }
+@keyframes dland { from { transform: translateY(-24px) scale(1.25); opacity: 0; } }
 
-/* difensore: carte bandite e indizi */
-.dbanned { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.dbanned li { display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 10px; border: 2px dashed var(--red-hi); border-radius: 8px; background: var(--felt); }
-.dbanned p { margin: 2px 0; }
-.dbanned small { color: var(--muted); }
+/* la fase in primo piano: le carte rosse che si possono giocare */
+.dstage { margin-top: 6px; padding: 12px 14px 14px; border: 3px solid var(--red); border-radius: 10px; background: var(--felt); box-shadow: 0 5px 0 var(--ink); }
+.dsthead { display: flex; align-items: center; gap: 10px; }
+.dsthead h3 { display: grid; margin: 0; color: var(--bone); font-size: 1.2rem; }
+.dsthead h3 small { font-family: var(--body); font-size: .85rem; color: var(--muted); }
+.dphn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--red); font-family: var(--display); font-size: 1.1rem; }
+.dcount { margin-left: auto; font-family: var(--display); font-size: 1.6rem; color: var(--mustard); }
+.dopts { --cw: 118px; display: flex; flex-wrap: wrap; gap: 16px 14px; margin-top: 6px; }
+.dopt { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; width: calc(var(--cw) + 34px); cursor: pointer; }
+.dopt .slot { width: var(--cw); transition: transform .14s var(--ease-out, ease-out); }
+.dopt:hover .slot, .dopt:focus-within .slot { transform: translateY(-6px) rotate(-1.5deg); }
+.dopt p { margin: 0; font-size: .78rem; line-height: 1.3; color: var(--bone); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; text-align: center; }
+.dcost { position: absolute; z-index: 3; top: -8px; right: 6px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--mustard); color: var(--ink); font-family: var(--display); font-size: 1rem; box-shadow: 0 0 0 3px var(--ink); }
+.dopt.off { cursor: not-allowed; }
+.dopt.off .slot { filter: grayscale(1); opacity: .45; transform: none; }
+.dopt.off p { opacity: .45; }
+.dwhy { font-size: .72rem; color: var(--red-hi); text-align: center; line-height: 1.2; }
+.dopt.chosen, .dopt.isres { cursor: default; }
+.dopt.isres { cursor: pointer; }
+.dopt.chosen .slot { outline: 3px solid var(--mustard); outline-offset: 3px; border-radius: 8px; }
+.dopt.isres .slot { outline: 3px dashed var(--mustard); outline-offset: 3px; border-radius: 8px; }
+.dtag { font-family: var(--display); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--mustard); }
+.dfoot.left { justify-content: flex-start; margin-top: 12px; }
+.ddone { border-style: dashed; }
+
+/* ban: carte blu vere, quelle bandite prendono il timbro */
+.dbangrid { --cw: 104px; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 18px 10px; justify-items: center; margin-top: 4px; }
+.dbanc { position: relative; display: grid; justify-items: center; gap: 4px; cursor: pointer; }
+.dbanc .slot { width: var(--cw); transition: transform .14s var(--ease-out, ease-out); }
+.dbanc:hover .slot { transform: translateY(-5px); }
+.dbanc.hit { padding-top: 14px; }
+.dbanc.hit .dstamp { top: calc(34% + 7px); }
+.dhit { position: absolute; z-index: 4; top: -4px; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; background: var(--red-hi); color: var(--bone); font-family: var(--display); font-size: .6rem; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.dstamp {
+  position: absolute; z-index: 5; top: 34%; left: 50%; padding: 2px 8px; border: 3px solid var(--red-hi); border-radius: 4px;
+  background: rgba(0, 0, 0, .55); color: var(--red-hi); font-family: var(--display); font-size: .95rem; letter-spacing: .12em;
+  transform: translate(-50%, -50%) rotate(-14deg); opacity: 0; pointer-events: none;
+}
+.dbanc.on .dstamp { opacity: 1; animation: dstamp .22s var(--ease-out, ease-out); }
+.dbanc.on .slot { filter: grayscale(.85) brightness(.75); }
+@keyframes dstamp { from { opacity: 0; transform: translate(-50%, -50%) rotate(-14deg) scale(1.8); } }
+
+/* difensore: le carte bandite in grande */
+.dbanrow { --cw: 150px; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin: 18px 0 6px; }
+.dbanc.big { cursor: default; width: calc(var(--cw) + 50px); }
+.dbanc.big .dstamp { font-size: 1.2rem; }
+.dbanc.big:hover .slot { transform: none; }
+.dbanc figcaption { display: grid; gap: 2px; text-align: center; }
+.dbanc figcaption small { color: var(--muted); font-size: .78rem; }
+figure.dbanc { margin: 0; }
+
 .dclues { margin: 0 0 14px; padding: 12px 16px; background: var(--bone); color: var(--ink); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 0 4px 0 var(--ink); }
 .dclues h2 { margin: 0 0 4px; color: var(--ink); }
 .dclues ol { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
@@ -99,7 +135,7 @@ body[data-duel] .possic .dclue { display: -webkit-box; -webkit-box-orient: verti
 .duelclock.low { border-color: var(--red-hi); }
 .duelclock.low b { color: var(--red-hi); animation: duelpulse .5s steps(2) infinite alternate; }
 @keyframes duelpulse { to { opacity: .55; } }
-@media (prefers-reduced-motion: reduce) { .duelclock.low b { animation: none; } .dtech { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .duelclock.low b, .dsl.cur .dhole, .dsl.dnew .dmini, .dbanc.on .dstamp { animation: none; } .dopt .slot, .dbanc .slot { transition: none; } }
 
 /* risultati */
 .dscore { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 12px 0; font-family: var(--display); font-size: 1.1rem; }
@@ -120,7 +156,19 @@ body[data-duel] #prepFilm, body[data-duel] #deckWarn, body[data-duel] #prep .pro
 
 @media (max-width: 560px) {
   .duel h2 { font-size: 1.3rem; }
-  .dopts { grid-template-columns: 1fr; }
+  .dstrip { --cw: 38px; gap: 4px; margin: 12px 0 8px; }
+  .dstrip::before { top: calc(var(--cw) * .73 + 4px); }
+  .dsl > small { display: none; }
+  .dmini.dres { top: -4px; left: 6px; }
+  .dslb > .dtwo { width: 18px; height: 18px; font-size: .7rem; right: -6px; }
+  .dsn { width: 18px; height: 18px; font-size: .62rem; top: -6px; left: -6px; }
+  .dopts { --cw: 96px; justify-content: center; gap: 14px 8px; }
+  .dopt { width: calc(var(--cw) + 30px); }
+  .dstage { padding: 10px; }
+  .dbangrid { --cw: 92px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+  .dbanrow { --cw: 112px; gap: 14px 10px; }
+  .dbanc.big { width: calc(var(--cw) + 24px); }
+  .dbudget b { font-size: 1.5rem; }
   .dclues li { grid-template-columns: auto 1fr; }
   .dclues li p { grid-column: 1 / -1; }
   .dscore b { font-size: 1.9rem; }
