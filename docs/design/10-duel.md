@@ -63,17 +63,19 @@ Pietro chose A: "it is practically identical to the campaign, no point making th
 
 - Attacker bots: *random* (random chain, random reserves and bans) and *smart* (2 reserves; bans every defense that stops one technique, phase 7 first, so that phase cannot be blocked).
 - Defender bots: *random*, *novice* (reads 55% of the clues right, uses the analyses on late phases) and *expert* (reads every clue right).
-- Every technique is stopped by only 2 or 3 defenses. This is why banning all of them is the attacker's strongest move. The ban screen now shows, for each phase of the chain, how many defenses can still stop it, and marks a phase "IMPARABILE" when none are left.
+- Every technique is stopped by only 2 or 3 defenses. This is why banning all of them is the attacker's strongest move. The ban screen now shows, for each phase of the chain, how many defenses can still stop it, and marks a phase "IMPARABILE" when none are left (`G.duelRules.cover`). A phase with a reserve needs two different defenses, so a defense that stops both techniques cannot cover it alone: banning the other one is enough.
 
-Defender round win rate, 2000-4000 rounds a cell (SIMULATED):
+Defender round win rate, 4000 rounds a cell, seed 7 (SIMULATED). Each row is one command: `node tests/duel-sim.js` plus the options shown.
 
-| Rules | smart vs novice | smart vs expert | random vs novice | random vs expert |
-|---|---|---|---|---|
-| 7 + 1 or 3 phases, 4 credits (before) | 73% | 95% | 96% | 100% |
-| 7 + 1 or 3 phases, 3 credits | 62% | 90% | 90% | 100% |
-| 7 + 1 or 4 phases, 4 credits | 46% | 74% | 89% | 99% |
-| **7 + 1 or 4 phases, 3 credits (chosen)** | **36%** | **59%** | **83%** | **96%** |
-| 4 bans, 3 reserves, 4 credits | 51% | 79% | 94% | 100% |
+| Rules | Options | smart vs novice | smart vs expert | random vs novice | random vs expert |
+|---|---|---|---|---|---|
+| 7 + 1 or 3 phases, 4 credits (before) | `--winBlocks 3 --income 4` | 72.0% | 95.1% | 95.6% | 99.9% |
+| 7 + 1 or 3 phases, 3 credits | `--winBlocks 3 --income 3` | 61.5% | 89.5% | 90.6% | 99.4% |
+| 7 + 1 or 4 phases, 4 credits | `--winBlocks 4 --income 4` | 44.6% | 73.8% | 89.3% | 98.7% |
+| **7 + 1 or 4 phases, 3 credits (chosen)** | none | **36.8%** | **58.2%** | **83.1%** | **96.3%** |
+| chosen rules with 4 bans and 3 reserves | `--bans 4 --maxRes 3` | 22.3% | 35.7% | 80.6% | 94.6% |
+
+The model follows the real rules closely (a reserve needs two different defenses, at most two defenses a phase, credits carry over, guided draw). A review on 2026-12-09 tried three differences from the real game: placing on any open phase, every block revealing the next phase, and an attacker who bans stoppers shared by a technique and its reserve. None changes the conclusion; the last one lowers smart vs expert to about 55%. Real attackers who learn that move will push the number down a little.
 
 The chosen rules leave the expert defender a small edge (about 60%) against an attacker who uses the bans well. Roles alternate and the match is first to 3, so the player who defends first defends 3 of 5 rounds. With an edge near 60% this advantage is small; with the old 95% the first defender would almost always have won. All numbers are to be checked at the 5-8 student playtest.
 

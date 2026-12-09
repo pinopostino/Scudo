@@ -57,7 +57,7 @@ Research in `docs/kb/` (01 cyber serious games, 02 deckbuilder, 03 card balancin
 - Partial runs: `?autotest=prep`, `play`, `debrief`, `shop`, `cut`, `sim`, `cont`, `reward`, `story`, `news`, `act2`, `event`, `codex`, `daily`, `dailyplay`, `boss&b=eclissi|gru|sussurri`, `tutorial`, `academy` (the seven Academy lessons, ends `ACADEMY OK`; `&lesson=7` starts at the exam), `holo`, `zoom` (card close-up), `layout` (every hand position and card size), `duel` (a whole two-player match with random choices, ends `DUEL OK`). Force progression with `?autotest&deck=zerotrust&threat=3&hq=max`.
 - The service worker serves cached files: before checking a change in the browser, unregister it in DevTools or test only `?autotest` URLs (they never register it).
 - `?playtest` exports a JSON log of a run.
-- `node tests/check-data.js` checks the content (must print `RESULT: OK`); `node tests/check-duel.js` checks the duel rules (must print `DUEL RULES: OK`); `node tests/sim.js` prints SIMULATED win rates (see `tests/README.md`). Run both after any change to cards, jokers or missions.
+- `node tests/check-data.js` checks the content (must print `RESULT: OK`); `node tests/check-duel.js` checks the duel rules (must print `DUEL RULES: OK`); `node tests/sim.js` prints SIMULATED win rates and `node tests/duel-sim.js` SIMULATED duel round win rates (see `tests/README.md`). Run both after any change to cards, jokers or missions.
 
 ## Do not
 
