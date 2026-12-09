@@ -50,7 +50,7 @@
   // Orologio: mm:ss, ultimi 10 secondi evidenziati, in pausa quando la pagina è nascosta. onEnd parte una volta sola.
   function clock(sec, host, onEnd, label) {
     stopClock();
-    const el = document.createElement('div'); el.className = 'duelclock' + (host && host !== document.body ? '' : ' ontable');   // sul tavolo e nel mazzo: in alto a destra, lontano dal menu e dal titolo el.setAttribute('role', 'timer');
+    const el = document.createElement('div'); el.className = 'duelclock' + (host && host !== document.body ? '' : ' ontable'); el.setAttribute('role', 'timer');   // sul tavolo e nel mazzo: in alto a destra, lontano dal menu e dal titolo
     (host || document.body).appendChild(el);
     const total = AUTO ? 1 : sec;
     const c = clk = { left: total, el, done: false, iv: 0, vis: null };
@@ -303,7 +303,7 @@
     S.enc.freeScouts = Math.max(0, DU.scouts - (S.enc.scoutsUsed || 0));   // le analisi della sfida sono gratuite, al massimo 2 per round
     paintTable(); paintGoal();
     const n = G.TURNS[t].ph.length;
-    clock(DU.clockPhase * n, document.body, () => { if (inDuel() && S.mode === 'plan' && S.enc.turn === t) K.advance(); }, G.t("Turno {0}", [t + 1]));
+    clock(DU.clockPhase * n, document.body, () => { if (inDuel() && S.mode === 'plan' && S.enc.turn === t) { U.closeModal(); K.advance(); } }   /* l'avviso «Nessuna difesa» aperto non deve restare sul turno dopo */, G.t("Turno {0}", [t + 1]));
   });
   G.bus.on('scout', () => { if (inDuel() && S.enc) S.enc.freeScouts = Math.max(0, DU.scouts - (S.enc.scoutsUsed || 0)); });
   // L'attacco arriva sempre alla fase 7: il round si decide alla fine con R.defenderWins (fase 7 + un'altra, oppure 3 fasi).
@@ -443,7 +443,7 @@
       if ($('dAgain')) { final = { wins: M.wins.slice(), rounds: M.log.length }; $('dMenu').click(); await t.sleep(400); break; }
       const st = G.game.state();
       if (st.mode === 'plan' && st.enc && inDuel()) {
-        // Un difensore attento a metà: schiera le carte che fermano la tecnica, ma solo nei round dispari, così vincono tutti e due i ruoli.
+        // Un difensore attento a metà: schiera le carte che fermano la tecnica, ma solo nei round dispari, così di solito vincono tutti e due i ruoli (DUEL OK chiede solo che qualcuno arrivi a 3).
         if (M.round % 2) {
           const enc = st.enc;
           for (const s of [...document.querySelectorAll('#hand .slot')]) {
