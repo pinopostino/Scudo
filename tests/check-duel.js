@@ -84,6 +84,13 @@ for (let i = 0; i < 500; i++) {
   ok(!R.defenderWins(r([1, 0, 1, 0, 1, 0, 0])), 'three phases without phase 7 lose (after the 2026-12-09 balance pass)');
   ok(!R.defenderWins(r([1, 1, 0, 0, 0, 0, 0])), 'two phases without phase 7 lose');
   ok(DU.income === 3, 'the defender earns 3 credits a turn in the duel');
+  // ban panel: a phase with a reserve needs two different defenses, so shared stoppers count once (review 2026-12-09)
+  ok(R.cover('quish', null, []).left === 2, 'quish alone: 2 defenses left');
+  ok(R.cover('quish', null, ['fido', 'aware']).left === 0, 'quish with both stoppers banned: unstoppable');
+  ok(R.cover('quish', 'vishing', []).left === 2 && R.cover('quish', 'vishing', []).pairs === 1, 'quish + reserve vishing: one pair (fido, aware)');
+  ok(R.cover('quish', 'vishing', ['fido']).left === 0, 'quish + reserve vishing, fido banned: unstoppable, aware alone cannot cover both');
+  ok(R.cover('autorun', 'service', ['avsig', 'least']).left === 0, 'autorun + reserve service with avsig and least banned: only edr left, unstoppable');
+  ok(R.cover('autorun', 'service', []).left === 3, 'autorun + reserve service: edr, avsig, least can all be part of a pair');
   ok(!R.defenderWins([null, null, null, null, null, null, null]), 'nothing played: attacker wins');
   ok(R.blockedCount(r([1, 0, 1, 0, 0, 0, 1])) === 3, 'blockedCount counts ok');
 }

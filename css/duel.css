@@ -362,15 +362,15 @@ body:has(#cut:not([hidden])) .duelclock { z-index: 48; left: max(10px, env(safe-
 @keyframes dflashcalm { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } }
 
 /* il contatore sobbalza quando cambia */
-@media (prefers-reduced-motion: no-preference) { .duelgoal.pop { animation: dpop .4s var(--ease-out, ease-out); } }
+@media (prefers-reduced-motion: no-preference) { .duelgoal.dgpop { animation: dpop .4s var(--ease-out, ease-out); } }
 @keyframes dpop { 40% { transform: scale(1.22); } }
 
 /* ultimi 10 secondi: i bordi dello schermo pulsano di rosso */
-body.duel-low::after {
-  content: ''; position: fixed; inset: 0; z-index: 46; pointer-events: none;
+.duellow {
+  position: fixed; inset: 0; z-index: 46; pointer-events: none;
   box-shadow: inset 0 0 70px rgba(238, 79, 58, .55); opacity: .9;
 }
-@media (prefers-reduced-motion: no-preference) { body.duel-low::after { animation: dlow .5s steps(2) infinite alternate; } }
+@media (prefers-reduced-motion: no-preference) { .duellow { animation: dlow .5s steps(2) infinite alternate; } }
 @keyframes dlow { to { opacity: .35; } }
 /* ban: quante difese possono ancora fermare ogni fase della catena */
 .dcover { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
@@ -383,6 +383,5 @@ body.duel-low::after {
 .dcover li.thin small { color: var(--mustard); }
 .dcover li.dead { border-color: var(--red-hi); background: rgba(238, 79, 58, .16); }
 .dcover li.dead small { color: var(--red-hi); }
-@media (prefers-reduced-motion: no-preference) { .dcover li.dead { animation: dpop .4s var(--ease-out, ease-out); } }
 .dcovhelp { font-size: .82rem; }
 @media (max-width: 560px) { .dcover { gap: 3px; } .dcvi { width: 24px; height: 24px; } .dcvi .mini { width: 16px; height: 16px; } .dcover small { font-size: .5rem; } }

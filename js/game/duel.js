@@ -46,7 +46,13 @@
   const banCards = (cls) => M.bans.map(k => `<figure class="dbanc on ${cls || ''}" data-blue="${k}"><b class="dstamp">${G.t("BANDITA")}</b></figure>`).join('');
   function closePanel() { const p = $('duel'); if (p) { p.hidden = true; p.innerHTML = ''; } stopClock(); }
   let clk = null;
-  function stopClock() { document.body.classList.remove('duel-low'); if (clk) { clearInterval(clk.iv); document.removeEventListener('visibilitychange', clk.vis); clk.el && clk.el.remove(); clk = null; } }
+  // Bordi rossi negli ultimi 10 secondi: un elemento proprio, non body::after (lo usa il tema «Fosfori verdi»).
+  function lowEdge(on) {
+    let v = document.getElementById('duelLow');
+    if (on && !v) { v = document.createElement('div'); v.id = 'duelLow'; v.className = 'duellow'; v.setAttribute('aria-hidden', 'true'); document.body.appendChild(v); }
+    if (!on && v) v.remove();
+  }
+  function stopClock() { lowEdge(false); if (clk) { clearInterval(clk.iv); document.removeEventListener('visibilitychange', clk.vis); clk.el && clk.el.remove(); clk = null; } }
   // Orologio: mm:ss, ultimi 10 secondi evidenziati, in pausa quando la pagina è nascosta. onEnd parte una volta sola.
   function clock(sec, host, onEnd, label) {
     stopClock();
@@ -58,7 +64,7 @@
       const s = Math.max(0, Math.ceil(c.left)), t = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
       el.innerHTML = `${label ? `<span>${esc(label)}</span>` : ''}<b>${t}</b>`;
       el.classList.toggle('low', s <= 10);
-      document.body.classList.toggle('duel-low', s <= 10 && s > 0);
+      lowEdge(s <= 10 && s > 0);
       el.setAttribute('aria-label', G.t("Tempo rimasto: {0}", [t]));
     };
     let last = Date.now();
@@ -119,10 +125,9 @@
       // Quante difese possono ancora fermare ogni tecnica della catena, ban compresi: a 0 la fase è imparabile.
       // Insegna il punto singolo di rottura e mostra la mossa forte (bandire tutte le difese di una tecnica).
       function cover() {
-        const left = t => G.DEFS.filter(d => d.x.includes(t) && !bans.includes(d.k)).length;
         return `<ol class="dcover" aria-label="${G.t("Difese che possono ancora fermare la tua catena")}">${chain.map((t, p) => {
-          const n = left(t), r = res[p], nr = r ? left(r) : null, dead = n === 0 || nr === 0;
-          return `<li class="${dead ? 'dead' : n === 1 || nr === 1 ? 'thin' : ''}"><b>${p + 1}</b><span class="dcvi">${U.mini(G.T[t].i, tName(t))}</span><small>${dead ? G.t("IMPARABILE") : ((m) => m === 1 ? G.t("1 difesa") : G.t("{0} difese", [m]))(r ? Math.min(n, nr) : n)}</small></li>`;
+          const c = R.cover(t, res[p], bans), dead = c.left === 0;
+          return `<li class="${dead ? 'dead' : c.pairs === 1 ? 'thin' : ''}"><b>${p + 1}</b><span class="dcvi">${U.mini(G.T[t].i, tName(t))}</span><small>${dead ? G.t("IMPARABILE") : c.left === 1 ? G.t("1 difesa") : G.t("{0} difese", [c.left])}</small></li>`;
         }).join('')}</ol><p class="dhelp dcovhelp">${G.t("Se bandisci tutte le difese che fermano una tua tecnica, quella fase diventa imparabile. La fase 7 imparabile costringe il difensore a bloccarne {0}.", [DU.winBlocks])}</p>`;
       }
       function stage() {
@@ -329,8 +334,7 @@
     if (!inDuel() || !M) return;
     paintGoal(true);
     // Il momento in cui il difensore ha vinto il round, anche se l'attacco continua fino alla fase 7.
-    if (!S.enc.duelWon && R.defenderWins(S.enc.result)) { S.enc.duelWon = true; A.stinger('block'); flash(G.t("CATENA SPEZZATA!"), G.t("Il round è tuo: l'attacco prosegue solo per il resoconto."), 'def'); }
-    else if (e.ok) A.blip(660, .06, 'square', .04);
+    if (!S.enc.duelWon && R.defenderWins(S.enc.result)) { S.enc.duelWon = true; if (!A.isMusic()) A.stinger('block');   /* con la musica accesa la suona già audio.js su ogni fase */ flash(G.t("CATENA SPEZZATA!"), G.t("Il round è tuo: l'attacco prosegue solo per il resoconto."), 'def'); }
   });
   // Scritta grande al centro dello schermo per i momenti del round (inizio, catena spezzata); sparisce da sola.
   function flash(big, small, side) {
@@ -350,7 +354,7 @@
     g.classList.toggle('won', won);
     g.innerHTML = `<span class="dgl">${G.t("Bloccate")}</span><b>${n}/${DU.winBlocks}</b><span>${G.t("F7")}</span><b class="${p7 === 'ok' ? 'ok' : p7 === 'ko' ? 'ko' : ''}">${p7 === 'ok' ? '✓' : p7 === 'ko' ? '✗' : '–'}</b>`;
     g.title = goalText();
-    if (pop) { g.classList.remove('pop'); void g.offsetWidth; g.classList.add('pop'); }
+    if (pop) { g.classList.remove('dgpop'); void g.offsetWidth; g.classList.add('dgpop');   /* non .pop: è il numero volante di U.pop (carte.css) */ }
   }
   G.bus.on('mission:end', e => {
     if (e.camp !== CAMP) return;

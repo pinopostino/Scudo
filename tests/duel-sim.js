@@ -2,7 +2,7 @@
    node tests/duel-sim.js [--n 4000] [--seed 7]
    Loads js/data.js and js/duel-rules.js in a vm, like tests/sim.js, and models one duel round:
    attacker builds a chain (budget, links, reserves) and bans 3 defenses; defender picks 10 defenses and plays three turns
-   (4 credits a turn, hand 5 with guided draw, 3 discards, max 2 defenses a phase, a reserve needs two different defenses).
+   (G.DUEL.income credits a turn, hand 5 with guided draw, 3 discards, max 2 defenses a phase, a reserve needs two different defenses).
    The defender wins with R.defenderWins. Bots are not players: the numbers say how the rules lean, not how people play. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const sb = { window: {} }; vm.createContext(sb);
@@ -10,7 +10,7 @@ for (const f of ['js/data.js', 'js/duel-rules.js']) vm.runInContext(fs.readFileS
 const G = sb.window.SLC, R = G.duelRules, DU = G.DUEL;
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i >= 0 ? +process.argv[i + 1] : d; };
 const N = arg('--n', 4000), SEED = arg('--seed', 7);
-// what-if overrides of G.DUEL, e.g. --winBlocks 4 --income 3 --bans 4 --maxRes 3 --deck 8
+// what-if overrides of G.DUEL (income above 4 is not possible in the game: duel.js only takes credits away), e.g. --winBlocks 4 --income 3 --bans 4 --maxRes 3 --deck 8
 ['winBlocks', 'winWith7', 'income', 'bans', 'maxRes', 'deck', 'budget'].forEach(k => { const v = arg('--' + k, null); if (v !== null) DU[k] = v; });
 function rngOf(seed) { let s = seed >>> 0; const r = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   r.int = n => Math.floor(r() * n); r.pick = a => a[r.int(a.length)]; r.shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = r.int(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }; return r; }
@@ -61,7 +61,7 @@ function buildDeck(rng, atk, Dk, bel) {
 }
 function playRound(rng, atk, Dk) {
   const bel = beliefs(rng, atk, Dk);
-  if (Dk.scouts) for (const p of [6, 5, 4]) if (bel[p] !== atk.chain[p] && rng() < .5) bel[p] = atk.chain[p];   // two analyses, used on doubtful late phases
+  if (Dk.scouts) { let left = DU.scouts; for (const p of [6, 5, 4]) if (left > 0 && bel[p] !== atk.chain[p] && rng() < .5) { left--; bel[p] = atk.chain[p]; } }   // DU.scouts analyses, used on doubtful late phases
   const deck = buildDeck(rng, atk, Dk, bel);
   let draw = rng.shuffle(deck), pile = [], hand = [], credits = 0, discards = DISCARDS;
   const result = Array(7).fill(null), placed = Array.from({ length: 7 }, () => []);
