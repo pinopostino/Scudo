@@ -416,7 +416,8 @@
   const NICKS = ['Zero Day', 'Root', 'Honeypot', 'Packet', 'Firewall', 'Kernel', 'Cipher', 'Sandbox', 'Proxy', 'Patch', 'Payload', 'Sentinel', 'Botnet', 'Hash', 'Token', 'Phantom'];
   let picked = null;
   function askNames() {
-    const AV = Object.keys(G.EMBLEMS);
+    // Avatar: gli stemmi del gioco tranne scudo e nottola (sono i simboli dei ruoli difensore e attaccante) e karsa (poco leggibile da piccolo).
+    const AV = Object.keys(G.EMBLEMS).filter(k => !['scudo', 'nottola', 'karsa'].includes(k));
     const emb0 = ['ryvex', 'gru'].map((k, i) => AV.includes(k) ? k : AV[i]);
     return new Promise(res => {
       const card = i => `<div class="dpl" data-p="${i}">
@@ -436,7 +437,8 @@
       p.querySelectorAll('[data-av]').forEach(b => b.addEventListener('click', () => {
         const i = +b.dataset.av, other = embs[1 - i];
         let n = (AV.indexOf(embs[i]) + 1) % AV.length; if (AV[n] === other) n = (n + 1) % AV.length;   // due stemmi sempre diversi
-        embs[i] = AV[n]; const c = b.querySelector('canvas'); c.dataset.emb = embs[i]; G.drawEmblem(c.getContext('2d'), embs[i]);
+        embs[i] = AV[n]; const c = b.querySelector('canvas'), x = c.getContext('2d'); c.dataset.emb = embs[i];
+        x.clearRect(0, 0, c.width, c.height); G.drawEmblem(x, embs[i]);   // senza clearRect i pixel trasparenti lasciavano vedere lo stemma di prima
         b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); A.blip(520 + n * 20, .04);
       }));
       p.querySelectorAll('[data-dice]').forEach(b => b.addEventListener('click', () => {
@@ -451,12 +453,38 @@
       p.querySelector('#dStart').addEventListener('click', () => { picked = embs.slice(); res([($('dN1').value || '').trim() || G.t("Giocatore 1"), ($('dN2').value || '').trim() || G.t("Giocatore 2")]); });
     });
   }
+  // Sorteggio: chi attacca per primo è casuale (M.first). Le due schede si illuminano a turno, sempre più piano, e si fermano sull'attaccante.
+  function toss() {
+    return new Promise(res => {
+      if (AUTO) return res();
+      const face = i => `<div class="dtf" data-i="${i}"><img class="dtav" src="${avatar(M.embs[i])}" alt=""><b>${nm(i)}</b><small class="dtrole"></small></div>`;
+      const p = panel(`<div class="duelwrap dtoss"><p class="duelrole">${G.t("Sorteggio")}</p><h2>${G.t("Chi attacca per primo?")}</h2>
+        <div class="dtfaces">${face(0)}${face(1)}</div><p class="dtres" aria-live="polite"></p>
+        <div class="dfoot"><button type="button" class="btn primary" id="dTossGo" hidden>${G.t("Si comincia")}</button></div></div>`);
+      const faces = p.querySelectorAll('.dtf'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const steps = calm ? 1 : 12 + Math.floor(Math.random() * 2) * 2, at = k => (M.first + steps - 1 - k) % 2;   // l'ultimo passo cade su M.first
+      let k = 0;
+      const tick = () => {
+        faces.forEach((f, i) => f.classList.toggle('on', i === at(k)));
+        if (!calm) A.blip(380 + (k % 2) * 140, .04);
+        if (++k < steps) return setTimeout(tick, 70 + k * k * 2.2);
+        const w = M.first;
+        faces[w].classList.add('win'); faces[1 - w].classList.add('lose');
+        faces[w].querySelector('.dtrole').textContent = G.t("Attacca"); faces[1 - w].querySelector('.dtrole').textContent = G.t("Difende");
+        p.querySelector('.dtres').textContent = G.t("{0} attacca per primo, {1} difende. Al round dopo i ruoli si invertono.", [M.names[w], M.names[1 - w]]);
+        A.stinger('achievement');
+        const go = $('dTossGo'); go.hidden = false; go.focus(); go.addEventListener('click', () => res(), { once: true });
+      };
+      setTimeout(tick, calm ? 0 : 450);
+    });
+  }
   async function begin(names) {
     U.closeModal();
     picked = null;
     names = names || await askNames();
     if (!names) return;
     M = newMatch(names, picked);
+    await toss();
     G.cut.closeTitle();
     G.campaign.register(CAMP, { foes: [foeOf0()], city: [G.campaign.get('act1').city[0].slice()], story: {} });
     G.game.newRun({ camp: CAMP, neutral: true, ephemeral: true });
