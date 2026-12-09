@@ -12,6 +12,15 @@ Prints one PASS/FAIL line per check and exits 1 if any check fails (2 if the dat
 
 The length limits are provisional constants at the top of the script: the roadmap says "documented max length" but no number is documented in the repo yet.
 
+## duel-sim.js (Sfida a due)
+
+```
+node tests/duel-sim.js                 # 4000 rounds per cell, seed 7
+node tests/duel-sim.js --winBlocks 3 --income 4   # what-if: override any G.DUEL number (winBlocks, winWith7, income, bans, maxRes, deck, budget)
+```
+
+SIMULATED defender win rate of one duel round, for attacker bots (random, smart) against defender bots (random, novice, expert). The model follows `js/game/duel.js` and `js/duel-rules.js`: budget and links, reserves, bans, 10-card deck, three turns with `G.DUEL.income` credits, hand of 5 with guided draw, 3 discards, at most two defenses a phase, a reserve needs two different defenses. Results are in `docs/design/10-duel.md` (balance pass). Bots are not players.
+
 ## sim.js (roadmap R-02)
 
 ```

@@ -80,8 +80,10 @@ for (let i = 0; i < 500; i++) {
   const r = a => a.map(x => x === 1 ? 'ok' : 'ko');
   ok(!R.defenderWins(r([0, 0, 0, 0, 0, 0, 1])), 'phase 7 alone is not enough');
   ok(R.defenderWins(r([0, 0, 0, 1, 0, 0, 1])), 'phase 7 + one other wins');
-  ok(R.defenderWins(r([1, 0, 1, 0, 1, 0, 0])), 'three phases without phase 7 win');
+  ok(R.defenderWins(r([1, 0, 1, 0, 1, 1, 0])), 'four phases without phase 7 win');
+  ok(!R.defenderWins(r([1, 0, 1, 0, 1, 0, 0])), 'three phases without phase 7 lose (after the 2026-12-09 balance pass)');
   ok(!R.defenderWins(r([1, 1, 0, 0, 0, 0, 0])), 'two phases without phase 7 lose');
+  ok(DU.income === 3, 'the defender earns 3 credits a turn in the duel');
   ok(!R.defenderWins([null, null, null, null, null, null, null]), 'nothing played: attacker wins');
   ok(R.blockedCount(r([1, 0, 1, 0, 0, 0, 1])) === 3, 'blockedCount counts ok');
 }

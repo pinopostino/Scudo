@@ -30,7 +30,7 @@ Pietro chose A: "it is practically identical to the campaign, no point making th
 
 - Two players, **one device**, passed between them. Player names: *Giocatore 1* and *Giocatore 2* (editable, optional).
 - Up to **5 rounds**, first to **3** wins. Roles swap every round (P1 attacks in rounds 1, 3, 5). Pietro accepts that one player defends once more: "as in Siege, it is about playing well".
-- A **round** is won by the defender if they block **phase 7 and at least one other phase**, or **any 3 phases** (`G.DUEL.winWith7 = 1`, `winBlocks = 3`, to tune at the playtest; `G.duelRules.defenderWins`). A phase with a reserve counts only if the reserve is blocked too. Otherwise the attacker wins. Changed on 2026-12-09 (Pietro: one blocked phase was too easy for the defender); before: the first phase blocked with no reserve won the round.
+- A **round** is won by the defender if they block **phase 7 and at least one other phase**, or **any 4 phases** (`G.DUEL.winWith7 = 1`, `winBlocks = 4`, to tune at the playtest; `G.duelRules.defenderWins`). A phase with a reserve counts only if the reserve is blocked too. Otherwise the attacker wins. History: 2026-12-09 Pietro replaced "first phase blocked with no reserve" (too easy for the defender) with "phase 7 + one, or 3 phases"; the same day the balance pass below moved 3 to 4 and the defender's income from 4 to 3 credits a turn (`G.DUEL.income`).
 
 ## A round, step by step
 
@@ -56,6 +56,26 @@ Pietro chose A: "it is practically identical to the campaign, no point making th
    - resolution as in the campaign; when a phase with reserve is blocked the attacker switches to the reserve technique of that phase (not a random fallback); the attack always plays all seven phases and the round is decided at the end by the rule above; a counter next to the credits shows "Bloccate n/3 · F7".
 7. **Round result** for both: who won, the full chain revealed with the reserves, one line per phase ("Fase 3: Spearphishing fermato da Filtro email"). Score so far, *Round successivo* button.
 8. After the deciding round: **match result** screen, *Rivincita* (same names, roles start swapped) and *Menu*.
+
+## Balance pass (2026-12-09, SIMULATED)
+
+`node tests/duel-sim.js` plays duel rounds between bots. These are bots, not players: the numbers say how the rules lean, they are not results.
+
+- Attacker bots: *random* (random chain, random reserves and bans) and *smart* (2 reserves; bans every defense that stops one technique, phase 7 first, so that phase cannot be blocked).
+- Defender bots: *random*, *novice* (reads 55% of the clues right, uses the analyses on late phases) and *expert* (reads every clue right).
+- Every technique is stopped by only 2 or 3 defenses. This is why banning all of them is the attacker's strongest move. The ban screen now shows, for each phase of the chain, how many defenses can still stop it, and marks a phase "IMPARABILE" when none are left.
+
+Defender round win rate, 2000-4000 rounds a cell (SIMULATED):
+
+| Rules | smart vs novice | smart vs expert | random vs novice | random vs expert |
+|---|---|---|---|---|
+| 7 + 1 or 3 phases, 4 credits (before) | 73% | 95% | 96% | 100% |
+| 7 + 1 or 3 phases, 3 credits | 62% | 90% | 90% | 100% |
+| 7 + 1 or 4 phases, 4 credits | 46% | 74% | 89% | 99% |
+| **7 + 1 or 4 phases, 3 credits (chosen)** | **36%** | **59%** | **83%** | **96%** |
+| 4 bans, 3 reserves, 4 credits | 51% | 79% | 94% | 100% |
+
+The chosen rules leave the expert defender a small edge (about 60%) against an attacker who uses the bans well. Roles alternate and the match is first to 3, so the player who defends first defends 3 of 5 rounds. With an edge near 60% this advantage is small; with the old 95% the first defender would almost always have won. All numbers are to be checked at the 5-8 student playtest.
 
 ## Chain links (draft, verify with the cyber-accuracy skill before coding)
 
