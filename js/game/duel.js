@@ -222,7 +222,15 @@
 
   /* ---------- briefing del difensore: indizi, riserve, orologio del mazzo ---------- */
   const goalText = () => G.t("Per vincere il round blocca la fase 7 e almeno un'altra fase, oppure {0} fasi qualsiasi. Una fase con riserva conta solo se fermi anche la riserva.", [DU.winBlocks]);
-  const clueRows = () => G.PHASES.map((ph, p) => `<li><b>${p + 1}</b><span>${ph}</span><p>${esc(G.T[M.chain[p]].ind || '')}</p>${M.res[p] ? `<i class="dtwo" title="${G.t("In questa fase l'attaccante ha una riserva: servono due difese diverse")}">2</i>` : ''}</li>`).join('');
+  // Tecniche che una fase può contenere nella sfida: tutte quelle della fase 1, poi quelle aperte da una tecnica della fase prima (G.DUEL.links).
+  // Si mostrano tutte, non solo quella scelta: il difensore deve capire dall'indizio quale icona è quella giusta.
+  function phaseTechs(p) {
+    if (!p) return G.TECH[0].map(t => t.k);
+    const out = [];
+    G.TECH[p - 1].forEach(t => (DU.links[t.k] || []).forEach(k => { if (!out.includes(k)) out.push(k); }));
+    return out;
+  }
+  const clueRows = () => G.PHASES.map((ph, p) => `<li><b>${p + 1}</b><span>${ph}</span><p>${esc(G.T[M.chain[p]].ind || '')}</p><span class="dchips" aria-label="${G.t("Tecniche possibili in questa fase")}">${phaseTechs(p).map(k => `<button type="button" class="chip ic" data-k="${k}" title="${esc(G.t(G.T[k].pl || G.T[k].n))} · ${esc(G.T[k].n)} · ${G.T[k].id}" aria-label="${esc(G.t(G.T[k].pl || G.T[k].n))}">${U.mini(G.T[k].i, G.t(G.T[k].pl || G.T[k].n))}</button>`).join('')}</span>${M.res[p] ? `<i class="dtwo" title="${G.t("In questa fase l'attaccante ha una riserva: servono due difese diverse")}">2</i>` : ''}</li>`).join('');
   const openPrep = K.openPrep;
   K.openPrep = function () {
     openPrep.apply(this, arguments);
@@ -237,6 +245,15 @@
     const brief = K.el.prep.querySelector('.brief');
     if (brief) brief.parentNode.insertBefore(box, brief);
     mountCards(box);
+    // Come le icone del profilo nella campagna: tocco = simulazione, passaggio = si illuminano le carte che fermano la tecnica.
+    box.querySelectorAll('.chip[data-k]').forEach(chip => {
+      const k = chip.dataset.k, cells = () => K.el.prep.querySelectorAll('#coll .slot');
+      const show = () => cells().forEach(s => s.classList.toggle('hint', !!s._c && s._c.d.x.includes(k)));
+      const hide = () => cells().forEach(s => s.classList.remove('hint'));
+      chip.addEventListener('pointerenter', show); chip.addEventListener('focus', show);
+      chip.addEventListener('pointerleave', hide); chip.addEventListener('blur', hide);
+      chip.addEventListener('click', () => K.openSim(K.techShots(G.T[k])));
+    });
     // Il suggerimento della campagna parla di un mazzo consigliato già pronto: nella sfida il mazzo parte vuoto.
     S.defaultInfo = G.t("Tocca una carta per metterla nel mazzo o toglierla: servono 10 difese. Le carte con il timbro sono bandite.");
     const info = $('prepInfo'); if (info) info.textContent = S.defaultInfo;
