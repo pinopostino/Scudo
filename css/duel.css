@@ -1,8 +1,18 @@
 /* Scudo, Sfida a due (js/game/duel.js): schermate dell'attaccante e del difensore, orologi, badge della riserva. Solo i colori di :root. */
 .duel {
   position: fixed; inset: 0; z-index: 45; overflow: auto; padding: 60px 12px 32px;   /* in alto c'è l'orologio */
-  background: var(--ink); color: var(--bone);
+  --side: var(--mustard); --glow: rgba(255, 176, 0, .16);
+  color: var(--bone);
+  /* sala operativa: alone del colore del ruolo in alto, griglia di pixel e righe di scansione sopra l'inchiostro */
+  background:
+    radial-gradient(120% 55% at 50% -8%, var(--glow), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .028) 0 1px, transparent 1px 4px),
+    linear-gradient(90deg, rgba(147, 170, 184, .05) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(rgba(147, 170, 184, .05) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--ink);
 }
+.duel[data-side="atk"] { --side: var(--red-hi); --glow: rgba(238, 79, 58, .24); }
+.duel[data-side="def"] { --side: #5d9cf0; --glow: rgba(36, 104, 196, .34); }
 .duelwrap { max-width: 860px; margin: 0 auto; }
 .duel h2 { margin: 2px 0 8px; font-family: var(--display); font-size: 1.6rem; letter-spacing: .02em; }
 .duel h3 { margin: 16px 0 6px; font-family: var(--display); font-size: 1.05rem; color: var(--mustard); }
@@ -172,4 +182,94 @@ body[data-duel] #prepFilm, body[data-duel] #deckWarn, body[data-duel] #prep .pro
   .dclues li { grid-template-columns: auto 1fr; }
   .dclues li p { grid-column: 1 / -1; }
   .dscore b { font-size: 1.9rem; }
+}
+/* ---------- rifinitura grafica (feat/duel-polish) ---------- */
+.duel .duelrole { color: var(--side); }
+.dtop { align-items: center; border-bottom-color: var(--side); }
+.dtop > div:first-of-type { margin-right: auto; }
+.demb { width: 48px; height: 48px; flex: none; image-rendering: pixelated; border: 3px solid var(--side); border-radius: 8px; background: var(--ink); box-shadow: 0 0 18px var(--glow); }
+.demb.big { width: 96px; height: 96px; justify-self: center; margin: 4px auto 6px; display: block; border-width: 4px; }
+@media (prefers-reduced-motion: no-preference) { .demb.big { animation: dfloat 2.4s ease-in-out infinite alternate; } }
+@keyframes dfloat { to { transform: translateY(-5px); } }
+.dlead { max-width: 60ch; }
+
+/* tabellone: due nomi, tacche dei round vinti, round in corso */
+.dsb { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 0 0 14px; padding: 8px 12px; border: 2px solid rgba(147, 170, 184, .35); border-radius: 10px; background: rgba(16, 40, 58, .75); }
+.dsbn { display: grid; gap: 2px; min-width: 0; }
+.dsbn:last-child { justify-items: end; text-align: right; }
+.dsbn b { font-family: var(--display); font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.dsbn small { font-family: var(--display); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; }
+.dsbn.isatk small { color: var(--red-hi); }
+.dsbn.isdef small { color: #5d9cf0; }
+.dsbp { display: flex; gap: 4px; }
+.dsbp i { width: 12px; height: 12px; border: 2px solid var(--muted); border-radius: 2px; }
+.dsbp i.won { background: var(--mustard); border-color: var(--mustard); box-shadow: 0 0 8px rgba(255, 176, 0, .55); }
+.dsbr { display: grid; justify-items: center; font-family: var(--display); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.dsbr b { font-size: 1.6rem; line-height: 1; color: var(--bone); }
+
+/* passaggio del dispositivo */
+.duelpass { min-height: calc(100vh - 100px); min-height: calc(100dvh - 100px); align-content: center; }
+.duelpass .dsb { width: min(100%, 460px); justify-self: center; margin-bottom: 22px; }
+.duelpass h2 { text-shadow: 0 0 24px var(--glow); }
+
+/* schermate: pannelli più ricchi */
+.dstage { border-color: var(--side); background: linear-gradient(180deg, rgba(16, 40, 58, .96), rgba(11, 20, 32, .96)); box-shadow: 0 5px 0 rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 30px var(--glow); }
+.dstrip { padding: 10px 8px 12px; border: 2px solid rgba(147, 170, 184, .25); border-radius: 10px; background: rgba(11, 20, 32, .7); }
+.dico { display: none; }
+.dbanrow.small { --cw: 84px; gap: 14px; justify-content: flex-start; margin: 8px 0 4px; }
+.dbanrow.small .dbanc { cursor: default; }
+.dbanrow.small .stopln, .dbanrow.small .ibtn { display: none; }
+.dbanrow.small .dstamp { font-size: .7rem; padding: 1px 5px; border-width: 2px; }
+
+/* recap prima del round, nel briefing del difensore */
+.dbannedbox { margin-top: 10px; padding: 10px 12px; border: 3px solid var(--red-hi); border-radius: 8px; background: #fde3de; }
+.dbannedbox h3 { margin: 0; font-family: var(--display); font-size: 1rem; color: var(--red); }
+.dbannedbox p { margin: 2px 0 0; font-size: .85rem; }
+.dclues .dbanrow.small .slot { box-shadow: 0 3px 0 rgba(0, 0, 0, .35); }
+
+/* nella collezione del mazzo: carta bandita con il timbro, non si sceglie */
+.prep .pick .slot.dbanned { position: relative; cursor: not-allowed; }
+.prep .pick .slot.dbanned .card { filter: grayscale(.85) brightness(.7); outline: 3px solid var(--red-hi) !important; outline-offset: 3px; }
+.prep .pick .slot.dbanned::after { display: none; }
+.prep .pick .slot.dbanned .dstamp { opacity: 1; top: 42%; }
+
+/* nel briefing della sfida il profilo dell'avversario è tutto «Nessuna informazione»: lo sostituiscono gli indizi */
+body[data-duel] #prep .brief > div:nth-child(2) { display: none; }
+body[data-duel] #prep .brief { grid-template-columns: 1fr; }
+
+/* orologio sul tavolo e nel mazzo: in alto a destra, lontano dal menu e dal titolo del turno */
+.duelclock.ontable { left: auto; right: max(8px, env(safe-area-inset-right)); transform: none; padding: 2px 10px; box-shadow: 0 3px 0 rgba(0, 0, 0, .5); }
+.duelclock.ontable b { font-size: 1.15rem; }
+
+/* risultato del round */
+.dbanner { display: grid; justify-items: center; text-align: center; gap: 4px; margin: 6px 0 10px; }
+.dbanner h2 { margin: 0; }
+.dverdict { display: inline-block; padding: 4px 14px; border: 4px solid var(--side); border-radius: 6px; color: var(--side); font-family: var(--display); font-size: clamp(1.3rem, 6vw, 2.1rem); letter-spacing: .1em; transform: rotate(-3deg); background: rgba(0, 0, 0, .35); }
+@media (prefers-reduced-motion: no-preference) { .dverdict { animation: dverdict .35s var(--ease-out, ease-out) both; } }
+@keyframes dverdict { from { opacity: 0; transform: rotate(-3deg) scale(2.2); } }
+.dreveal li { grid-template-columns: 26px 26px 1fr auto; border: 2px solid rgba(147, 170, 184, .35); border-radius: 6px; }
+.dreveal li.ok { border-color: var(--blue); background: rgba(36, 104, 196, .18); }
+.dreveal li.ko { border-color: var(--red-hi); background: rgba(238, 79, 58, .12); }
+.dri { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 4px; background: var(--bone); }
+.dri .mini { width: 18px; height: 18px; fill: var(--red); }
+.dreveal li.ok small { color: #8fc0ff; }
+.dreveal li.ko small { color: var(--red-hi); }
+
+@media (max-width: 560px) {
+  .duel { padding: 54px 10px 28px; }
+  .dsb { padding: 6px 8px; gap: 6px; }
+  .dsbn b { font-size: .85rem; }
+  .demb { width: 40px; height: 40px; }
+  .demb.big { width: 80px; height: 80px; }
+  /* catena sul telefono: al posto della carta minuscola, la sua icona grande (leggibile) */
+  .dstrip { padding: 8px 4px 10px; }
+  .dstrip .dmini:not(.dres) { display: none; }
+  .dstrip .dmini.dres { display: none; }
+  .dico { position: relative; z-index: 2; display: grid; place-items: center; width: var(--cw); height: calc(var(--cw) * 1.2); border: 2px solid var(--red); border-radius: 6px; background: var(--bone); }
+  .dico .mini { width: 26px; height: 26px; fill: var(--red); }
+  .dslb { height: calc(var(--cw) * 1.2); }
+  .dstrip::before { top: calc(var(--cw) * .6 + 8px); }
+  .dbanrow.small { --cw: 64px; gap: 8px; justify-content: center; }
+  .dreveal li { grid-template-columns: 22px 24px 1fr; }
+  .dreveal li small { grid-column: 3; }
 }

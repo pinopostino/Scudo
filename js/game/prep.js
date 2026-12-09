@@ -92,7 +92,7 @@
   const phasesOf = c => [...new Set(c.d.x.map(k => G.T[k].p))];
   // Le tecniche che questo avversario può usare: quelle del profilo; nelle fasi senza informazioni, tutte quelle della fase (dell'atto in corso).
   function possibleFor(foe) {
-    const set = new Set(), act2 = S.run.camp === 'act2';
+    const set = new Set(), act2 = S.run.camp === 'act2' || !!foe.duel;   // hook Scudo 3.0: nella Sfida a due l'attaccante può usare anche le tecniche dell'Atto II
     G.PHASES.forEach((_, p) => {
       if (foe.phases && !foe.phases.includes(p)) return;
       (foe.hide.includes(p) ? G.TECH[p].filter(t => act2 || t.act !== 2).map(t => t.k) : foe.pool[p]).forEach(k => set.add(k));

@@ -25,19 +25,32 @@
   const nm = i => esc(M.names[i]);
 
   /* ---------- schermo a tutto campo e orologio ---------- */
-  function panel(html) {
+  // side: 'atk' (sfondo rosso), 'def' (sfondo blu) o vuoto (neutro, giallo): lo sfondo dice a colpo d'occhio chi deve guardare lo schermo.
+  function panel(html, side) {
     let p = $('duel');
     if (!p) { p = document.createElement('section'); p.id = 'duel'; p.className = 'duel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); document.body.appendChild(p); }
     p.innerHTML = html; p.hidden = false; p.scrollTop = 0;
+    p.dataset.side = side || '';
+    p.querySelectorAll('canvas[data-emb]').forEach(c => G.drawEmblem(c.getContext('2d'), c.dataset.emb));
     return p;
   }
+  // Emblema in pixel: la nottola per l'attacco, lo scudo per la difesa (G.EMBLEMS).
+  const emb = (side, cls) => `<canvas class="demb${cls ? ' ' + cls : ''}" data-emb="${side === 'atk' ? 'nottola' : 'scudo'}" width="16" height="16" aria-hidden="true"></canvas>`;
+  // Tabellone: i due nomi, i round vinti come tacche (primo a DU.win) e il round in corso.
+  function scoreBar() {
+    const pipsOf = i => Array.from({ length: DU.win }, (_, j) => `<i class="${j < M.wins[i] ? 'won' : ''}"></i>`).join('');
+    const who = i => `<span class="dsbn${i === atk() ? ' isatk' : ' isdef'}"><b>${nm(i)}</b><small>${i === atk() ? G.t("Attacca") : G.t("Difende")}</small><span class="dsbp" aria-label="${G.t("Round vinti: {0}", [M.wins[i]])}">${pipsOf(i)}</span></span>`;
+    return `<div class="dsb">${who(0)}<span class="dsbr">${G.t("Round")}<b>${M.round}</b></span>${who(1)}</div>`;
+  }
+  // Fila di carte blu bandite con il timbro (montate da mountCards).
+  const banCards = (cls) => M.bans.map(k => `<figure class="dbanc on ${cls || ''}" data-blue="${k}"><b class="dstamp">${G.t("BANDITA")}</b></figure>`).join('');
   function closePanel() { const p = $('duel'); if (p) { p.hidden = true; p.innerHTML = ''; } stopClock(); }
   let clk = null;
   function stopClock() { if (clk) { clearInterval(clk.iv); document.removeEventListener('visibilitychange', clk.vis); clk.el && clk.el.remove(); clk = null; } }
   // Orologio: mm:ss, ultimi 10 secondi evidenziati, in pausa quando la pagina è nascosta. onEnd parte una volta sola.
   function clock(sec, host, onEnd, label) {
     stopClock();
-    const el = document.createElement('div'); el.className = 'duelclock'; el.setAttribute('role', 'timer');
+    const el = document.createElement('div'); el.className = 'duelclock' + (host && host !== document.body ? '' : ' ontable');   // sul tavolo e nel mazzo: in alto a destra, lontano dal menu e dal titolo el.setAttribute('role', 'timer');
     (host || document.body).appendChild(el);
     const total = AUTO ? 1 : sec;
     const c = clk = { left: total, el, done: false, iv: 0, vis: null };
@@ -64,9 +77,10 @@
   /* ---------- passaggio del dispositivo ---------- */
   function handOver(who, what) {
     return new Promise(res => {
-      const p = panel(`<div class="duelpass"><p class="duelrole">${esc(what)}</p><h2>${G.t("Passa il dispositivo a {0}", [nm(who)])}</h2>
+      const side = who === atk() ? 'atk' : 'def';
+      const p = panel(`<div class="duelpass">${scoreBar()}${emb(side, 'big')}<p class="duelrole">${esc(what)}</p><h2>${G.t("Passa il dispositivo a {0}", [nm(who)])}</h2>
         <p>${who === atk() ? G.t("Il difensore non guarda lo schermo.") : G.t("L'attaccante non guarda lo schermo.")}</p>
-        <button type="button" class="btn primary" id="duelReady">${G.t("Pronto")}</button></div>`);
+        <button type="button" class="btn primary" id="duelReady">${G.t("Pronto")}</button></div>`, side);
       p.querySelector('#duelReady').addEventListener('click', () => { A.blip(520, .06); res(); });
       p.querySelector('#duelReady').focus();
     });
@@ -96,7 +110,7 @@
           const k = chain[p], st = k ? 'filled' : p === chain.length && step === 'chain' ? 'cur' : 'wait';
           return `<li class="dsl ${st}${p === focus && step === 'chain' ? ' focus' : ''}${p === fresh ? ' dnew' : ''}">
             <button type="button" class="dslb" data-slot="${p}"${k || st === 'cur' ? '' : ' disabled'} aria-label="${G.t("Fase {0}", [p + 1])}${k ? ': ' + esc(tName(k)) : ''}">
-              <span class="dsn">${p + 1}</span>${k ? `<span class="dmini" data-red="${k}" data-still="1"></span>` : '<span class="dhole"></span>'}
+              <span class="dsn">${p + 1}</span>${k ? `<span class="dmini" data-red="${k}" data-still="1"></span><span class="dico">${U.mini(G.T[k].i, tName(k))}</span>` : '<span class="dhole"></span>'}
               ${res[p] ? `<span class="dmini dres" data-red="${res[p]}" data-still="1"></span><i class="dtwo">2</i>` : ''}</button>
             <small>${ph}</small></li>`;
         }).join('');
@@ -134,11 +148,11 @@
       function render() {
         if (done) return;
         const spent = R.spent(chain, res), ready = chain.length === 7;
-        const p = panel(`<div class="duelwrap datk"><header class="dtop"><div><p class="duelrole">${G.t("Attacco · round {0}", [M.round])}</p><h2>${nm(atk())}</h2></div>
+        const p = panel(`<div class="duelwrap datk">${scoreBar()}<header class="dtop">${emb('atk')}<div><p class="duelrole">${G.t("Attacco · round {0}", [M.round])}</p><h2>${nm(atk())}</h2></div>
             <div class="dbudget"><span>${G.t("Budget")}</span><b>${left()}</b><small>/ ${DU.budget}</small><i class="dpips" aria-hidden="true">${pips(spent, left())}</i></div></header>
           <ol class="dstrip" aria-label="${G.t("La tua catena")}">${strip()}</ol>${stage()}
           <div class="dfoot">${step === 'chain' ? `<button type="button" class="btn primary" id="dNext"${ready ? '' : ' disabled'}>${G.t("Avanti: i ban")}</button>`
-            : `<button type="button" class="btn" id="dBack">${G.t("Torna alla catena")}</button><button type="button" class="btn primary" id="dGo"${bans.length === DU.bans ? '' : ' disabled'}>${G.t("Conferma l'attacco")}</button>`}</div></div>`);
+            : `<button type="button" class="btn" id="dBack">${G.t("Torna alla catena")}</button><button type="button" class="btn primary" id="dGo"${bans.length === DU.bans ? '' : ' disabled'}>${G.t("Conferma l'attacco")}</button>`}</div></div>`, 'atk');
         if (clk && clk.el && !p.contains(clk.el)) p.prepend(clk.el);
         mountCards(p); fresh = -1;
         const on = (sel, fn) => p.querySelectorAll(sel).forEach(h => h.addEventListener('click', e => { const s = h.querySelector('.slot'); if ((s && s._noclick) || e.target.closest('.ibtn')) return; fn(h); }));
@@ -166,11 +180,9 @@
   /* ---------- difensore: carte bandite, mostrate come carte vere con il timbro ---------- */
   function bannedScreen() {
     return new Promise(res => {
-      const cards = M.bans.map(k => {
-        return `<figure class="dbanc on big" data-blue="${k}"><b class="dstamp">${G.t("BANDITA")}</b></figure>`; }).join('');
-      const p = panel(`<div class="duelwrap ddef"><p class="duelrole">${G.t("Difesa · round {0}", [M.round])}</p><h2>${G.t("Carte bandite")}</h2>
-        <p>${G.t("{0} ha bandito queste difese: in questo round non puoi sceglierle. Forse servivano davvero, forse è un bluff.", [nm(atk())])}</p>
-        <div class="dbanrow">${cards}</div><div class="dfoot"><button type="button" class="btn primary" id="dDeck">${G.t("Scegli il mazzo")}</button></div></div>`);
+      const p = panel(`<div class="duelwrap ddef">${scoreBar()}<header class="dtop">${emb('def')}<div><p class="duelrole">${G.t("Difesa · round {0}", [M.round])}</p><h2>${G.t("Carte bandite")}</h2></div></header>
+        <p class="dlead">${G.t("{0} ha bandito queste difese: in questo round non puoi sceglierle. Forse servivano davvero, forse è un bluff.", [nm(atk())])}</p>
+        <div class="dbanrow">${banCards('big')}</div><div class="dfoot"><button type="button" class="btn primary" id="dDeck">${G.t("Scegli il mazzo")}</button></div></div>`, 'def');
       mountCards(p);
       p.querySelector('#dDeck').addEventListener('click', () => { closePanel(); res(); });
     });
@@ -220,9 +232,23 @@
     const box = document.createElement('section');
     box.className = 'dclues';
     box.innerHTML = `<h2>${G.t("Indizi sull'attacco di {0}", [nm(atk())])}</h2><p>${G.t("Quello che il SOC vede in ogni fase. Il «2» indica una riserva: lì servono due difese diverse. Durante la partita hai 2 analisi per scoprire una carta.")}</p><ol>${clueRows()}</ol>
-      <p class="dbannedline"><strong>${G.t("Bandite:")}</strong> ${M.bans.map(k => esc(G.D[k].n)).join(', ')}</p>`;
+      <div class="dbannedbox"><h3>${G.t("Bandite in questo round")}</h3><p>${G.t("Non puoi metterle nel mazzo: nella collezione qui sotto hanno il timbro.")}</p><div class="dbanrow small">${banCards('small')}</div></div>`;
     const brief = K.el.prep.querySelector('.brief');
     if (brief) brief.parentNode.insertBefore(box, brief);
+    mountCards(box);
+    // Il suggerimento della campagna parla di un mazzo consigliato già pronto: nella sfida il mazzo parte vuoto.
+    S.defaultInfo = G.t("Tocca una carta per metterla nel mazzo o toglierla: servono 10 difese. Le carte con il timbro sono bandite.");
+    const info = $('prepInfo'); if (info) info.textContent = S.defaultInfo;
+    // Le carte bandite restano nella collezione, al loro posto in ordine alfabetico, con il timbro: si leggono ma non si scelgono.
+    const grid = $('coll');
+    if (grid) M.bans.forEach(k => {
+      const s = U.blueEl(K.newCard(k), { stops: true });
+      s.classList.add('dbanned'); s.setAttribute('aria-disabled', 'true'); s.title = G.t("Bandita dall'attaccante in questo round");
+      const st = document.createElement('b'); st.className = 'dstamp'; st.textContent = G.t("BANDITA"); s.appendChild(st);
+      s.addEventListener('click', e => { e.stopPropagation(); A.blip(200, .05); }, true);
+      const next = [...grid.querySelectorAll('.slot')].find(x => x._c && x._c.d.n.localeCompare(G.D[k].n) > 0);
+      grid.insertBefore(s, next || null);
+    });
     clock(DU.clockDeck, document.body, () => {
       if (!inDuel() || S.mode !== 'prep') return;
       const keys = R.deckFill(S.run.coll.map(c => c.d.k), [...S.prepSel].map(c => c.d.k), Math.random);
@@ -279,22 +305,25 @@
       const lines = G.PHASES.map((ph, p) => {
         const l = (S.enc.log || []).find(x => x.p === p);
         const st = !l ? G.t("non giocata") : l.ok ? G.t("bloccata da {0}", [l.by.join(' + ')]) : G.t("passata");
-        return `<li class="${l && l.ok ? 'ok' : l ? 'ko' : ''}"><b>${p + 1}</b><span>${esc(tName(M.chain[p]))}${M.res[p] ? ` <em>${G.t("riserva: {0}", [esc(tName(M.res[p]))])}</em>` : ''}</span><small>${st}</small></li>`;
+        return `<li class="${l && l.ok ? 'ok' : l ? 'ko' : ''}"><b>${p + 1}</b><span class="dri">${U.mini(G.T[M.chain[p]].i, tName(M.chain[p]))}</span><span>${esc(tName(M.chain[p]))}${M.res[p] ? ` <em>${G.t("riserva: {0}", [esc(tName(M.res[p]))])}</em>` : ''}</span><small>${st}</small></li>`;
       }).join('');
       const over = M.wins[0] >= DU.win || M.wins[1] >= DU.win || M.round >= DU.rounds;
-      const p = panel(`<div class="duelwrap dres"><p class="duelrole">${G.t("Round {0}", [M.round])}</p>
-        <h2>${last.defWon ? G.t("{0} spezza la catena!", [nm(winner)]) : G.t("{0} arriva all'obiettivo!", [nm(winner)])}</h2>
+      const side = last.defWon ? 'def' : 'atk';
+      const p = panel(`<div class="duelwrap dres">${scoreBar()}<div class="dbanner">${emb(side, 'big')}<b class="dverdict">${last.defWon ? G.t("CATENA SPEZZATA") : G.t("OBIETTIVO RAGGIUNTO")}</b>
+        <h2>${last.defWon ? G.t("{0} spezza la catena!", [nm(winner)]) : G.t("{0} arriva all'obiettivo!", [nm(winner)])}</h2></div>
         <p class="dscore"><span>${nm(0)}</span><b>${M.wins[0]} – ${M.wins[1]}</b><span>${nm(1)}</span></p>
         <h3>${G.t("La catena di {0}", [nm(atk())])}</h3><ol class="dreveal">${lines}</ol>
-        <div class="dfoot"><button type="button" class="btn primary" id="dNextRound">${over ? G.t("Risultato finale") : G.t("Round successivo")}</button></div></div>`);
+        <h3>${G.t("Bandite in questo round")}</h3><div class="dbanrow small">${banCards('small')}</div>
+        <div class="dfoot"><button type="button" class="btn primary" id="dNextRound">${over ? G.t("Risultato finale") : G.t("Round successivo")}</button></div></div>`, side);
+      mountCards(p);
       p.querySelector('#dNextRound').addEventListener('click', () => res(over));
     });
   }
   function matchResult() {
     return new Promise(res => {
       const w = M.wins[0] === M.wins[1] ? -1 : M.wins[0] > M.wins[1] ? 0 : 1;
-      const p = panel(`<div class="duelwrap dres dfinal"><p class="duelrole">${G.t("Sfida a due")}</p>
-        <h2>${w < 0 ? G.t("Pareggio") : G.t("Vince {0}!", [nm(w)])}</h2>
+      const p = panel(`<div class="duelwrap dres dfinal"><div class="dbanner"><canvas class="demb big" data-emb="scudo" width="16" height="16" aria-hidden="true"></canvas><p class="duelrole">${G.t("Sfida a due")}</p>
+        <h2>${w < 0 ? G.t("Pareggio") : G.t("Vince {0}!", [nm(w)])}</h2></div>
         <p class="dscore"><span>${nm(0)}</span><b>${M.wins[0]} – ${M.wins[1]}</b><span>${nm(1)}</span></p>
         <div class="dfoot"><button type="button" class="btn" id="dMenu">${G.t("Menu")}</button><button type="button" class="btn primary" id="dAgain">${G.t("Rivincita")}</button></div></div>`);
       p.querySelector('#dMenu').addEventListener('click', () => res(false));
