@@ -217,7 +217,7 @@ body[data-duel] #prepFilm, body[data-duel] #deckWarn, body[data-duel] #prep .pro
 .dico.dres .mini { width: 20px; height: 20px; }
 .dslb { height: calc(var(--cw) * 1.2); }
 .dstrip::before { z-index: 0; top: calc(var(--cw) * .6 + 14px); }
-.dsl.dnew .dico:not(.dres) { animation: dland .32s var(--ease-out, ease-out); }
+@media (prefers-reduced-motion: no-preference) { .dsl.dnew .dico:not(.dres) { animation: dland .32s var(--ease-out, ease-out); } }
 .dsl > small { margin-top: 4px; }
 .dbanrow.small { --cw: 84px; gap: 14px; justify-content: flex-start; margin: 8px 0 4px; }
 .dbanrow.small .dbanc { cursor: default; }
