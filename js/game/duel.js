@@ -1,10 +1,10 @@
 /* Scudo, Sfida a due (docs/design/10-duel.md): attaccante contro difensore sullo stesso dispositivo, vince chi arriva a 3 round.
    Ogni round: l'attaccante compone la catena (una tecnica per fase, al massimo 2 riserve, budget) e bandisce 3 difese in 2 minuti;
    il difensore vede le carte bandite, sceglie 10 difese in 4 minuti leggendo gli indizi, poi gioca sul tavolo della campagna
-   con un orologio per turno. Il difensore vince il round se spezza la catena: una fase bloccata senza riserva.
+   con un orologio per turno. Il difensore vince il round se blocca la fase 7 e un'altra fase, oppure 3 fasi (R.defenderWins).
    Regole pure in js/duel-rules.js. Partite senza salvataggio (ephemeral), nessun XP, nessun obiettivo dell'Archivio.
    Si aggancia da js/hooks.js: G.campaign 'duel', G.hooks 'runIntro' / 'afterDebrief', G.bus 'mission:start' / 'turn' / 'phase' / 'mission:end',
-   G.titleButton, G.autoStops.duel; più gli agganci "hook Scudo 3.0" del motore (S.enc.stop, altsStrict, scoutCap, foe.duel). */
+   G.titleButton, G.autoStops.duel; più gli agganci "hook Scudo 3.0" del motore (altsStrict, scoutCap, foe.duel; S.enc.stop resta nel motore ma la sfida non lo usa più). */
 (function (G) {
   const SEARCH = location.search, AUTO = /autotest/.test(SEARCH);
   if (/playtest/.test(SEARCH) || (G.prog && G.prog.playtest) || !G.campaign || !G.hooks || !G.duelRules || !G.DUEL) return;
@@ -50,7 +50,7 @@
   // Orologio: mm:ss, ultimi 10 secondi evidenziati, in pausa quando la pagina è nascosta. onEnd parte una volta sola.
   function clock(sec, host, onEnd, label) {
     stopClock();
-    const el = document.createElement('div'); el.className = 'duelclock' + (host && host !== document.body ? '' : ' ontable');   // sul tavolo e nel mazzo: in alto a destra, lontano dal menu e dal titolo el.setAttribute('role', 'timer');
+    const el = document.createElement('div'); el.className = 'duelclock' + (host && host !== document.body ? '' : ' ontable'); el.setAttribute('role', 'timer');   // sul tavolo e nel mazzo: in alto a destra, lontano dal menu e dal titolo
     (host || document.body).appendChild(el);
     const total = AUTO ? 1 : sec;
     const c = clk = { left: total, el, done: false, iv: 0, vis: null };
@@ -110,8 +110,8 @@
           const k = chain[p], st = k ? 'filled' : p === chain.length && step === 'chain' ? 'cur' : 'wait';
           return `<li class="dsl ${st}${p === focus && step === 'chain' ? ' focus' : ''}${p === fresh ? ' dnew' : ''}">
             <button type="button" class="dslb" data-slot="${p}"${k || st === 'cur' ? '' : ' disabled'} aria-label="${G.t("Fase {0}", [p + 1])}${k ? ': ' + esc(tName(k)) : ''}">
-              <span class="dsn">${p + 1}</span>${k ? `<span class="dmini" data-red="${k}" data-still="1"></span><span class="dico">${U.mini(G.T[k].i, tName(k))}</span>` : '<span class="dhole"></span>'}
-              ${res[p] ? `<span class="dmini dres" data-red="${res[p]}" data-still="1"></span><i class="dtwo">2</i>` : ''}</button>
+              <span class="dsn">${p + 1}</span>${k ? `<span class="dico">${U.mini(G.T[k].i, tName(k))}<em>${esc(tName(k))}</em></span>` : '<span class="dhole"></span>'}
+              ${res[p] ? `<span class="dico dres" title="${G.t("Riserva: {0}", [esc(tName(res[p]))])}">${U.mini(G.T[res[p]].i, tName(res[p]))}</span><i class="dtwo">2</i>` : ''}</button>
             <small>${ph}</small></li>`;
         }).join('');
       }
@@ -195,7 +195,7 @@
       k: 'nottola', duel: true, scene: 'valdoria', city: G.t("Round {0}", [M.round]), site: G.t("Sfida a due"), n: M.names[atk()], tag: G.t("Attaccante"),
       goal: 0, reserves: nres, intel: 0, hide: [0, 1, 2, 3, 4, 5, 6], phases: [0, 1, 2, 3, 4, 5, 6],
       pool: G.TECH.map(l => l.map(t => t.k)),
-      brief: G.t("{0} ha costruito una catena d'attacco di sette fasi{1}. Leggi gli indizi, scegli 10 difese e spezza la catena: basta una fase bloccata senza riserva.", [M.names[atk()], nres ? G.t(" con {0} riserve", [nres]) : '']),
+      brief: G.t("{0} ha costruito una catena d'attacco di sette fasi{1}. Leggi gli indizi, scegli 10 difese e blocca la fase 7 più un'altra fase, oppure 3 fasi qualsiasi.", [M.names[atk()], nres ? G.t(" con {0} riserve", [nres]) : '']),
       cut: [[], [], []], after: '', real: { t: G.t("Sfida a due"), d: '', l: '' },
     };
   }
@@ -221,7 +221,16 @@
   }
 
   /* ---------- briefing del difensore: indizi, riserve, orologio del mazzo ---------- */
-  const clueRows = () => G.PHASES.map((ph, p) => `<li><b>${p + 1}</b><span>${ph}</span><p>${esc(G.T[M.chain[p]].ind || '')}</p>${M.res[p] ? `<i class="dtwo" title="${G.t("In questa fase l'attaccante ha una riserva: servono due difese diverse")}">2</i>` : ''}</li>`).join('');
+  const goalText = () => G.t("Per vincere il round blocca la fase 7 e almeno un'altra fase, oppure {0} fasi qualsiasi. Una fase con riserva conta solo se fermi anche la riserva.", [DU.winBlocks]);
+  // Tecniche che una fase può contenere nella sfida: tutte quelle della fase 1, poi quelle aperte da una tecnica della fase prima (G.DUEL.links).
+  // Si mostrano tutte, non solo quella scelta: il difensore deve capire dall'indizio quale icona è quella giusta.
+  function phaseTechs(p) {
+    if (!p) return G.TECH[0].map(t => t.k);
+    const out = [];
+    G.TECH[p - 1].forEach(t => (DU.links[t.k] || []).forEach(k => { if (!out.includes(k)) out.push(k); }));
+    return out;
+  }
+  const clueRows = () => G.PHASES.map((ph, p) => `<li><b>${p + 1}</b><span>${ph}</span><p>${esc(G.T[M.chain[p]].ind || '')}</p><span class="dchips" aria-label="${G.t("Tecniche possibili in questa fase")}">${phaseTechs(p).map(k => `<button type="button" class="chip ic" data-k="${k}" title="${esc(G.t(G.T[k].pl || G.T[k].n))} · ${esc(G.T[k].n)} · ${G.T[k].id}" aria-label="${esc(G.t(G.T[k].pl || G.T[k].n))}">${U.mini(G.T[k].i, G.t(G.T[k].pl || G.T[k].n))}</button>`).join('')}</span>${M.res[p] ? `<i class="dtwo" title="${G.t("In questa fase l'attaccante ha una riserva: servono due difese diverse")}">2</i>` : ''}</li>`).join('');
   const openPrep = K.openPrep;
   K.openPrep = function () {
     openPrep.apply(this, arguments);
@@ -231,11 +240,20 @@
     const all = K.el.prep.querySelector('.dtab[data-view="all"]'); if (all) all.click();
     const box = document.createElement('section');
     box.className = 'dclues';
-    box.innerHTML = `<h2>${G.t("Indizi sull'attacco di {0}", [nm(atk())])}</h2><p>${G.t("Quello che il SOC vede in ogni fase. Il «2» indica una riserva: lì servono due difese diverse. Durante la partita hai 2 analisi per scoprire una carta.")}</p><ol>${clueRows()}</ol>
+    box.innerHTML = `<h2>${G.t("Indizi sull'attacco di {0}", [nm(atk())])}</h2><p>${G.t("Quello che il SOC vede in ogni fase. Il «2» indica una riserva: lì servono due difese diverse. Durante la partita hai 2 analisi per scoprire una carta.")}</p><p class="drule">${goalText()}</p><ol>${clueRows()}</ol>
       <div class="dbannedbox"><h3>${G.t("Bandite in questo round")}</h3><p>${G.t("Non puoi metterle nel mazzo: nella collezione qui sotto hanno il timbro.")}</p><div class="dbanrow small">${banCards('small')}</div></div>`;
     const brief = K.el.prep.querySelector('.brief');
     if (brief) brief.parentNode.insertBefore(box, brief);
     mountCards(box);
+    // Come le icone del profilo nella campagna: tocco = simulazione, passaggio = si illuminano le carte che fermano la tecnica.
+    box.querySelectorAll('.chip[data-k]').forEach(chip => {
+      const k = chip.dataset.k, cells = () => K.el.prep.querySelectorAll('#coll .slot');
+      const show = () => cells().forEach(s => s.classList.toggle('hint', !!s._c && s._c.d.x.includes(k)));
+      const hide = () => cells().forEach(s => s.classList.remove('hint'));
+      chip.addEventListener('pointerenter', show); chip.addEventListener('focus', show);
+      chip.addEventListener('pointerleave', hide); chip.addEventListener('blur', hide);
+      chip.addEventListener('click', () => K.openSim(K.techShots(G.T[k])));
+    });
     // Il suggerimento della campagna parla di un mazzo consigliato già pronto: nella sfida il mazzo parte vuoto.
     S.defaultInfo = G.t("Tocca una carta per metterla nel mazzo o toglierla: servono 10 difese. Le carte con il timbro sono bandite.");
     const info = $('prepInfo'); if (info) info.textContent = S.defaultInfo;
@@ -258,7 +276,8 @@
   };
 
   /* ---------- in partita ---------- */
-  G.bus.on('run:start', e => { if (e.camp !== CAMP) delete document.body.dataset.duel; });
+  G.bus.on('run:start', e => { if (e.camp !== CAMP) delete document.body.dataset.duel; const g = $('duelGoal'); if (g) g.remove(); });
+  G.bus.on('mission:start', () => { const g = $('duelGoal'); if (g) g.remove(); });
   // Ritorno al titolo a sfida in corso (menu della partita): niente orologi o pannelli rimasti aperti.
   G.bus.on('title', () => { stopClock(); const p = $('duel'); if (p) { p.hidden = true; p.innerHTML = ''; } delete document.body.dataset.duel; M = null; busy = false; });
   G.bus.on('mission:start', e => {
@@ -269,7 +288,7 @@
     st.alts = M.chain.map((_, p) => M.res[p] || null);
     st.altsStrict = true; st.scoutCap = DU.scouts; st.freeScouts = 0;
     e.intel.length = 0;
-    e.notes.push(G.t("Sfida a due: spezza la catena in una fase senza riserva. Hai {0} analisi gratuite.", [DU.scouts]));
+    e.notes.push(G.t("Sfida a due: vinci se blocchi la fase 7 e un'altra fase, oppure 3 fasi. Hai {0} analisi gratuite.", [DU.scouts]));
   });
   function paintTable() {
     K.cols.forEach((c, p) => {
@@ -282,12 +301,23 @@
   G.bus.on('turn', ({ t }) => {
     if (!inDuel() || !M) return;
     S.enc.freeScouts = Math.max(0, DU.scouts - (S.enc.scoutsUsed || 0));   // le analisi della sfida sono gratuite, al massimo 2 per round
-    paintTable();
+    paintTable(); paintGoal();
     const n = G.TURNS[t].ph.length;
-    clock(DU.clockPhase * n, document.body, () => { if (inDuel() && S.mode === 'plan' && S.enc.turn === t) K.advance(); }, G.t("Turno {0}", [t + 1]));
+    clock(DU.clockPhase * n, document.body, () => { if (inDuel() && S.mode === 'plan' && S.enc.turn === t) { U.closeModal(); K.advance(); } }   /* l'avviso «Nessuna difesa» aperto non deve restare sul turno dopo */, G.t("Turno {0}", [t + 1]));
   });
   G.bus.on('scout', () => { if (inDuel() && S.enc) S.enc.freeScouts = Math.max(0, DU.scouts - (S.enc.scoutsUsed || 0)); });
-  G.bus.on('phase', e => { if (inDuel() && e.ok && S.enc) S.enc.stop = true; });
+  // L'attacco arriva sempre alla fase 7: il round si decide alla fine con R.defenderWins (fase 7 + un'altra, oppure 3 fasi).
+  G.bus.on('phase', () => { if (inDuel() && M) paintGoal(); });
+  // Contatore accanto ai crediti (la riga resta visibile sopra la mano anche sul telefono): fasi bloccate su DU.winBlocks e stato della fase 7.
+  function paintGoal() {
+    const host = document.querySelector('.budget'); if (!host) return;
+    let g = $('duelGoal');
+    if (!g) { g = document.createElement('div'); g.id = 'duelGoal'; g.className = 'duelgoal'; g.setAttribute('aria-live', 'polite'); host.after(g); }
+    const r = (S.enc && S.enc.result) || [], n = R.blockedCount(r), p7 = r[6], won = R.defenderWins(r);
+    g.classList.toggle('won', won);
+    g.innerHTML = `<span class="dgl">${G.t("Bloccate")}</span><b>${n}/${DU.winBlocks}</b><span>${G.t("F7")}</span><b class="${p7 === 'ok' ? 'ok' : p7 === 'ko' ? 'ko' : ''}">${p7 === 'ok' ? '✓' : p7 === 'ko' ? '✗' : '–'}</b>`;
+    g.title = goalText();
+  }
   G.bus.on('mission:end', e => {
     if (e.camp !== CAMP) return;
     stopClock();
@@ -312,6 +342,7 @@
       const p = panel(`<div class="duelwrap dres">${scoreBar()}<div class="dbanner">${emb(side, 'big')}<b class="dverdict">${last.defWon ? G.t("CATENA SPEZZATA") : G.t("OBIETTIVO RAGGIUNTO")}</b>
         <h2>${last.defWon ? G.t("{0} spezza la catena!", [nm(winner)]) : G.t("{0} arriva all'obiettivo!", [nm(winner)])}</h2></div>
         <p class="dscore"><span>${nm(0)}</span><b>${M.wins[0]} – ${M.wins[1]}</b><span>${nm(1)}</span></p>
+        <p class="dcountline">${G.t("Fasi bloccate: {0} · fase 7 {1}", [R.blockedCount(S.enc.result), S.enc.result[6] === 'ok' ? G.t("fermata") : G.t("passata")])}</p>
         <h3>${G.t("La catena di {0}", [nm(atk())])}</h3><ol class="dreveal">${lines}</ol>
         <h3>${G.t("Bandite in questo round")}</h3><div class="dbanrow small">${banCards('small')}</div>
         <div class="dfoot"><button type="button" class="btn primary" id="dNextRound">${over ? G.t("Risultato finale") : G.t("Round successivo")}</button></div></div>`, side);
@@ -412,7 +443,7 @@
       if ($('dAgain')) { final = { wins: M.wins.slice(), rounds: M.log.length }; $('dMenu').click(); await t.sleep(400); break; }
       const st = G.game.state();
       if (st.mode === 'plan' && st.enc && inDuel()) {
-        // Un difensore attento a metà: schiera le carte che fermano la tecnica, ma solo nei round dispari, così vincono tutti e due i ruoli.
+        // Un difensore attento a metà: schiera le carte che fermano la tecnica, ma solo nei round dispari, così di solito vincono tutti e due i ruoli (DUEL OK chiede solo che qualcuno arrivi a 3).
         if (M.round % 2) {
           const enc = st.enc;
           for (const s of [...document.querySelectorAll('#hand .slot')]) {

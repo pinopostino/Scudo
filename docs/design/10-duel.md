@@ -30,7 +30,7 @@ Pietro chose A: "it is practically identical to the campaign, no point making th
 
 - Two players, **one device**, passed between them. Player names: *Giocatore 1* and *Giocatore 2* (editable, optional).
 - Up to **5 rounds**, first to **3** wins. Roles swap every round (P1 attacks in rounds 1, 3, 5). Pietro accepts that one player defends once more: "as in Siege, it is about playing well".
-- A **round** is won by the defender if they **break the chain**: a phase ends blocked with no reserve left on it. Otherwise (all seven phases get through) the attacker wins.
+- A **round** is won by the defender if they block **phase 7 and at least one other phase**, or **any 3 phases** (`G.DUEL.winWith7 = 1`, `winBlocks = 3`, to tune at the playtest; `G.duelRules.defenderWins`). A phase with a reserve counts only if the reserve is blocked too. Otherwise the attacker wins. Changed on 2026-12-09 (Pietro: one blocked phase was too easy for the defender); before: the first phase blocked with no reserve won the round.
 
 ## A round, step by step
 
@@ -53,7 +53,7 @@ Pietro chose A: "it is practically identical to the campaign, no point making th
    - **2 analyses** per round (reveal one card: the existing SOC analysis, here free and limited to 2, no other scouting);
    - credits, hand size, draw and the three turns (phases 1-3, 4-5, 6-7) as in the campaign, no jokers, no Mult/score, no boss rules, no threat level, no HQ effects;
    - **turn clock: 30 s per phase in the turn** (90 s, 60 s, 60 s). At zero the turn resolves with what is placed;
-   - resolution as in the campaign; when a phase with reserve is blocked the attacker switches to the reserve technique of that phase (not a random fallback); the round ends **at the first phase that is blocked with no reserve left** (defender wins) or after phase 7 (attacker wins).
+   - resolution as in the campaign; when a phase with reserve is blocked the attacker switches to the reserve technique of that phase (not a random fallback); the attack always plays all seven phases and the round is decided at the end by the rule above; a counter next to the credits shows "Bloccate n/3 · F7".
 7. **Round result** for both: who won, the full chain revealed with the reserves, one line per phase ("Fase 3: Spearphishing fermato da Filtro email"). Score so far, *Round successivo* button.
 8. After the deciding round: **match result** screen, *Rivincita* (same names, roles start swapped) and *Menu*.
 

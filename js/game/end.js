@@ -47,8 +47,8 @@
     // Accademia: una lezione mette in gioco solo le prime fasi (foe.phases); la regola della fase 7 vale solo se la fase 7 è in gioco.
     const inPlay = foe.phases || [0, 1, 2, 3, 4, 5, 6];
     const reached = !foe.duel && inPlay.includes(6) && S.enc.result[6] !== 'ok';
-    // hook Scudo 3.0: Sfida a due, il difensore vince se ha spezzato la catena (una fase bloccata senza riserva).
-    const win = foe.duel ? S.enc.result.includes('ok') : total >= foe.goal && !reached;
+    // hook Scudo 3.0: Sfida a due, il difensore vince se blocca la fase 7 più un'altra fase, oppure 3 fasi (G.duelRules.defenderWins).
+    const win = foe.duel ? G.duelRules.defenderWins(S.enc.result) : total >= foe.goal && !reached;
     await U.countTo(el.total, total, 800);
     setNum(el.total, total);
     el.stamp.textContent = win ? G.t("CATENA SPEZZATA") : 'VIOLAZIONE';
