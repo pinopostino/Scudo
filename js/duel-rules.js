@@ -77,5 +77,16 @@ window.SLC = window.SLC || {};
     return (!!result && result[6] === 'ok' && n - 1 >= DU().winWith7) || n >= DU().winBlocks;
   }
 
-  G.duelRules = { blockedCount, defenderWins, options, cost, spent, minRest, canPick, canReserve, truncate, autofill, autoBans, allowedDefs, deckFill };
+  // Pannello dei ban: quante difese non bandite possono ancora fermare la tecnica t. Con una riserva r servono due difese
+  // diverse (una per tecnica), quindi left conta le difese che fanno parte di almeno una coppia valida e pairs le coppie.
+  // left 0 = fase imparabile.
+  function cover(t, r, bans) {
+    const stop = k => keep(G.DEFS.map(d => d), d => d.x.includes(k) && !(bans || []).includes(d.k)).map(d => d.k);
+    const a = stop(t);
+    if (!r) return { left: a.length, pairs: a.length };
+    const b = stop(r), used = new Set(), seen = new Set();
+    a.forEach(x => b.forEach(y => { if (x !== y) { used.add(x); used.add(y); seen.add([x, y].sort().join('|')); } }));
+    return { left: used.size, pairs: seen.size };
+  }
+  G.duelRules = { cover, blockedCount, defenderWins, options, cost, spent, minRest, canPick, canReserve, truncate, autofill, autoBans, allowedDefs, deckFill };
 })(window.SLC);

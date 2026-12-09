@@ -695,8 +695,9 @@ window.SLC = window.SLC || {};
   // cost: 3 per le tecniche che nella campagna base nessuna difesa ferma da sola (servono carte dell'Atto II), 2 per le altre.
   G.DUEL = {
     budget: 18, maxRes: 2, bans: 3, deck: 10, clockAtk: 120, clockDeck: 240, clockPhase: 30, scouts: 2, win: 3, rounds: 5,
-    // round del difensore: fase 7 più winWith7 altre fasi bloccate, oppure winBlocks fasi qualsiasi (da tarare al playtest)
-    winBlocks: 3, winWith7: 1,
+    // round del difensore: fase 7 più winWith7 altre fasi bloccate, oppure winBlocks fasi qualsiasi; income = crediti a turno nella sfida.
+    // Da tarare al playtest. 2026-12-09: winBlocks 3 -> 4 e income 4 -> 3 (tests/duel-sim.js, SIMULATED: il difensore vinceva il 95% dei round).
+    winBlocks: 4, winWith7: 1, income: 3,
     links: {
       scan: ['maldev', 'tool'], osint: ['domain', 'maldev', 'tool'], infophish: ['domain', 'tool'],
       maldev: ['phish', 'usb', 'supply'], domain: ['phish', 'quish', 'vishing'], tool: ['remote', 'phish', 'usb'],

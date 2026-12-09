@@ -346,3 +346,42 @@ body:has(#cut:not([hidden])) .duelclock { z-index: 48; left: max(10px, env(safe-
 .dhist li.def { border-color: rgba(93, 156, 240, .6); }
 .dhist li.atk { border-color: rgba(238, 79, 58, .6); }
 @media (prefers-reduced-motion: no-preference) { .dhist li { animation: drow .35s var(--ease-out, ease-out) both; } .dhist li:nth-child(2) { animation-delay: .1s; } .dhist li:nth-child(3) { animation-delay: .2s; } .dhist li:nth-child(4) { animation-delay: .3s; } .dhist li:nth-child(5) { animation-delay: .4s; } }
+/* momenti del round sul tavolo: scritta grande al centro (inizio round, catena spezzata) */
+.dflash {
+  --side: var(--mustard); position: fixed; left: 50%; top: 38%; z-index: 49; display: grid; justify-items: center; gap: 6px;
+  width: min(92vw, 560px); padding: 18px 20px; border: 4px solid var(--side); border-radius: 12px; text-align: center; pointer-events: none;
+  background: rgba(11, 20, 32, .94); box-shadow: 0 0 40px rgba(0, 0, 0, .6), 0 0 26px var(--side);
+  transform: translate(-50%, -50%); animation: dflash 1.9s var(--ease-out, ease-out) both;
+}
+.dflash[data-side="def"] { --side: #5d9cf0; }
+.dflash[data-side="atk"] { --side: var(--red-hi); }
+.dflash b { font-family: var(--display); font-size: clamp(1.8rem, 8vw, 3rem); letter-spacing: .08em; color: var(--side); line-height: 1; }
+.dflash span { color: var(--bone); }
+@keyframes dflash { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } 14% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .dflash { animation-name: dflashcalm; } }
+@keyframes dflashcalm { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } }
+
+/* il contatore sobbalza quando cambia */
+@media (prefers-reduced-motion: no-preference) { .duelgoal.dgpop { animation: dpop .4s var(--ease-out, ease-out); } }
+@keyframes dpop { 40% { transform: scale(1.22); } }
+
+/* ultimi 10 secondi: i bordi dello schermo pulsano di rosso */
+.duellow {
+  position: fixed; inset: 0; z-index: 46; pointer-events: none;
+  box-shadow: inset 0 0 70px rgba(238, 79, 58, .55); opacity: .9;
+}
+@media (prefers-reduced-motion: no-preference) { .duellow { animation: dlow .5s steps(2) infinite alternate; } }
+@keyframes dlow { to { opacity: .35; } }
+/* ban: quante difese possono ancora fermare ogni fase della catena */
+.dcover { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.dcover li { display: grid; justify-items: center; gap: 3px; padding: 6px 2px; border: 2px solid rgba(147, 170, 184, .35); border-radius: 8px; background: rgba(11, 20, 32, .7); }
+.dcover li > b { font-family: var(--display); font-size: .7rem; color: var(--muted); }
+.dcvi { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 5px; background: var(--bone); }
+.dcvi .mini { width: 20px; height: 20px; fill: var(--red); color: var(--red); }
+.dcover small { font-family: var(--display); font-size: .6rem; letter-spacing: .04em; text-align: center; color: var(--muted); }
+.dcover li.thin { border-color: var(--mustard); }
+.dcover li.thin small { color: var(--mustard); }
+.dcover li.dead { border-color: var(--red-hi); background: rgba(238, 79, 58, .16); }
+.dcover li.dead small { color: var(--red-hi); }
+.dcovhelp { font-size: .82rem; }
+@media (max-width: 560px) { .dcover { gap: 3px; } .dcvi { width: 24px; height: 24px; } .dcvi .mini { width: 16px; height: 16px; } .dcover small { font-size: .5rem; } }

@@ -180,6 +180,7 @@
     <div class="panel"><p class="t">Accademia CSIRT</p><p>Sette lezioni brevi prima dell'Atto I: una fase della kill chain alla volta, tre caratteri di avversario, diploma e assunzione nella task force.</p></div>
     <div class="panel"><p class="t">Operazione del giorno</p><p>Una missione al giorno, uguale per tutti, con un mazzo standard e un modificatore. Il risultato si condivide come testo senza spoiler o come cartolina in pixel.</p></div>
     <div class="panel"><p class="t">Archivio MITRE</p><p>Collezione di ogni tecnica e difesa incontrata, con codice, collegamento alla pagina ufficiale e replica della simulazione; 25 obiettivi.</p></div>
+    <div class="panel"><p class="t">Sfida a due</p><p>Due giocatori sullo stesso dispositivo: uno costruisce la catena d'attacco e bandisce difese, l'altro la ferma. Ruoli alternati, vince chi arriva a 3 round.</p></div>
     <div class="panel"><p class="t">Quartier generale e profilo</p><p>Carriera nella squadra, stanze del quartier generale, mazzi iniziali, livelli di minaccia e oggetti estetici.</p></div>
   </div>
   <div class="grid2">
@@ -468,6 +469,19 @@
     <figure><div class="shot" style="height:62mm"><img src="img/hq.png" alt="Il quartier generale di Scudo"></div><figcaption><b>FIG. 10</b> Il quartier generale: ogni stanza è un potenziamento costruito con la Reputazione.</figcaption></figure>
     <figure><div class="shot" style="height:62mm"><img src="img/reward.png" alt="Il server sequestrato"></div><figcaption><b>FIG. 11</b> Il server sequestrato dopo una vittoria: stelle con il loro motivo, XP, Reputazione, un oggetto.</figcaption></figure>
   </div>
+  <div class="runfoot"><span>v1.0</span><span class="pn"></span></div>
+</section>
+
+<section class="page">
+  <div class="runhead"><span>Scudo · GDD</span><span>3 · Design</span></div>
+  <h4 style="margin-top:0">Sfida a due</h4>
+  <p>Due giocatori sullo stesso dispositivo, uno attacca e uno difende; i ruoli si alternano a ogni round e vince chi arriva per primo a 3 round (al massimo 5). Il dispositivo passa di mano tra le fasi: una schermata copre le scelte dell'altro.</p>
+  <div class="grid2">
+    <div class="panel"><p class="t">L'attaccante</p><p>Con 18 punti di budget costruisce una catena di sette tecniche, una per fase. Ogni tecnica deve seguire in modo realistico la precedente: dopo una mail di phishing può venire una macro malevola, non un'altra tecnica qualsiasi. Può aggiungere fino a 2 riserve, cioè un secondo tentativo su una fase, e bandisce 3 difese che il difensore non potrà usare in quel round. Una riga gli mostra quante difese possono ancora fermare ogni fase: se le bandisce tutte, quella fase diventa imparabile.</p></div>
+    <div class="panel"><p class="t">Il difensore</p><p>Legge l'indizio di ogni fase coperta e sceglie un mazzo di 10 difese, poi gioca le tre mani della partita normale, con 3 crediti a turno e 2 analisi gratuite. Vince il round se blocca la fase 7 e almeno un'altra fase, oppure 4 fasi qualsiasi. Una fase con riserva conta solo se ferma anche la riserva.</p></div>
+  </div>
+  <p>Ogni scelta ha un orologio: 2 minuti per l'attacco, 4 per il mazzo, 30 secondi per fase in partita. Otto difese esistono solo nella sfida. Le regole insegnano due idee: l'attaccante pensa per catene, il difensore deve leggere i segnali. Bandire tutte le difese di una tecnica mostra cos'è un punto singolo di rottura.</p>
+  <p class="small">I numeri della sfida (budget, ban, 4 fasi, 3 crediti) verranno tarati al test con gli studenti. Una simulazione con giocatori automatici (<code>tests/duel-sim.js</code>, dati SIMULATI, non risultati di giocatori) ha portato da 3 a 4 le fasi da bloccare e da 4 a 3 i crediti a turno, perché il difensore vinceva quasi ogni round. Dettagli in <code>docs/design/10-duel.md</code>.</p>
   <div class="runfoot"><span>v1.0</span><span class="pn"></span></div>
 </section>
 

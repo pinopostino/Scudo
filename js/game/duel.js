@@ -1,7 +1,7 @@
 /* Scudo, Sfida a due (docs/design/10-duel.md): attaccante contro difensore sullo stesso dispositivo, vince chi arriva a 3 round.
    Ogni round: l'attaccante compone la catena (una tecnica per fase, al massimo 2 riserve, budget) e bandisce 3 difese in 2 minuti;
    il difensore vede le carte bandite, sceglie 10 difese in 4 minuti leggendo gli indizi, poi gioca sul tavolo della campagna
-   con un orologio per turno. Il difensore vince il round se blocca la fase 7 e un'altra fase, oppure 3 fasi (R.defenderWins).
+   con un orologio per turno. Il difensore vince il round se blocca la fase 7 e un'altra fase, oppure 4 fasi (R.defenderWins, numeri in G.DUEL).
    Regole pure in js/duel-rules.js. Partite senza salvataggio (ephemeral), nessun XP, nessun obiettivo dell'Archivio.
    Si aggancia da js/hooks.js: G.campaign 'duel', G.hooks 'runIntro' / 'afterDebrief', G.bus 'mission:start' / 'turn' / 'phase' / 'mission:end',
    G.titleButton, G.autoStops.duel; più gli agganci "hook Scudo 3.0" del motore (altsStrict, scoutCap, foe.duel; S.enc.stop resta nel motore ma la sfida non lo usa più). */
@@ -46,7 +46,13 @@
   const banCards = (cls) => M.bans.map(k => `<figure class="dbanc on ${cls || ''}" data-blue="${k}"><b class="dstamp">${G.t("BANDITA")}</b></figure>`).join('');
   function closePanel() { const p = $('duel'); if (p) { p.hidden = true; p.innerHTML = ''; } stopClock(); }
   let clk = null;
-  function stopClock() { if (clk) { clearInterval(clk.iv); document.removeEventListener('visibilitychange', clk.vis); clk.el && clk.el.remove(); clk = null; } }
+  // Bordi rossi negli ultimi 10 secondi: un elemento proprio, non body::after (lo usa il tema «Fosfori verdi»).
+  function lowEdge(on) {
+    let v = document.getElementById('duelLow');
+    if (on && !v) { v = document.createElement('div'); v.id = 'duelLow'; v.className = 'duellow'; v.setAttribute('aria-hidden', 'true'); document.body.appendChild(v); }
+    if (!on && v) v.remove();
+  }
+  function stopClock() { lowEdge(false); if (clk) { clearInterval(clk.iv); document.removeEventListener('visibilitychange', clk.vis); clk.el && clk.el.remove(); clk = null; } }
   // Orologio: mm:ss, ultimi 10 secondi evidenziati, in pausa quando la pagina è nascosta. onEnd parte una volta sola.
   function clock(sec, host, onEnd, label) {
     stopClock();
@@ -58,6 +64,7 @@
       const s = Math.max(0, Math.ceil(c.left)), t = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
       el.innerHTML = `${label ? `<span>${esc(label)}</span>` : ''}<b>${t}</b>`;
       el.classList.toggle('low', s <= 10);
+      lowEdge(s <= 10 && s > 0);
       el.setAttribute('aria-label', G.t("Tempo rimasto: {0}", [t]));
     };
     let last = Date.now();
@@ -115,6 +122,14 @@
             <small>${ph}</small></li>`;
         }).join('');
       }
+      // Quante difese possono ancora fermare ogni tecnica della catena, ban compresi: a 0 la fase è imparabile.
+      // Insegna il punto singolo di rottura e mostra la mossa forte (bandire tutte le difese di una tecnica).
+      function cover() {
+        return `<ol class="dcover" aria-label="${G.t("Difese che possono ancora fermare la tua catena")}">${chain.map((t, p) => {
+          const c = R.cover(t, res[p], bans), dead = c.left === 0;
+          return `<li class="${dead ? 'dead' : c.pairs === 1 ? 'thin' : ''}"><b>${p + 1}</b><span class="dcvi">${U.mini(G.T[t].i, tName(t))}</span><small>${dead ? G.t("IMPARABILE") : c.left === 1 ? G.t("1 difesa") : G.t("{0} difese", [c.left])}</small></li>`;
+        }).join('')}</ol><p class="dhelp dcovhelp">${G.t("Se bandisci tutte le difese che fermano una tua tecnica, quella fase diventa imparabile. La fase 7 imparabile costringe il difensore a bloccarne {0}.", [DU.winBlocks])}</p>`;
+      }
       function stage() {
         if (step === 'bans') {
           const hits = new Set(chain.concat(Object.values(res)));
@@ -122,6 +137,7 @@
           const order = mine.concat(all.filter(k => !mine.includes(k)));
           return `<section class="dstage"><div class="dsthead"><h3>${G.t("Bandisci 3 difese")}</h3><b class="dcount">${bans.length}/${DU.bans}</b></div>
             <p class="dhelp">${G.t("Il difensore non potrà sceglierle in questo round. Puoi bandire quelle che servono davvero o bluffare.")} ${G.t("Prima ci sono le difese che fermano la tua catena.")}</p>
+            ${cover()}
             <div class="dbangrid">${order.map(k => `<div class="dbanc${bans.includes(k) ? ' on' : ''}${mine.includes(k) ? ' hit' : ''}" data-blue="${k}" data-ban="${k}">
               ${mine.includes(k) ? `<span class="dhit">${G.t("Ferma la tua catena")}</span>` : ''}<b class="dstamp">${G.t("BANDITA")}</b></div>`).join('')}</div></section>`;
         }
@@ -167,7 +183,8 @@
         on('[data-ban]', h => {
           const k = h.dataset.ban;
           if (bans.includes(k)) bans = bans.filter(x => x !== k); else if (bans.length < DU.bans) bans.push(k); else return;
-          A.blip(bans.includes(k) ? 420 : 330, .05); render();
+          if (bans.includes(k)) { A.blip(140, .09, 'square', .07); A.blip(90, .12, 'sawtooth', .04); } else A.blip(330, .05);   // timbro
+          render();
         });
         const rs = $('dResume'); if (rs) rs.addEventListener('click', () => { focus = chain.length; render(); });
         const nx = $('dNext'); if (nx) nx.addEventListener('click', () => { step = 'bans'; render(); p.scrollTop = 0; });
@@ -198,7 +215,7 @@
       k: 'nottola', duel: true, scene: 'valdoria', city: G.t("Round {0}", [M.round]), site: G.t("Sfida a due"), n: M.names[atk()], tag: G.t("Attaccante"),
       goal: 0, reserves: nres, intel: 0, hide: [0, 1, 2, 3, 4, 5, 6], phases: [0, 1, 2, 3, 4, 5, 6],
       pool: G.TECH.map(l => l.map(t => t.k)),
-      brief: G.t("{0} ha costruito una catena d'attacco di sette fasi{1}. Leggi gli indizi, scegli 10 difese e blocca la fase 7 più un'altra fase, oppure 3 fasi qualsiasi.", [M.names[atk()], nres ? G.t(" con {0} riserve", [nres]) : '']),
+      brief: G.t("{0} ha costruito una catena d'attacco di sette fasi{1}. Leggi gli indizi, scegli 10 difese e blocca la fase 7 più un'altra fase, oppure {2} fasi qualsiasi.", [M.names[atk()], nres ? G.t(" con {0} riserve", [nres]) : '', DU.winBlocks]),
       cut: [[], [], []], after: '', real: { t: G.t("Sfida a due"), d: '', l: '' },
     };
   }
@@ -291,7 +308,7 @@
     st.alts = M.chain.map((_, p) => M.res[p] || null);
     st.altsStrict = true; st.scoutCap = DU.scouts; st.freeScouts = 0;
     e.intel.length = 0;
-    e.notes.push(G.t("Sfida a due: vinci se blocchi la fase 7 e un'altra fase, oppure 3 fasi. Hai {0} analisi gratuite.", [DU.scouts]));
+    e.notes.push(G.t("Sfida a due: vinci se blocchi la fase 7 e un'altra fase, oppure {1} fasi. Hai {0} analisi gratuite e {2} crediti a turno.", [DU.scouts, DU.winBlocks, DU.income]));
   });
   function paintTable() {
     K.cols.forEach((c, p) => {
@@ -304,15 +321,32 @@
   G.bus.on('turn', ({ t }) => {
     if (!inDuel() || !M) return;
     S.enc.freeScouts = Math.max(0, DU.scouts - (S.enc.scoutsUsed || 0));   // le analisi della sfida sono gratuite, al massimo 2 per round
+    // Nella sfida il difensore guadagna DU.income crediti a turno invece dei K.INCOME della campagna (bilanciamento, tests/duel-sim.js).
+    if (DU.income !== undefined && K.INCOME > DU.income) { S.enc.credits = Math.max(0, S.enc.credits - (K.INCOME - DU.income)); K.ui(); }
     paintTable(); paintGoal();
+    if (t === 0) { S.enc.duelWon = false; flash(G.t("Round {0}", [M.round]), G.t("Difendi la catena, {0}", [M.names[def()]]), 'def'); }
     const n = G.TURNS[t].ph.length;
     clock(DU.clockPhase * n, document.body, () => { if (inDuel() && S.mode === 'plan' && S.enc.turn === t) { U.closeModal(); K.advance(); } }   /* l'avviso «Nessuna difesa» aperto non deve restare sul turno dopo */, G.t("Turno {0}", [t + 1]));
   });
   G.bus.on('scout', () => { if (inDuel() && S.enc) S.enc.freeScouts = Math.max(0, DU.scouts - (S.enc.scoutsUsed || 0)); });
   // L'attacco arriva sempre alla fase 7: il round si decide alla fine con R.defenderWins (fase 7 + un'altra, oppure 3 fasi).
-  G.bus.on('phase', () => { if (inDuel() && M) paintGoal(); });
+  G.bus.on('phase', e => {
+    if (!inDuel() || !M) return;
+    paintGoal(true);
+    // Il momento in cui il difensore ha vinto il round, anche se l'attacco continua fino alla fase 7.
+    if (!S.enc.duelWon && R.defenderWins(S.enc.result)) { S.enc.duelWon = true; if (!A.isMusic()) A.stinger('block');   /* con la musica accesa la suona già audio.js su ogni fase */ flash(G.t("CATENA SPEZZATA!"), G.t("Il round è tuo: l'attacco prosegue solo per il resoconto."), 'def'); }
+  });
+  // Scritta grande al centro dello schermo per i momenti del round (inizio, catena spezzata); sparisce da sola.
+  function flash(big, small, side) {
+    if (AUTO) return;
+    const f = document.createElement('div');
+    f.className = 'dflash'; f.dataset.side = side || ''; f.setAttribute('role', 'status');
+    f.innerHTML = `<b>${esc(big)}</b>${small ? `<span>${esc(small)}</span>` : ''}`;
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 1900);
+  }
   // Contatore accanto ai crediti (la riga resta visibile sopra la mano anche sul telefono): fasi bloccate su DU.winBlocks e stato della fase 7.
-  function paintGoal() {
+  function paintGoal(pop) {
     const host = document.querySelector('.budget'); if (!host) return;
     let g = $('duelGoal');
     if (!g) { g = document.createElement('div'); g.id = 'duelGoal'; g.className = 'duelgoal'; g.setAttribute('aria-live', 'polite'); host.after(g); }
@@ -320,6 +354,7 @@
     g.classList.toggle('won', won);
     g.innerHTML = `<span class="dgl">${G.t("Bloccate")}</span><b>${n}/${DU.winBlocks}</b><span>${G.t("F7")}</span><b class="${p7 === 'ok' ? 'ok' : p7 === 'ko' ? 'ko' : ''}">${p7 === 'ok' ? '✓' : p7 === 'ko' ? '✗' : '–'}</b>`;
     g.title = goalText();
+    if (pop) { g.classList.remove('dgpop'); void g.offsetWidth; g.classList.add('dgpop');   /* non .pop: è il numero volante di U.pop (carte.css) */ }
   }
   G.bus.on('mission:end', e => {
     if (e.camp !== CAMP) return;
@@ -350,6 +385,7 @@
         <h3>${G.t("Bandite in questo round")}</h3><div class="dbanrow small">${banCards('small')}</div>
         <div class="dfoot"><button type="button" class="btn primary" id="dNextRound">${over ? G.t("Risultato finale") : G.t("Round successivo")}</button></div></div>`, side);
       mountCards(p);
+      A.stinger(last.defWon ? 'block' : 'breach');
       p.querySelector('#dNextRound').addEventListener('click', () => res(over));
     });
   }
@@ -361,6 +397,7 @@
         <p class="dscore"><span>${nm(0)}</span><b>${M.wins[0]} – ${M.wins[1]}</b><span>${nm(1)}</span></p>
         <ol class="dhist">${M.log.map(l => { const win = l.defWon ? 1 - l.atk : l.atk; return `<li class="${l.defWon ? 'def' : 'atk'}"><b>${G.t("Round {0}", [l.round])}</b><span>${nm(win)}</span><small>${l.defWon ? G.t("spezza la catena in difesa") : G.t("arriva all'obiettivo in attacco")}</small></li>`; }).join('')}</ol>
         <div class="dfoot"><button type="button" class="btn" id="dMenu">${G.t("Menu")}</button><button type="button" class="btn primary" id="dAgain">${G.t("Rivincita")}</button></div></div>`);
+      A.stinger('rankup');
       p.querySelector('#dMenu').addEventListener('click', () => res(false));
       p.querySelector('#dAgain').addEventListener('click', () => res(true));
     });
