@@ -151,6 +151,7 @@
     "Bloccate": "Blocked",
     "Fase 7": "Phase 7",
     "F7": "P7",
+    "Tecniche possibili in questa fase": "Techniques possible in this phase",
     "Fasi bloccate: {0} · fase 7 {1}": "Phases blocked: {0} · phase 7 {1}",
     "fermata": "stopped",
     "Tocca una carta per metterla nel mazzo o toglierla: servono 10 difese. Le carte con il timbro sono bandite.": "Tap a card to put it in your deck or take it out: you need 10 defenses. Cards with the stamp are banned.",
