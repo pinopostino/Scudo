@@ -20,7 +20,7 @@
 
   /* ---------- stato della partita ---------- */
   let M = null;
-  const newMatch = names => ({ names, wins: [0, 0], round: 1, first: Math.random() < 0.5 ? 0 : 1, chain: [], res: {}, bans: [], log: [] });
+  const newMatch = (names, embs) => ({ names, embs: embs || ['ryvex', 'gru'], wins: [0, 0], round: 1, first: Math.random() < 0.5 ? 0 : 1, chain: [], res: {}, bans: [], log: [] });
   const atk = () => (M.first + M.round - 1) % 2, def = () => 1 - atk();
   const nm = i => esc(M.names[i]);
 
@@ -36,10 +36,13 @@
   }
   // Emblema in pixel: la nottola per l'attacco, lo scudo per la difesa (G.EMBLEMS).
   const emb = (side, cls) => `<canvas class="demb${cls ? ' ' + cls : ''}" data-emb="${side === 'atk' ? 'nottola' : 'scudo'}" width="16" height="16" aria-hidden="true"></canvas>`;
+  // Stemma scelto da un giocatore come immagine (non canvas: il tabellone viene ridisegnato con innerHTML in più schermate).
+  const avURL = {};
+  const avatar = k => { if (!avURL[k]) { const c = document.createElement('canvas'); c.width = c.height = 16; G.drawEmblem(c.getContext('2d'), k); avURL[k] = c.toDataURL(); } return avURL[k]; };
   // Tabellone: i due nomi, i round vinti come tacche (primo a DU.win) e il round in corso.
   function scoreBar() {
     const pipsOf = i => Array.from({ length: DU.win }, (_, j) => `<i class="${j < M.wins[i] ? 'won' : ''}"></i>`).join('');
-    const who = i => `<span class="dsbn${i === atk() ? ' isatk' : ' isdef'}"><b>${nm(i)}</b><small>${i === atk() ? G.t("Attacca") : G.t("Difende")}</small><span class="dsbp" aria-label="${G.t("Round vinti: {0}", [M.wins[i]])}">${pipsOf(i)}</span></span>`;
+    const who = i => `<span class="dsbn${i === atk() ? ' isatk' : ' isdef'}"><span class="dsbid"><img class="davs" src="${avatar(M.embs[i])}" alt=""><b>${nm(i)}</b></span><small>${i === atk() ? G.t("Attacca") : G.t("Difende")}</small><span class="dsbp" aria-label="${G.t("Round vinti: {0}", [M.wins[i]])}">${pipsOf(i)}</span></span>`;
     return `<div class="dsb">${who(0)}<span class="dsbr">${G.t("Round")}<b>${M.round}</b></span>${who(1)}</div>`;
   }
   // Fila di carte blu bandite con il timbro (montate da mountCards).
@@ -409,22 +412,51 @@
   }
 
   /* ---------- avvio ---------- */
+  // Scheda iniziale: due giocatori uno di fronte all'altro, ognuno con nome e stemma (G.EMBLEMS), e le regole dei due ruoli.
+  const NICKS = ['Zero Day', 'Root', 'Honeypot', 'Packet', 'Firewall', 'Kernel', 'Cipher', 'Sandbox', 'Proxy', 'Patch', 'Payload', 'Sentinel', 'Botnet', 'Hash', 'Token', 'Phantom'];
+  let picked = null;
   function askNames() {
+    const AV = Object.keys(G.EMBLEMS);
+    const emb0 = ['ryvex', 'gru'].map((k, i) => AV.includes(k) ? k : AV[i]);
     return new Promise(res => {
-      const p = panel(`<div class="duelwrap dstart"><p class="duelrole">${G.t("Sfida a due")}</p><h2>${G.t("Attaccante contro difensore")}</h2>
-        <p>${G.t("Due giocatori, un solo dispositivo. A ogni round uno costruisce l'attacco e l'altro lo difende, poi i ruoli si invertono. Vince chi arriva per primo a 3 round. Chi attacca per primo lo decide il gioco.")}</p>
-        <label>${G.t("Giocatore 1")}<input id="dN1" maxlength="16" autocomplete="off" placeholder="${G.t("Giocatore 1")}"></label>
-        <label>${G.t("Giocatore 2")}<input id="dN2" maxlength="16" autocomplete="off" placeholder="${G.t("Giocatore 2")}"></label>
+      const card = i => `<div class="dpl" data-p="${i}">
+          <button type="button" class="dav" data-av="${i}" aria-label="${G.t("Cambia lo stemma del giocatore {0}", [i + 1])}"><canvas data-emb="${emb0[i]}" width="16" height="16" aria-hidden="true"></canvas><small>${G.t("Cambia")}</small></button>
+          <label class="dpln"><span>${G.t("Giocatore {0}", [i + 1])}</span><input id="dN${i + 1}" maxlength="16" autocomplete="off" spellcheck="false" placeholder="${G.t("Il tuo nome")}"></label>
+          <button type="button" class="ddice" data-dice="${i}">${G.t("Nome a caso")}</button></div>`;
+      const role = (side, name, text) => `<div class="drole" data-side="${side}">${emb(side)}<div><b>${name}</b><span>${text}</span></div></div>`;
+      const p = panel(`<div class="duelwrap dstart">
+        <header class="dshead"><p class="duelrole">${G.t("Sfida a due")}</p><h2>${G.t("Attaccante contro difensore")}</h2>
+          <p>${G.t("Due giocatori, un solo dispositivo. Vince chi arriva per primo a {0} round.", [DU.win])}</p></header>
+        <div class="dvs">${card(0)}<div class="dvsb" aria-hidden="true"><b>VS</b></div>${card(1)}</div>
+        <div class="droles">${role('atk', G.t("Attaccante"), G.t("Costruisce una catena di sette tecniche con {0} punti, aggiunge fino a {1} riserve e bandisce {2} difese.", [DU.budget, DU.maxRes, DU.bans]))}
+          ${role('def', G.t("Difensore"), G.t("Legge gli indizi, sceglie {0} difese e vince il round se blocca la fase 7 e un'altra fase, oppure {1} fasi.", [DU.deck, DU.winBlocks]))}</div>
+        <p class="dnote">${G.t("A ogni round i ruoli si invertono. Chi attacca per primo lo decide il gioco.")}</p>
         <div class="dfoot"><button type="button" class="btn" id="dCancel">${G.t("Indietro")}</button><button type="button" class="btn primary" id="dStart">${G.t("Inizia la sfida")}</button></div></div>`);
+      const embs = emb0.slice();
+      p.querySelectorAll('[data-av]').forEach(b => b.addEventListener('click', () => {
+        const i = +b.dataset.av, other = embs[1 - i];
+        let n = (AV.indexOf(embs[i]) + 1) % AV.length; if (AV[n] === other) n = (n + 1) % AV.length;   // due stemmi sempre diversi
+        embs[i] = AV[n]; const c = b.querySelector('canvas'); c.dataset.emb = embs[i]; G.drawEmblem(c.getContext('2d'), embs[i]);
+        b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); A.blip(520 + n * 20, .04);
+      }));
+      p.querySelectorAll('[data-dice]').forEach(b => b.addEventListener('click', () => {
+        const i = +b.dataset.dice, inp = $('dN' + (i + 1)), taken = $('dN' + (2 - i)).value.trim();
+        const pool = NICKS.filter(n => n !== taken && n !== inp.value);
+        inp.value = pool[Math.floor(Math.random() * pool.length)]; inp.dispatchEvent(new Event('input')); A.blip(700, .04);
+      }));
+      // Il riquadro del giocatore si accende quando ha un nome
+      [1, 2].forEach(n => { const inp = $('dN' + n); inp.addEventListener('input', () => inp.closest('.dpl').classList.toggle('named', !!inp.value.trim()));
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); n === 1 ? $('dN2').focus() : $('dStart').click(); } }); });
       p.querySelector('#dCancel').addEventListener('click', () => { closePanel(); res(null); });
-      p.querySelector('#dStart').addEventListener('click', () => res([($('dN1').value || '').trim() || G.t("Giocatore 1"), ($('dN2').value || '').trim() || G.t("Giocatore 2")]));
+      p.querySelector('#dStart').addEventListener('click', () => { picked = embs.slice(); res([($('dN1').value || '').trim() || G.t("Giocatore 1"), ($('dN2').value || '').trim() || G.t("Giocatore 2")]); });
     });
   }
   async function begin(names) {
     U.closeModal();
+    picked = null;
     names = names || await askNames();
     if (!names) return;
-    M = newMatch(names);
+    M = newMatch(names, picked);
     G.cut.closeTitle();
     G.campaign.register(CAMP, { foes: [foeOf0()], city: [G.campaign.get('act1').city[0].slice()], story: {} });
     G.game.newRun({ camp: CAMP, neutral: true, ephemeral: true });

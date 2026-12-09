@@ -26,10 +26,72 @@
 .duelpass h2 { font-size: 2rem; }
 .duelpass .btn { justify-self: center; min-width: 200px; min-height: 56px; font-size: 1.1rem; }
 
-/* inizio: i nomi */
-.dstart label { display: grid; gap: 4px; margin: 10px 0; font-family: var(--display); font-size: .9rem; color: var(--muted); }
-.dstart input { min-height: 46px; padding: 8px 12px; border: 3px solid var(--muted); border-radius: 6px; background: var(--felt); color: var(--bone); font: inherit; font-size: 1.05rem; }
-.dstart input:focus { outline: none; border-color: var(--mustard); }
+/* inizio: due giocatori uno di fronte all'altro (stemma, nome, nome a caso), VS al centro, poi le regole dei due ruoli */
+.dstart { max-width: 760px; min-height: calc(100vh - 100px); display: flex; flex-direction: column; justify-content: center; }
+.dshead { text-align: center; }
+.dshead h2 { font-size: clamp(1.5rem, 5vw, 2.3rem); text-shadow: 0 0 22px rgba(255, 176, 0, .35); }
+.dshead p { margin: 0 auto; max-width: 46ch; color: var(--muted); }
+.dvs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; margin: 22px 0 16px; }
+.dpl {
+  --pc: var(--mustard); --pg: rgba(255, 176, 0, .35); display: grid; justify-items: center; gap: 10px; padding: 18px 14px 14px;
+  border: 3px solid rgba(147, 170, 184, .35); border-radius: 14px; background: linear-gradient(180deg, rgba(16, 40, 58, .9), rgba(11, 20, 32, .92));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .35);
+}
+.dpl[data-p="1"] { --pc: #5fd0e0; --pg: rgba(95, 208, 224, .35); }
+.dpl.named { border-color: var(--pc); box-shadow: 0 10px 26px rgba(0, 0, 0, .35), 0 0 22px var(--pg); }
+.dav { position: relative; display: grid; justify-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.dav canvas { width: 88px; height: 88px; image-rendering: pixelated; border: 4px solid var(--pc); border-radius: 14px; background: var(--ink); box-shadow: 0 0 20px var(--pg); }
+.dav small { font-family: var(--display); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; }
+.dav:hover canvas, .dav:focus-visible canvas { border-color: var(--bone); }
+.dav:focus-visible { outline: 3px solid var(--bone); outline-offset: 4px; border-radius: 14px; }
+.dpln { display: grid; gap: 4px; width: 100%; text-align: center; }
+.dpln span { font-family: var(--display); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--pc); }
+.dpln input {
+  width: 100%; min-height: 48px; padding: 8px 12px; border: 3px solid rgba(147, 170, 184, .45); border-radius: 8px;
+  background: var(--ink); color: var(--bone); font-family: var(--display); font-size: 1.2rem; text-align: center; letter-spacing: .04em;
+}
+.dpln input::placeholder { color: rgba(147, 170, 184, .55); }
+.dpln input:focus { outline: none; border-color: var(--pc); }
+.ddice { min-height: 40px; padding: 6px 12px; border: 2px dashed rgba(147, 170, 184, .5); border-radius: 8px; background: none; color: var(--muted); font-family: var(--display); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.ddice:hover, .ddice:focus-visible { border-color: var(--pc); color: var(--bone); outline: none; }
+.dvsb { display: grid; place-items: center; width: 64px; height: 64px; border: 3px solid var(--mustard); border-radius: 50%; background: var(--ink); box-shadow: 0 0 26px rgba(255, 176, 0, .45); transform: rotate(-8deg); }
+.dvsb b { font-family: var(--display); font-size: 1.5rem; color: var(--mustard); }
+.droles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.drole { --side: var(--red-hi); --glow: rgba(238, 79, 58, .24); display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 2px solid var(--side); border-radius: 8px; background: linear-gradient(135deg, var(--glow), rgba(11, 20, 32, .8) 60%); }
+.drole[data-side="def"] { --side: #5d9cf0; --glow: rgba(36, 104, 196, .34); }
+.drole .demb { width: 40px; height: 40px; }
+.drole b { display: block; font-family: var(--display); color: var(--side); letter-spacing: .06em; text-transform: uppercase; font-size: .85rem; }
+.drole span { font-size: .9rem; line-height: 1.4; }
+.dnote { text-align: center; color: var(--muted); font-size: .9rem; margin: 12px 0 0; }
+.dstart .dfoot { justify-content: center; }
+.dstart #dStart { min-width: 220px; font-size: 1.1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .dpl[data-p="0"] { animation: dslideL .5s var(--ease-out, ease-out) both; }
+  .dpl[data-p="1"] { animation: dslideR .5s var(--ease-out, ease-out) both; }
+  .dvsb { animation: dvs .55s .3s var(--ease-out, ease-out) both; }
+  .droles, .dnote { animation: drow .45s .45s var(--ease-out, ease-out) both; }
+  .dav.spin canvas { animation: dspin .35s var(--ease-out, ease-out); }
+}
+@keyframes dslideL { from { opacity: 0; transform: translateX(-40px); } }
+@keyframes dslideR { from { opacity: 0; transform: translateX(40px); } }
+@keyframes dvs { from { opacity: 0; transform: rotate(-8deg) scale(2.4); } }
+@keyframes dspin { 50% { transform: scale(.75) rotate(-10deg); } }
+@media (max-width: 560px) {
+  .dvs { grid-template-columns: 1fr; gap: 8px; margin: 14px 0 12px; }
+  .dpl { grid-template-columns: auto 1fr; justify-items: stretch; align-items: center; gap: 6px 12px; padding: 12px; }
+  .dav { grid-row: span 2; }
+  .dav canvas { width: 64px; height: 64px; }
+  .dpln { text-align: left; }
+  .dpln input { text-align: left; font-size: 1.05rem; }
+  .ddice { justify-self: start; min-height: 36px; }
+  .dvsb { justify-self: center; width: 48px; height: 48px; }
+  .dvsb b { font-size: 1.1rem; }
+  .droles { grid-template-columns: 1fr; }
+}
+/* stemma del giocatore nel tabellone */
+.dsbid { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dsbn:last-child .dsbid { flex-direction: row-reverse; }
+.davs { width: 24px; height: 24px; flex: none; image-rendering: pixelated; border-radius: 5px; background: var(--ink); box-shadow: inset 0 0 0 2px rgba(147, 170, 184, .4); }
 
 /* attaccante: si gioca con le carte vere (U.redEl / U.blueEl) */
 .datk { max-width: 1040px; }
