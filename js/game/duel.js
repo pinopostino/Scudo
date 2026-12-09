@@ -110,8 +110,8 @@
           const k = chain[p], st = k ? 'filled' : p === chain.length && step === 'chain' ? 'cur' : 'wait';
           return `<li class="dsl ${st}${p === focus && step === 'chain' ? ' focus' : ''}${p === fresh ? ' dnew' : ''}">
             <button type="button" class="dslb" data-slot="${p}"${k || st === 'cur' ? '' : ' disabled'} aria-label="${G.t("Fase {0}", [p + 1])}${k ? ': ' + esc(tName(k)) : ''}">
-              <span class="dsn">${p + 1}</span>${k ? `<span class="dmini" data-red="${k}" data-still="1"></span><span class="dico">${U.mini(G.T[k].i, tName(k))}</span>` : '<span class="dhole"></span>'}
-              ${res[p] ? `<span class="dmini dres" data-red="${res[p]}" data-still="1"></span><i class="dtwo">2</i>` : ''}</button>
+              <span class="dsn">${p + 1}</span>${k ? `<span class="dico">${U.mini(G.T[k].i, tName(k))}<em>${esc(tName(k))}</em></span>` : '<span class="dhole"></span>'}
+              ${res[p] ? `<span class="dico dres" title="${G.t("Riserva: {0}", [esc(tName(res[p]))])}">${U.mini(G.T[res[p]].i, tName(res[p]))}</span><i class="dtwo">2</i>` : ''}</button>
             <small>${ph}</small></li>`;
         }).join('');
       }

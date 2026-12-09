@@ -55,12 +55,8 @@
 .dhole { width: 100%; height: 100%; border: 3px dashed var(--muted); border-radius: 8px; background: var(--ink); opacity: .55; }
 .dsl.cur .dhole { border-color: var(--red-hi); opacity: 1; animation: dcur 1s steps(2) infinite alternate; }
 @keyframes dcur { to { opacity: .45; } }
-.dmini { position: relative; z-index: 2; display: block; width: var(--cw); pointer-events: none; }
-.dmini .slot { width: var(--cw); }
-.dmini.dres { position: absolute; z-index: 1; top: -6px; left: 12px; opacity: .85; }
 .dslb > .dtwo { position: absolute; z-index: 3; right: -10px; bottom: -6px; }
 .dsl.focus .dslb { outline: 3px solid var(--mustard); outline-offset: 4px; border-radius: 8px; }
-.dsl.dnew .dmini { animation: dland .32s var(--ease-out, ease-out); }
 @keyframes dland { from { transform: translateY(-24px) scale(1.25); opacity: 0; } }
 
 /* la fase in primo piano: le carte rosse che si possono giocare */
@@ -145,7 +141,7 @@ body[data-duel] .possic .dclue { display: -webkit-box; -webkit-box-orient: verti
 .duelclock.low { border-color: var(--red-hi); }
 .duelclock.low b { color: var(--red-hi); animation: duelpulse .5s steps(2) infinite alternate; }
 @keyframes duelpulse { to { opacity: .55; } }
-@media (prefers-reduced-motion: reduce) { .duelclock.low b, .dsl.cur .dhole, .dsl.dnew .dmini, .dbanc.on .dstamp { animation: none; } .dopt .slot, .dbanc .slot { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .duelclock.low b, .dsl.cur .dhole, .dsl.dnew .dico, .dbanc.on .dstamp { animation: none; } .dopt .slot, .dbanc .slot { transition: none; } }
 
 /* risultati */
 .dscore { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 12px 0; font-family: var(--display); font-size: 1.1rem; }
@@ -169,7 +165,6 @@ body[data-duel] #prepFilm, body[data-duel] #deckWarn, body[data-duel] #prep .pro
   .dstrip { --cw: 38px; gap: 4px; margin: 12px 0 8px; }
   .dstrip::before { top: calc(var(--cw) * .73 + 4px); }
   .dsl > small { display: none; }
-  .dmini.dres { top: -4px; left: 6px; }
   .dslb > .dtwo { width: 18px; height: 18px; font-size: .7rem; right: -6px; }
   .dsn { width: 18px; height: 18px; font-size: .62rem; top: -6px; left: -6px; }
   .dopts { --cw: 96px; justify-content: center; gap: 14px 8px; }
@@ -215,7 +210,15 @@ body[data-duel] #prepFilm, body[data-duel] #deckWarn, body[data-duel] #prep .pro
 /* schermate: pannelli più ricchi */
 .dstage { border-color: var(--side); background: linear-gradient(180deg, rgba(16, 40, 58, .96), rgba(11, 20, 32, .96)); box-shadow: 0 5px 0 rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 30px var(--glow); }
 .dstrip { padding: 10px 8px 12px; border: 2px solid rgba(147, 170, 184, .25); border-radius: 10px; background: rgba(11, 20, 32, .7); }
-.dico { display: none; }
+.dico { position: relative; z-index: 2; display: grid; place-items: center; align-content: center; gap: 4px; width: var(--cw); height: calc(var(--cw) * 1.2); padding: 4px; border: 3px solid var(--red); border-radius: 8px; background: var(--bone); box-shadow: 0 3px 0 rgba(0, 0, 0, .45); }
+.dico .mini { width: 34px; height: 34px; fill: var(--red); color: var(--red); }
+.dico em { font-style: normal; font-family: var(--body); font-weight: 700; font-size: .62rem; line-height: 1.15; color: var(--ink); text-align: center; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.dico.dres { position: absolute; z-index: 1; top: -14px; right: -16px; width: calc(var(--cw) * .55); height: calc(var(--cw) * .55); padding: 0; border-width: 2px; transform: rotate(8deg); }
+.dico.dres .mini { width: 20px; height: 20px; }
+.dslb { height: calc(var(--cw) * 1.2); }
+.dstrip::before { z-index: 0; top: calc(var(--cw) * .6 + 14px); }
+.dsl.dnew .dico:not(.dres) { animation: dland .32s var(--ease-out, ease-out); }
+.dsl > small { margin-top: 4px; }
 .dbanrow.small { --cw: 84px; gap: 14px; justify-content: flex-start; margin: 8px 0 4px; }
 .dbanrow.small .dbanc { cursor: default; }
 .dbanrow.small .stopln, .dbanrow.small .ibtn { display: none; }
@@ -263,11 +266,10 @@ body[data-duel] #prep .brief { grid-template-columns: 1fr; }
   .demb.big { width: 80px; height: 80px; }
   /* catena sul telefono: al posto della carta minuscola, la sua icona grande (leggibile) */
   .dstrip { padding: 8px 4px 10px; }
-  .dstrip .dmini:not(.dres) { display: none; }
-  .dstrip .dmini.dres { display: none; }
-  .dico { position: relative; z-index: 2; display: grid; place-items: center; width: var(--cw); height: calc(var(--cw) * 1.2); border: 2px solid var(--red); border-radius: 6px; background: var(--bone); }
-  .dico .mini { width: 26px; height: 26px; fill: var(--red); }
-  .dslb { height: calc(var(--cw) * 1.2); }
+  .dico { padding: 0; border-width: 2px; border-radius: 6px; }
+  .dico .mini { width: 26px; height: 26px; }
+  .dico em { display: none; }
+  .dico.dres { display: none; }
   .dstrip::before { top: calc(var(--cw) * .6 + 8px); }
   .dbanrow.small { --cw: 64px; gap: 8px; justify-content: center; }
   .dreveal li { grid-template-columns: 22px 24px 1fr; }
