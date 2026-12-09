@@ -45,18 +45,7 @@
 .dhelp { color: var(--muted); margin: 4px 0 10px; }
 
 /* la catena: 7 carte piccole, unite da una linea come gli anelli di una catena */
-.dstrip { --cw: 76px; list-style: none; margin: 14px 0; padding: 4px 2px 8px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; position: relative; }
-.dstrip::before { content: ''; position: absolute; left: 4%; right: 4%; top: calc(var(--cw) * .73 + 4px); height: 4px; background: repeating-linear-gradient(90deg, var(--red) 0 10px, transparent 10px 16px); }
-.dsl { position: relative; display: grid; justify-items: center; gap: 4px; }
-.dsl > small { font-family: var(--display); font-size: .62rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); text-align: center; line-height: 1.15; }
-.dslb { position: relative; display: grid; place-items: center; width: var(--cw); height: calc(var(--cw) * var(--cr, 1.46)); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.dslb:disabled { cursor: default; }
-.dsn { position: absolute; z-index: 3; top: -8px; left: -8px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--red); color: var(--bone); font-family: var(--display); font-size: .75rem; box-shadow: 0 0 0 2px var(--ink); }
-.dhole { width: 100%; height: 100%; border: 3px dashed var(--muted); border-radius: 8px; background: var(--ink); opacity: .55; }
-.dsl.cur .dhole { border-color: var(--red-hi); opacity: 1; animation: dcur 1s steps(2) infinite alternate; }
 @keyframes dcur { to { opacity: .45; } }
-.dslb > .dtwo { position: absolute; z-index: 3; right: -10px; bottom: -6px; }
-.dsl.focus .dslb { outline: 3px solid var(--mustard); outline-offset: 4px; border-radius: 8px; }
 @keyframes dland { from { transform: translateY(-24px) scale(1.25); opacity: 0; } }
 
 /* la fase in primo piano: le carte rosse che si possono giocare */
@@ -141,7 +130,7 @@ body[data-duel] .possic .dclue { display: -webkit-box; -webkit-box-orient: verti
 .duelclock.low { border-color: var(--red-hi); }
 .duelclock.low b { color: var(--red-hi); animation: duelpulse .5s steps(2) infinite alternate; }
 @keyframes duelpulse { to { opacity: .55; } }
-@media (prefers-reduced-motion: reduce) { .duelclock.low b, .dsl.cur .dhole, .dsl.dnew .dico, .dbanc.on .dstamp { animation: none; } .dopt .slot, .dbanc .slot { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .duelclock.low b, .dsl.cur .dhole, .dsl.dnew .dmini, .dbanc.on .dstamp { animation: none; } .dopt .slot, .dbanc .slot { transition: none; } }
 
 /* risultati */
 .dscore { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 12px 0; font-family: var(--display); font-size: 1.1rem; }
@@ -162,11 +151,6 @@ body[data-duel] #prepFilm, body[data-duel] #deckWarn, body[data-duel] #prep .pro
 
 @media (max-width: 560px) {
   .duel h2 { font-size: 1.3rem; }
-  .dstrip { --cw: 38px; gap: 4px; margin: 12px 0 8px; }
-  .dstrip::before { top: calc(var(--cw) * .73 + 4px); }
-  .dsl > small { display: none; }
-  .dslb > .dtwo { width: 18px; height: 18px; font-size: .7rem; right: -6px; }
-  .dsn { width: 18px; height: 18px; font-size: .62rem; top: -6px; left: -6px; }
   .dopts { --cw: 96px; justify-content: center; gap: 14px 8px; }
   .dopt { width: calc(var(--cw) + 30px); }
   .dstage { padding: 10px; }
@@ -209,16 +193,6 @@ body[data-duel] #prepFilm, body[data-duel] #deckWarn, body[data-duel] #prep .pro
 
 /* schermate: pannelli più ricchi */
 .dstage { border-color: var(--side); background: linear-gradient(180deg, rgba(16, 40, 58, .96), rgba(11, 20, 32, .96)); box-shadow: 0 5px 0 rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 30px var(--glow); }
-.dstrip { padding: 10px 8px 12px; border: 2px solid rgba(147, 170, 184, .25); border-radius: 10px; background: rgba(11, 20, 32, .7); }
-.dico { position: relative; z-index: 2; display: grid; place-items: center; align-content: center; gap: 4px; width: var(--cw); height: calc(var(--cw) * 1.2); padding: 4px; border: 3px solid var(--red); border-radius: 8px; background: var(--bone); box-shadow: 0 3px 0 rgba(0, 0, 0, .45); }
-.dico .mini { width: 34px; height: 34px; fill: var(--red); color: var(--red); }
-.dico em { font-style: normal; font-family: var(--body); font-weight: 700; font-size: .62rem; line-height: 1.15; color: var(--ink); text-align: center; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.dico.dres { position: absolute; z-index: 1; top: -14px; right: -16px; width: calc(var(--cw) * .55); height: calc(var(--cw) * .55); padding: 0; border-width: 2px; transform: rotate(8deg); }
-.dico.dres .mini { width: 20px; height: 20px; }
-.dslb { height: calc(var(--cw) * 1.2); }
-.dstrip::before { z-index: 0; top: calc(var(--cw) * .6 + 14px); }
-@media (prefers-reduced-motion: no-preference) { .dsl.dnew .dico:not(.dres) { animation: dland .32s var(--ease-out, ease-out); } }
-.dsl > small { margin-top: 4px; }
 .dbanrow.small { --cw: 84px; gap: 14px; justify-content: flex-start; margin: 8px 0 4px; }
 .dbanrow.small .dbanc { cursor: default; }
 .dbanrow.small .stopln, .dbanrow.small .ibtn { display: none; }
@@ -265,12 +239,6 @@ body[data-duel] #prep .brief { grid-template-columns: 1fr; }
   .demb { width: 40px; height: 40px; }
   .demb.big { width: 80px; height: 80px; }
   /* catena sul telefono: al posto della carta minuscola, la sua icona grande (leggibile) */
-  .dstrip { padding: 8px 4px 10px; }
-  .dico { padding: 0; border-width: 2px; border-radius: 6px; }
-  .dico .mini { width: 26px; height: 26px; }
-  .dico em { display: none; }
-  .dico.dres { display: none; }
-  .dstrip::before { top: calc(var(--cw) * .6 + 8px); }
   .dbanrow.small { --cw: 64px; gap: 8px; justify-content: center; }
   .dreveal li { grid-template-columns: 22px 24px 1fr; }
   .dreveal li small { grid-column: 3; }
@@ -293,3 +261,88 @@ body[data-duel] .duelgoal { white-space: nowrap; display: inline-flex; align-ite
 .dclues .chip.ic svg.mini { width: 20px; height: 20px; margin: 0; color: var(--red); fill: var(--red); }
 .dclues .chip.ic:hover, .dclues .chip.ic:focus-visible { background: #ffe7a8; outline: 2px solid var(--mustard); outline-offset: 1px; }
 @media (max-width: 560px) { .dclues .dchips { grid-column: 1 / -1; } }
+/* ---------- la catena dell'attaccante: carte vere, grandi, unite da anelli ---------- */
+.dstrip {
+  --cw: 112px; position: relative; list-style: none; margin: 14px 0; padding: 30px 18px 12px;
+  display: flex; justify-content: center; gap: 26px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin;
+  border: 2px solid rgba(147, 170, 184, .25); border-radius: 12px; background: rgba(11, 20, 32, .72);
+}
+.dsl { position: relative; flex: none; display: grid; justify-items: center; gap: 8px; scroll-snap-align: center; }
+/* anello tra due fasi: grigio finché una delle due è vuota, rosso acceso quando la catena le unisce */
+.dsl + .dsl::before {
+  content: ''; position: absolute; z-index: 1; left: -32px; top: calc(var(--cw) * var(--cr) / 2 - 8px);
+  width: 38px; height: 16px; border: 4px solid var(--muted); border-radius: 9px; opacity: .35;
+}
+.dsl.filled + .dsl.filled::before { border-color: var(--red-hi); opacity: 1; box-shadow: 0 0 10px rgba(238, 79, 58, .55); }
+.dsl > small { font-family: var(--display); font-size: .64rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); text-align: center; line-height: 1.15; max-width: var(--cw); }
+.dsl.filled > small { color: var(--bone); }
+.dslb { position: relative; display: block; width: var(--cw); height: calc(var(--cw) * var(--cr)); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.dslb:disabled { cursor: default; }
+.dsn { position: absolute; z-index: 4; top: -10px; left: -10px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: var(--bone); font-family: var(--display); font-size: .85rem; box-shadow: 0 0 0 3px var(--ink); }
+.dhole { display: grid; place-items: center; width: 100%; height: 100%; border: 3px dashed var(--muted); border-radius: 10px; background: rgba(11, 20, 32, .9); opacity: .5; }
+.dhole b { font-family: var(--display); font-size: calc(var(--cw) * .42); color: var(--muted); opacity: .35; }
+.dsl.cur .dhole { border-color: var(--red-hi); opacity: 1; box-shadow: inset 0 0 22px rgba(238, 79, 58, .25); }
+.dsl.cur .dhole b { color: var(--red-hi); opacity: .55; }
+@media (prefers-reduced-motion: no-preference) { .dsl.cur .dhole { animation: dcur 1s steps(2) infinite alternate; } }
+.dmini { position: relative; z-index: 2; display: block; width: var(--cw); pointer-events: none; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .45)); }
+.dmini .slot { width: var(--cw); }
+/* la riserva: una seconda carta più piccola che sporge in alto a destra, girata */
+.dmini.dres { --cw: 64px; position: absolute; z-index: 1; top: -20px; right: -30px; transform: rotate(10deg); }
+.dsl:has(.dres) { z-index: 2; }
+.dslb > .dtwo { position: absolute; z-index: 4; right: -10px; bottom: -8px; }
+.dsl.focus .dslb { outline: 3px solid var(--mustard); outline-offset: 5px; border-radius: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .dsl.dnew .dmini:not(.dres) { animation: dland .34s var(--ease-out, ease-out); }
+  .dsl.dnew .dmini.dres { animation: dland .34s var(--ease-out, ease-out); }
+}
+@media (max-width: 860px) { .dstrip { justify-content: flex-start; } }
+@media (max-width: 560px) {
+  .dstrip { --cw: 92px; gap: 24px; padding: 26px 16px 10px; margin: 10px -4px; }
+  .dmini.dres { --cw: 52px; top: -16px; right: -26px; }
+  .dsn { width: 22px; height: 22px; font-size: .72rem; top: -8px; left: -8px; }
+}
+
+/* carte della fase in primo piano: alone rosso al passaggio */
+@media (hover: hover) { .dopt:not(.off):hover .slot { filter: drop-shadow(0 0 12px rgba(238, 79, 58, .65)); } }
+
+/* il filmato della carta copre la sfida: l'orologio si sposta in alto a sinistra, lontano da «Salta» */
+body:has(#duel:not([hidden])) #cut { z-index: 47; }
+body:has(#cut:not([hidden])) .duelclock { z-index: 48; left: max(10px, env(safe-area-inset-left)); right: auto; transform: none; }
+
+/* passaggio del dispositivo: anello che pulsa intorno all'emblema */
+.dring { position: relative; display: grid; place-items: center; justify-self: center; margin: 6px 0 4px; }
+.dring::after { content: ''; position: absolute; inset: -10px; border: 3px solid var(--side); border-radius: 16px; opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .dring::after { animation: dring 1.8s var(--ease-out, ease-out) infinite; } }
+@keyframes dring { 0% { opacity: .8; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.35); } }
+.dring .demb.big { margin: 0; }
+
+/* resoconto del round: le fasi si rivelano una alla volta, quelle bloccate prendono il timbro */
+.dreveal li { position: relative; }
+.dreveal li.ok::after {
+  content: attr(data-stamp); position: absolute; right: 10px; top: 50%; padding: 0 6px; border: 2px solid #8fc0ff; border-radius: 3px;
+  color: #8fc0ff; font-family: var(--display); font-size: .72rem; letter-spacing: .1em; transform: translateY(-50%) rotate(-6deg);
+}
+.dreveal li.ok small { padding-right: 88px; }
+@media (prefers-reduced-motion: no-preference) {
+  .dreveal li { animation: drow .35s var(--ease-out, ease-out) both; animation-delay: calc(var(--i, 0) * 110ms + 250ms); }
+}
+@keyframes drow { from { opacity: 0; transform: translateX(-18px); } }
+
+/* vittoria finale: raggi che girano dietro l'emblema */
+.dfinal .dbanner { position: relative; isolation: isolate; padding-top: 18px; }
+.dfinal { min-height: calc(100vh - 110px); min-height: calc(100dvh - 110px); display: grid; align-content: center; overflow: hidden; }
+.drays { position: absolute; z-index: -1; left: 50%; top: 66px; width: 340px; height: 340px; margin: -170px 0 0 -170px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(rgba(255, 176, 0, .22) 0 10deg, transparent 10deg 20deg);
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
+@media (prefers-reduced-motion: no-preference) { .drays { animation: drays 14s linear infinite; } }
+@keyframes drays { to { transform: rotate(360deg); } }
+.dfinal h2 { color: var(--mustard); text-shadow: 0 0 24px rgba(255, 176, 0, .45); }
+/* storia della partita, round per round */
+.dhist { list-style: none; margin: 4px auto 0; padding: 0; display: grid; gap: 6px; width: min(100%, 440px); }
+.dhist li { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: baseline; padding: 6px 12px; border: 2px solid rgba(147, 170, 184, .3); border-radius: 8px; background: rgba(16, 40, 58, .8); }
+.dhist li b { font-family: var(--display); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.dhist li span { font-family: var(--display); }
+.dhist li small { grid-column: 2; color: var(--muted); }
+.dhist li.def { border-color: rgba(93, 156, 240, .6); }
+.dhist li.atk { border-color: rgba(238, 79, 58, .6); }
+@media (prefers-reduced-motion: no-preference) { .dhist li { animation: drow .35s var(--ease-out, ease-out) both; } .dhist li:nth-child(2) { animation-delay: .1s; } .dhist li:nth-child(3) { animation-delay: .2s; } .dhist li:nth-child(4) { animation-delay: .3s; } .dhist li:nth-child(5) { animation-delay: .4s; } }

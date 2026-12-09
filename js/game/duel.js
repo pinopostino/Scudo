@@ -78,7 +78,7 @@
   function handOver(who, what) {
     return new Promise(res => {
       const side = who === atk() ? 'atk' : 'def';
-      const p = panel(`<div class="duelpass">${scoreBar()}${emb(side, 'big')}<p class="duelrole">${esc(what)}</p><h2>${G.t("Passa il dispositivo a {0}", [nm(who)])}</h2>
+      const p = panel(`<div class="duelpass">${scoreBar()}<span class="dring">${emb(side, 'big')}</span><p class="duelrole">${esc(what)}</p><h2>${G.t("Passa il dispositivo a {0}", [nm(who)])}</h2>
         <p>${who === atk() ? G.t("Il difensore non guarda lo schermo.") : G.t("L'attaccante non guarda lo schermo.")}</p>
         <button type="button" class="btn primary" id="duelReady">${G.t("Pronto")}</button></div>`, side);
       p.querySelector('#duelReady').addEventListener('click', () => { A.blip(520, .06); res(); });
@@ -110,8 +110,8 @@
           const k = chain[p], st = k ? 'filled' : p === chain.length && step === 'chain' ? 'cur' : 'wait';
           return `<li class="dsl ${st}${p === focus && step === 'chain' ? ' focus' : ''}${p === fresh ? ' dnew' : ''}">
             <button type="button" class="dslb" data-slot="${p}"${k || st === 'cur' ? '' : ' disabled'} aria-label="${G.t("Fase {0}", [p + 1])}${k ? ': ' + esc(tName(k)) : ''}">
-              <span class="dsn">${p + 1}</span>${k ? `<span class="dico">${U.mini(G.T[k].i, tName(k))}<em>${esc(tName(k))}</em></span>` : '<span class="dhole"></span>'}
-              ${res[p] ? `<span class="dico dres" title="${G.t("Riserva: {0}", [esc(tName(res[p]))])}">${U.mini(G.T[res[p]].i, tName(res[p]))}</span><i class="dtwo">2</i>` : ''}</button>
+              <span class="dsn">${p + 1}</span>${k ? `<span class="dmini" data-red="${k}" data-still="1"></span>` : `<span class="dhole"><b>${p + 1}</b></span>`}
+              ${res[p] ? `<span class="dmini dres" data-red="${res[p]}" data-still="1" title="${G.t("Riserva: {0}", [esc(tName(res[p]))])}"></span><i class="dtwo">2</i>` : ''}</button>
             <small>${ph}</small></li>`;
         }).join('');
       }
@@ -155,6 +155,9 @@
             : `<button type="button" class="btn" id="dBack">${G.t("Torna alla catena")}</button><button type="button" class="btn primary" id="dGo"${bans.length === DU.bans ? '' : ' disabled'}>${G.t("Conferma l'attacco")}</button>`}</div></div>`, 'atk');
         if (clk && clk.el && !p.contains(clk.el)) p.prepend(clk.el);
         mountCards(p); fresh = -1;
+        // Sul telefono la catena scorre di lato: porta al centro la fase su cui si lavora.
+        const sb = p.querySelector('.dstrip'), fs = sb && sb.querySelector('.dsl.focus, .dsl.cur');
+        if (sb && fs && sb.scrollWidth > sb.clientWidth) sb.scrollLeft = fs.offsetLeft - (sb.clientWidth - fs.offsetWidth) / 2;
         const on = (sel, fn) => p.querySelectorAll(sel).forEach(h => h.addEventListener('click', e => { const s = h.querySelector('.slot'); if ((s && s._noclick) || e.target.closest('.ibtn')) return; fn(h); }));
         on('.dopt[data-pick]:not(.off)', h => { chain.push(h.dataset.pick); fresh = chain.length - 1; focus = chain.length < 7 ? chain.length : -1; A.blip(520, .05); render(); });
         on('.dopt[data-reserve]:not(.off)', h => { res[focus] = h.dataset.reserve; fresh = focus; A.blip(600, .05); render(); });
@@ -335,7 +338,7 @@
       const lines = G.PHASES.map((ph, p) => {
         const l = (S.enc.log || []).find(x => x.p === p);
         const st = !l ? G.t("non giocata") : l.ok ? G.t("bloccata da {0}", [l.by.join(' + ')]) : G.t("passata");
-        return `<li class="${l && l.ok ? 'ok' : l ? 'ko' : ''}"><b>${p + 1}</b><span class="dri">${U.mini(G.T[M.chain[p]].i, tName(M.chain[p]))}</span><span>${esc(tName(M.chain[p]))}${M.res[p] ? ` <em>${G.t("riserva: {0}", [esc(tName(M.res[p]))])}</em>` : ''}</span><small>${st}</small></li>`;
+        return `<li class="${l && l.ok ? 'ok' : l ? 'ko' : ''}" style="--i:${p}"${l && l.ok ? ` data-stamp="${G.t("BLOCCATA")}"` : ''}><b>${p + 1}</b><span class="dri">${U.mini(G.T[M.chain[p]].i, tName(M.chain[p]))}</span><span>${esc(tName(M.chain[p]))}${M.res[p] ? ` <em>${G.t("riserva: {0}", [esc(tName(M.res[p]))])}</em>` : ''}</span><small>${st}</small></li>`;
       }).join('');
       const over = M.wins[0] >= DU.win || M.wins[1] >= DU.win || M.round >= DU.rounds;
       const side = last.defWon ? 'def' : 'atk';
@@ -353,9 +356,10 @@
   function matchResult() {
     return new Promise(res => {
       const w = M.wins[0] === M.wins[1] ? -1 : M.wins[0] > M.wins[1] ? 0 : 1;
-      const p = panel(`<div class="duelwrap dres dfinal"><div class="dbanner"><canvas class="demb big" data-emb="scudo" width="16" height="16" aria-hidden="true"></canvas><p class="duelrole">${G.t("Sfida a due")}</p>
+      const p = panel(`<div class="duelwrap dres dfinal"><div class="dbanner"><i class="drays" aria-hidden="true"></i><canvas class="demb big" data-emb="scudo" width="16" height="16" aria-hidden="true"></canvas><p class="duelrole">${G.t("Sfida a due")}</p>
         <h2>${w < 0 ? G.t("Pareggio") : G.t("Vince {0}!", [nm(w)])}</h2></div>
         <p class="dscore"><span>${nm(0)}</span><b>${M.wins[0]} – ${M.wins[1]}</b><span>${nm(1)}</span></p>
+        <ol class="dhist">${M.log.map(l => { const win = l.defWon ? 1 - l.atk : l.atk; return `<li class="${l.defWon ? 'def' : 'atk'}"><b>${G.t("Round {0}", [l.round])}</b><span>${nm(win)}</span><small>${l.defWon ? G.t("spezza la catena in difesa") : G.t("arriva all'obiettivo in attacco")}</small></li>`; }).join('')}</ol>
         <div class="dfoot"><button type="button" class="btn" id="dMenu">${G.t("Menu")}</button><button type="button" class="btn primary" id="dAgain">${G.t("Rivincita")}</button></div></div>`);
       p.querySelector('#dMenu').addEventListener('click', () => res(false));
       p.querySelector('#dAgain').addEventListener('click', () => res(true));
