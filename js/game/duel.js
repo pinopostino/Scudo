@@ -465,7 +465,16 @@
 
   /* ---------- ?autotest=duel: una partita intera, scelte a caso allo scadere degli orologi (1 secondo in autotest) ---------- */
   G.autoStops.duel = async t => {
-    begin([G.t("Giocatore 1"), G.t("Giocatore 2")]);
+    // Il titolo è un #cut con classe istitle: la sfida si apre dal titolo e deve stargli sopra (bug del 2026-12-09:
+    // la regola che alza #cut sopra la sfida per il filmato della carta copriva anche il titolo).
+    const cut = $('cut');
+    if (cut) { cut.hidden = false; cut.classList.add('istitle'); }
+    begin();   // come il pulsante del titolo: prima la scheda dei nomi, con il titolo ancora aperto sotto
+    await t.sleep(300);
+    const z = el => +getComputedStyle(el).zIndex || 0, zc = cut ? z(cut) : 0, zd = z($('duel'));
+    if (zc >= zd || !$('dStart')) { t.log(`DUEL ERRORE: la scheda dei nomi non è in primo piano (z-index titolo ${zc}, sfida ${zd})`); return; }
+    $('dN1').value = G.t("Giocatore 1"); $('dN2').value = G.t("Giocatore 2"); $('dStart').click();
+    // begin chiude da solo il titolo (G.cut.closeTitle) appena i nomi sono confermati
     let guard = 0, final = null, seenRes = 0, placed = 0;
     while (guard++ < 4000) {
       await t.sleep(120);

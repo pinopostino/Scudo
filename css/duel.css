@@ -306,8 +306,9 @@ body[data-duel] .duelgoal { white-space: nowrap; display: inline-flex; align-ite
 @media (hover: hover) { .dopt:not(.off):hover .slot { filter: drop-shadow(0 0 12px rgba(238, 79, 58, .65)); } }
 
 /* il filmato della carta copre la sfida: l'orologio si sposta in alto a sinistra, lontano da «Salta» */
-body:has(#duel:not([hidden])) #cut { z-index: 47; }
-body:has(#cut:not([hidden])) .duelclock { z-index: 48; left: max(10px, env(safe-area-inset-left)); right: auto; transform: none; }
+/* solo il filmato della carta sta sopra la sfida: il titolo (#cut.istitle) resta sotto, altrimenti copre la sfida appena aperta */
+body:has(#duel:not([hidden])) #cut:not(.istitle) { z-index: 47; }
+body:has(#cut:not([hidden]):not(.istitle)) .duelclock { z-index: 48; left: max(10px, env(safe-area-inset-left)); right: auto; transform: none; }
 
 /* passaggio del dispositivo: anello che pulsa intorno all'emblema */
 .dring { position: relative; display: grid; place-items: center; justify-self: center; margin: 6px 0 4px; }
