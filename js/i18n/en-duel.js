@@ -145,6 +145,14 @@
     "Non puoi metterle nel mazzo: nella collezione qui sotto hanno il timbro.": "You cannot put them in your deck: in the collection below they carry the stamp.",
     "Bandita dall'attaccante in questo round": "Banned by the attacker this round",
     "OBIETTIVO RAGGIUNTO": "OBJECTIVE REACHED",
+    "{0} ha costruito una catena d'attacco di sette fasi{1}. Leggi gli indizi, scegli 10 difese e blocca la fase 7 più un'altra fase, oppure 3 fasi qualsiasi.": "{0} has built a seven-phase attack chain{1}. Read the clues, choose 10 defenses and block phase 7 plus one other phase, or any 3 phases.",
+    "Sfida a due: vinci se blocchi la fase 7 e un'altra fase, oppure 3 fasi. Hai {0} analisi gratuite.": "Two-player duel: you win if you block phase 7 and one other phase, or 3 phases. You have {0} free analyses.",
+    "Per vincere il round blocca la fase 7 e almeno un'altra fase, oppure {0} fasi qualsiasi. Una fase con riserva conta solo se fermi anche la riserva.": "To win the round, block phase 7 and at least one other phase, or any {0} phases. A phase with a reserve only counts if you stop the reserve too.",
+    "Bloccate": "Blocked",
+    "Fase 7": "Phase 7",
+    "F7": "P7",
+    "Fasi bloccate: {0} · fase 7 {1}": "Phases blocked: {0} · phase 7 {1}",
+    "fermata": "stopped",
     "Tocca una carta per metterla nel mazzo o toglierla: servono 10 difese. Le carte con il timbro sono bandite.": "Tap a card to put it in your deck or take it out: you need 10 defenses. Cards with the stamp are banned.",
   });
 })(window.SLC = window.SLC || {});
