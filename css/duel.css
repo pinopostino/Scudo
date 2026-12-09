@@ -273,3 +273,15 @@ body[data-duel] #prep .brief { grid-template-columns: 1fr; }
   .dreveal li { grid-template-columns: 22px 24px 1fr; }
   .dreveal li small { grid-column: 3; }
 }
+/* regola del round: contatore sul tavolo, riga nel recap e nel risultato */
+.duelgoal { display: none; }
+body[data-duel] .duelgoal { white-space: nowrap; display: inline-flex; align-items: baseline; gap: 5px; padding: 2px 10px; border: 3px solid var(--muted); border-radius: 999px; background: var(--ink); font-family: var(--display); }
+.duelgoal span { font-size: .65rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.duelgoal b { font-size: 1rem; color: var(--bone); font-variant-numeric: tabular-nums; }
+.duelgoal b + span { margin-left: 6px; }
+.duelgoal b.ok { color: #8fc0ff; }
+.duelgoal b.ko { color: var(--red-hi); }
+.duelgoal.won { border-color: var(--blue); box-shadow: 0 0 14px rgba(36, 104, 196, .5); }
+.dclues .drule { margin: 6px 0 0; padding: 6px 10px; border: 2px solid var(--blue); border-radius: 6px; background: #dde9f8; font-weight: 700; }
+@media (max-width: 560px) { .duelgoal .dgl { display: none; } body[data-duel] .duelgoal { padding: 2px 8px; } }
+.dcountline { margin: 0 0 6px; text-align: center; font-family: var(--display); color: var(--mustard); }

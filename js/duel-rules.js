@@ -69,5 +69,13 @@ window.SLC = window.SLC || {};
     return out;
   }
 
-  G.duelRules = { options, cost, spent, minRest, canPick, canReserve, truncate, autofill, autoBans, allowedDefs, deckFill };
+  // Round: result = S.enc.result (7 voci 'ok' | 'ko' | null). Una fase con riserva è 'ok' solo se è bloccata anche la riserva.
+  // Il difensore vince se blocca la fase 7 e almeno winWith7 altre fasi, oppure almeno winBlocks fasi qualsiasi.
+  function blockedCount(result) { let n = 0; (result || []).forEach(r => { if (r === 'ok') n++; }); return n; }
+  function defenderWins(result) {
+    const n = blockedCount(result);
+    return (!!result && result[6] === 'ok' && n - 1 >= DU().winWith7) || n >= DU().winBlocks;
+  }
+
+  G.duelRules = { blockedCount, defenderWins, options, cost, spent, minRest, canPick, canReserve, truncate, autofill, autoBans, allowedDefs, deckFill };
 })(window.SLC);

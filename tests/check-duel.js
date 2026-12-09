@@ -75,5 +75,16 @@ for (let i = 0; i < 500; i++) {
   ok(d.length === DU.deck && d.includes('patch') && new Set(d).size === d.length && d.every(k => allowed.includes(k)), 'deckFill completes to 10 distinct allowed cards and keeps the picks');
 }
 
+// round rule: phase 7 plus one other phase, or any three phases
+{
+  const r = a => a.map(x => x === 1 ? 'ok' : 'ko');
+  ok(!R.defenderWins(r([0, 0, 0, 0, 0, 0, 1])), 'phase 7 alone is not enough');
+  ok(R.defenderWins(r([0, 0, 0, 1, 0, 0, 1])), 'phase 7 + one other wins');
+  ok(R.defenderWins(r([1, 0, 1, 0, 1, 0, 0])), 'three phases without phase 7 win');
+  ok(!R.defenderWins(r([1, 1, 0, 0, 0, 0, 0])), 'two phases without phase 7 lose');
+  ok(!R.defenderWins([null, null, null, null, null, null, null]), 'nothing played: attacker wins');
+  ok(R.blockedCount(r([1, 0, 1, 0, 0, 0, 1])) === 3, 'blockedCount counts ok');
+}
+
 if (problems.length) { problems.slice(0, 30).forEach(p => console.log(' - ' + p)); console.log(`DUEL RULES: FAILED (${problems.length})`); process.exit(1); }
 console.log('DUEL RULES: OK');
