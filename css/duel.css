@@ -448,3 +448,20 @@ body:has(#cut:not([hidden]):not(.istitle)) .duelclock { z-index: 48; left: max(1
 .dcover li.dead small { color: var(--red-hi); }
 .dcovhelp { font-size: .82rem; }
 @media (max-width: 560px) { .dcover { gap: 3px; } .dcvi { width: 24px; height: 24px; } .dcvi .mini { width: 16px; height: 16px; } .dcover small { font-size: .5rem; } }
+/* sorteggio: chi attacca per primo */
+.dtoss { max-width: 620px; min-height: calc(100vh - 100px); display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.dtfaces { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0 12px; }
+.dtf { display: grid; justify-items: center; gap: 8px; padding: 18px 10px; border: 3px solid rgba(147, 170, 184, .35); border-radius: 14px; background: rgba(11, 20, 32, .85); transition: transform .12s, opacity .3s; }
+.dtav { width: 88px; height: 88px; image-rendering: pixelated; border-radius: 12px; background: var(--ink); box-shadow: inset 0 0 0 3px rgba(147, 170, 184, .4); }
+.dtf b { font-family: var(--display); font-size: 1.15rem; overflow-wrap: anywhere; }
+.dtrole { min-height: 1.2em; font-family: var(--display); font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; }
+.dtf.on { border-color: var(--mustard); transform: scale(1.05); box-shadow: 0 0 24px rgba(255, 176, 0, .4); }
+.dtf.win { border-color: var(--red-hi); box-shadow: 0 0 30px rgba(238, 79, 58, .5); }
+.dtf.win .dtrole { color: var(--red-hi); }
+.dtf.lose { border-color: #5d9cf0; transform: none; box-shadow: none; }
+.dtf.lose .dtrole { color: #5d9cf0; }
+.dtres { min-height: 2.9em; color: var(--bone); }
+.dtoss .dfoot { justify-content: center; }
+.dtoss #dTossGo { min-width: 200px; }
+@media (prefers-reduced-motion: reduce) { .dtf { transition: none; } .dtf.on { transform: none; } }
+@media (max-width: 560px) { .dtav { width: 64px; height: 64px; } .dtfaces { gap: 10px; } }
