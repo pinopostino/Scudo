@@ -137,5 +137,14 @@
     "Torna alla fase {0}": "Back to phase {0}",
     "La tua catena": "Your chain",
     "Fase {0}": "Phase {0}",
+    "Attacca": "Attacking",
+    "Difende": "Defending",
+    "Round vinti: {0}": "Rounds won: {0}",
+    "Round": "Round",
+    "Bandite in questo round": "Banned this round",
+    "Non puoi metterle nel mazzo: nella collezione qui sotto hanno il timbro.": "You cannot put them in your deck: in the collection below they carry the stamp.",
+    "Bandita dall'attaccante in questo round": "Banned by the attacker this round",
+    "OBIETTIVO RAGGIUNTO": "OBJECTIVE REACHED",
+    "Tocca una carta per metterla nel mazzo o toglierla: servono 10 difese. Le carte con il timbro sono bandite.": "Tap a card to put it in your deck or take it out: you need 10 defenses. Cards with the stamp are banned.",
   });
 })(window.SLC = window.SLC || {});
