@@ -151,6 +151,7 @@
     "Bloccate": "Blocked",
     "Fase 7": "Phase 7",
     "F7": "P7",
+    "Riserva: {0}": "Reserve: {0}",
     "Tecniche possibili in questa fase": "Techniques possible in this phase",
     "Fasi bloccate: {0} · fase 7 {1}": "Phases blocked: {0} · phase 7 {1}",
     "fermata": "stopped",
