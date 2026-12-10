@@ -169,7 +169,7 @@
       function render() {
         if (done) return;
         const spent = R.spent(chain, res), ready = chain.length === 7;
-        const p = panel(`<div class="duelwrap datk">${scoreBar()}<header class="dtop">${emb('atk')}<div><p class="duelrole">${G.t("Attacco · round {0}", [M.round])}</p><h2>${nm(atk())}</h2></div>
+        const p = panel(`<div class="duelwrap datk">${scoreBar()}<header class="dtop">${emb('atk')}<div><p class="duelrole">${M.label ? esc(M.label) : G.t("Attacco · round {0}", [M.round])}</p><h2>${nm(atk())}</h2></div>
             <div class="dbudget"><span>${G.t("Budget")}</span><b>${left()}</b><small>/ ${DU.budget}</small><i class="dpips" aria-hidden="true">${pips(spent, left())}</i></div></header>
           <ol class="dstrip" aria-label="${G.t("La tua catena")}">${strip()}</ol>${stage()}
           <div class="dfoot">${step === 'chain' ? `<button type="button" class="btn primary" id="dNext"${ready ? '' : ' disabled'}>${G.t("Avanti: i ban")}</button>`

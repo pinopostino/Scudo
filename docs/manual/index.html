@@ -486,6 +486,22 @@
   <p class="small">I numeri della sfida (budget, ban, 4 fasi, 3 crediti) verranno tarati al test con gli studenti. Una simulazione con giocatori automatici (<code>tests/duel-sim.js</code>, dati SIMULATI, non risultati di giocatori) ha portato da 3 a 4 le fasi da bloccare e da 4 a 3 i crediti a turno, perché il difensore vinceva quasi ogni round. Dettagli in <code>docs/design/10-duel.md</code>.</p>
   <div class="runfoot"><span>v1.0</span><span class="pn"></span></div>
 </section>
+<section class="page">
+  <div class="runhead"><span>Scudo · GDD</span><span>3 · Design</span></div>
+  <h4 style="margin-top:0">Operazione Eclissi, la modalità segreta</h4>
+  <p>Nella schermata del titolo si scrive ECLISSI sulla tastiera, oppure si tocca 7 volte di fila la scritta del titolo. Parte un finto ransomware, che è solo una scena del gioco e lo dice: il titolo si blocca, la musica rallenta come un nastro, il disturbo copre lo schermo e la scritta SCUDO diventa ECLISSI lettera per lettera. Poi si apre la finestra «IL TUO SCUDO È STATO CIFRATO», con otto file del gioco che si cifrano uno a uno, una barra e un conto alla rovescia. Alla fine parla il capo di Operazione Eclissi: un volto in pixel incappucciato, con un disco nero sull'occhio sinistro, che muove la bocca lettera per lettera, senza voce, con un breve impulso digitale. Il titolo diventa ECLISSI, la luna è coperta e la musica cambia: Re frigio, lento, con una cassa che batte come un cuore.</p>
+  <div class="grid2">
+    <figure><div class="shot" style="height:62mm"><img src="img/eclissi-ransom.png" alt="Il finto ransomware di Operazione Eclissi"></div><figcaption><b>FIG. 12</b> Il finto ransomware: i file del gioco si cifrano uno a uno, poi parla il capo di Eclissi.</figcaption></figure>
+    <figure><div class="shot" style="height:62mm"><img src="img/eclissi-table.png" alt="La squadra di Scudo difende contro la catena del giocatore"></div><figcaption><b>FIG. 13</b> In partita la squadra di Scudo schiera le difese; in alto il capo commenta e la catena del giocatore mostra fase per fase com'è andata.</figcaption></figure>
+  </div>
+  <p>Si gioca dall'altra parte: il giocatore è Nodo 7 e attacca le stesse sei città dell'Atto I, da Valdoria alla notte delle elezioni a Rocca Ardenza. Prima di ogni città il capo racconta il bersaglio sulla mappa di Calvera, che si oscura città dopo città. Le regole sono quelle dell'attaccante della Sfida a due: catena di sette tecniche con 18 punti di budget, fino a 2 riserve, 3 difese bandite. La squadra di Scudo è giocata dal computer: legge gli indizi, sceglie 10 difese e le schiera sul tavolo vero una carta alla volta, mentre il giocatore guarda. La città è presa se Scudo non blocca la fase 7 più un'altra fase e non blocca 4 fasi. Una città persa si rigioca.</p>
+  <div class="grid2">
+    <div class="panel"><p class="t">Cosa insegna</p><p>Costruire l'attacco mostra che una scelta apre solo alcune strade. Guardare la difesa mostra cosa vede un difensore: gli indizi, le analisi, le carte che arrivano in mano. Alla fine di ogni città la catena è mostrata fase per fase con la difesa che l'ha fermata. Il finale riporta alla difesa: «Ad Alba Ferri serve qualcuno così. Torna a difendere.»</p></div>
+    <div class="panel"><p class="t">Difficoltà</p><p>Scudo migliora città dopo città: legge bene più indizi e usa più analisi del SOC. Una simulazione con attaccanti automatici (<code>tests/eclissi-sim.js</code>, dati SIMULATI, non risultati di giocatori) prevede che un attaccante che sceglie a caso prenda Valdoria circa 2 volte su 3 e Rocca Ardenza circa 1 volta su 5. I livelli verranno tarati al test con gli studenti.</p></div>
+  </div>
+  <p class="small">I progressi stanno nella chiave nuova <code>scudo-eclissi-v1</code>; la campagna e il profilo non cambiano. Dopo lo sblocco si torna a Scudo dal titolo e si riapre l'operazione da «Altro». Dettagli in <code>docs/design/12-eclissi.md</code>.</p>
+  <div class="runfoot"><span>v1.0</span><span class="pn"></span></div>
+</section>
 
 <section class="page">
   <div class="runhead"><span>Scudo · GDD</span><span>3 · Design</span></div>
@@ -544,7 +560,7 @@
     </tbody>
   </table>
   <p>Tre momenti fissi danno ritmo alla campagna. <b>La chiamata</b> apre ogni missione: il telefono squilla nella sala buia, un tocco risponde. <b>La sala operativa</b> la chiude: la squadra commenta davanti alla bacheca delle prove, dove a ogni missione cade un nuovo spillo e un filo rosso si tende verso il cerchio nero. <b>La Gazzetta di Calvera</b> titola il risultato con la lezione in una riga. Dopo le missioni 2, 4 e 5 lo schermo si disturba e Eclissi scrive su un canale cifrato, firmando con il cerchio nero.</p>
-  <figure><div class="shot" style="height:62mm"><img src="img/story.png" alt="Sala operativa"></div><figcaption><b>FIG. 12</b> La sala operativa: Alba, Nico e Lince commentano la missione davanti alla bacheca delle prove.</figcaption></figure>
+  <figure><div class="shot" style="height:62mm"><img src="img/story.png" alt="Sala operativa"></div><figcaption><b>FIG. 14</b> La sala operativa: Alba, Nico e Lince commentano la missione davanti alla bacheca delle prove.</figcaption></figure>
   <div class="runfoot"><span>v1.0</span><span class="pn"></span></div>
 </section>
 
@@ -574,7 +590,7 @@
       <tr><td><b>I Sussurri</b></td><td>Atto II · boss</td><td>Logorano il secondo fattore con richieste continue e voci clonate</td></tr>
     </tbody>
   </table>
-  <figure><div class="shot" style="height:58mm"><img src="img/cut.png" alt="Filmato di una missione"></div><figcaption><b>FIG. 13</b> Il filmato d'apertura: la mappa di Calvera e le sei città. Ogni missione apre con un filmato simile sulla città, il bersaglio e l'avversario.</figcaption></figure>
+  <figure><div class="shot" style="height:58mm"><img src="img/cut.png" alt="Filmato di una missione"></div><figcaption><b>FIG. 15</b> Il filmato d'apertura: la mappa di Calvera e le sei città. Ogni missione apre con un filmato simile sulla città, il bersaglio e l'avversario.</figcaption></figure>
   <div class="runfoot"><span>v1.0</span><span class="pn"></span></div>
 </section>
 
@@ -631,7 +647,7 @@
     <li><b>Esame</b>: tutta la catena e un avversario sconosciuto, da riconoscere dalle carte scoperte. Poi il diploma: Alba Ferri assume il giocatore nella task force e parte Valdoria.</li>
   </ol>
   <p>Anche la missione 1 fa da allenamento: l'avversario non si adatta mai, quasi tutta la catena è visibile e ogni tecnica del profilo è fermata da una carta della collezione iniziale. Le soglie delle lezioni (da 50 a 350) sono da tarare dopo il playtest.</p>
-  <figure><div class="shot" style="height:50mm"><img src="img/academy.png" alt="La scheda di una lezione dell'Accademia"></div><figcaption><b>FIG. 14</b> Accademia, lezione 4: per la fase nuova, la mossa di ogni carattere e la difesa che la ferma.</figcaption></figure>
+  <figure><div class="shot" style="height:50mm"><img src="img/academy.png" alt="La scheda di una lezione dell'Accademia"></div><figcaption><b>FIG. 16</b> Accademia, lezione 4: per la fase nuova, la mossa di ogni carattere e la difesa che la ferma.</figcaption></figure>
   <h4 id="s3-3-2-e" data-toc="4" data-n="" data-t="For each level">Per ogni livello</h4>
   <p>Ogni missione è descritta da un <b>obiettivo</b> (cosa deve imparare il giocatore, come vince, i parametri) e da uno <b>storyboard</b> (la sequenza di schermate, con il testo che il giocatore legge). Lo storyboard completo della missione 1, con le schermate vere del gioco, è nelle pagine seguenti; le altre missioni seguono la stessa sequenza e ne cambiano i contenuti.</p>
   <div class="runfoot"><span>v1.0</span><span class="pn"></span></div>
@@ -799,7 +815,7 @@
   <tr><td class="id">1</td><td><b>Brenna</b> · Agenzia dei servizi digitali<small>Gli Orologiai</small></td><td>SolarWinds, 2020</td><td>software avvelenato alla fonte: la firma non basta, serve controllare come è costruito</td><td>550 · 1</td></tr><tr><td class="id">2</td><td><b>Castelmaro</b> · Porto e aziende della costa<small>Franchising Karsa</small></td><td>Kaseya, 2021</td><td>console di gestione e ransomware in affitto: proteggere gli strumenti che comandano molti computer</td><td>550 · 2</td></tr><tr><td class="id">3</td><td><b>Pontedoro</b> · Piattaforma nazionale di scambio file<small>Gruppo Tenaglia</small></td><td>MOVEit, 2023</td><td>falla sconosciuta in un servizio esposto: patch virtuale, filtri davanti al sito</td><td>400 · 1</td></tr><tr><td class="id">4</td><td><b>Solenza</b> · Calvera Go · sistemi interni<small>I Sussurri · boss, Turno di notte</small></td><td>Uber, 2022</td><td>secondo fattore logorato e voce clonata: MFA a prova di phishing</td><td>300 · 2</td></tr>
   </tbody></table>
   <p class="small">Lo storyboard di ogni missione dell'Atto II segue la stessa sequenza dell'Atto I. Ogni scoperta lascia un numero di contratto: «contratto 07», «contratto 12», «contratto 19»; l'ultima rivela che la voce usata dai Sussurri era una copia sintetica costruita su registrazioni vere, una delle quali di Alba Ferri.</p>
-  <figure><div class="shot" style="height:62mm"><img src="img/act2prep.png" alt="Briefing dell'Atto II"></div><figcaption><b>FIG. 15</b> Briefing della prima missione dell'Atto II.</figcaption></figure>
+  <figure><div class="shot" style="height:62mm"><img src="img/act2prep.png" alt="Briefing dell'Atto II"></div><figcaption><b>FIG. 17</b> Briefing della prima missione dell'Atto II.</figcaption></figure>
   <div class="runfoot"><span>v1.0</span><span class="pn"></span></div>
 </section>
 

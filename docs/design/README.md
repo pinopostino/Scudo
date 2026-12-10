@@ -15,6 +15,7 @@ The documentation describes the current build of the game. The game interface is
 | 9 | [CSIRT Academy and interface simplification](09-academy.md) | Mechanics definition: task analysis | How the seven-lesson Academy introduces one phase and one rule at a time, and which screens were simplified |
 | 10 | [Sfida a due](10-duel.md) | Mechanics definition: rules | The two-player duel on one device: attack builder, bans, clues, round rule, balance |
 | 11 | [Sfida online](11-online.md) | Mechanics definition: rules | The same duel on two devices: rooms with a code, server, chat and taunts, disconnections |
+| 12 | [Operazione Eclissi](12-eclissi.md) | Mechanics definition: rules | The secret attacker mode: cheat code, ransomware scene, six cities attacked against a computer defender, levels |
 
 ## Glossary of game terms
 

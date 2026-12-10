@@ -83,6 +83,16 @@ The same duel with each player on their own device. **ONLINE** on the title scre
 
 The rooms run on a small free server (a Cloudflare Worker in `server/`, see `server/README.md`); the game itself still has no dependencies. Nothing is stored about the players except the nickname and emblem, for the life of the room. Design: [docs/design/11-online.md](docs/design/11-online.md).
 
+### Operazione Eclissi (secret mode)
+
+<details><summary>Spoiler: how to unlock it and what it is</summary>
+
+Type **ECLISSI** on the title screen (on a phone: tap the title word 7 times quickly). A fake ransomware takes over the screen, *only a scene in the game*, and the head of Operazione Eclissi, a hooded pixel face with an eclipse over one eye, speaks to you with a moving mouth. The title becomes ECLISSI and the music turns villainous.
+
+Then you play the other side: the same six cities of Act I, attacked with the rules of the *Sfida a due* attacker (a chain of seven techniques, budget, reserves, 3 bans) against the Scudo team played by the computer, which reads your clues and places its defenses on the table while you watch. Scudo gets better city after city; a lost city can be replayed. Every result shows which defense stopped each phase of your chain. Design: [docs/design/12-eclissi.md](docs/design/12-eclissi.md).
+
+</details>
+
 ## Learning objectives
 
 After playing, the player should be able to:

@@ -253,7 +253,7 @@
   }
   function title() {
     shots = null; cine = false; leaving = 0;
-    cur = { scene: 'rocca', args: { k: .7 } };
+    cur = { scene: 'rocca', args: G.titleArgs ? G.titleArgs() : { k: .7 } };   // hook Scudo 3.0: Operazione Eclissi copre la luna
     box.classList.remove('cine'); box.classList.add('istitle');
     box.hidden = false; titleBox.hidden = false; cap.hidden = true; skip.hidden = true;
     titleLock(true);
