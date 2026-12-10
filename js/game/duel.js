@@ -187,7 +187,9 @@
           const k = h.dataset.ban;
           if (bans.includes(k)) bans = bans.filter(x => x !== k); else if (bans.length < DU.bans) bans.push(k); else return;
           if (bans.includes(k)) { A.blip(140, .09, 'square', .07); A.blip(90, .12, 'sawtooth', .04); } else A.blip(330, .05);   // timbro
+          const scrollTop = p.scrollTop;
           render();
+          p.scrollTop = scrollTop;
         });
         const rs = $('dResume'); if (rs) rs.addEventListener('click', () => { focus = chain.length; render(); });
         const nx = $('dNext'); if (nx) nx.addEventListener('click', () => { step = 'bans'; render(); p.scrollTop = 0; });
