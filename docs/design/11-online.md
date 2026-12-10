@@ -32,15 +32,29 @@ browser A  --WebSocket-->  Cloudflare Worker  -->  Durable Object "Room" (one pe
 
 The clock of the player who is acting is mirrored on the other device (dashed border, opponent's name).
 
-## Chat and taunts
+## Emotes, lines and chat
 
-- A **Chat** tab on the left edge, visible only during an online session, with an unread badge.
-- **Ready-made taunts** (12, cyber-themed, e.g. *Il tuo firewall è di cartone.*, *Ti vedo nei log.*, *GG, bella sfida!*). They travel as ids, so each player reads them in their own language.
-- **Short messages**, at most 80 characters, control characters removed by the server.
-- A message that arrives with the chat closed appears for 4 seconds as a bubble with the sender's emblem.
-- **Silenzia** hides the opponent's messages on one's own device.
+A button on the left edge, with Bit animated inside a pixel frame, opens a panel with the opponent's emblem, name and status and three tabs. It is visible only during an online session and shows an unread badge. On a phone the panel slides up from the bottom.
+
+- **Emote** (`js/game/emotes.js`): 8 animated pixel sprites (24x24, 2-4 frames each, drawn in code like the rest of the game's pixel art). Six are Bit, a small CRT monitor with an antenna; two are a glitching skull and a burning firewall. They are cyber versions of the best-known emote memes of online card games, in our own art:
+
+  | Emote | Meme | Cyber version |
+  |---|---|---|
+  | HEHEHE | the mocking laugh | Bit shaking with laughter, "HA" jumping from side to side |
+  | Nooo! | the crying king | Bit's screen turns into a blue screen `:(` and leaks tears |
+  | Grrr! | the angry king | red screen, V brows, clenched teeth, steam |
+  | GG! | thumbs up | Bit smiling with a bobbing thumb and a sparkle |
+  | Pwned! | the taunt after a big play | pixel skull with a cyan/red glitch and "PWN" |
+  | Facile. | "deal with it" | sunglasses with a moving glint |
+  | Buffering… | "what are you doing?" | question mark and loading dots |
+  | Tutto ok. | "this is fine" | a firewall on fire |
+
+  Sending one makes it **fly on both screens**: yours rises at the bottom, the opponent's drops in at the top with their name. It pops in with an overshooting bounce, bobs while its frames play, throws a ring and 12 pixel sparks, plays its own 8-bit sound and fades out after about 2.7 s. Only `transform` and `opacity` are animated; one `requestAnimationFrame` loop draws the frames of every visible emote and stops when there are none. With reduced motion the emote fades in and out on its first frame. A recharge bar on the button allows one emote every 2.2 s.
+- **Frasi**: the 12 ready-made cyber taunts (*Il tuo firewall è di cartone.*, *Ti vedo nei log.*, *GG, bella sfida!*). Emotes and lines travel as ids, so each player reads them in their own language.
+- **Chat**: short messages (at most 80 characters, control characters removed by the server), with emotes shown in the log as small sprites. A message that arrives with the panel closed appears for 4 seconds as a bubble with the sender's emblem.
+- **Silenzia** hides the opponent's messages and emotes on one's own device.
 - Pace: one message every 0.8 s and 20 a minute, enforced by the server; the client does not show a message as sent if it would be refused.
-- Nothing is stored: the server relays chat and forgets it.
+- Nothing is stored: the server relays chat and emotes and forgets them.
 
 The game will be played by students in a course: free text cannot be moderated by the server, so the mute button and the short limit are the safeguards. If the team prefers, free text can be removed and only the taunts kept (one line in `online.js`).
 
@@ -62,6 +76,6 @@ Workers Free plan: 100,000 requests a day; with the Hibernation API idle rooms c
 
 ## Tests
 
-- `node tests/check-online.js`: room rules (lobby, start, who may send what, score, end, rematch, chat limits, disconnections, forfeits). Prints `ONLINE ROOM: OK`.
+- `node tests/check-online.js`: room rules (lobby, start, who may send what, score, end, rematch, chat and emote limits, disconnections, forfeits). Prints `ONLINE ROOM: OK`.
 - `index.html?autotest=online`: the ONLINE button opens the menu with both choices (`ONLINE OK`).
-- `python tests/online-e2e.py [server] [--phone] [--lang en]`: two browser pages play a whole match against each other through the server (bots with the 1-second autotest clocks). Both print `ONLINE MATCH OK`.
+- `python tests/online-e2e.py [server] [--phone] [--lang en]`: two browser pages play a whole match against each other through the server (bots with the 1-second autotest clocks; each bot sends a taunt and an emote). Both print `ONLINE MATCH OK`.

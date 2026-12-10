@@ -91,56 +91,177 @@
   max-width: 90vw; padding: 8px 14px; border: 3px solid var(--mustard); border-radius: 8px; background: var(--ink); color: var(--bone); box-shadow: 0 5px 0 rgba(0, 0, 0, .5);
 }
 
-/* ---------- chat ---------- */
+/* ---------- chat: pulsante, pannello a schede, emote ---------- */
 body:not([data-online]) .ochatbtn, body:not([data-online]) .ochat { display: none; }
+/* Pulsante: Bit animato in una cornice di pixel, con il contatore dei messaggi e la barra di ricarica delle emote. */
 .ochatbtn {
-  position: fixed; left: 0; top: 50%; z-index: 50; transform: translateY(-50%);
-  display: grid; place-items: center; gap: 2px; min-width: 44px; min-height: 64px; padding: 8px 6px;
-  border: 3px solid var(--mustard); border-left: 0; border-radius: 0 10px 10px 0; background: var(--ink); color: var(--mustard);
-  font-family: var(--display); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; box-shadow: 0 4px 0 rgba(0, 0, 0, .5);
+  position: fixed; left: max(10px, env(safe-area-inset-left)); top: 50%; z-index: 50; transform: translateY(-50%);
+  display: grid; justify-items: center; gap: 2px; width: 64px; padding: 6px 4px 8px; overflow: hidden;
+  border: 0; border-radius: 4px; background: var(--ink); color: var(--mustard); cursor: pointer;
+  box-shadow: 0 0 0 3px var(--mustard), 0 0 0 6px var(--ink), 0 6px 0 6px rgba(0, 0, 0, .45), 0 0 24px rgba(255, 176, 0, .35);
 }
-.ochatbtn span { writing-mode: vertical-rl; transform: rotate(180deg); }
-.ochatbtn:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
+.ochatbtn .ocbit { width: 48px; height: 48px; image-rendering: pixelated; }
+.oclab { font-family: var(--display); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; }
+.ochatbtn:focus-visible { outline: 3px solid var(--bone); outline-offset: 7px; }
 .ochatbtn[aria-expanded="true"] { background: var(--mustard); color: var(--ink); }
-.obadge { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 999px; background: var(--red-hi); color: var(--bone); font-style: normal; font-size: .7rem; }
+.ochatbtn .obadge { position: absolute; top: 2px; right: 2px; }
+.ocool { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--mustard); transform: scaleX(0); transform-origin: left; }
+.ocool.run { animation: ocool var(--cd, 2200ms) linear both; }
+@keyframes ocool { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ochatbtn { transition: transform .12s; }
+  .ochatbtn:hover { transform: translateY(-50%) scale(1.06); }
+  .ochatbtn:active { transform: translateY(-50%) scale(.94); }
+}
+.obadge {
+  display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 3px;
+  background: var(--red-hi); color: var(--bone); font-family: var(--display); font-style: normal; font-size: .7rem; box-shadow: 0 0 0 2px var(--ink);
+}
 .obadge[hidden] { display: none; }
+
+/* Pannello: cornice in pixel, intestazione con l'avversario, tre schede. */
 .ochat {
-  position: fixed; left: 52px; top: 50%; z-index: 51; transform: translateY(-50%);
-  display: grid; grid-template-rows: auto minmax(80px, 1fr) auto auto; gap: 8px; width: min(380px, calc(100vw - 64px)); max-height: min(560px, 86vh); padding: 10px;
-  border: 3px solid var(--mustard); border-radius: 12px; background: var(--ink); color: var(--bone); box-shadow: 0 10px 30px rgba(0, 0, 0, .6);
+  position: fixed; left: calc(max(10px, env(safe-area-inset-left)) + 84px); top: 50%; z-index: 51; transform: translateY(-50%);
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr); width: min(390px, calc(100vw - 110px)); max-height: min(560px, 88vh);
+  border-radius: 4px; color: var(--bone); overflow: hidden;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #13304a, var(--ink) 60%);
+  box-shadow: 0 0 0 3px var(--mustard), 0 0 0 6px var(--ink), 0 14px 40px rgba(0, 0, 0, .65);
 }
 .ochat[hidden] { display: none; }
-.ochat header { display: flex; align-items: center; gap: 8px; }
-.ochat header b { flex: 1; min-width: 0; font-family: var(--display); font-weight: 400; color: var(--mustard); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ochx { width: 40px; height: 40px; border: 0; border-radius: 8px; background: var(--felt); color: var(--bone); font-size: 1.4rem; cursor: pointer; }
-.olog { list-style: none; margin: 0; padding: 4px; display: grid; align-content: start; gap: 6px; overflow: auto; background: rgba(16, 40, 58, .6); border-radius: 8px; }
-.olog li { display: grid; max-width: 85%; padding: 6px 10px; border-radius: 10px; line-height: 1.3; overflow-wrap: anywhere; }
-.olog li b { font-family: var(--display); font-weight: 400; font-size: .72rem; letter-spacing: .06em; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .ochat:not([hidden]) { animation: ochatin .22s cubic-bezier(.2, .9, .3, 1.2) both; }
+}
+@keyframes ochatin { from { opacity: 0; transform: translate(-14px, -50%) scale(.96); } }
+.ochead { display: flex; align-items: center; gap: 10px; padding: 10px 10px 8px; border-bottom: 3px solid rgba(255, 176, 0, .35); }
+.ochav { width: 40px; height: 40px; flex: none; image-rendering: pixelated; border-radius: 3px; background: var(--felt); box-shadow: 0 0 0 2px #5fd0e0; }
+.ochav[hidden] { display: none; }
+.ocwho { flex: 1; min-width: 0; display: grid; line-height: 1.2; }
+.ocwho b { font-family: var(--display); font-weight: 400; font-size: 1rem; color: var(--bone); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ocwho small { font-family: var(--display); font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: #6bff8a; }
+.ocwho small::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 5px; background: currentColor; vertical-align: 1px; }
+.ocwho small.off { color: var(--red-hi); }
+.ocwho small:empty { display: none; }
+.ocicon {
+  min-width: 40px; height: 36px; padding: 0 10px; border: 0; border-radius: 3px; background: var(--felt); color: var(--bone);
+  font-family: var(--display); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; box-shadow: 0 3px 0 #000;
+}
+.ocicon:hover, .ocicon:focus-visible { background: #1d3d57; outline: none; }
+.ocicon:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
+.omute[aria-pressed="true"] { background: var(--red); }
+.otabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 10px 0; }
+.otab {
+  position: relative; min-height: 40px; border: 0; border-radius: 3px 3px 0 0; background: rgba(16, 40, 58, .8); color: var(--muted);
+  font-family: var(--display); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .35);
+}
+.otab[aria-selected="true"] { background: var(--mustard); color: var(--ink); box-shadow: none; }
+.otab:focus-visible { outline: 3px solid var(--bone); outline-offset: -3px; }
+.otab .obadge { position: absolute; top: -6px; right: -4px; }
+.opane { min-height: 0; overflow: auto; padding: 12px 10px; border-top: 3px solid var(--mustard); }
+.opane[hidden] { display: none; }
+
+/* Emote: griglia 4x2, ogni tasto con la sua animazione. */
+.oemogrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.oemobtn {
+  display: grid; justify-items: center; gap: 4px; padding: 6px 2px 5px; border: 0; border-radius: 4px; background: var(--felt); color: var(--bone); cursor: pointer;
+  box-shadow: inset 0 0 0 2px rgba(147, 170, 184, .25), 0 4px 0 #000;
+}
+.oemobtn canvas { width: 64px; height: 64px; max-width: 100%; image-rendering: pixelated; }
+.oemobtn span { font-family: var(--display); font-size: .62rem; letter-spacing: .04em; white-space: nowrap; }
+.oemobtn:hover, .oemobtn:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--mustard), 0 4px 0 #000, 0 0 16px rgba(255, 176, 0, .35); }
+.oemobtn:active { transform: translateY(3px); box-shadow: inset 0 0 0 2px var(--mustard), 0 1px 0 #000; }
+.oemobtn:disabled { opacity: .45; cursor: wait; }
+
+/* Frasi pronte: pillole in pixel che si premono. */
+.otaunts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.otaunts button {
+  min-height: 44px; padding: 6px 8px; border: 0; border-radius: 3px; background: var(--felt); color: var(--bone); text-align: left;
+  font: inherit; font-size: .84rem; line-height: 1.2; cursor: pointer; box-shadow: inset 3px 0 0 var(--red-hi), 0 3px 0 #000;
+}
+.otaunts button:hover, .otaunts button:focus-visible { outline: none; background: #1d3d57; }
+.otaunts button:active { transform: translateY(2px); box-shadow: inset 3px 0 0 var(--red-hi), 0 1px 0 #000; }
+.otaunts button.sent { box-shadow: inset 3px 0 0 #6bff8a, 0 3px 0 #000; }
+
+/* Messaggi: fumetti a sinistra (avversario) e a destra (tu), con le emote in piccolo. */
+.ochatpane { display: grid; grid-template-rows: minmax(120px, 1fr) auto; gap: 8px; padding-bottom: 10px; }
+.olog { list-style: none; margin: 0; padding: 2px; display: grid; align-content: start; gap: 8px; overflow: auto; max-height: 300px; }
+.olog li { position: relative; display: grid; max-width: 82%; padding: 6px 10px 7px; border-radius: 3px; line-height: 1.3; overflow-wrap: anywhere; box-shadow: 0 3px 0 #000; }
+.olog li b { font-family: var(--display); font-weight: 400; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
 .olog li.me { justify-self: end; background: var(--blue); }
 .olog li.them { justify-self: start; background: var(--red); }
-.olog li.osys { justify-self: center; max-width: 100%; background: none; color: var(--muted); font-size: .82rem; text-align: center; }
-.otaunts { display: flex; flex-wrap: wrap; gap: 6px; max-height: 132px; overflow: auto; }
-.otaunts button {
-  min-height: 36px; padding: 4px 10px; border: 2px solid rgba(255, 176, 0, .55); border-radius: 999px; background: var(--felt); color: var(--bone);
-  font: inherit; font-size: .84rem; cursor: pointer;
-}
-.otaunts button:hover, .otaunts button:focus-visible { border-color: var(--mustard); outline: none; background: rgba(255, 176, 0, .15); }
+.olog li.oemo { grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; }
+.olog li.oemo b { grid-column: 1 / -1; }
+.olemo { width: 36px; height: 36px; image-rendering: pixelated; }
+.olog li.osys { justify-self: center; max-width: 100%; background: none; box-shadow: none; color: var(--muted); font-size: .8rem; text-align: center; }
 .osay { display: flex; gap: 6px; }
-.osay input { flex: 1; min-width: 0; min-height: 44px; padding: 6px 10px; border: 2px solid rgba(147, 170, 184, .45); border-radius: 8px; background: var(--felt); color: var(--bone); font: inherit; }
-.osay input:focus { outline: none; border-color: var(--mustard); }
+.osay input { flex: 1; min-width: 0; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 3px; background: var(--felt); color: var(--bone); font: inherit; box-shadow: inset 0 0 0 2px rgba(147, 170, 184, .35); }
+.osay input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--mustard); }
+.ocsend { width: 48px; min-height: 44px; border: 0; border-radius: 3px; background: var(--mustard); color: var(--ink); font-size: 1.1rem; cursor: pointer; box-shadow: 0 3px 0 #000; }
+.ocsend:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
+
+/* Fumetto di un messaggio arrivato a chat chiusa. */
 .obubble {
-  position: fixed; left: 52px; top: 50%; z-index: 56; transform: translateY(-50%);
-  display: flex; gap: 10px; align-items: center; max-width: min(360px, calc(100vw - 64px)); padding: 8px 12px 8px 8px;
-  border: 3px solid var(--red-hi); border-radius: 12px 12px 12px 2px; background: var(--ink); color: var(--bone); box-shadow: 0 6px 0 rgba(0, 0, 0, .5); cursor: pointer;
+  position: fixed; left: calc(max(10px, env(safe-area-inset-left)) + 84px); top: 50%; z-index: 56; transform: translateY(-50%);
+  display: flex; gap: 10px; align-items: center; max-width: min(360px, calc(100vw - 110px)); padding: 8px 12px 8px 8px;
+  border-radius: 4px; background: var(--ink); color: var(--bone); cursor: pointer;
+  box-shadow: 0 0 0 3px var(--red-hi), 0 0 0 6px var(--ink), 0 8px 0 6px rgba(0, 0, 0, .45);
 }
-.obubble img { width: 40px; height: 40px; flex: none; image-rendering: pixelated; border-radius: 8px; background: var(--felt); }
+.obubble img { width: 40px; height: 40px; flex: none; image-rendering: pixelated; border-radius: 3px; background: var(--felt); }
 .obubble div { display: grid; }
-.obubble b { font-family: var(--display); font-weight: 400; font-size: .74rem; letter-spacing: .06em; color: var(--red-hi); }
+.obubble b { font-family: var(--display); font-weight: 400; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--red-hi); }
 .obubble.taunt span { font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) {
   .obubble { animation: obub .28s cubic-bezier(.2, .9, .3, 1.3) both; }
 }
 @keyframes obub { from { opacity: 0; transform: translate(-16px, -50%) scale(.9); } }
+
+/* Emote che vola: le tue in basso, quelle dell'avversario in alto. Solo transform e opacity. */
+.oemote { position: fixed; left: 50%; z-index: 58; width: 0; height: 0; pointer-events: none; }
+.oemote.them { top: 24vh; }
+.oemote.me { bottom: 30vh; }
+.oeback, .oepop { position: absolute; left: 0; top: 0; }
+.oepop { display: grid; justify-items: center; width: 180px; margin: -78px 0 0 -90px; }
+.oecv { width: 132px; height: 132px; image-rendering: pixelated; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, .55)); }
+.oelab {
+  margin-top: -6px; padding: 3px 12px 4px; border-radius: 3px; background: var(--ink); color: var(--mustard);
+  font-family: var(--display); font-weight: 400; font-size: 1.05rem; letter-spacing: .08em; white-space: nowrap;
+  box-shadow: 0 0 0 3px var(--mustard), 0 4px 0 3px #000;
+}
+.oemote.them .oelab { color: #5fd0e0; box-shadow: 0 0 0 3px #5fd0e0, 0 4px 0 3px #000; }
+.oewho { margin-top: 8px; font-family: var(--display); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--bone); text-shadow: 0 2px 0 #000; }
+.oering { position: absolute; left: -70px; top: -70px; width: 140px; height: 140px; border-radius: 50%; border: 6px solid var(--mustard); opacity: 0; }
+.oemote.them .oering { border-color: #5fd0e0; }
+.oesparks i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; background: var(--c); opacity: 0; }
+.oepop { animation: oefade 2.2s ease-out both; }
+@keyframes oefade { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .oepop { animation: oepop 2.7s cubic-bezier(.2, .9, .3, 1) both; }
+  .oemote.them .oepop { animation-name: oepopdown; }
+  .oebob { animation: oebob .5s ease-in-out .5s 4 alternate both; }
+  .oering { animation: oering .6s ease-out .08s both; }
+  .oesparks i { animation: oespark .75s cubic-bezier(.1, .8, .3, 1) .1s both; }
+}
+@keyframes oepop {
+  0% { opacity: 0; transform: translateY(60px) scale(.2) rotate(-14deg); }
+  14% { opacity: 1; transform: translateY(-10px) scale(1.3) rotate(7deg); }
+  24% { transform: translateY(0) scale(.9) rotate(-4deg); }
+  34% { transform: scale(1.06) rotate(2deg); }
+  44%, 84% { opacity: 1; transform: scale(1) rotate(0); }
+  100% { opacity: 0; transform: translateY(-40px) scale(.7); }
+}
+@keyframes oepopdown {
+  0% { opacity: 0; transform: translateY(-60px) scale(.2) rotate(14deg); }
+  14% { opacity: 1; transform: translateY(10px) scale(1.3) rotate(-7deg); }
+  24% { transform: translateY(0) scale(.9) rotate(4deg); }
+  34% { transform: scale(1.06) rotate(-2deg); }
+  44%, 84% { opacity: 1; transform: scale(1) rotate(0); }
+  100% { opacity: 0; transform: translateY(-30px) scale(.7); }
+}
+@keyframes oebob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-8px) rotate(3deg); } }
+@keyframes oering { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(2.1); } }
+@keyframes oespark { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
 
 @media (max-width: 560px) {
   .ochoice { grid-template-columns: 1fr; }
@@ -150,7 +271,20 @@ body:not([data-online]) .ochatbtn, body:not([data-online]) .ochat { display: non
   .dlobby .oav, .dlobby .ohole { grid-row: span 2; width: 64px; height: 64px; }
   .dlobby .dpl > b, .dlobby .dpl > small { justify-self: start; text-align: left; }
   .ospec li { grid-template-columns: 22px 24px minmax(0, 1fr); grid-template-areas: "n i name" ". . st" ". . defs"; }
-  .ochat { left: 8px; right: 8px; top: auto; bottom: max(8px, env(safe-area-inset-bottom)); transform: none; width: auto; max-height: 70vh; }
-  .ochatbtn { min-height: 56px; }
-  .obubble { left: 8px; }
+  /* Sul telefono il pannello sale dal basso, a tutta larghezza. */
+  .ochatbtn { width: 56px; padding: 4px 3px 7px; }
+  .ochatbtn .ocbit { width: 40px; height: 40px; }
+  .ochat { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: auto; max-height: 76vh; padding-bottom: env(safe-area-inset-bottom); border-radius: 6px 6px 0 0; }
+  .ochatbtn[aria-expanded="true"] { visibility: hidden; }
+  .oemogrid { gap: 6px; }
+  .oemobtn canvas { width: 56px; height: 56px; }
+  .otaunts { grid-template-columns: 1fr; }
+  .obubble { left: 76px; max-width: calc(100vw - 86px); }
+  .oecv { width: 112px; height: 112px; }
+  .oemote.them { top: 20vh; }
+  .oemote.me { bottom: 34vh; }
 }
+@media (max-width: 560px) and (prefers-reduced-motion: no-preference) {
+  .ochat:not([hidden]) { animation-name: ochatup; }
+}
+@keyframes ochatup { from { opacity: .4; transform: translateY(40%); } }

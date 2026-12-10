@@ -15,7 +15,7 @@ Scudo is a single-player card game about cyber defense. It uses vanilla HTML, CS
 | `js/scenes.js`, `js/cutscene.js` | Pixel-art cutscenes drawn in code, and the title screen |
 | `js/fx.js`, `js/audio.js`, `js/bg.js` | Particles, synthesised Web Audio, animated background |
 | `js/duel-rules.js`, `js/game/duel.js` | *Sfida a due*: pure rules of the two-player duel (tested by `tests/check-duel.js`, SIMULATED round win rates in `tests/duel-sim.js`) and its screens, clocks and rounds (`docs/design/10-duel.md`) |
-| `js/game/online.js`, `css/online.css`, `js/i18n/en-online.js` | *Sfida online*: the duel on two devices (title button ONLINE, rooms with a 5-character code, the attacker watching the defense live, chat with taunts, disconnections) reusing the duel screens through `G.duel.kit` (`docs/design/11-online.md`) |
+| `js/game/online.js`, `css/online.css`, `js/i18n/en-online.js` | *Sfida online*: the duel on two devices (title button ONLINE, rooms with a 5-character code, the attacker watching the defense live, emotes, taunts and chat, disconnections; the 8 animated pixel emotes are drawn in `js/game/emotes.js`) reusing the duel screens through `G.duel.kit` (`docs/design/11-online.md`) |
 | `server/` | The online rooms: Cloudflare Worker + one Durable Object per room; rules in `server/src/room.js` (tested by `tests/check-online.js`), how to run and publish in `server/README.md` |
 | `js/autotest.js` | `?autotest` plays a whole campaign and ends with `COMPLETATO` |
 | `tests/`, `tools/` | Node checks and SIMULATED balance simulators (`tests/README.md`); `tools/make-icons.py` (icons, service worker precache list) and `tools/make-screenshots.py` (README screenshots, Playwright) |

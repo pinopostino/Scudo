@@ -65,6 +65,8 @@ const path = require('path'), { pathToFileURL } = require('url');
   ok(to(R.onMessage(s, 0, { t: 'chat', text: 'spam' }, 1500, rand), 0)[0].t === 'slow', 'chat too fast is slowed down');
   ok(to(R.onMessage(s, 0, { t: 'taunt', id: 'firewall' }, 3000, rand), 1)[0].id === 'firewall', 'taunts are relayed by id');
   ok(R.onMessage(s, 0, { t: 'taunt', id: '<script>' }, 6000, rand).out.length === 0, 'bad taunt id is dropped');
+  const em = to(R.onMessage(s, 1, { t: 'emote', id: 'lol' }, 6000, rand), 0)[0];
+  ok(em && em.t === 'emote' && em.id === 'lol' && em.from === 1 && !R.queueable(em), 'emotes are relayed by id and never queued');
   ok(R.onMessage(s, 0, { t: 'chat', text: '   ' }, 9000, rand).out.length === 0, 'empty chat is dropped');
 
   // disconnection, return, offline queue

@@ -80,6 +80,7 @@ const PRECACHE = [
   './js/game/tutorial.js',
   './js/game/academy.js',
   './js/game/duel.js',
+  './js/game/emotes.js',
   './js/game/online.js',
   './js/game/holo.js',
   './js/game/menu.js',
