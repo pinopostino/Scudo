@@ -62,3 +62,11 @@ python tests/online-e2e.py http://127.0.0.1:8787 --phone   # local server (npm r
 ```
 
 `check-online.js` drives the room rules without Cloudflare: lobby and seats, start, who may send what, score and end of the match, rematch, chat limits, disconnections, missed moves kept for a player who comes back, forfeits and room expiry. `online-e2e.py` opens `index.html?autotest=online&bot=host` and `...&bot=join&room=CODE` and waits for both pages to print `ONLINE MATCH OK` (design: `docs/design/11-online.md`).
+
+## eclissi-sim.js (Operazione Eclissi)
+
+```
+node tests/eclissi-sim.js [--n 3000] [--seed 7]   # checks of the computer defender, SIMULATED city win rates, prints ECLISSI CPU: OK
+```
+
+Loads `js/data.js`, `js/duel-rules.js` and `js/eclissi-cpu.js` and plays rounds that follow the table (credits per turn, hand of 5 with guided draw, 2 cards per phase, reserves, a blocked phase uncovers the next card). It checks that the defender builds a deck of 10 different allowed cards, makes only legal moves and never gets easier from one city to the next, and prints how often a random and a smart attacker take each city (design: `docs/design/12-eclissi.md`). The whole mode in the browser: `index.html?autotest=eclissi`, ends `ECLISSI OK`.

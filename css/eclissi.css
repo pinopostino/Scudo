@@ -1,0 +1,225 @@
+/* Scudo, Operazione Eclissi (js/game/eclissi.js, js/game/eclissi-face.js): titolo cattivo, finto ransomware, scene parlate, barra del capo in partita.
+   Si anima solo transform e opacity; i movimenti decorativi stanno dentro prefers-reduced-motion: no-preference. */
+
+/* ---------- titolo ---------- */
+body:not([data-eclissi]) #eclMain { display: none; }
+body[data-eclissi] #cutTitle .titlemain:not(.eclmain) { display: none; }
+body[data-eclissi] #cut.istitle { background: #07040a; }
+body[data-eclissi] #cut.istitle .cutstage { position: relative; }
+body[data-eclissi] #cut.istitle .cutstage::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 78% 22%, rgba(255, 176, 0, .12), transparent 40%), linear-gradient(rgba(168, 44, 28, .28), rgba(2, 6, 11, .35));
+}
+body[data-eclissi] #cutTitle .kicker { color: var(--red-hi); }
+body[data-eclissi] #cutTitle .biglogo, #cutTitle .biglogo.eclscramble { position: relative; color: var(--red-hi); text-shadow: 0 4px 0 #3b140f; }
+body[data-eclissi] #cutTitle .biglogo::before, body[data-eclissi] #cutTitle .biglogo::after,
+#cutTitle .biglogo.eclscramble::before, #cutTitle .biglogo.eclscramble::after {
+  content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: .8; text-shadow: none;
+}
+body[data-eclissi] #cutTitle .biglogo::before, #cutTitle .biglogo.eclscramble::before { color: #6fd8ff; clip-path: inset(0 0 62% 0); transform: translateX(-3px); }
+body[data-eclissi] #cutTitle .biglogo::after, #cutTitle .biglogo.eclscramble::after { color: var(--mustard); clip-path: inset(70% 0 0 0); transform: translateX(3px); }
+body[data-eclissi] #cutTitle .tagline { color: var(--bone); }
+body[data-eclissi] #cutTitle .whoami { color: var(--muted); }
+#eclMain .btn.primary { background: var(--red-hi); border-color: #3b140f; color: var(--bone); }
+#eclMain #eclBack { border-style: dashed; }
+@media (prefers-reduced-motion: no-preference) {
+  body[data-eclissi] #cutTitle .biglogo::before { animation: eglA 3.2s steps(1) infinite; }
+  body[data-eclissi] #cutTitle .biglogo::after { animation: eglB 2.7s steps(1) infinite; }
+  #cutTitle .biglogo.eclscramble { animation: eshake .18s steps(2) infinite; }
+  #cut.eclfreeze .cutbox { animation: efreeze .5s steps(3) both; }
+}
+@keyframes eglA { 0%, 86%, 100% { transform: translateX(-3px); } 88% { transform: translate(-9px, 2px); } 92% { transform: translate(5px, -2px); } }
+@keyframes eglB { 0%, 80%, 100% { transform: translateX(3px); } 83% { transform: translate(10px, -1px); } 90% { transform: translate(-6px, 2px); } }
+@keyframes eshake { 0% { transform: translate(-2px, 1px); } 50% { transform: translate(3px, -1px); } 100% { transform: translate(0, 0); } }
+@keyframes efreeze { 0% { transform: none; } 30% { transform: translate(-6px, 2px) skewX(-4deg); } 60% { transform: translate(4px, -2px) skewX(3deg); } 100% { transform: scale(.985); opacity: .6; } }
+
+/* ---------- il finto ransomware ---------- */
+.erx { position: fixed; inset: 0; z-index: 65; display: grid; place-items: center; padding: 16px; overflow: auto; cursor: default; }
+/* all'inizio si vede il titolo che si corrompe sotto il disturbo; con la finestra il fondo diventa nero */
+.erx::before { content: ''; position: absolute; inset: 0; background: #02060b; opacity: 0; transition: opacity .5s; pointer-events: none; }
+.erx.dark::before { opacity: 1; }
+.erxnoise { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; pointer-events: none; }
+.erxskip { position: fixed; top: max(10px, env(safe-area-inset-top)); right: 12px; z-index: 3; min-height: 44px; }
+.erxwin { position: relative; z-index: 1; width: min(580px, 94vw); border: 4px solid var(--red-hi); border-radius: 6px; background: #0b0f16; box-shadow: 0 0 0 4px #02060b, 0 12px 0 rgba(0, 0, 0, .55); }
+.erxbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--red-hi); color: #02060b; font-family: var(--display); letter-spacing: .06em; }
+.erxbar i { width: 10px; height: 10px; background: #02060b; }
+.erxbar span { margin-left: 6px; }
+.erxbody { display: grid; grid-template-columns: 84px 1fr; gap: 14px; padding: 14px; }
+.erxlock { width: 84px; height: 84px; image-rendering: pixelated; }
+.erxh { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(1.15rem, 4vw, 1.7rem); line-height: 1.1; color: var(--red-hi); }
+.erxsub { margin: 6px 0 10px; color: var(--bone); }
+.erxfiles { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 2px; font-family: 'Courier New', monospace; font-size: .8rem; }
+.erxfiles li { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); }
+.erxfiles li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.erxfiles li b { color: var(--red-hi); text-transform: uppercase; font-size: .72rem; letter-spacing: .06em; }
+.erxprog { height: 12px; border: 2px solid var(--red-hi); background: #02060b; overflow: hidden; }
+.erxprog i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--red-hi) 0 8px, var(--red) 8px 12px); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+.erxtime { margin: 10px 0 0; font-family: var(--display); color: var(--muted); }
+.erxtime b { font-weight: 400; font-size: 1.4rem; color: var(--mustard); margin-left: 6px; }
+.erxnote { margin: 0; padding: 6px 14px 10px; font-size: .75rem; color: var(--muted); }
+.erxtalk { position: relative; z-index: 1; display: grid; justify-items: center; gap: 14px; width: min(680px, 94vw); }
+.erxstamp { margin: 0; padding: 6px 14px; border: 4px solid var(--red-hi); border-radius: 6px; font-family: var(--display); font-size: clamp(1.1rem, 4.5vw, 1.8rem); color: var(--red-hi); transform: rotate(-4deg); background: #02060b; }
+.erx.flash::after { content: ''; position: fixed; inset: 0; background: var(--bone); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .erxwin:not([hidden]) { animation: erxin .35s cubic-bezier(.2, .9, .3, 1.4) both; }
+  .erxwin.locked { animation: erxthud .3s ease-out; }
+  .erxwin.glitch { animation: erxglitch .5s steps(4) infinite; }
+  .erxwin.out { animation: erxout .38s ease-in forwards; }
+  .erxfiles li { animation: erxrow .22s ease-out both; }
+  .erxstamp { animation: erxstamp .45s cubic-bezier(.2, .9, .3, 1.5) both; }
+  .erx.flash::after { animation: erxflash .42s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .erxwin.out { opacity: 0; }
+}
+@keyframes erxin { from { opacity: 0; transform: scale(.6) rotate(-2deg); } to { opacity: 1; transform: none; } }
+@keyframes erxthud { 0% { transform: scale(1.04); } 100% { transform: none; } }
+@keyframes erxglitch { 0% { transform: translate(0); } 25% { transform: translate(-8px, 2px) skewX(6deg); } 50% { transform: translate(6px, -3px); } 75% { transform: translate(-3px, 0) skewX(-4deg); } 100% { transform: translate(0); } }
+@keyframes erxout { to { opacity: 0; transform: scale(.4) skewX(12deg); } }
+@keyframes erxrow { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@keyframes erxstamp { from { opacity: 0; transform: scale(2.2) rotate(-12deg); } to { opacity: 1; transform: rotate(-4deg); } }
+@keyframes erxflash { 0% { opacity: .85; } 100% { opacity: 0; } }
+
+/* ---------- il capo che parla ---------- */
+.etalk { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; cursor: pointer; }
+.etface { width: 112px; height: 112px; image-rendering: pixelated; border: 4px solid #3b140f; border-radius: 6px; background: #05080e; box-shadow: 0 0 0 3px var(--red-hi), 0 8px 0 rgba(0, 0, 0, .5); }
+.ettxt { position: relative; min-width: 0; padding: 10px 14px; border: 3px solid rgba(238, 79, 58, .7); border-radius: 8px; background: rgba(2, 6, 11, .92); }
+.ettxt::before { content: ''; position: absolute; left: -11px; top: 50%; width: 14px; height: 14px; margin-top: -7px; background: rgba(2, 6, 11, .92); border-left: 3px solid rgba(238, 79, 58, .7); border-bottom: 3px solid rgba(238, 79, 58, .7); transform: rotate(45deg); }
+.etwho { margin: 0 0 4px; font-size: .78rem; color: var(--muted); }
+.etwho b { font-family: var(--display); font-weight: 400; font-size: 1.05rem; color: var(--red-hi); letter-spacing: .06em; }
+.etline { margin: 0; min-height: 2.6em; font-size: 1.08rem; line-height: 1.3; color: var(--bone); }
+.ethint { display: block; min-height: 1em; margin-top: 4px; font-size: .72rem; color: var(--muted); text-align: right; }
+.etalk.big .etface { width: 160px; height: 160px; }
+.etalk.big { grid-template-columns: 1fr; justify-items: center; }
+.etalk.big .ettxt { width: 100%; }
+.etalk.big .ettxt::before { left: 50%; top: -11px; margin: 0 0 0 -7px; border-left: 3px solid rgba(238, 79, 58, .7); border-bottom: 0; border-top: 3px solid rgba(238, 79, 58, .7); }
+.etalk.mini { gap: 8px; cursor: default; }
+.etalk.mini .etface { width: 44px; height: 44px; border-width: 2px; box-shadow: 0 0 0 2px var(--red-hi); }
+.etalk.mini .ettxt { padding: 4px 8px; border-width: 2px; }
+.etalk.mini .ettxt::before { display: none; }
+.etalk.mini .etwho { margin: 0; font-size: .66rem; }
+.etalk.mini .etwho b { font-size: .8rem; }
+.etalk.mini .etline { min-height: 1.3em; font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.etalk.mini .ethint { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .etalk.talk .etface { animation: etbob .5s ease-in-out infinite alternate; }
+}
+@keyframes etbob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+
+/* ---------- scene: briefing, mazzo di Scudo, esito, finale ---------- */
+.escene {
+  position: fixed; inset: 0; z-index: 50; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 58px 14px 28px; background: radial-gradient(ellipse at 50% 30%, #2a0b08, #05060b 70%); color: var(--bone); cursor: pointer;
+}
+/* centrata quando c'è posto, dall'alto quando la scena è più lunga dello schermo */
+.escene > * { flex: none; }
+.escene > :first-child { margin-top: auto; }
+.escene > :last-child { margin-bottom: auto; }
+.escene[hidden] { display: none; }
+.esskip { position: fixed; top: max(10px, env(safe-area-inset-top)); right: 12px; z-index: 3; min-height: 44px; }
+.eshead { text-align: center; }
+.eshead .kicker { margin: 0; color: var(--red-hi); font-family: var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.eshead h2 { margin: 2px 0 0; font-family: var(--display); font-weight: 400; font-size: clamp(1.3rem, 5vw, 2rem); }
+.esstage { position: relative; width: min(640px, 92vw); aspect-ratio: 16 / 9; border: 4px solid #02060b; box-shadow: 0 0 0 3px var(--red-hi), 0 10px 0 rgba(0, 0, 0, .5); overflow: hidden; }
+.esbg { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.esvig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(2, 6, 11, .75)), linear-gradient(rgba(168, 44, 28, .18), rgba(168, 44, 28, .18)); }
+.estalk { width: min(640px, 92vw); }
+.esfoot { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 44px; }
+.esfoot .btn.primary { background: var(--red-hi); border-color: #3b140f; color: var(--bone); }
+.escene.ebrief .esbg { filter: saturate(.8); }
+@media (prefers-reduced-motion: no-preference) {
+  .escene:not([hidden]) .eshead { animation: esin .4s ease-out both; }
+  .escene:not([hidden]) .esstage { animation: esin .5s .08s ease-out both; }
+  .esbg.swap { animation: esswap .4s steps(3); }
+}
+@keyframes esin { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes esswap { 0% { opacity: .2; transform: translateX(-6px); } 50% { opacity: .7; transform: translateX(4px); } 100% { opacity: 1; transform: none; } }
+
+/* mazzo di Scudo: dorsi blu che arrivano uno alla volta */
+.edeck { cursor: default; background: radial-gradient(ellipse at 50% 35%, #0c2540, #05060b 72%); }
+.edeck .eshead .kicker { color: #6fa8ff; }
+.edemb { width: 96px; height: 96px; image-rendering: pixelated; }
+.eddesc { max-width: 520px; margin: 0; text-align: center; color: var(--muted); }
+.edbacks { --cw: 54px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 360px; min-height: calc(54px * 1.46 * 2 + 6px); }
+.edbacks .slot { cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .edbacks .slot { animation: eddeal .38s cubic-bezier(.2, .9, .3, 1.3) both; }
+  .edemb { animation: edpulse 1.2s ease-in-out infinite alternate; }
+}
+@keyframes eddeal { from { opacity: 0; transform: translateY(-40px) rotate(-14deg) scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes edpulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+/* esito della città */
+.eres { cursor: default; }
+.esstamp {
+  position: absolute; left: 50%; top: 50%; padding: 6px 16px; border: 5px solid var(--red-hi); border-radius: 8px; background: rgba(2, 6, 11, .78);
+  font-family: var(--display); font-size: clamp(1.2rem, 5vw, 2.2rem); color: var(--red-hi); white-space: nowrap; transform: translate(-50%, -50%) rotate(-8deg);
+}
+.eres.lose .esstamp { border-color: #6fa8ff; color: #6fa8ff; }
+.eres.lose { background: radial-gradient(ellipse at 50% 30%, #0b2034, #05060b 70%); }
+.eres .dcountline { margin: 0; font-family: var(--display); color: var(--muted); }
+.esdetails { width: min(640px, 92vw); }
+.esdetails summary { cursor: pointer; font-family: var(--display); color: var(--muted); padding: 6px 0; }
+.esdetails .dreveal em { font-style: normal; color: var(--mustard); font-size: .85rem; }
+.esdetails .dreveal li { grid-template-columns: 22px 22px 1fr auto; align-items: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .esstamp { animation: esstamp .5s 1.6s cubic-bezier(.2, .9, .3, 1.5) both; }
+  .esdetails .dreveal li { animation: esin .3s calc(var(--i) * 60ms) ease-out both; }
+}
+@keyframes esstamp { from { opacity: 0; transform: translate(-50%, -50%) rotate(-20deg) scale(2.4); } to { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg); } }
+
+/* fine dell'operazione */
+.eend { cursor: default; text-align: center; }
+.eend p { max-width: 480px; margin: 0; }
+.eend .kicker { color: var(--red-hi); font-family: var(--display); letter-spacing: .08em; }
+.eend h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 6vw, 2.6rem); }
+.eendring { display: block; width: 120px; height: 120px; border-radius: 50%; background: #02060b; box-shadow: 0 0 0 5px var(--mustard), 0 0 0 10px rgba(255, 176, 0, .25); }
+@media (prefers-reduced-motion: no-preference) { .eendring { animation: edpulse 1.6s ease-in-out infinite alternate; } }
+
+/* ---------- in partita: la barra del capo, il tavolo che non risponde ---------- */
+.ehud {
+  position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(84px, calc(50vw - 330px)); right: max(8px, calc(50vw - 330px)); z-index: 44;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 8px;
+  border: 3px solid var(--red-hi); border-radius: 8px; background: rgba(2, 6, 11, .94); box-shadow: 0 5px 0 rgba(0, 0, 0, .5);
+}
+.ehud[hidden] { display: none; }
+.ehface { min-width: 0; }
+.ehchain { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
+.ehchain li { position: relative; display: grid; justify-items: center; gap: 1px; width: 30px; padding: 2px 0 3px; border: 2px solid rgba(238, 79, 58, .55); border-radius: 5px; background: #2a0b08; color: var(--bone); font-size: 15px; }
+.ehchain li b { font-family: var(--display); font-weight: 400; font-size: .62rem; color: var(--muted); line-height: 1; }
+.ehchain li .ehres { position: absolute; right: -6px; top: -7px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--mustard); color: var(--ink); font-style: normal; font-family: var(--display); font-size: .6rem; }
+.ehchain li.now { border-color: var(--mustard); }
+.ehchain li.seen { border-style: dashed; }
+.ehchain li.ok { border-color: #6fa8ff; background: #10305a; opacity: .75; }
+.ehchain li.ko { border-color: var(--red-hi); background: var(--red); }
+.ehchain li.ok::after, .ehchain li.ko::after { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 1.1rem; }
+.ehchain li.ok::after { content: '✕'; color: #6fa8ff; background: rgba(2, 6, 11, .55); }
+.eshield { position: fixed; inset: 0; z-index: 43; cursor: progress; }
+body[data-eclplay] #table { padding-top: 70px; }
+body[data-eclplay] .duelclock, body[data-eclplay] .dflash, body[data-eclplay] #duel .dsb { display: none; }
+body[data-eclplay] #duel { background: radial-gradient(ellipse at 50% 20%, #2a0b08, #05060b 70%); }
+#advanceBtn.eclpress { transform: scale(.92); }
+@media (prefers-reduced-motion: no-preference) {
+  .ehud:not([hidden]) { animation: ehin .4s cubic-bezier(.2, .9, .3, 1.3) both; }
+  .ehchain li.now { animation: ehnow .8s ease-in-out infinite alternate; }
+  .ehchain li.hit { animation: ehhit .4s cubic-bezier(.2, .9, .3, 1.6); }
+}
+@keyframes ehin { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: none; } }
+@keyframes ehnow { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@keyframes ehhit { 0% { transform: scale(1.5); } 100% { transform: scale(1); } }
+
+@media (max-width: 560px) {
+  .ehud { left: 80px; right: 6px; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 5px 6px; }
+  .ehchain li { min-width: 0; }
+  .ehchain { justify-content: space-between; }
+  .ehchain li { width: auto; flex: 1; }
+  body[data-eclplay] #table { padding-top: 112px; }
+  /* le colonne del turno scorrono dentro la pista: la pagina non si allarga sotto la barra */
+  body[data-eclplay] .trackwrap { overflow-x: auto; }
+  .erxbody { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .erxlock { width: 64px; height: 64px; }
+  .erxfiles li { text-align: left; }
+  .etalk:not(.mini):not(.big) .etface { width: 76px; height: 76px; }
+  .etalk.big .etface { width: 120px; height: 120px; }
+  .escene { padding-top: 60px; align-content: start; }
+}

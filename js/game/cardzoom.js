@@ -172,7 +172,7 @@
   const HINT = 'scudo-zoomhint-v1';
   G.bus.on('mission:start', () => {
     let seen = false; try { seen = localStorage.getItem(HINT) === '1'; } catch (e) { /* ignora */ }
-    if (seen || K.AUTO) return;
+    if (seen || K.AUTO || document.body.dataset.eclplay) return;   // hook Scudo 3.0: in Operazione Eclissi le carte le gioca Scudo
     let n = 0;
     const iv = setInterval(() => {
       if (S.mode !== 'plan' || !$('modal').hidden || !$('cut').hidden) { if (++n > 80) clearInterval(iv); return; }

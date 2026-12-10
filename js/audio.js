@@ -150,8 +150,31 @@
       bass: [1, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0],
       dr: { k: [0, 8], kv: .14, s: [4, 12], sv: .05 },
     }),
+    // Operazione Eclissi (js/game/eclissi.js): Re frigio, lento, cassa a battito di cuore e basso a dente di sega.
+    dark: make({
+      bpm: 66, lw: 'triangle', lv: .2, pluck: false, aw: 'square', av: .028, bw: 'sawtooth', bv: .08,
+      prog: P([50, 'm'], [51, 'M'], [50, 'm'], [48, 'm'], [46, 'M'], [45, 'M'], [50, 'm'], [51, 'M']),
+      lead: ['d5:8 .:4 eb5:4', 'd5:4 .:4 a4:8', 'f5:6 eb5:2 d5:8', 'c5:4 eb5:4 g4:8', 'bb4:8 a4:4 .:4', 'c#5:6 e5:2 a4:8', 'd5:4 f5:4 a5:4 g#5:4', 'a5:12 .:4'],
+      arp: [0, -1, -1, 1, -1, -1, 2, -1, -1, 1, -1, -1, 0, -1, -1, -1],
+      bass: [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+      dr: { k: [0, 3], kv: .15 },
+    }),
+    // Eclissi all'attacco: ostinato frigio a 132 bpm, cassa dritta.
+    darkatk: make({
+      bpm: 132, lw: 'square', lv: .09, pluck: true, aw: 'triangle', av: 0, bw: 'sawtooth', bv: .07,
+      prog: P([50, 'm'], [50, 'm'], [48, 'm'], [46, 'M'], [50, 'm'], [51, 'M'], [48, 'm'], [45, 'M']),
+      lead: ['d4:2 d4:2 eb4:2 d4:2 d4:2 d4:2 f4:2 eb4:2', 'd4:2 d4:2 eb4:2 d4:2 g4:2 f4:2 eb4:2 d4:2', 'c4:2 c4:2 d4:2 c4:2 c4:2 c4:2 eb4:2 d4:2', 'bb3:2 bb3:2 c4:2 bb3:2 a3:2 bb3:2 c#4:2 e4:2',
+        'd5:2 d4:2 eb5:2 d4:2 f5:2 d4:2 eb5:2 d4:2', 'g5:2 d4:2 f5:2 d4:2 eb5:2 d4:2 d5:2 d4:2', 'c5:2 c4:2 eb5:2 c4:2 g5:2 c4:2 f5:2 eb5:2', 'e5:4 c#5:4 a4:4 g#4:2 a4:2'],
+      arp: null,
+      bass: [1, 0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 0],
+      dr: { k: [0, 4, 8, 12], kv: .12, s: [4, 12], sv: .05, h: [2, 6, 10, 14], hv: .025 },
+    }),
   };
   const ALIAS = { cut: 'title', title: 'title', prep: 'prep', shop: 'shop', attack: 'attack', finale: 'finale' };
+  // hook Scudo 3.0: con l'umore 'eclissi' ogni traccia diventa la sua versione cattiva.
+  const DARK = { title: 'dark', prep: 'dark', shop: 'dark', attack: 'darkatk', finale: 'dark' };
+  let mood = '';
+  const trackOf = name => TRACKS[mood === 'eclissi' ? DARK[ALIAS[name]] : ALIAS[name]];
 
   // Un passo (sedicesimo) della traccia, programmato al tempo t.
   function play(T, st, t) {
@@ -178,7 +201,7 @@
   function sched() {
     clearTimeout(timer); timer = null;
     if (!mus || !ac) return;
-    const T = TRACKS[ALIAS[cur]], now = ac.currentTime;
+    const T = trackOf(cur), now = ac.currentTime;
     if (next < now - .1) next = now + .05;   // scheda in background: riallinea invece di recuperare a raffica
     while (next < now + AHEAD) {
       play(T, step, next);
@@ -202,6 +225,11 @@
     breach:      (t, d) => { voice('triangle', 52, t, .4, .06, d); voice('triangle', 46, t + .12, .6, .06, d); noise(t, .2, .03, 'lowpass', 600); },
     rankup:      (t, d) => { [72, 76, 79, 84, 88].forEach((m, i) => { voice('square', m, t + i * .09, .16, .035, d, true); voice('triangle', m - 12, t + i * .09, .2, .05, d); }); voice('triangle', 91, t + .5, .7, .05, d); },
     achievement: (t, d) => { [88, 95].forEach((m, i) => { voice('triangle', m, t + i * .12, .5, .05, d, true); voice('sine', m + 12, t + i * .12, .4, .02, d, true); }); },
+    // Operazione Eclissi: il nastro che rallenta, il disturbo, il lucchetto che si chiude, la città che si spegne.
+    tapestop:    (t, d) => { sweep('sawtooth', 420, 38, t, .9, .05, d); sweep('triangle', 210, 30, t, 1, .07, d); },
+    glitch:      (t, d) => { for (let i = 0; i < 6; i++) voice('square', 30 + Math.random() * 60, t + i * .05, .04, .03, d); noise(t, .3, .04, 'bandpass', 2400); },
+    lock:        (t, d) => { voice('square', 33, t, .08, .06, d); voice('square', 28, t + .09, .3, .06, d); noise(t, .12, .05, 'lowpass', 900); },
+    blackout:    (t, d) => { sweep('triangle', 180, 36, t, 1.4, .08, d); voice('sawtooth', 38, t + .2, 1.2, .04, d); },
   };
   function stinger(name) {
     if (!sfx || !STING[name]) return;
@@ -216,7 +244,8 @@
     music(v) { mus = v; if (v) start(); else stop(); },
     isMusic() { return mus; },
     tempo(isFast) { fast = isFast; },
-    track(name) { if (ALIAS[name] && name !== cur) { const was = ALIAS[cur]; cur = name; if (ALIAS[name] !== was) { step = 0; fillNow = false; } } },
+    track(name) { if (ALIAS[name] && name !== cur) { const was = trackOf(cur); cur = name; if (trackOf(name) !== was) { step = 0; fillNow = false; } } },
+    mood(m) { if (m !== undefined && m !== mood) { mood = m; step = 0; fillNow = false; } return mood; },   // hook Scudo 3.0: Operazione Eclissi
     currentTrack() { return cur; },
     intensity(x) { if (x !== undefined) intens = Math.max(0, Math.min(1, +x || 0)); return intens; },
   };
