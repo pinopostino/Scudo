@@ -92,6 +92,7 @@
     U.fly(s, () => U.reflow(el.hand, () => { el.hand.appendChild(s); U.fan(el.hand); }));
     S.enc.placed[p] = S.enc.placed[p].filter(x => x !== s);
     S.enc.credits += s._paid; s._at = null; s._paid = 0;
+    G.bus.emit('def:unplaced', { p });   // hook Scudo 3.0
     slotState(p);
     A.blip(330, .06, 'triangle');
     ui(); say(S.defaultInfo);

@@ -98,15 +98,18 @@
   // Sul desktop largo la mano sta accanto alla pista (css/mobile.css). Altrove, al primo turno la pagina scorre in modo che
   // le caselle delle fasi stiano in vista sopra la mano fissa in basso.
   const sideHand = matchMedia('(min-width: 1180px) and (max-height: 960px)');
+  K.focusArena = () => {
+    const where = G.layout ? G.layout.pos() : sideHand.matches ? 'right' : 'bottom';
+    if (where !== 'bottom' && where !== 'top') return;
+    const anchor = where === 'top' ? $('hand') : $('track');
+    window.scrollTo({ top: Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - 56), behavior: U.calm ? 'auto' : 'smooth' });
+  };
   G.bus.on('mission:start', () => {
     let n = 0;
     const iv = setInterval(() => {
       if (S.mode === 'plan' && !K.el.arena.hidden) {
         clearInterval(iv);
-        // Disposizione scelta dal giocatore (js/game/layout.js): con la mano di lato non serve scorrere; con la mano sopra si porta in vista la mano.
-        const where = G.layout ? G.layout.pos() : sideHand.matches ? 'right' : 'bottom';
-        const anchor = where === 'top' ? $('hand') : $('track');
-        if (where === 'bottom' || where === 'top') window.scrollTo({ top: Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - 56), behavior: U.calm ? 'auto' : 'smooth' });
+        K.focusArena();
       } else if (++n > 50) clearInterval(iv);
     }, 100);
   });

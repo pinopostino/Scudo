@@ -43,6 +43,7 @@
     "coperta": "face down",
     "{0} legge gli indizi e sceglie 10 difese.": "{0} is reading the clues and choosing 10 defenses.",
     "{0} ha scelto il mazzo: si parte.": "{0} has chosen the deck: here we go.",
+    "Mano del difensore": "Defender’s hand",
     "{0} difende: turno {1} di {2}.": "{0} is defending: turn {1} of {2}.",
     "La tua catena sotto attacco": "Your chain under fire",
     "Il mazzo di {0}": "{0}'s deck",

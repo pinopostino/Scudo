@@ -35,36 +35,13 @@
 .oempty { opacity: .7; border-style: dashed !important; }
 .ohole { display: grid; place-items: center; width: 88px; height: 88px; border: 4px dashed rgba(147, 170, 184, .5); border-radius: 14px; font-family: var(--display); font-size: 2rem; color: var(--muted); }
 
-/* ---------- l'attaccante guarda la difesa ---------- */
-.ogoal { display: flex; align-items: baseline; gap: 6px; padding: 4px 10px; border: 3px solid var(--side); border-radius: 999px; background: var(--ink); font-family: var(--display); font-size: .8rem; }
-.ogoal span { color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
-.ogoal b { font-weight: 400; font-size: 1.05rem; color: var(--bone); }
-.ospec { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
-.ospec li {
-  display: grid; grid-template-columns: 26px 24px minmax(0, 1fr) auto; grid-template-areas: "n i name st" ". . defs defs"; gap: 4px 10px; align-items: center;
-  padding: 8px 10px; border: 3px solid rgba(147, 170, 184, .3); border-radius: 8px; background: var(--felt);
-}
-.ospec li > b { grid-area: n; font-family: var(--display); font-weight: 400; font-size: 1.1rem; color: var(--muted); }
-.ospec .dri { grid-area: i; }
-.ospec .osn { grid-area: name; display: grid; line-height: 1.25; }
-.ospec .osn small { color: var(--muted); font-size: .78rem; }
-.ospec .osn em { font-style: normal; color: var(--mustard); font-size: .85rem; }
-.ospec .ost { grid-area: st; font-family: var(--display); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.ospec .odefs { grid-area: defs; display: flex; flex-wrap: wrap; gap: 6px; }
-.ospec .odefs:empty { display: none; }
-.ospec li.now { border-color: var(--mustard); }
-.ospec li.now .ost { color: var(--mustard); }
-.ospec li.ok { border-color: #5d9cf0; background: rgba(36, 104, 196, .22); }
-.ospec li.ok .ost { color: #8cc0ff; }
-.ospec li.ko { border-color: var(--red-hi); background: rgba(168, 44, 28, .22); }
-.ospec li.ko .ost { color: var(--red-hi); }
-.odef { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 3px; border-radius: 6px; background: var(--bone); color: var(--ink); font-size: .8rem; }
-.odef .mini { width: 18px; height: 18px; padding: 2px; border-radius: 4px; background: var(--blue); fill: var(--bone); }
-.odef i { font-style: normal; }
-.odeck { display: flex; flex-wrap: wrap; gap: 6px; }
-.dspec h3 { margin: 16px 0 6px; font-family: var(--display); font-weight: 400; color: var(--muted); letter-spacing: .06em; }
-@media (prefers-reduced-motion: no-preference) {
-  .ospec li { transition: border-color .25s, background-color .25s; }
+/* ---------- lo stesso tavolo, in sola lettura per l'attaccante ---------- */
+#table[data-spectating] .bslot, #table[data-spectating] .slot { cursor: default; }
+#table[data-spectating] .hand .slot:hover { --lift: 0px; }
+#table[data-spectating] .blue .back { background: var(--blue); }
+#table[data-spectating] .bslot .slot { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  #table[data-spectating] .blue .flip { transition: none; }
 }
 
 /* ---------- attesa ---------- */
@@ -81,6 +58,11 @@
 
 /* ---------- orologio dell'avversario, avvisi ---------- */
 .duelclock.omirror { border-style: dashed; }
+.duelclock.omirror.ontable {
+  left: calc(100vw - max(8px, env(safe-area-inset-right))); right: auto; transform: translateX(-100%);
+  max-width: calc(100vw - 80px);
+}
+.duelclock.omirror.ontable span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .obanner {
   position: fixed; left: 50%; top: calc(max(8px, env(safe-area-inset-top)) + 52px); z-index: 57; transform: translateX(-50%);
   max-width: min(92vw, 560px); padding: 8px 16px; border: 3px solid var(--red-hi); border-radius: 8px; background: var(--ink); color: var(--bone);
@@ -265,12 +247,9 @@ body:not([data-online]) .ochatbtn, body:not([data-online]) .ochat { display: non
 
 @media (max-width: 560px) {
   .ochoice { grid-template-columns: 1fr; }
-  .dspec .dtop { flex-wrap: wrap; }
-  .dspec .ogoal { order: 3; width: 100%; justify-content: center; }
   .dlobby .dpl { grid-template-columns: auto 1fr; }
   .dlobby .oav, .dlobby .ohole { grid-row: span 2; width: 64px; height: 64px; }
   .dlobby .dpl > b, .dlobby .dpl > small { justify-self: start; text-align: left; }
-  .ospec li { grid-template-columns: 22px 24px minmax(0, 1fr); grid-template-areas: "n i name" ". . st" ". . defs"; }
   /* Sul telefono il pannello sale dal basso, a tutta larghezza. */
   .ochatbtn { width: 56px; padding: 4px 3px 7px; }
   .ochatbtn .ocbit { width: 40px; height: 40px; }
