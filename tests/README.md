@@ -52,3 +52,13 @@ Output:
 `check-data.js` also loads `js/game/profile.js` (no DOM needed, the profile stays in memory) and checks the progression tables (ranks, decks, threat levels, HQ, cosmetics: every unlock has a condition text, every reward a reason, the full HQ stays under `G.PROG.CAP`) plus a few functional cases (stars, XP, rank-up, determinism, HQ purchase).
 
 `sim.js` takes `--deck standard|budget|zerotrust|purple`, `--threat 0..8` and `--hq none|max|soc=2,backup=1,...` and uses the same `G.prog.effectsFor/foeFor/startSetup` as the game. `node tests/sim.js --matrix --n 1000` prints the SIMULATED completion rate per deck, threat level and HQ level (about 3 minutes). Without flags the output is identical to the version before progression. The bots ignore the HQ fallback display, and the greedy bot redraws its first hand when fewer than 3 cards can stop anything (a proposal).
+
+## check-online.js and online-e2e.py (Sfida online)
+
+```
+node tests/check-online.js             # room rules of server/src/room.js, prints ONLINE ROOM: OK
+python tests/online-e2e.py             # two Chrome pages play a whole online match on the published server
+python tests/online-e2e.py http://127.0.0.1:8787 --phone   # local server (npm run dev in server/), phone size
+```
+
+`check-online.js` drives the room rules without Cloudflare: lobby and seats, start, who may send what, score and end of the match, rematch, chat limits, disconnections, missed moves kept for a player who comes back, forfeits and room expiry. `online-e2e.py` opens `index.html?autotest=online&bot=host` and `...&bot=join&room=CODE` and waits for both pages to print `ONLINE MATCH OK` (design: `docs/design/11-online.md`).

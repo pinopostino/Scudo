@@ -13,6 +13,8 @@ The documentation describes the current build of the game. The game interface is
 | 3 | [Mission design](03-mission-design.md) | Aesthetics: missions and levels | What each of the six missions teaches, and how difficulty increases |
 | 4 | [Prototypes and storyboards](04-storyboards.md) | Aesthetics: details | Screen flow, wireframe and storyboard of every screen, shot lists of the cutscenes |
 | 9 | [CSIRT Academy and interface simplification](09-academy.md) | Mechanics definition: task analysis | How the seven-lesson Academy introduces one phase and one rule at a time, and which screens were simplified |
+| 10 | [Sfida a due](10-duel.md) | Mechanics definition: rules | The two-player duel on one device: attack builder, bans, clues, round rule, balance |
+| 11 | [Sfida online](11-online.md) | Mechanics definition: rules | The same duel on two devices: rooms with a code, server, chat and taunts, disconnections |
 
 ## Glossary of game terms
 

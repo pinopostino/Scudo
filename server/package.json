@@ -1,0 +1,13 @@
+{
+  "name": "scudo-online",
+  "private": true,
+  "type": "module",
+  "description": "Scudo, server of the online duel rooms (Cloudflare Worker + Durable Object). The game itself has no dependencies; this folder is only deployed.",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
