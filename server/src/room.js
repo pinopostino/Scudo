@@ -30,7 +30,7 @@ export function snapshot(s, seat) {
   return { t: 'welcome', seat, code: s.code, phase: s.phase, stage: s.stage, players: pub(s), first: s.first, round: s.round, wins: s.wins.slice(), match: s.match };
 }
 // What a player who is offline will receive when they come back. Live things (clock, table, chat, presence) are not kept.
-export const queueable = m => !['chat', 'taunt', 'peer', 'slow', 'lobby'].includes(m.t) && !(m.t === 'game' && (m.k === 'table' || m.k === 'clock'));
+export const queueable = m => !['chat', 'taunt', 'emote', 'peer', 'slow', 'lobby'].includes(m.t) && !(m.t === 'game' && (m.k === 'table' || m.k === 'clock'));
 export function enqueue(s, seat, m) { const q = s.outbox[seat]; q.push(m); if (q.length > LIMITS.outbox) q.shift(); }
 
 function start(s, rand) {
@@ -110,9 +110,10 @@ export function onMessage(s, seat, msg, now, rand) {
     }
     case 'leave': return leave(s, seat);
     case 'chat':
-    case 'taunt': {
+    case 'taunt':
+    case 'emote': {
       const text = msg.t === 'chat' ? clean(msg.text, LIMITS.chat) : '';
-      const id = msg.t === 'taunt' ? String(msg.id || '') : '';
+      const id = msg.t !== 'chat' ? String(msg.id || '') : '';
       if (msg.t === 'chat' ? !text : !KEY.test(id)) return { out };
       me.chatAt = (me.chatAt || []).filter(t => now - t < 60000);
       if ((me.chatAt.length && now - me.chatAt[me.chatAt.length - 1] < LIMITS.chatGap) || me.chatAt.length >= LIMITS.chatPerMin) {
@@ -120,7 +121,7 @@ export function onMessage(s, seat, msg, now, rand) {
         return { out };
       }
       me.chatAt.push(now);
-      out.push({ to: other, m: msg.t === 'chat' ? { t: 'chat', from: seat, text } : { t: 'taunt', from: seat, id } });
+      out.push({ to: other, m: msg.t === 'chat' ? { t: 'chat', from: seat, text } : { t: msg.t, from: seat, id } });
       return { out };
     }
     default: return { out };

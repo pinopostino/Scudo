@@ -78,7 +78,7 @@ The same duel with each player on their own device. **ONLINE** on the title scre
 
 - The attacker builds the chain on their device and then watches the defense live: which defenses are placed on each phase and how each phase ends.
 - The defender waits while the attack is built (the attacker's clock is shown), then sees the banned cards, chooses the deck and plays on the normal table.
-- A **Chat** tab on the left has ready-made cyber taunts (*Il tuo firewall è di cartone.*, *Ti vedo nei log.*, *GG, bella sfida!*) and short messages, with a mute button.
+- A button on the left opens **Emote**, **Frasi** and **Chat**. Eight animated pixel emotes (Bit laughing *HEHEHE*, crying on a blue screen, raging, *GG!*, a glitching *Pwned!* skull, *Facile.* with sunglasses, *Buffering…*, and a burning firewall saying *Tutto ok.*) fly onto both screens with a bounce, sparks and an 8-bit sound. *Frasi* has ready-made cyber taunts, *Chat* short messages, and a mute button hides the opponent's.
 - A player who drops has 2 minutes to come back; after that, or if they leave, the other wins by forfeit.
 
 The rooms run on a small free server (a Cloudflare Worker in `server/`, see `server/README.md`); the game itself still has no dependencies. Nothing is stored about the players except the nickname and emblem, for the life of the room. Design: [docs/design/11-online.md](docs/design/11-online.md).
@@ -272,7 +272,7 @@ The career (XP, rank, Reputazione, headquarters, unlocks, cosmetics) is stored s
 | `js/game/cardzoom.js`, `js/game/layout.js`, `js/game/phasefocus.js` | Card close-up; hand position and card size; highlighting the cards that stop a tapped phase |
 | `js/game/academy.js` | Accademia CSIRT, seven lessons before Act I |
 | `js/duel-rules.js`, `js/game/duel.js` | Sfida a due: pure rules (no DOM, tested in Node) and the screens, clocks, coin toss and rounds |
-| `js/game/online.js`, `server/` | Sfida online: rooms with a code, the attacker's live view, chat and taunts, reconnection; the room server (Cloudflare Worker) |
+| `js/game/online.js`, `js/game/emotes.js`, `server/` | Sfida online: rooms with a code, the attacker's live view, emotes, lines and chat, reconnection; the 8 animated pixel emotes; the room server (Cloudflare Worker) |
 | `js/i18n/` | Language layer `G.t()` and the Italian and English tables |
 | `manifest.webmanifest`, `sw.js`, `icons/`, `js/pwa.js` | Installable app and offline play (service worker only on https); `python tools/make-icons.py --sw` regenerates the precache list |
 | `js/fx.js` | Particle effects |

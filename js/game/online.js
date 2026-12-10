@@ -115,7 +115,7 @@
       case 'rematch': n.emit('rematch', m); break;
       case 'closed': n.emit('closed'); break;
       case 'error': n.emit('error', m.code); break;
-      case 'chat': case 'taunt': chatIn(m); break;
+      case 'chat': case 'taunt': case 'emote': chatIn(m); break;
       case 'slow': toast(G.t("Piano con i messaggi: aspetta un attimo.")); break;
       default: break;
     }
@@ -402,6 +402,8 @@
   function netBanner(on) { banner(on ? '' : G.t("Connessione persa: provo a ricollegarmi…")); }
   function peer(m) {
     if (!N || m.seat === N.seat) return;
+    if (N.players[m.seat]) N.players[m.seat].online = !!m.online;
+    chatHead();
     const name = (N.players[m.seat] && N.players[m.seat].name) || G.t("L'avversario");
     if (m.online) { banner(''); toast(G.t("{0} è di nuovo collegato.", [name])); return; }
     if (m.left) { banner(G.t("{0} ha lasciato la stanza.", [name])); return; }
@@ -426,8 +428,8 @@
     if (N) { N.close(leaveIt !== false); N = null; }
     screen = '';
     delete document.body.dataset.online;
-    const c = $('oChat'); if (c) c.remove();
-    const b = $('oChatBtn'); if (b) b.remove();
+    ['oChat', 'oChatBtn', 'oBubble'].forEach(id => { const e = $(id); if (e) e.remove(); });
+    document.querySelectorAll('.oemote').forEach(e => e.remove());
   }
   function leave() {
     closeSession(true);
@@ -438,59 +440,170 @@
   // Chiudere la pagina è un abbandono: l'altro lo sa subito invece di aspettare 2 minuti.
   window.addEventListener('pagehide', e => { if (N && !e.persisted) N.close(true); });
 
-  /* ---------- chat ---------- */
-  let unread = 0, muted = false, heard = 0, lastSay = 0;
+  /* ---------- chat: emote animate, frasi pronte, messaggi ----------
+     Un pulsante a sinistra con Bit animato apre un pannello a tre schede. Le emote (js/game/emotes.js) volano sullo schermo
+     come nei giochi di carte online: le tue in basso, quelle dell'avversario in alto, con rimbalzo, scintille e un suono a 8 bit. */
+  let unread = 0, muted = false, heard = 0, lastSay = 0, lastEmote = 0, tab = 'emo';
+  const EMO_GAP = 2200;   // pausa tra due emote: niente raffiche
   // Stesso ritmo del server (LIMITS.chatGap): un messaggio troppo ravvicinato non parte e non compare come inviato.
   const canSay = () => { const now = Date.now(); if (now - lastSay < 900) { toast(G.t("Piano con i messaggi: aspetta un attimo.")); return false; } lastSay = now; return true; };
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EMO = () => G.EMOTES || [];
+  const emoName = k => { const e = EMO().find(x => x.k === k); return e ? G.t(e.n) : ''; };
+  const emoCanvas = (k, cls) => `<canvas class="${cls || ''}" data-emote="${k}" width="24" height="24" aria-hidden="true"></canvas>`;
+
+  // Un solo ciclo requestAnimationFrame disegna i fotogrammi di tutte le emote visibili; si ferma quando non ce ne sono.
+  let raf = 0;
+  function tick(now) {
+    const list = document.querySelectorAll('canvas[data-emote]');
+    if (!list.length) { raf = 0; return; }
+    const still = calm();
+    list.forEach(c => {
+      if (c.closest('[hidden]')) return;
+      const e = EMO().find(x => x.k === c.dataset.emote); if (!e) return;
+      const t0 = +(c.dataset.t0 || (c.dataset.t0 = now)), f = still ? 0 : Math.floor((now - t0) * e.fps / 1000) % e.f;
+      if (c._f === f) return;
+      c._f = f; G.drawEmote(c.getContext('2d'), e.k, f);
+    });
+    raf = requestAnimationFrame(tick);
+  }
+  const animate = () => { if (!raf && G.drawEmote) raf = requestAnimationFrame(tick); };
+
+  // Suoni a 8 bit, uno per emote (Web Audio di js/audio.js).
+  const SFX = {
+    gg: [[523, .07, 'square'], [659, .07, 'square'], [784, .12, 'square']],
+    lol: [[760, .05, 'square'], [900, .05, 'square'], [760, .05, 'square'], [900, .05, 'square'], [1040, .08, 'square']],
+    cry: [[620, .12, 'triangle'], [520, .12, 'triangle'], [400, .22, 'triangle']],
+    rage: [[110, .12, 'sawtooth'], [95, .12, 'sawtooth'], [130, .18, 'sawtooth']],
+    pwned: [[880, .05, 'square'], [220, .09, 'sawtooth'], [990, .05, 'square'], [180, .14, 'sawtooth']],
+    cool: [[392, .1, 'sine'], [523, .16, 'sine']],
+    think: [[440, .07, 'triangle'], [440, .07, 'triangle'], [660, .12, 'triangle']],
+    fire: [[180, .1, 'sawtooth'], [240, .1, 'sawtooth'], [200, .16, 'sawtooth']],
+  };
+  const play = k => (SFX[k] || []).forEach(([f, d, w], i) => setTimeout(() => A.blip(f, d, w, .05), i * 85));
+
+  // L'emote che vola: rimbalza, saltella, sprizza pixel e se ne va. side 'me' (in basso) o 'them' (in alto).
+  function fly(k, side, who) {
+    const host = document.createElement('div');
+    host.className = 'oemote ' + side; host.setAttribute('role', 'status');
+    host.setAttribute('aria-label', `${who}: ${emoName(k)}`);
+    const sparks = Array.from({ length: 12 }, (_, i) => {
+      const a = (i / 12) * Math.PI * 2 + Math.random() * .4, r = 70 + Math.random() * 50;
+      return `<i style="--dx:${Math.round(Math.cos(a) * r)}px;--dy:${Math.round(Math.sin(a) * r)}px;--c:${['#ffb000', '#5fd0e0', '#ee4f3a', '#e4ebec'][i % 4]}"></i>`;
+    }).join('');
+    host.innerHTML = `<div class="oeback"><span class="oering"></span><span class="oesparks">${sparks}</span></div>
+      <div class="oepop"><div class="oebob">${emoCanvas(k, 'oecv')}</div><b class="oelab">${esc(emoName(k))}</b><small class="oewho">${esc(who)}</small></div>`;
+    document.querySelectorAll('.oemote.' + side).forEach(x => x.remove());   // una alla volta per lato
+    document.body.appendChild(host);
+    animate(); play(k);
+    setTimeout(() => host.remove(), calm() ? 2200 : 2700);
+  }
+  function sendEmote(k) {
+    if (!N) return;
+    const now = Date.now();
+    if (now - lastEmote < EMO_GAP || now - lastSay < 900) return;
+    lastEmote = lastSay = now;
+    N.send({ t: 'emote', id: k });
+    fly(k, 'me', mineName());
+    line('me', mineName(), '', k);
+    cooldown();
+    open(false);
+  }
+  // Barra di ricarica sul pulsante: si svuota in EMO_GAP millisecondi (solo transform).
+  function cooldown() {
+    const bar = document.querySelector('#oChatBtn .ocool'); if (!bar) return;
+    bar.classList.remove('run'); void bar.offsetWidth; bar.style.setProperty('--cd', EMO_GAP + 'ms'); bar.classList.add('run');
+    document.querySelectorAll('.oemobtn').forEach(b => { b.disabled = true; });
+    setTimeout(() => document.querySelectorAll('.oemobtn').forEach(b => { b.disabled = false; }), EMO_GAP);
+  }
+
   function chatUI() {
     if ($('oChatBtn')) return;
     const b = document.createElement('button');
     b.type = 'button'; b.id = 'oChatBtn'; b.className = 'ochatbtn'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'oChat');
-    b.innerHTML = `<span>${G.t("Chat")}</span><i class="obadge" hidden>0</i>`;
+    b.setAttribute('aria-label', G.t("Emote e chat"));
+    b.innerHTML = `${emoCanvas('gg', 'ocbit')}<span class="oclab">${G.t("Emote")}</span><i class="obadge" hidden>0</i><span class="ocool" aria-hidden="true"></span>`;
     const box = document.createElement('section');
-    box.id = 'oChat'; box.className = 'ochat'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', G.t("Chat"));
-    box.innerHTML = `<header><b id="oChatWho">${G.t("Chat")}</b><button type="button" class="btn small" id="oMute" aria-pressed="false">${G.t("Silenzia")}</button><button type="button" class="ochx" id="oChatX" aria-label="${G.t("Chiudi la chat")}">×</button></header>
-      <ol class="olog" id="oLog" aria-live="polite"><li class="osys">${G.t("Messaggi e provocazioni arrivano solo al tuo avversario. Sii sportivo.")}</li></ol>
-      <div class="otaunts" aria-label="${G.t("Provocazioni pronte")}">${TAUNTS.map(([id, t]) => `<button type="button" data-taunt="${id}">${esc(G.t(t))}</button>`).join('')}</div>
-      <form class="osay" id="oSay"><input id="oMsg" maxlength="80" autocomplete="off" placeholder="${G.t("Scrivi un messaggio")}" aria-label="${G.t("Messaggio")}"><button type="submit" class="btn small primary">${G.t("Invia")}</button></form>`;
+    box.id = 'oChat'; box.className = 'ochat'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', G.t("Emote e chat"));
+    const tabBtn = (k, label) => `<button type="button" role="tab" class="otab" data-tab="${k}" id="oTab-${k}" aria-controls="oPane-${k}" aria-selected="${k === tab}">${label}${k === 'chat' ? '<i class="obadge" hidden>0</i>' : ''}</button>`;
+    box.innerHTML = `<header class="ochead"><img class="ochav" id="oChatAv" alt=""><div class="ocwho"><b id="oChatWho">${G.t("Avversario")}</b><small id="oChatState">${G.t("in linea")}</small></div>
+        <button type="button" class="ocicon omute" id="oMute" aria-pressed="false">${G.t("Silenzia")}</button><button type="button" class="ocicon" id="oChatX" aria-label="${G.t("Chiudi")}">✕</button></header>
+      <div class="otabs" role="tablist" aria-label="${G.t("Emote e chat")}">${tabBtn('emo', G.t("Emote"))}${tabBtn('frasi', G.t("Frasi"))}${tabBtn('chat', G.t("Chat"))}</div>
+      <div class="opane" role="tabpanel" id="oPane-emo" data-pane="emo"><div class="oemogrid">${EMO().map(e => `<button type="button" class="oemobtn" data-emo="${e.k}" aria-label="${esc(G.t(e.n))}">${emoCanvas(e.k)}<span>${esc(G.t(e.n))}</span></button>`).join('')}</div></div>
+      <div class="opane" role="tabpanel" id="oPane-frasi" data-pane="frasi" hidden><div class="otaunts">${TAUNTS.map(([id, t]) => `<button type="button" data-taunt="${id}">${esc(G.t(t))}</button>`).join('')}</div></div>
+      <div class="opane ochatpane" role="tabpanel" id="oPane-chat" data-pane="chat" hidden>
+        <ol class="olog" id="oLog" aria-live="polite"><li class="osys">${G.t("Messaggi ed emote arrivano solo al tuo avversario. Sii sportivo.")}</li></ol>
+        <form class="osay" id="oSay"><input id="oMsg" maxlength="80" autocomplete="off" placeholder="${G.t("Scrivi un messaggio")}" aria-label="${G.t("Messaggio")}"><button type="submit" class="ocsend" aria-label="${G.t("Invia")}">➤</button></form></div>`;
     document.body.append(b, box);
-    const open = on => { box.hidden = !on; b.setAttribute('aria-expanded', String(on)); if (on) { unread = 0; badge(); const l = $('oLog'); l.scrollTop = l.scrollHeight; } };
     b.addEventListener('click', () => open(box.hidden));
     $('oChatX').addEventListener('click', () => { open(false); b.focus(); });
     box.addEventListener('keydown', e => { if (e.key === 'Escape') { open(false); b.focus(); } });
-    $('oMute').addEventListener('click', e => { muted = !muted; e.currentTarget.setAttribute('aria-pressed', String(muted)); e.currentTarget.textContent = muted ? G.t("Riattiva") : G.t("Silenzia"); line('osys', '', muted ? G.t("Non vedrai i messaggi dell'avversario.") : G.t("Vedi di nuovo i messaggi dell'avversario.")); });
-    box.querySelectorAll('[data-taunt]').forEach(t => t.addEventListener('click', () => { if (!N || !canSay()) return; N.send({ t: 'taunt', id: t.dataset.taunt }); line('me', mineName(), tauntText(t.dataset.taunt)); A.blip(660, .04); }));
+    // Clic fuori dal pannello: si chiude, come un menu.
+    document.addEventListener('pointerdown', e => { if (!box.hidden && !box.contains(e.target) && !b.contains(e.target)) open(false); }, true);
+    box.querySelectorAll('.otab').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+    box.querySelectorAll('[data-emo]').forEach(x => x.addEventListener('click', () => sendEmote(x.dataset.emo)));
+    $('oMute').addEventListener('click', e => {
+      muted = !muted; e.currentTarget.setAttribute('aria-pressed', String(muted)); e.currentTarget.textContent = muted ? G.t("Riattiva") : G.t("Silenzia");
+      line('osys', '', muted ? G.t("Non vedrai messaggi ed emote dell'avversario.") : G.t("Vedi di nuovo messaggi ed emote dell'avversario."));
+    });
+    box.querySelectorAll('[data-taunt]').forEach(t => t.addEventListener('click', () => {
+      if (!N || !canSay()) return;
+      N.send({ t: 'taunt', id: t.dataset.taunt }); line('me', mineName(), tauntText(t.dataset.taunt)); A.blip(660, .04);
+      t.classList.remove('sent'); void t.offsetWidth; t.classList.add('sent');
+    }));
     $('oSay').addEventListener('submit', e => {
       e.preventDefault();
       const inp = $('oMsg'), txt = inp.value.replace(/\s+/g, ' ').trim().slice(0, 80);
       if (!txt || !N || !canSay()) return;
       N.send({ t: 'chat', text: txt }); line('me', mineName(), txt); inp.value = '';
     });
-    chatHead();
+    chatHead(); animate();
+  }
+  function open(on) {
+    const box = $('oChat'), b = $('oChatBtn'); if (!box || !b) return;
+    box.hidden = !on; b.setAttribute('aria-expanded', String(on));
+    if (on) { const bb = $('oBubble'); if (bb) bb.remove(); if (tab === 'chat') { unread = 0; badge(); } const l = $('oLog'); if (l) l.scrollTop = l.scrollHeight; animate(); }
+  }
+  function showTab(k) {
+    tab = k;
+    document.querySelectorAll('#oChat .otab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === k)));
+    document.querySelectorAll('#oChat .opane').forEach(p => { p.hidden = p.dataset.pane !== k; });
+    if (k === 'chat') { unread = 0; badge(); const l = $('oLog'); l.scrollTop = l.scrollHeight; setTimeout(() => { const i = $('oMsg'); if (i && !matchMedia('(pointer: coarse)').matches) i.focus(); }, 0); }
+    animate();
   }
   const mineName = () => (N && N.players[N.seat] && N.players[N.seat].name) || G.t("Tu");
   function chatHead() {
-    const w = $('oChatWho'), o = N && N.other();
-    if (w) w.textContent = o ? G.t("Chat con {0}", [o.name]) : G.t("Chat");
+    const w = $('oChatWho'), o = N && N.other(), av = $('oChatAv'), st = $('oChatState');
+    if (w) w.textContent = o ? o.name : G.t("In attesa dell'avversario");
+    if (av) { if (o) { av.src = D.avatar(embsOf(N.players)[1 - N.seat]); av.hidden = false; } else av.hidden = true; }
+    if (st) { st.textContent = !o ? '' : o.online === false ? G.t("disconnesso") : G.t("in linea"); st.classList.toggle('off', !!o && o.online === false); }
   }
-  function badge() { const i = document.querySelector('#oChatBtn .obadge'); if (i) { i.hidden = !unread; i.textContent = unread > 9 ? '9+' : String(unread); } }
-  function line(cls, who, text) {
+  function badge() {
+    document.querySelectorAll('#oChatBtn .obadge, #oTab-chat .obadge').forEach(i => { i.hidden = !unread; i.textContent = unread > 9 ? '9+' : String(unread); });
+  }
+  function line(cls, who, text, emo) {
     const l = $('oLog'); if (!l) return;
-    const li = document.createElement('li'); li.className = cls;
-    li.innerHTML = who ? `<b>${esc(who)}</b><span>${esc(text)}</span>` : `<span>${esc(text)}</span>`;
+    const li = document.createElement('li'); li.className = cls + (emo ? ' oemo' : '');
+    li.innerHTML = (who ? `<b>${esc(who)}</b>` : '') + (emo ? `${emoCanvas(emo, 'olemo')}<span>${esc(emoName(emo))}</span>` : `<span>${esc(text)}</span>`);
     l.appendChild(li);
     while (l.children.length > 80) l.removeChild(l.children[1]);
     l.scrollTop = l.scrollHeight;
+    if (emo) animate();
   }
   function chatIn(m) {
     if (muted || !N) return;
     const who = (N.players[m.from] && N.players[m.from].name) || G.t("L'avversario");
+    if (m.t === 'emote') {
+      if (!EMO().some(e => e.k === m.id)) return;
+      heard++; line('them', who, '', m.id); fly(m.id, 'them', who);
+      return;
+    }
     const text = m.t === 'taunt' ? tauntText(m.id) : m.text;
     if (!text) return;
     line('them', who, text); heard++;
     A.blip(m.t === 'taunt' ? 300 : 560, .05, 'square', .04);
     const box = $('oChat');
-    if (box && !box.hidden) return;
+    if (box && !box.hidden && tab === 'chat') return;
     unread++; badge();
     // Fumetto con lo stemma dell'avversario: si legge senza aprire la chat.
     const old = $('oBubble'); if (old) old.remove();
@@ -498,7 +611,7 @@
     bub.id = 'oBubble'; bub.className = 'obubble' + (m.t === 'taunt' ? ' taunt' : ''); bub.setAttribute('role', 'status');
     const e = embsOf(N.players)[m.from] || 'gru';
     bub.innerHTML = `<img src="${D.avatar(e)}" alt=""><div><b>${esc(who)}</b><span>${esc(text)}</span></div>`;
-    bub.addEventListener('click', () => { bub.remove(); const b = $('oChatBtn'); if (b) b.click(); });
+    bub.addEventListener('click', () => { bub.remove(); open(true); showTab('chat'); });
     document.body.appendChild(bub);
     setTimeout(() => bub.remove(), 4200);
   }
@@ -541,7 +654,7 @@
       if (!N && !final) { t.log('ONLINE ERRORE: sessione chiusa'); break; }
       const rd = $('oReady');
       if (rd && !rd.disabled && rd.getAttribute('aria-pressed') === 'false') { rd.click(); continue; }
-      if (!chatted && N && N.phase === 'play') { chatted = true; N.send({ t: 'taunt', id: bot === 'host' ? 'firewall' : 'logs' }); }
+      if (!chatted && N && N.phase === 'play') { chatted = true; N.send({ t: 'taunt', id: bot === 'host' ? 'firewall' : 'logs' }); setTimeout(() => sendEmote(bot === 'host' ? 'lol' : 'pwned'), 1200); }
       const mb = document.querySelector('#modal:not([hidden]) .sheetbtns .primary');
       if (mb) { mb.click(); continue; }
       if ($('dDeck')) { $('dDeck').click(); continue; }
