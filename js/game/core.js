@@ -180,13 +180,17 @@
     el.funds.textContent = S.run.funds;
     el.deckN.textContent = S.run.coll.length;
   }
-  function renderReserves() {
-    el.reserves.innerHTML = S.enc.reservesMax
-      ? `${G.t("Riserve dell'attaccante")} <span class="pipsrow red" aria-label="${G.t("{0} su {1}", [S.enc.reserves, S.enc.reservesMax])}">${Array.from({ length: S.enc.reservesMax }, (_, i) => `<i class="${i < S.enc.reserves ? '' : 'off'}"></i>`).join('')}</span>`
+  function renderReserves(reserves = S.enc.reserves, max = S.enc.reservesMax) {
+    el.reserves.innerHTML = max
+      ? `${G.t("Riserve dell'attaccante")} <span class="pipsrow red" aria-label="${G.t("{0} su {1}", [reserves, max])}">${Array.from({ length: max }, (_, i) => `<i class="${i < reserves ? '' : 'off'}"></i>`).join('')}</span>`
       : G.t("Attaccante senza riserve");
   }
-  function renderSteps() {
-    el.steps.innerHTML = G.TURNS.map((T, i) => `<li class="${i === S.enc.turn ? 'cur' : i < S.enc.turn ? 'past' : ''}">${G.t("Turno {0} · fasi {1}-{2}", [i + 1, T.ph[0] + 1, T.ph[T.ph.length - 1] + 1])}</li>`).join('');
+  function renderSteps(turn = S.enc.turn) {
+    el.steps.innerHTML = G.TURNS.map((T, i) => `<li class="${i === turn ? 'cur' : i < turn ? 'past' : ''}">${G.t("Turno {0} · fasi {1}-{2}", [i + 1, T.ph[0] + 1, T.ph[T.ph.length - 1] + 1])}</li>`).join('');
+  }
+  function renderCredits(n) {
+    el.credN.textContent = n ?? '–';
+    el.coins.innerHTML = Array.from({ length: Math.min(n || 0, 14) }, () => '<i></i>').join('');
   }
   // Joker sul tavolo: carte piccole con icona pixel. Il testo dell'effetto compare sotto la fila e nel riquadro info.
   const JLABEL = { honey: G.t("Carta scoperta"), depth: '×2 Molt', shadow: G.t("Fase chiusa"), intern: 'Costo 0', bounty: G.t("Fase 4 nota"), legacy: G.t("−1 credito"), purple: '+3 Molt', zerotrust: '+1 Molt', insurance: G.t("Polizza"), soc247: G.t("Analisi gratis"), tabletop: G.t("+1 carta") };
@@ -241,8 +245,7 @@
     // Mentre il giocatore decide lo schermo resta fermo: lo sfondo si ferma, si muove solo ciò che tocca (js/bg.js, css/clarity.css).
     document.body.classList.toggle('deciding', plan);
     if (S.enc) {
-      el.credN.textContent = S.enc.credits;
-      el.coins.innerHTML = Array.from({ length: Math.min(S.enc.credits, 14) }, () => '<i></i>').join('');
+      renderCredits(S.enc.credits);
       const ph = S.enc.turn >= 0 ? G.TURNS[S.enc.turn].ph : [0, 2];
       el.advanceBtn.textContent = G.t("Avanza: fasi {0}-{1}", [ph[0] + 1, ph[ph.length - 1] + 1]);
       el.discardBtn.textContent = `${G.t('Scarta')} (${S.enc.discards})`;
@@ -357,5 +360,5 @@
   function clearSave() { if (S.run && S.run.ephemeral) return; try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* niente da cancellare */ } }
 
   // Esportati agli altri file.
-  Object.assign(K, { counters, AUTO, DISCARDS, HAND, INCOME, LIVES, MAX_JOKERS, PLAYTEST, SHOP_INFO, acts, announce, bossIs, clearSave, cols, credits, deckSize, defShots, deny, el, fadeTo, fire, focusCol, foeNow, fx, handInfo, has, hints, hoverInfo, jokerInfo, loadSave, mkBtn, multOf, newCard, openSim, paintPoss, possText, prepInfo, quake, renderJokers, renderReserves, renderStatus, renderSteps, save, saveAttack, say, scoutCost, setNum, slotCost, stopsWhere, teleNew, teleTick, techInfo, techShots, ui });
+  Object.assign(K, { counters, AUTO, DISCARDS, HAND, INCOME, LIVES, MAX_JOKERS, PLAYTEST, SHOP_INFO, acts, announce, bossIs, clearSave, cols, credits, deckSize, defShots, deny, el, fadeTo, fire, focusCol, foeNow, fx, handInfo, has, hints, hoverInfo, jokerInfo, loadSave, mkBtn, multOf, newCard, openSim, paintPoss, possText, prepInfo, quake, renderCredits, renderJokers, renderReserves, renderStatus, renderSteps, save, saveAttack, say, scoutCost, setNum, slotCost, stopsWhere, teleNew, teleTick, techInfo, techShots, ui });
 })(window.SLC);

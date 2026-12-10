@@ -2,7 +2,7 @@
    The PRECACHE list and CACHE name are GENERATED: after adding files referenced by index.html
    (e.g. js/i18n/*.js) run  `python tools/make-icons.py --sw`  from the repo root and commit this file.
    Each entry is cached on its own with a catch, so a missing file never breaks the install. */
-const CACHE = 'scudo-v3-20261210';
+const CACHE = 'scudo-v3-20261210-online-placement';
 const PRECACHE = [
   './',
   './index.html',

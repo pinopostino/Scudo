@@ -43,33 +43,39 @@
     });
     startTurn(0);
   }
-  // Prepara il tavolo per l'attacco in enc: usato sia all'inizio sia quando si riprende un salvataggio.
-  function showArena() {
-    const foe = S.enc.foe;
-    S.sel = null; S.defaultInfo = '';
-    A.track('attack');
+  // Lo stesso tavolo ospita il gioco e la vista in sola lettura della Sfida online.
+  function prepareArena(makeRed, isLocked) {
     el.table.classList.remove('offfield');
     el.shop.hidden = true; el.prep.hidden = true; el.arena.hidden = false;
     el.stamp.hidden = true; el.debrief.hidden = true; el.hand.hidden = false;
     el.hand.textContent = ''; el.info.textContent = '';
+    U.retrigger(el.arena, 'enter');
+    cols.forEach((c, p) => {
+      c.el.className = 'col'; c.verdict.textContent = '';
+      c.el.querySelectorAll('.need').forEach(n => n.remove()); c.need = null;
+      c.rslot.replaceChildren(c.red = makeRed(p));
+      c.poss.textContent = ''; c.possic.textContent = '';
+      const locked = isLocked(p);
+      c.bslot.querySelectorAll('.slot').forEach(x => x.remove());
+      c.bslot.className = 'bslot' + (locked ? ' locked' : '');
+      c.bslot.tabIndex = locked ? -1 : 0;
+      c.plus.textContent = locked ? G.t("Shadow IT") : '+';
+    });
+    window.scrollTo(0, 0);
+  }
+  // Prepara il tavolo per un attacco nuovo o ripreso da un salvataggio.
+  function showArena() {
+    const foe = S.enc.foe;
+    S.sel = null; S.defaultInfo = '';
+    A.track('attack');
+    prepareArena(K.makeRed, p => S.enc.locked[p]);
     el.eyebrow.textContent = G.t("Missione {0} di {1} · {2} · {3}", [S.run.enc + 1, G.FOES.length, foe.city, foe.tag]);
     el.foeName.textContent = foe.n;
     el.goal.textContent = foe.goal;
     el.base.textContent = S.enc.chips; el.mult.textContent = S.enc.mult; el.total.textContent = S.enc.chips * S.enc.mult;
     el.multBox.classList.toggle('hot', S.enc.mult >= 6); el.total.closest('.box').classList.remove('won', 'reached');
-    U.retrigger(el.arena, 'enter');
-    cols.forEach((c, p) => {
-      c.el.className = 'col'; c.verdict.textContent = '';
-      c.el.querySelectorAll('.need').forEach(n => n.remove()); c.need = null;
-      c.rslot.textContent = ''; c.red = K.makeRed(p); c.rslot.appendChild(c.red);
-      K.paintPoss(p);
-      c.bslot.querySelectorAll('.slot').forEach(x => x.remove());
-      c.bslot.className = 'bslot' + (S.enc.locked[p] ? ' locked' : '');
-      c.bslot.tabIndex = S.enc.locked[p] ? -1 : 0;
-      c.plus.textContent = S.enc.locked[p] ? G.t("Shadow IT") : '+';
-    });
+    cols.forEach((_, p) => K.paintPoss(p));
     renderStatus(); renderJokers(); renderReserves(); K.counters('attack');
-    window.scrollTo(0, 0);
   }
   // Riprende un attacco salvato esattamente dove era: stesso turno, stessa mano, stesse carte coperte.
   function resumeEncounter(a) {
@@ -352,6 +358,7 @@
       return;
     }
     S.mode = 'resolve';
+    G.bus.emit('turn:committed', { t: S.enc.turn });   // hook Scudo 3.0
     if (S.sel) { S.sel.classList.remove('sel'); S.sel = null; }
     saveAttack(true);
     ui(); A.tempo(true);
@@ -376,5 +383,5 @@
   }
 
   // Esportati agli altri file.
-  Object.assign(K, { advance, applyOff, logLine, resumeEncounter, startEncounter });
+  Object.assign(K, { advance, applyOff, logLine, prepareArena, resumeEncounter, startEncounter });
 })(window.SLC);

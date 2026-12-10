@@ -55,16 +55,17 @@
       if (at(x, y)) px(!at(x, y - 1) || !at(x - 1, y) ? T.hi : !at(x, y + 1) || !at(x + 1, y) ? T.lo : T.base, ox + x, oy + y);
     }
   }
-  // Dorso delle carte dell'attaccante: losanghe e un'eclissi al centro.
-  function drawBack(cv) {
+  // Dorso delle carte: losanghe e un'eclissi al centro.
+  function drawBack(cv, blue = false) {
     const W = 30, H = 40, c = cv.getContext('2d');
     cv.width = W; cv.height = H;
     const px = (col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w || 1, h || 1); };
     const disc = (cx0, cy0, rad, col) => { for (let dy = -rad; dy <= rad; dy++) { const w = Math.floor(Math.sqrt(rad * rad - dy * dy)); px(col, cx0 - w, cy0 + dy, 2 * w + 1, 1); } };
-    px('#a82c1c', 0, 0, W, H);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if ((x + y) % 6 === 0 || (x - y + 60) % 6 === 0) px('#ee4f3a', x, y);
+    const shade = blue ? '#173a70' : '#a82c1c', light = blue ? '#2468c4' : '#ee4f3a';
+    px(shade, 0, 0, W, H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if ((x + y) % 6 === 0 || (x - y + 60) % 6 === 0) px(light, x, y);
     px('#ffb000', 2, 2, W - 4, 1); px('#ffb000', 2, H - 3, W - 4, 1); px('#ffb000', 2, 2, 1, H - 4); px('#ffb000', W - 3, 2, 1, H - 4);
-    disc(15, 20, 10, '#a82c1c'); disc(15, 20, 8, '#ffb000'); disc(15, 20, 7, '#02060b'); disc(12, 18, 1, '#3b140f');
+    disc(15, 20, 10, shade); disc(15, 20, 8, '#ffb000'); disc(15, 20, 7, '#02060b'); disc(12, 18, 1, '#3b140f');
   }
 
   // Una carta del mazzo è { id, d: definizione, ed: edizione o null, bonus: punti da potenziamento }.
@@ -105,17 +106,19 @@
   // Tecniche visibili in questa campagna (l'Atto I nasconde quelle dell'Atto II).
   const shown = k => G.TECH.flat().some(t => t.k === k);
   const stopIcons = c => c.d.x.filter(shown).map(k => tile(G.T[k].i, G.t(G.T[k].pl || G.T[k].n))).join('');
-  function paintBlue(s) {
+  function paintBlue(s, front) {
     const c = s._c, cost = s._free ? 0 : costOf(c);
     s.setAttribute('aria-label', G.t("{0}, costo {1} {2}, +{3} Copertura, fasi {4}", [c.d.n, cost, cost === 1 ? G.t("credito") : G.t("crediti"), ptsOf(c), s._ph.map(p => p + 1).join(G.t(" e "))]));
-    s.innerHTML = `<span class="card${c.ed ? ' ed-' + c.ed : ''}">
-      <span class="band"><span class="cost${s._free ? ' free' : ''}">${cost}</span><span class="pts${c.bonus ? ' up' : ''}">+${ptsOf(c)}</span></span>
+    const face = front || document.createElement('span');
+    face.className = 'card' + (front ? ' front' : '') + (c.ed ? ' ed-' + c.ed : '');
+    face.innerHTML = `<span class="band"><span class="cost${s._free ? ' free' : ''}">${cost}</span><span class="pts${c.bonus ? ' up' : ''}">+${ptsOf(c)}</span></span>
       <span class="art"><canvas></canvas>${c.ed ? `<span class="edtag">${G.EDITIONS[c.ed].n}</span>` : ''}</span>
       <span class="stoprow" title="${G.t("Ferma questi attacchi")}"><span class="sr-only">${G.t("Ferma:")}</span>${stopIcons(c)}</span>
       <span class="name${nmCls(c.d.n)}">${c.d.n}</span>
       <span class="pips">${G.PHASES.map((_, i) => `<i class="${s._ph.includes(i) ? 'on' : ''}"></i>`).join('')}</span>
-      ${c.ed ? '<span class="edfx"></span>' : ''}</span>`;
-    drawArt(s.querySelector('canvas'), c.d.i, 'blue', c.d.k);
+      ${c.ed ? '<span class="edfx"></span>' : ''}`;
+    if (!front) s.replaceChildren(face);
+    drawArt(face.querySelector('canvas'), c.d.i, 'blue', c.d.k);
     if (s._stops) addStops(s);
   }
   // Briefing e negozio: sotto la carta la riga "Ferma: ..." e un pulsante "i" per i dettagli (anche con pressione lunga su telefono).
@@ -160,16 +163,33 @@
     return s;
   }
 
+  function prepareFlip(s, blue) {
+    s.innerHTML = `<span class="flip">
+      <span class="card back"><canvas aria-hidden="true"></canvas></span>
+      <span class="card front"></span></span>`;
+    drawBack(s.querySelector('.back canvas'), blue);
+  }
+  function blueBack() {
+    const s = document.createElement('span');
+    s.className = 'slot blue down';
+    s.setAttribute('role', 'img');
+    s.setAttribute('aria-label', G.t("Carta coperta"));
+    prepareFlip(s, true);
+    return s;
+  }
+  function paintBlueFront(s, c) {
+    s._c = c;
+    s._ph = [...new Set(c.d.x.map(k => G.T[k].p))];
+    paintBlue(s, s.querySelector('.front'));
+  }
+
   // Carta dell'attaccante, coperta: la faccia resta vuota finché paintRed non la scrive,
   // così nome e codice della tecnica non si trovano nella pagina prima del tempo.
   function redEl(p) {
     const s = document.createElement('button');
     s.type = 'button'; s.className = 'slot red down'; s._p = p;
     s.setAttribute('aria-label', G.t("Fase {0}: carta coperta dell'attaccante", [p + 1]));
-    s.innerHTML = `<span class="flip">
-      <span class="card back"><canvas></canvas></span>
-      <span class="card front"></span></span>`;
-    drawBack(s.querySelector('.back canvas'));
+    prepareFlip(s, false);
     return s;
   }
   function paintRed(s, t) {
@@ -301,5 +321,5 @@
     else if (!$('sheet').contains(document.activeElement)) { e.preventDefault(); first.focus(); }
   });
 
-  G.ui = { mini, tile, nmCls, drawArt, cardDetails, $, calm, touch, tap, sleep, shuffle, retrigger, costOf, ptsOf, describe, describeFull, stopsLine, phasesText, paintBlue, paintRed, blueEl, redEl, jokerEl, jokerIco, fly, fan, reflow, pop, countTo, modal, closeModal };
+  G.ui = { mini, tile, nmCls, drawArt, cardDetails, $, calm, touch, tap, sleep, shuffle, retrigger, costOf, ptsOf, describe, describeFull, stopsLine, phasesText, paintBlue, paintBlueFront, paintRed, blueEl, blueBack, redEl, jokerEl, jokerIco, fly, fan, reflow, pop, countTo, modal, closeModal };
 })(window.SLC);

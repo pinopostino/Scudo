@@ -8,7 +8,7 @@
 (function (G) {
   const SEARCH = location.search, AUTO = /autotest/.test(SEARCH);
   if (/playtest/.test(SEARCH) || (G.prog && G.prog.playtest) || !G.duel || !G.duel.kit || !window.WebSocket) return;
-  const S = G.st, U = G.ui, A = G.audio, D = G.duel.kit, DU = G.DUEL;
+  const S = G.st, K = G.k, U = G.ui, A = G.audio, D = G.duel.kit, DU = G.DUEL;
   const $ = id => document.getElementById(id), esc = D.esc;
   const M = () => G.duel.state();
 
@@ -102,12 +102,18 @@
   function recv(n, m) {
     if (n !== N) return;
     switch (m.t) {
-      case 'welcome': n.seat = m.seat; n.players = m.players; n.phase = m.phase; n.tries = 0; if (n.drop) { n.drop = 0; n.emit('net', true); } n.emit('welcome', m); break;
+      case 'welcome': n.seat = m.seat; n.players = m.players; n.phase = m.phase; n.tries = 0; if (n.drop) { n.drop = 0; lastSnap = ''; n.emit('net', true); } n.emit('welcome', m); break;
       case 'lobby': n.players = m.players; n.emit('lobby', m); break;
       case 'start': n.players = m.players; n.phase = 'play'; startMatch(m); break;
       case 'game':
         if (m.k === 'clock') mirror(m.d);
-        else if (m.k === 'table') n.emit('table', m.d);
+        else if (m.k === 'table') {
+          const mt = M(), d = m.d;
+          if (!mt || mt.me !== D.atk() || m.from !== D.def() || !d) break;
+          if (d.round !== undefined && (d.round !== mt.round || d.match !== mt.match)) break;
+          n.table = { round: mt.round, data: d };
+          n.emit('table', d);
+        }
         else n.put(m.k, m.d);
         break;
       case 'peer': peer(m); break;
@@ -249,16 +255,16 @@
     const names = m.players.map((x, i) => (x && x.name) || G.t("Giocatore {0}", [i + 1]));
     const embs = embsOf(m.players);   // due stemmi diversi sul tabellone
     const mt = D.newMatch(names, embs);
-    mt.first = m.first; mt.net = api; mt.me = N.seat;
+    mt.first = m.first; mt.match = m.match; mt.net = api; mt.me = N.seat;
+    N.table = null;
     D.set(mt);
     if (G.cut.closeTitle) G.cut.closeTitle();
     G.campaign.register(D.CAMP, { foes: [D.foeOf0()], city: [G.campaign.get('act1').city[0].slice()], story: {} });
     chatHead();
-    (async () => { await D.toss(); playRound(); })();
+    (async () => { await D.toss(); playRound(mt); })();
   }
-  async function playRound() {
-    const mt = M();
-    if (!mt || !mt.net || !N) return;
+  async function playRound(mt) {
+    if (M() !== mt || !N) return;
     stopMirror();
     if (mt.me === D.atk()) {
       await D.builder();
@@ -286,56 +292,180 @@
     await D.bannedScreen();
     D.setupRun(); D.skipCut();
   }
-  // Il mazzo scelto parte verso l'attaccante quando il round comincia; poi il tavolo si sincronizza ogni mezzo secondo.
+  // Il Worker usa il messaggio deck per aprire il tavolo; non ha bisogno delle chiavi delle carte.
   G.bus.on('mission:start', e => {
     const mt = M();
     if (e.camp !== D.CAMP || !mt || !mt.net || !N || mt.me !== D.def()) return;
     stopMirror();
-    N.send({ t: 'game', k: 'deck', d: { keys: S.run.deck.map(c => c.d.k) } });
-    startSync();
+    N.send({ t: 'game', k: 'deck', d: { keys: [] } });
+    startSync(mt);
   });
-  let syncT = 0, lastSnap = '';
-  function startSync() {
+  let syncT = 0, lastSnap = '', sendTable = null;
+  // Schieramento e conferma partono dall'azione, anche se il browser ritarda i timer.
+  ['turn', 'def:placed', 'def:unplaced', 'turn:committed'].forEach(event => {
+    G.bus.on(event, () => sendTable?.());
+  });
+  function startSync(mt) {
     stopSync(); lastSnap = '';
-    syncT = setInterval(() => {
-      if (!S.enc || !N) return;
-      const d = { turn: S.enc.turn, placed: S.enc.placed.map(a => a.map(s => s._c.d.k)), result: S.enc.result.slice(), revealed: S.enc.revealed.slice() };
-      const j = JSON.stringify(d);
-      if (j !== lastSnap) { lastSnap = j; N.send({ t: 'game', k: 'table', d }); }
-    }, 500);
-  }
-  function stopSync() { clearInterval(syncT); syncT = 0; }
-
-  // Attaccante: la sua catena con, fase per fase, le difese che l'altro sta mettendo e l'esito.
-  function spectate(mt) {
-    return new Promise(res => {
-      let deck = null, tb = null, done = false;
-      const dn = esc(mt.names[D.def()]);
-      const render = () => {
-        if (done || M() !== mt) return;
-        const r = tb ? tb.result : Array(7).fill(null), pl = tb ? tb.placed : Array(7).fill([]), rv = tb ? tb.revealed : Array(7).fill(false), turn = tb ? tb.turn : -1;
-        const n = G.duelRules.blockedCount(r), now = turn >= 0 && G.TURNS[turn] ? G.TURNS[turn].ph : [];
-        const rows = G.PHASES.map((ph, p) => {
-          const k = mt.chain[p], st = r[p] === 'ok' ? 'ok' : r[p] === 'ko' ? 'ko' : now.includes(p) ? 'now' : '';
-          const lab = r[p] === 'ok' ? G.t("bloccata") : r[p] === 'ko' ? G.t("passata") : rv[p] ? G.t("scoperta con un'analisi") : G.t("coperta");
-          const defs = (pl[p] || []).filter(x => G.D[x]).map(x => `<span class="odef" title="${esc(G.D[x].n)}">${U.mini(G.D[x].i, G.D[x].n)}<i>${esc(G.D[x].n)}</i></span>`).join('');
-          return `<li class="${st}"><b>${p + 1}</b><span class="dri">${U.mini(G.T[k].i, G.T[k].n)}</span><span class="osn">${esc(G.T[k].n)}${mt.res[p] ? ` <em>${G.t("riserva: {0}", [esc(G.T[mt.res[p]].n)])}</em>` : ''}<small>${G.PHASES[p]}</small></span><span class="odefs">${defs}</span><small class="ost">${lab}</small></li>`;
-        }).join('');
-        const status = !deck ? G.t("{0} legge gli indizi e sceglie 10 difese.", [dn]) : turn < 0 ? G.t("{0} ha scelto il mazzo: si parte.", [dn]) : G.t("{0} difende: turno {1} di {2}.", [dn, turn + 1, G.TURNS.length]);
-        const old = $('duel'), top = old ? old.scrollTop : 0;
-        const p = D.panel(`<div class="duelwrap dspec">${D.scoreBar()}<header class="dtop">${D.emb('atk')}<div><p class="duelrole">${G.t("Attacco · round {0}", [mt.round])}</p><h2>${G.t("La tua catena sotto attacco")}</h2></div>
-            <div class="ogoal"><span>${G.t("Bloccate")}</span><b>${n}/${DU.winBlocks}</b><span>${G.t("F7")}</span><b>${r[6] === 'ok' ? '✓' : r[6] === 'ko' ? '✗' : '–'}</b></div></header>
-          <p class="dlead" aria-live="polite">${status}</p>
-          <ol class="ospec" aria-label="${G.t("La tua catena")}">${rows}</ol>
-          ${deck ? `<h3>${G.t("Il mazzo di {0}", [dn])}</h3><div class="odeck">${deck.filter(k => G.D[k]).map(k => `<span class="odef">${U.mini(G.D[k].i, G.D[k].n)}<i>${esc(G.D[k].n)}</i></span>`).join('')}</div>` : ''}
-          <p class="dnote">${G.t("Il difensore vince il round se blocca la fase 7 e un'altra fase, oppure {0} fasi qualsiasi.", [DU.winBlocks])}</p></div>`, 'atk');
-        p.scrollTop = top;
+    const session = N, { match, round } = mt, encounter = S.enc;
+    sendTable = () => {
+      if (N !== session || M() !== mt || mt.round !== round || S.enc !== encounter || session.ws?.readyState !== 1) return;
+      const e = encounter, resolving = S.mode === 'resolve';
+      const current = G.TURNS[e.turn]?.ph || [];
+      const pending = Array(e.placed.length).fill(0);
+      let credits = e.credits;
+      // Una difesa su una fase futura può ancora cambiare dopo Avanza. Esce solo quando si risolve quella fase.
+      const placed = e.placed.map((cards, p) => {
+        if (e.result[p] !== null || (resolving && current.includes(p))) return cards.map(s => s._c.d.k);
+        pending[p] = cards.length;
+        cards.forEach(s => { credits += s._paid; });
+        return [];
+      });
+      const d = {
+        match, round, turn: e.turn, planning: S.mode === 'plan', active: K.cols.findIndex(c => c.el.classList.contains('active')),
+        placed, pending, result: e.result, revealed: e.revealed,
+        chain: e.chain.map(t => t.k), reserves: e.reserves, credits, discards: e.discards,
+        hand: K.el.hand.children.length,
       };
-      const onT = d => { if (d && Array.isArray(d.result)) { tb = d; render(); } };
-      N.listen('table', onT);
-      N.take('deck').then(d => { deck = (d && d.keys) || []; render(); });
-      N.take('roundEnd').then(d => { done = true; if (N) N.unlisten('table', onT); stopMirror(); res(d); });
-      render();
+      const j = JSON.stringify(d);
+      if (j !== lastSnap) { lastSnap = j; session.send({ t: 'game', k: 'table', d }); }
+    };
+    syncT = setInterval(sendTable, 500);
+  }
+  function stopSync() { clearInterval(syncT); syncT = 0; sendTable = null; }
+
+  // L'attaccante usa il tavolo reale in sola lettura. Il suo motore non gioca il round.
+  let stopWatching = null;
+  function spectate(mt) {
+    return new Promise(resolve => {
+      const session = N, { el, cols } = K, modeBefore = S.mode, round = mt.round;
+      const defender = mt.names[D.def()], handLabel = el.hand.getAttribute('aria-label');
+      const maxRes = Object.keys(mt.res).length;
+      let watching = false, done = false, lastTurn = -1, active = -1;
+      const count = (n, max) => Number.isInteger(n) && n >= 0 ? Math.min(n, max) : null;
+      const passive = card => { card.disabled = true; return card; };
+
+      function openTable() {
+        watching = true;
+        S.mode = 'spectate';
+        document.body.dataset.duel = '1';
+        el.table.dataset.spectating = '1';
+        K.prepareArena(p => passive(U.redEl(p)), () => false);
+        K.counters('plan');
+        el.eyebrow.textContent = G.t("Attacco · round {0}", [mt.round]);
+        el.foeName.textContent = mt.names[D.atk()];
+        el.hand.setAttribute('aria-label', G.t("Mano del difensore"));
+        el.advanceBtn.disabled = el.discardBtn.disabled = el.howBtn.disabled = true;
+        el.redrawBtn.hidden = el.actHint.hidden = true;
+        el.discardBtn.title = el.howBtn.title = '';
+        cols.forEach(c => { c.bslot.tabIndex = -1; c.bslot.setAttribute('aria-disabled', 'true'); });
+        D.paintTable(mt.chain, []);
+        if (mir) mir.el.classList.add('ontable');
+        D.closePanel();
+      }
+
+      function render(d) {
+        if (done || M() !== mt || mt.round !== round || !d || !Number.isInteger(d.turn) || !G.TURNS[d.turn] || !Array.isArray(d.result)) return;
+        const opening = !watching;
+        if (opening) openTable();
+        const ph = G.TURNS[d.turn].ph;
+        const result = cols.map((_, p) => d.result[p] === 'ok' || d.result[p] === 'ko' ? d.result[p] : null);
+        const reserves = count(d.reserves, maxRes);
+        const credits = count(d.credits, K.INCOME * G.TURNS.length);
+        const discards = count(d.discards, K.DISCARDS);
+        const hand = count(d.hand, K.HAND) ?? 0;
+        document.body.classList.toggle('deciding', d.planning === true);
+        if (d.turn !== lastTurn) {
+          lastTurn = d.turn;
+          K.renderSteps(d.turn);
+          el.advanceBtn.textContent = G.t("Avanza: fasi {0}-{1}", [ph[0] + 1, ph[ph.length - 1] + 1]);
+          el.info.textContent = G.t("{0} difende: turno {1} di {2}.", [defender, d.turn + 1, G.TURNS.length]);
+        }
+        K.renderCredits(credits);
+        K.renderReserves(reserves ?? maxRes, maxRes);
+        el.discardBtn.textContent = discards === null ? G.t("Scarta") : G.t("Scarta") + ' (' + discards + ')';
+
+        const flips = [];
+        cols.forEach((c, p) => {
+          const key = d.chain?.[p] === mt.res[p] && mt.res[p] ? mt.res[p] : mt.chain[p];
+          const revealed = d.revealed?.[p] === true;
+          if (revealed && c.red._t?.k !== key) {
+            U.paintRed(c.red, G.T[key]);
+            c.red.setAttribute('aria-label', G.t("Fase {0}: {1}, {2}", [p + 1, G.t(G.T[key].pl), G.T[key].n]));
+          }
+          c.red.classList.toggle('down', !revealed);
+          // Un client precedente spediva anche le bozze. Mostra solo le sue fasi già risolte.
+          const placed = d.round !== undefined || result[p] ? d.placed?.[p] : null;
+          const keys = Array.isArray(placed) ? placed.slice(0, 2).filter(k => typeof k === 'string' && G.D[k]?.k === k) : [];
+          const old = [...c.bslot.querySelectorAll('.slot')];
+          const total = keys.length || (count(d.pending?.[p], 2) ?? 0);
+          old.slice(total).forEach(card => card.remove());
+          for (let i = 0; i < total; i++) {
+            const k = keys[i];
+            let card = old[i];
+            if (!card || (!k && card._c)) {
+              if (card) card.remove();
+              card = U.blueBack();
+              c.bslot.appendChild(card);
+            }
+            if (k && card._c?.d.k !== k) {
+              U.paintBlueFront(card, K.newCard(k));
+              if (!result[p] || old[i] === card) flips.push(card);
+              else card.classList.remove('down');
+            }
+          }
+          c.bslot.classList.toggle('one', total === 1);
+          c.bslot.classList.toggle('two', total === 2);
+          c.el.classList.toggle('now', ph.includes(p) && !result[p]);
+          c.el.classList.toggle('active', d.active === p);
+          c.el.classList.toggle('blocked', result[p] === 'ok');
+          c.el.classList.toggle('passed', result[p] === 'ko');
+          const fallback = key !== mt.chain[p];
+          c.verdict.textContent = result[p] === 'ok' ? (fallback ? G.t("Doppio blocco") : G.t("Bloccata"))
+            : result[p] === 'ko' ? (fallback ? G.t("Ripiego passato") : keys.length ? G.t("Aggirata") : G.t("Superata")) : '';
+        });
+        if (el.hand.children.length !== hand) {
+          while (el.hand.children.length > hand) el.hand.lastElementChild.remove();
+          while (el.hand.children.length < hand) el.hand.appendChild(U.blueBack());
+          U.fan(el.hand);
+        }
+        if (flips.length) {
+          // Registra anche il dorso di una carta arrivata nello stesso aggiornamento della conferma.
+          if (!U.calm) void el.track.offsetWidth;
+          flips.forEach(card => card.classList.remove('down'));
+        }
+        D.paintGoal(false, result);
+        if (opening && K.focusArena) K.focusArena();
+        if (active !== d.active && Number.isInteger(d.active) && cols[d.active]) K.focusCol(cols[d.active]);
+        active = d.active;
+      }
+
+      function finish(result) {
+        if (done) return;
+        done = true; stopWatching = null;
+        session.unlisten('table', render);
+        if (session.table?.round === round) session.table = null;
+        stopMirror();
+        if (watching) {
+          delete el.table.dataset.spectating;
+          delete document.body.dataset.duel;
+          document.body.classList.remove('deciding');
+          el.arena.hidden = true;
+          el.hand.replaceChildren();
+          el.hand.setAttribute('aria-label', handLabel);
+          cols.forEach(c => c.bslot.removeAttribute('aria-disabled'));
+          $('duelGoal')?.remove();
+          if (S.mode === 'spectate') S.mode = modeBefore;
+        }
+        resolve(result);
+      }
+
+      stopWatching = finish;
+      session.listen('table', render);
+      session.take('deck');   // consuma la transizione anche con l'altra versione del client
+      session.take('roundEnd').then(finish);
+      wait(G.t("La tua catena sotto attacco"), G.t("{0} legge gli indizi e sceglie 10 difese.", [esc(defender)]), 'atk');
+      if (session.table?.round === round) render(session.table.data);
     });
   }
   async function afterRound() {
@@ -345,7 +475,7 @@
     if (!mt || !N) return;
     if (over) { matchEnd(); return; }
     mt.round++;
-    setTimeout(playRound, 0);   // non dentro afterDebrief: il round dopo può essere di nuovo in difesa e riaprire il resoconto
+    setTimeout(() => playRound(mt), 0);   // non dentro afterDebrief: il round dopo può essere di nuovo in difesa e riaprire il resoconto
   }
   async function matchEnd() {
     const again = await D.matchResult();
@@ -370,7 +500,7 @@
   function mirror(d) {
     stopMirror();
     if (!d || !(d.sec > 0)) return;
-    const el = document.createElement('div'); el.className = 'duelclock omirror'; el.setAttribute('role', 'timer');
+    const el = document.createElement('div'); el.className = 'duelclock omirror' + (K.el.table.dataset.spectating ? ' ontable' : ''); el.setAttribute('role', 'timer');
     document.body.appendChild(el);
     const end = Date.now() + d.sec * 1000, who = N && N.other() ? N.other().name : '';
     const paint = () => {
@@ -405,12 +535,12 @@
     if (N.players[m.seat]) N.players[m.seat].online = !!m.online;
     chatHead();
     const name = (N.players[m.seat] && N.players[m.seat].name) || G.t("L'avversario");
-    if (m.online) { banner(''); toast(G.t("{0} è di nuovo collegato.", [name])); return; }
+    if (m.online) { lastSnap = ''; banner(''); toast(G.t("{0} è di nuovo collegato.", [name])); return; }
     if (m.left) { banner(G.t("{0} ha lasciato la stanza.", [name])); return; }
     if (m.grace) banner(G.t("{0} si è disconnesso: ha {t} per rientrare, poi la partita è tua.", [name]), Date.now() + m.grace);
   }
   function endPanel(big, text) {
-    stopSync(); stopMirror(); D.stopClock(); banner('');
+    stopWatching?.(); stopSync(); stopMirror(); D.stopClock(); banner('');
     if (U.closeModal) U.closeModal();
     const p = D.panel(`<div class="duelwrap dres dfinal"><div class="dbanner"><i class="drays" aria-hidden="true"></i><canvas class="demb big" data-emb="scudo" width="16" height="16" aria-hidden="true"></canvas><p class="duelrole">${G.t("Sfida online")}</p>
       <h2>${esc(big)}</h2></div><p class="dlead">${esc(text)}</p><div class="dfoot"><button type="button" class="btn primary" id="oEndMenu">${G.t("Menu")}</button></div></div>`);
@@ -424,7 +554,7 @@
   function lost() { endPanel(G.t("Connessione persa"), G.t("Non riesco a ricollegarmi al server. La partita è finita.")); }
   function roomClosed() { if (screen === 'lobby') { closeSession(); openMenu(G.t("La stanza è stata chiusa.")); } else endPanel(G.t("Stanza chiusa"), G.t("La stanza non esiste più.")); }
   function closeSession(leaveIt) {
-    stopSync(); stopMirror(); banner('');
+    stopWatching?.(); stopSync(); stopMirror(); banner('');
     if (N) { N.close(leaveIt !== false); N = null; }
     screen = '';
     delete document.body.dataset.online;

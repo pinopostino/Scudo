@@ -317,12 +317,12 @@
     e.intel.length = 0;
     e.notes.push(G.t("Sfida a due: vinci se blocchi la fase 7 e un'altra fase, oppure {1} fasi. Hai {0} analisi gratuite e {2} crediti a turno.", [DU.scouts, DU.winBlocks, DU.income]));
   });
-  function paintTable() {
+  function paintTable(chain = M.chain, revealed = S.enc.revealed) {
     K.cols.forEach((c, p) => {
       let two = c.el.querySelector('.dtwo');
       if (M.res[p] && !two) { two = document.createElement('i'); two.className = 'dtwo'; two.textContent = '2'; two.title = G.t("Riserva: servono due difese diverse"); c.el.appendChild(two); }
       // Sotto ogni carta coperta l'indizio della sua fase (testo intero nel title); una carta scoperta mostra già la tecnica.
-      if (!S.enc.revealed[p] && c.possic) { const ind = esc(G.T[M.chain[p]].ind || ''); c.possic.innerHTML = `<span class="dclue" title="${ind}">${ind}</span>`; }
+      if (!revealed[p] && c.possic) { const ind = esc(G.T[chain[p]].ind || ''); c.possic.innerHTML = `<span class="dclue" title="${ind}">${ind}</span>`; }
     });
   }
   G.bus.on('turn', ({ t }) => {
@@ -353,11 +353,11 @@
     setTimeout(() => f.remove(), 1900);
   }
   // Contatore accanto ai crediti (la riga resta visibile sopra la mano anche sul telefono): fasi bloccate su DU.winBlocks e stato della fase 7.
-  function paintGoal(pop) {
+  function paintGoal(pop, r = S.enc ? S.enc.result : []) {
     const host = document.querySelector('.budget'); if (!host) return;
     let g = $('duelGoal');
     if (!g) { g = document.createElement('div'); g.id = 'duelGoal'; g.className = 'duelgoal'; g.setAttribute('aria-live', 'polite'); host.after(g); }
-    const r = (S.enc && S.enc.result) || [], n = R.blockedCount(r), p7 = r[6], won = R.defenderWins(r);
+    const n = R.blockedCount(r), p7 = r[6], won = R.defenderWins(r);
     g.classList.toggle('won', won);
     g.innerHTML = `<span class="dgl">${G.t("Bloccate")}</span><b>${n}/${DU.winBlocks}</b><span>${G.t("F7")}</span><b class="${p7 === 'ok' ? 'ok' : p7 === 'ko' ? 'ko' : ''}">${p7 === 'ok' ? '✓' : p7 === 'ko' ? '✗' : '–'}</b>`;
     g.title = goalText();
@@ -532,7 +532,7 @@
 
   G.duel = { begin, state: () => M,
     // Pezzi della sfida che riusa la Sfida online (js/game/online.js): stesse schermate, ma ogni giocatore sul suo dispositivo.
-    kit: { panel, closePanel, clock, stopClock, scoreBar, builder, bannedScreen, setupRun, skipCut, roundResult, matchResult, toss, avatar, emb, mountCards, esc, newMatch, foeOf0, toTitle,
+    kit: { panel, closePanel, clock, stopClock, scoreBar, builder, bannedScreen, setupRun, skipCut, roundResult, matchResult, toss, avatar, emb, mountCards, esc, newMatch, foeOf0, toTitle, paintTable, paintGoal,
       atk: () => atk(), def: () => def(), set: m => { M = m; }, CAMP } };
 
   /* ---------- ?autotest=duel: una partita intera, scelte a caso allo scadere degli orologi (1 secondo in autotest) ---------- */
