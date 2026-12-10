@@ -141,7 +141,7 @@ The learning objectives, task analysis and mission design are described in detai
 
 ![Act II briefing](docs/screenshots/17-act2-briefing.png)
 
-**Sfida a due.** Two players on the same device. The attacker builds a seven-phase chain with a budget, can add up to two reserves and bans three defenses. The defender reads one clue per phase, picks ten defenses and plays the match. The defender wins a round by blocking phase 7 and one other phase, or any four phases. Roles alternate, first to three rounds. The numbers are to be tuned at the playtest (`docs/design/10-duel.md`).
+**Sfida a due.** Two players on the same device. Each player picks a name and a pixel emblem, then a coin toss decides who attacks first. The attacker builds a seven-phase chain with a budget, can add up to two reserves and bans three defenses. The defender reads one clue per phase, picks ten defenses and plays the match. The defender wins a round by blocking phase 7 and one other phase, or any four phases. Roles alternate, first to three rounds. The numbers are to be tuned at the playtest (`docs/design/10-duel.md`).
 
 **Editions.** Foil, holographic and certified cards shine and tilt with the pointer or the phone.
 

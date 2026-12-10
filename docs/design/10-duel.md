@@ -28,8 +28,10 @@ Pietro chose A: "it is practically identical to the campaign, no point making th
 
 ## The match (decided with Pietro)
 
-- Two players, **one device**, passed between them. Player names: *Giocatore 1* and *Giocatore 2* (editable, optional).
-- Up to **5 rounds**, first to **3** wins. Roles swap every round (P1 attacks in rounds 1, 3, 5). Pietro accepts that one player defends once more: "as in Siege, it is about playing well".
+- Two players, **one device**, passed between them. Player names: *Giocatore 1* and *Giocatore 2* (editable, optional, or a themed random name from the *Nome a caso* button).
+- **Start screen:** the two player cards face each other with a "VS" badge. Each player picks a pixel emblem as avatar by tapping it. The avatars are the game's emblems (`G.EMBLEMS`) except the role symbols (shield and owl, which would look like a role) and *karsa* (hard to read when small). The two players always have different emblems, and each emblem stays next to its name on the scoreboard. Below the cards, one box per role says what the attacker does and how the defender wins, with numbers read from `G.DUEL`.
+- **Coin toss:** who attacks first is random (`M.first`, 50%). A *Sorteggio* screen shows it: the two cards light up in turn, slower and slower, and stop on the attacker. With reduced motion the result appears at once; `?autotest=duel` skips it.
+- Up to **5 rounds**, first to **3** wins. Roles swap every round (the toss winner attacks in rounds 1, 3, 5). Pietro accepts that one player defends once more: "as in Siege, it is about playing well".
 - A **round** is won by the defender if they block **phase 7 and at least one other phase**, or **any 4 phases** (`G.DUEL.winWith7 = 1`, `winBlocks = 4`, to tune at the playtest; `G.duelRules.defenderWins`). A phase with a reserve counts only if the reserve is blocked too. Otherwise the attacker wins. History: 2026-12-09 Pietro replaced "first phase blocked with no reserve" (too easy for the defender) with "phase 7 + one, or 3 phases"; the same day the balance pass below moved 3 to 4 and the defender's income from 4 to 3 credits a turn (`G.DUEL.income`).
 
 ## A round, step by step
@@ -55,7 +57,7 @@ Pietro chose A: "it is practically identical to the campaign, no point making th
    - **turn clock: 30 s per phase in the turn** (90 s, 60 s, 60 s). At zero the turn resolves with what is placed;
    - resolution as in the campaign; when a phase with reserve is blocked the attacker switches to the reserve technique of that phase (not a random fallback); the attack always plays all seven phases and the round is decided at the end by the rule above; a counter next to the credits shows "Bloccate n/3 · F7".
 7. **Round result** for both: who won, the full chain revealed with the reserves, one line per phase ("Fase 3: Spearphishing fermato da Filtro email"). Score so far, *Round successivo* button.
-8. After the deciding round: **match result** screen, *Rivincita* (same names, roles start swapped) and *Menu*.
+8. After the deciding round: **match result** screen, *Rivincita* (same names and emblems, new coin toss) and *Menu*.
 
 ## Balance pass (2026-12-09, SIMULATED)
 
@@ -134,7 +136,7 @@ After this every technique has at least two stoppers, so a single ban never make
 ## Files
 
 - `js/game/duel.js` (match state, screens, clocks, bans, builder, round end) + `css/duel.css`; data (`DUEL.links`, `DUEL.cost`, budget, clocks, clues) in `js/data.js` as `G.DUEL`; clues reuse the `ind` field of `G.TECH`.
-- Engine hooks, marked `hook Scudo 3.0`: per-phase planned reserve (`S.enc.alts` already exists: reserve only where planned), turn clock, round end on the first final block, jokers/score/progression off when `S.run.camp === 'duel'`.
+- Engine hooks, marked `hook Scudo 3.0`: per-phase planned reserve (`S.enc.alts` already exists: reserve only where planned), turn clock, jokers/score/progression off when `S.run.camp === 'duel'`.
 - `G.titleButton('duelBtn', 'Sfida a due', ...)`; `G.campaign.register('duel', ...)`; no save (ephemeral run, like the daily mission), no new storage key.
 - `?autotest=duel`: plays a 3-round match with random choices and fast clocks, ends `DUEL OK`; desktop and 360x740, Italian and English.
 - `python tools/make-icons.py --sw` after adding the files; GDD gets a short "Sfida a due" section later.
