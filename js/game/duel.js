@@ -508,8 +508,8 @@
     if (over) {
       const again = await matchResult();
       if (!again) { toTitle(); return; }
-      const names = M.names.slice();
-      M = newMatch(names);
+      M = newMatch(M.names.slice(), M.embs.slice());   // rivincita: stessi nomi e stemmi, nuovo sorteggio
+      await toss();
     } else M.round++;
     await roundSetup();
     closePanel();
