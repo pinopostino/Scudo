@@ -35,7 +35,7 @@ The Republic of Calvera is small and depends on its networks for water, health c
 | Jokers | 16 security practices that change the rules (5 of them in Act II) |
 | Simulations | An animated pixel scene for every card |
 | Progression | 8 ranks, 8 headquarters upgrades, 4 starting decks, 8 threat levels, cosmetics, 25 achievements |
-| Modes | Story campaign (Act I and Act II), Accademia CSIRT (seven short lessons), Sfida a due (two players, attacker against defender), Operazione del giorno (one shared mission a day), Turno di prova (tutorial), Archivio MITRE (collection) |
+| Modes | Story campaign (Act I and Act II), Accademia CSIRT (seven short lessons), Sfida a due (two players, attacker against defender), Sfida online (the same duel on two devices, with a room code), Operazione del giorno (one shared mission a day), Turno di prova (tutorial), Archivio MITRE (collection) |
 | Extras | Events between missions, bosses with signature mechanics, holographic card editions, card close-up with explanation, hand position and card size chosen by the player, chiptune soundtrack, installable offline app |
 | Platform | Any recent desktop or mobile browser |
 | Language | Italian (English with `?lang=en` or the switch on the title screen) |
@@ -71,6 +71,17 @@ Every choice has a clock, and a hand-over screen hides each player's choices fro
 |---|---|
 | ![Duel start](docs/screenshots/21-duel-start.png) | ![Coin toss](docs/screenshots/22-duel-toss.png) |
 | ![Attack builder](docs/screenshots/23-duel-builder.png) | ![Bans](docs/screenshots/24-duel-bans.png) |
+
+## Sfida online
+
+The same duel with each player on their own device. **ONLINE** on the title screen: one player chooses **Crea stanza** and gets a 5-character code, the other chooses **Entra con codice** and types it. When both press *Sono pronto* the match starts, with the same rules, clocks and rounds as *Sfida a due*.
+
+- The attacker builds the chain on their device and then watches the defense live: which defenses are placed on each phase and how each phase ends.
+- The defender waits while the attack is built (the attacker's clock is shown), then sees the banned cards, chooses the deck and plays on the normal table.
+- A **Chat** tab on the left has ready-made cyber taunts (*Il tuo firewall è di cartone.*, *Ti vedo nei log.*, *GG, bella sfida!*) and short messages, with a mute button.
+- A player who drops has 2 minutes to come back; after that, or if they leave, the other wins by forfeit.
+
+The rooms run on a small free server (a Cloudflare Worker in `server/`, see `server/README.md`); the game itself still has no dependencies. Nothing is stored about the players except the nickname and emblem, for the life of the room. Design: [docs/design/11-online.md](docs/design/11-online.md).
 
 ## Learning objectives
 
@@ -232,7 +243,7 @@ The career (XP, rank, Reputazione, headquarters, unlocks, cosmetics) is stored s
 | `css/clarity.css`, `css/menu.css` | "Ferma:" row, info buttons and counters; the *Altro* panel on the title and the pause *Menu* |
 | `css/cards.css`, `css/layout.css`, `css/cardzoom.css` | Card size and symbol tiles; hand position chosen by the player; card close-up |
 | `css/simple.css`, `css/deck.css` | Fewer things on screen during the attack (one score bar); deck filters in the briefing and phase focus in play |
-| `css/academy.css`, `css/duel.css` | Accademia CSIRT; Sfida a due |
+| `css/academy.css`, `css/duel.css`, `css/online.css` | Accademia CSIRT; Sfida a due; Sfida online and its chat |
 | `js/data.js` | Game content: phases, techniques, defenses, jokers, missions, icons, emblems |
 | `js/sims.js` | The examples shown in the simulations |
 | `js/game/core.js` | Constants, shared state (`G.st`), helpers, track, status panels, saving |
@@ -261,13 +272,14 @@ The career (XP, rank, Reputazione, headquarters, unlocks, cosmetics) is stored s
 | `js/game/cardzoom.js`, `js/game/layout.js`, `js/game/phasefocus.js` | Card close-up; hand position and card size; highlighting the cards that stop a tapped phase |
 | `js/game/academy.js` | Accademia CSIRT, seven lessons before Act I |
 | `js/duel-rules.js`, `js/game/duel.js` | Sfida a due: pure rules (no DOM, tested in Node) and the screens, clocks, coin toss and rounds |
+| `js/game/online.js`, `server/` | Sfida online: rooms with a code, the attacker's live view, chat and taunts, reconnection; the room server (Cloudflare Worker) |
 | `js/i18n/` | Language layer `G.t()` and the Italian and English tables |
 | `manifest.webmanifest`, `sw.js`, `icons/`, `js/pwa.js` | Installable app and offline play (service worker only on https); `python tools/make-icons.py --sw` regenerates the precache list |
 | `js/fx.js` | Particle effects |
 | `js/audio.js` | Sound effects and music, synthesised with the Web Audio API |
 | `js/bg.js` | Animated background |
 | `js/autotest.js` | Automated playthrough, see [Development](#development) |
-| `tests/` | Run with Node: `check-data.js` (content), `check-i18n.js` (every text has an English version), `check-duel.js` (duel rules), `sim.js` and `duel-sim.js` (headless balance simulators, SIMULATED numbers) |
+| `tests/` | Run with Node: `check-data.js` (content), `check-i18n.js` (every text has an English version), `check-duel.js` (duel rules), `check-online.js` (online room rules), `online-e2e.py` (two browser pages play an online match), `sim.js` and `duel-sim.js` (headless balance simulators, SIMULATED numbers) |
 | `tools/` | `make-icons.py` (app icons and service worker precache list), `make-screenshots.py` (the screenshots in this file) |
 | `docs/` | Concept, design documentation, Game Design Document (`docs/manual/`, HTML and PDF), playtest protocol, research notes, the logo and the screenshots in this file |
 
@@ -291,7 +303,7 @@ Most content is in `js/data.js` and can be added without changing the game logic
 
 Opening `index.html?autotest` makes the game play a full campaign by itself and print a log at the bottom of the page. The log ends with `COMPLETATO` when the campaign finished without errors. Use it to check that a change has not broken the game flow. `?autotest=prep`, `?autotest=play`, `?autotest=debrief`, `?autotest=shop`, `?autotest=reward`, `?autotest=story` and `?autotest=news` stop at the corresponding screen. The Scudo 3.0 features add `?autotest=act2` (full Act II campaign), `event`, `codex`, `daily`, `dailyplay`, `boss&b=eclissi|gru|sussurri`, `tutorial`, `holo`, `academy` (the seven lessons, ends `ACADEMY OK`), `zoom` (card close-up), `layout` (every hand position and card size) and `duel` (a whole two-player match, ends `DUEL OK`), and `?lang=en&autotest` plays in English. In autotest the profile lives in memory only; `?autotest&deck=zerotrust&threat=3&hq=max` forces a deck, a threat level and a full headquarters.
 
-`node tests/check-data.js` checks the content and the progression tables, `node tests/check-i18n.js` the English texts and `node tests/check-duel.js` the duel rules. `node tests/sim.js` plays seeded campaigns with a random and a greedy bot and prints simulated win rates; `--matrix` compares decks, threat levels and headquarters levels. `node tests/duel-sim.js` plays duel rounds between attacker and defender bots of different skill. See `tests/README.md`.
+`node tests/check-data.js` checks the content and the progression tables, `node tests/check-i18n.js` the English texts `node tests/check-duel.js` the duel rules and `node tests/check-online.js` the online room rules; `python tests/online-e2e.py` makes two browser pages play a whole online match through the server. `node tests/sim.js` plays seeded campaigns with a random and a greedy bot and prints simulated win rates; `--matrix` compares decks, threat levels and headquarters levels. `node tests/duel-sim.js` plays duel rounds between attacker and defender bots of different skill. See `tests/README.md`.
 
 ### Screenshots
 

@@ -181,6 +181,7 @@
     <div class="panel"><p class="t">Operazione del giorno</p><p>Una missione al giorno, uguale per tutti, con un mazzo standard e un modificatore. Il risultato si condivide come testo senza spoiler o come cartolina in pixel.</p></div>
     <div class="panel"><p class="t">Archivio MITRE</p><p>Collezione di ogni tecnica e difesa incontrata, con codice, collegamento alla pagina ufficiale e replica della simulazione; 25 obiettivi.</p></div>
     <div class="panel"><p class="t">Sfida a due</p><p>Due giocatori sullo stesso dispositivo: uno costruisce la catena d'attacco e bandisce difese, l'altro la ferma. Ruoli alternati, vince chi arriva a 3 round.</p></div>
+    <div class="panel"><p class="t">Sfida online</p><p>La stessa sfida con ogni giocatore sul suo dispositivo: uno crea una stanza e riceve un codice, l'altro entra con il codice. Chat con provocazioni pronte.</p></div>
     <div class="panel"><p class="t">Quartier generale e profilo</p><p>Carriera nella squadra, stanze del quartier generale, mazzi iniziali, livelli di minaccia e oggetti estetici.</p></div>
   </div>
   <div class="grid2">
@@ -481,6 +482,7 @@
     <div class="panel"><p class="t">Il difensore</p><p>Legge l'indizio di ogni fase coperta e sceglie un mazzo di 10 difese, poi gioca le tre mani della partita normale, con 3 crediti a turno e 2 analisi gratuite. Vince il round se blocca la fase 7 e almeno un'altra fase, oppure 4 fasi qualsiasi. Una fase con riserva conta solo se ferma anche la riserva.</p></div>
   </div>
   <p>Ogni scelta ha un orologio: 2 minuti per l'attacco, 4 per il mazzo, 30 secondi per fase in partita. Otto difese esistono solo nella sfida. Le regole insegnano due idee: l'attaccante pensa per catene, il difensore deve leggere i segnali. Bandire tutte le difese di una tecnica mostra cos'è un punto singolo di rottura.</p>
+  <p><b>Sfida online.</b> Dal pulsante ONLINE del titolo un giocatore crea una stanza e riceve un codice di 5 caratteri, l'altro entra con quel codice; quando tutti e due sono pronti si gioca la stessa sfida, ognuno sul suo dispositivo. L'attaccante, dopo aver costruito la catena, guarda in diretta le difese che l'avversario mette su ogni fase e come finisce ogni fase; il difensore vede l'orologio dell'attaccante mentre aspetta. Una chat a lato offre provocazioni pronte a tema («Il tuo firewall è di cartone.», «Ti vedo nei log.») e messaggi brevi, con un tasto per silenziare l'avversario. Chi perde la connessione ha 2 minuti per rientrare, poi la partita va all'altro. Le stanze stanno su un piccolo server gratuito e durano al massimo 6 ore; dei giocatori si conservano solo nome e stemma, finché la stanza esiste.</p>
   <p class="small">I numeri della sfida (budget, ban, 4 fasi, 3 crediti) verranno tarati al test con gli studenti. Una simulazione con giocatori automatici (<code>tests/duel-sim.js</code>, dati SIMULATI, non risultati di giocatori) ha portato da 3 a 4 le fasi da bloccare e da 4 a 3 i crediti a turno, perché il difensore vinceva quasi ogni round. Dettagli in <code>docs/design/10-duel.md</code>.</p>
   <div class="runfoot"><span>v1.0</span><span class="pn"></span></div>
 </section>

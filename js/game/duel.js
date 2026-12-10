@@ -14,7 +14,8 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
   /* ---------- le difese della sfida esistono solo nella sfida ---------- */
-  const inDuel = () => !!S.run && S.run.camp === CAMP && S.mode !== 'title';
+  // Online (js/game/online.js) l'attaccante gioca solo nei pannelli, senza partita sul tavolo: la sfida è in corso lo stesso.
+  const inDuel = () => (!!S.run && S.run.camp === CAMP && S.mode !== 'title') || !!(M && M.net);
   const f0 = G.DEFS.filter;
   G.DEFS.filter = function (fn, th) { const r = f0.call(this, fn, th); return inDuel() ? r : Array.prototype.filter.call(r, x => !x.duel); };
 
@@ -63,6 +64,7 @@
     (host || document.body).appendChild(el);
     const total = AUTO ? 1 : sec;
     const c = clk = { left: total, el, done: false, iv: 0, vis: null };
+    if (M && M.net) M.net.clock(label, total);   // online: l'altro giocatore vede lo stesso orologio
     const paint = () => {
       const s = Math.max(0, Math.ceil(c.left)), t = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
       el.innerHTML = `${label ? `<span>${esc(label)}</span>` : ''}<b>${t}</b>`;
@@ -367,6 +369,9 @@
     const dw = e.win;
     M.wins[dw ? def() : atk()]++;
     M.log.push({ round: M.round, atk: atk(), defWon: dw });
+    // Esito del round in una forma che si può anche spedire all'altro dispositivo (online): fasi e difese per chiave.
+    M.last = { defWon: dw, result: e.result.slice(), log: (e.log || []).map(l => ({ p: l.p, ok: !!l.ok, byK: (l.byK || []).slice() })) };
+    if (M.net) M.net.roundEnd(M.last);
     let n = 0;
     const iv = setInterval(() => { const b = $('nextBtn'); if (b || ++n > 60) { clearInterval(iv); if (b) b.textContent = G.t("Risultato del round"); } }, 100);
   });
@@ -375,9 +380,10 @@
   function roundResult() {
     return new Promise(res => {
       const last = M.log[M.log.length - 1], winner = last.defWon ? def() : atk();
+      const out = M.last || { result: S.enc.result, log: S.enc.log };   // M.last arriva anche dall'altro dispositivo (online)
       const lines = G.PHASES.map((ph, p) => {
-        const l = (S.enc.log || []).find(x => x.p === p);
-        const st = !l ? G.t("non giocata") : l.ok ? G.t("bloccata da {0}", [l.by.join(' + ')]) : G.t("passata");
+        const l = (out.log || []).find(x => x.p === p);
+        const st = !l ? G.t("non giocata") : l.ok ? G.t("bloccata da {0}", [(l.byK || []).map(k => G.D[k] ? G.D[k].n : k).join(' + ')]) : G.t("passata");
         return `<li class="${l && l.ok ? 'ok' : l ? 'ko' : ''}" style="--i:${p}"${l && l.ok ? ` data-stamp="${G.t("BLOCCATA")}"` : ''}><b>${p + 1}</b><span class="dri">${U.mini(G.T[M.chain[p]].i, tName(M.chain[p]))}</span><span>${esc(tName(M.chain[p]))}${M.res[p] ? ` <em>${G.t("riserva: {0}", [esc(tName(M.res[p]))])}</em>` : ''}</span><small>${st}</small></li>`;
       }).join('');
       const over = M.wins[0] >= DU.win || M.wins[1] >= DU.win || M.round >= DU.rounds;
@@ -385,7 +391,7 @@
       const p = panel(`<div class="duelwrap dres">${scoreBar()}<div class="dbanner">${emb(side, 'big')}<b class="dverdict">${last.defWon ? G.t("CATENA SPEZZATA") : G.t("OBIETTIVO RAGGIUNTO")}</b>
         <h2>${last.defWon ? G.t("{0} spezza la catena!", [nm(winner)]) : G.t("{0} arriva all'obiettivo!", [nm(winner)])}</h2></div>
         <p class="dscore"><span>${nm(0)}</span><b>${M.wins[0]} – ${M.wins[1]}</b><span>${nm(1)}</span></p>
-        <p class="dcountline">${G.t("Fasi bloccate: {0} · fase 7 {1}", [R.blockedCount(S.enc.result), S.enc.result[6] === 'ok' ? G.t("fermata") : G.t("passata")])}</p>
+        <p class="dcountline">${G.t("Fasi bloccate: {0} · fase 7 {1}", [R.blockedCount(out.result), out.result[6] === 'ok' ? G.t("fermata") : G.t("passata")])}</p>
         <h3>${G.t("La catena di {0}", [nm(atk())])}</h3><ol class="dreveal">${lines}</ol>
         <h3>${G.t("Bandite in questo round")}</h3><div class="dbanrow small">${banCards('small')}</div>
         <div class="dfoot"><button type="button" class="btn primary" id="dNextRound">${over ? G.t("Risultato finale") : G.t("Round successivo")}</button></div></div>`, side);
@@ -494,6 +500,7 @@
   const foeOf0 = () => Object.assign({}, G.campaign.get('act1').foes[0]);
   G.hooks.add('runIntro', async ctx => {
     if (ctx.camp !== CAMP) return false;
+    if (M && M.net) { await M.net.intro(); return true; }   // online: le carte bandite e la catena arrivano dall'altro dispositivo
     await roundSetup();
     return true;
   });
@@ -502,7 +509,7 @@
     if (ctx.camp !== CAMP) return false;
     if (busy) return true;
     busy = true;
-    try { await nextRound(); } finally { busy = false; }
+    try { if (M && M.net) await M.net.afterRound(); else await nextRound(); } finally { busy = false; }
     return true;
   });
   async function nextRound() {
@@ -523,7 +530,10 @@
   front.addEventListener('click', () => begin());
   if (help) help.after(front);
 
-  G.duel = { begin, state: () => M };
+  G.duel = { begin, state: () => M,
+    // Pezzi della sfida che riusa la Sfida online (js/game/online.js): stesse schermate, ma ogni giocatore sul suo dispositivo.
+    kit: { panel, closePanel, clock, stopClock, scoreBar, builder, bannedScreen, setupRun, skipCut, roundResult, matchResult, toss, avatar, emb, mountCards, esc, newMatch, foeOf0, toTitle,
+      atk: () => atk(), def: () => def(), set: m => { M = m; }, CAMP } };
 
   /* ---------- ?autotest=duel: una partita intera, scelte a caso allo scadere degli orologi (1 secondo in autotest) ---------- */
   G.autoStops.duel = async t => {
