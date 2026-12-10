@@ -8,11 +8,11 @@ A serious game about cyber defense along the Cyber Kill Chain
 ![CSS](https://img.shields.io/badge/CSS-1572B6?logo=css&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 
-**[Play online](https://pinopostino.github.io/Scudo/)** · [Concept](docs/CONCEPT.md) · [Design documentation](docs/design/README.md) · [Playtest protocol](docs/playtest/README.md)
+**[Play online](https://pinopostino.github.io/Scudo/)** · [Game Design Document (PDF)](docs/manual/Scudo-GDD.pdf) · [Concept](docs/CONCEPT.md) · [Design documentation](docs/design/README.md) · [Playtest protocol](docs/playtest/README.md)
 
 </div>
 
-Scudo is a single-player card game about cyber defense that runs in the browser. The player leads the national incident response team of a fictional country and has to stop six attacks on its critical infrastructure by breaking the attacker's kill chain, then a second act of four attacks by the network behind them.
+Scudo is a single-player card game about cyber defense that runs in the browser. The player leads the national incident response team of a fictional country and has to stop six attacks on its critical infrastructure by breaking the attacker's kill chain, then a second act of four attacks by the network behind them. Before the campaign, the CSIRT Academy teaches the kill chain one phase at a time; after it, *Sfida a due* lets two players face each other on the same device, one building the attack and the other defending.
 
 The game is playable online at <https://pinopostino.github.io/Scudo/>, with no installation, and can be installed as an app that also works offline. The interface is in Italian, with an English version.
 
@@ -30,13 +30,13 @@ The Republic of Calvera is small and depends on its networks for water, health c
 |---|---|
 | Genre | Strategy card game with a story campaign |
 | Campaign | Act I: 6 missions; Act II "La Rete di Eclissi": 4 more, unlocked after the credits. Each mission is based on a real incident |
-| Attack cards | 28 MITRE ATT&CK techniques |
-| Defense cards | 26 security controls |
-| Jokers | 16 security practices that change the rules |
-| Simulations | 54 animated pixel scenes, one for every card |
+| Attack cards | 28 MITRE ATT&CK techniques (6 of them in Act II) |
+| Defense cards | 34 security controls (6 added in Act II, 8 only in the two-player duel) |
+| Jokers | 16 security practices that change the rules (5 of them in Act II) |
+| Simulations | An animated pixel scene for every card |
 | Progression | 8 ranks, 8 headquarters upgrades, 4 starting decks, 8 threat levels, cosmetics, 25 achievements |
-| Modes | Story campaign, Operazione del giorno (one shared mission a day), Turno di prova (tutorial), Archivio MITRE (collection) |
-| Extras | Events between missions, bosses with signature mechanics, holographic card editions, chiptune soundtrack, installable offline app |
+| Modes | Story campaign (Act I and Act II), Accademia CSIRT (seven short lessons), Sfida a due (two players, attacker against defender), Operazione del giorno (one shared mission a day), Turno di prova (tutorial), Archivio MITRE (collection) |
+| Extras | Events between missions, bosses with signature mechanics, holographic card editions, card close-up with explanation, hand position and card size chosen by the player, chiptune soundtrack, installable offline app |
 | Platform | Any recent desktop or mobile browser |
 | Language | Italian (English with `?lang=en` or the switch on the title screen) |
 
@@ -45,13 +45,32 @@ The Republic of Calvera is small and depends on its networks for water, health c
 1. **Briefing.** Read the adversary profile, which lists the techniques the attacker may use in each phase. Choose 10 defense cards from your collection.
 2. **Attack.** The attack follows the seven phases of the Cyber Kill Chain and is played in three turns: phases 1-3, phases 4-5 and phases 6-7.
 3. **Defend.** Each turn you receive credits. Each defense card costs credits and can only be placed on the phases where that control works. You can also ask the SOC to reveal a hidden attack card. The first analysis in each turn is free.
-4. **Score.** Each block adds the card's points to *Copertura* (coverage) and raises *Molt* (the multiplier): +2 in phases 1-3, +1 in phases 4-7. The defense score is Copertura × Molt.
+4. **Score.** Each block adds the card's points to *Copertura* (coverage) and raises *Molt* (the multiplier): +2 in phases 1-3, +1 in phases 4-7. The defense score is Copertura × Molt. During the attack it fills the *Scudo città* bar; tapping the bar shows the sum.
 5. **Win.** You repel the attack if the defense score reaches the mission threshold and phase 7 is blocked.
 6. **Fallbacks.** A blocked attacker can spend a reserve to switch to another technique from its profile. A phase only scores if a second, different defense also stops the fallback.
 7. **Campaign.** A lost attack costs one of three Resilience points. Between missions you spend funds in the shop on new cards, jokers and upgrades.
 8. **Rewards and career.** After each mission you decrypt a seized attacker server. It is worth 1 to 3 stars: one for the win, one for blocking early and one for stopping every fallback. Stars give XP and *Reputazione*. XP raises your rank in the CSIRT, from Stagista to CISO, which unlocks starting decks, threat levels for replay and cosmetics. Reputazione builds the rooms of Scudo's headquarters, each a permanent upgrade based on a real security practice.
 
+Double-clicking (or double-tapping) any card opens a close-up with what it does in play. Tapping a phase with no card selected highlights the cards in hand that stop it.
+
 The full rules are under **Come si gioca** on the title screen and under **Regole** during a mission.
+
+## Sfida a due
+
+Two players share one device: one attacks, the other defends, and the roles swap every round. The first to win 3 rounds wins the match.
+
+1. **Names and emblems.** Each player writes a name, or picks a random one, and chooses a pixel emblem that stays next to the name on the scoreboard.
+2. **Coin toss.** An animated toss decides who attacks first.
+3. **Attack.** The attacker builds a chain of seven techniques, one per phase, with a budget of 18 points. Each technique must follow realistically from the one before. The attacker can add up to 2 reserves (a second technique on a phase) and bans 3 defenses. The ban screen shows how many defenses can still stop each phase, and marks it *IMPARABILE* when none are left.
+4. **Defense.** The device passes to the defender, who reads one clue per hidden phase, picks 10 defenses and plays the attack on the normal table, with 3 credits a turn and 2 free analyses.
+5. **Round.** The defender wins the round by blocking phase 7 and at least one other phase, or any 4 phases. A phase with a reserve counts only if the reserve is blocked too.
+
+Every choice has a clock, and a hand-over screen hides each player's choices from the other. The duel numbers are to be tuned at the playtest; a bot simulation (`node tests/duel-sim.js`, SIMULATED) set them so that a skilled defender has a small edge. Design: [docs/design/10-duel.md](docs/design/10-duel.md).
+
+| | |
+|---|---|
+| ![Duel start](docs/screenshots/21-duel-start.png) | ![Coin toss](docs/screenshots/22-duel-toss.png) |
+| ![Attack builder](docs/screenshots/23-duel-builder.png) | ![Bans](docs/screenshots/24-duel-bans.png) |
 
 ## Learning objectives
 
@@ -72,6 +91,15 @@ Each mission reproduces a documented incident. The debrief at the end of the mis
 | 4. Lumera | Bank | Supply-chain attackers | Target, 2013 |
 | 5. Monteluce | Power plant | State-sponsored group | Ukrainian power grid, 2015 |
 | 6. Rocca Ardenza | National election | Final adversary | NotPetya, 2017 |
+
+Act II, *La Rete di Eclissi*, unlocks after the credits:
+
+| Mission | Target | Adversary | Real incident |
+|---|---|---|---|
+| 1. Brenna | Digital services agency | Gli Orologiai | SolarWinds, 2020 |
+| 2. Castelmaro | Port and coastal businesses | Franchising Karsa | Kaseya, 2021 |
+| 3. Pontedoro | National file transfer platform | Gruppo Tenaglia | MOVEit, 2023 |
+| 4. Solenza | Calvera Go, internal systems | I Sussurri | Uber, 2022 |
 
 The learning objectives, task analysis and mission design are described in detail in [docs/design](docs/design/README.md).
 
@@ -133,6 +161,14 @@ The learning objectives, task analysis and mission design are described in detai
 
 ![Boss](docs/screenshots/15-boss.png)
 
+**Accademia CSIRT.** Seven short lessons before Act I. Lesson *n* puts only phases 1 to *n* of the kill chain in play, against an adversary with one clear character (noisy, patient or manipulative). The last lesson is the exam.
+
+![Academy](docs/screenshots/19-academy.png)
+
+**Card close-up.** A double click on any card flies it to the centre of the screen, next to an explanation of what it does in play.
+
+![Card close-up](docs/screenshots/20-card-zoom.png)
+
 **Turno di prova.** An optional first mission where Nico points at each element and waits for the player to do it.
 
 ![Tutorial](docs/screenshots/16-tutorial.png)
@@ -146,6 +182,10 @@ The learning objectives, task analysis and mission design are described in detai
 **Editions.** Foil, holographic and certified cards shine and tilt with the pointer or the phone.
 
 ![Editions](docs/screenshots/18-editions.png)
+
+**Phone.** On a phone the hand stays at the bottom of the screen and the table scrolls above it. The player can move the hand and enlarge the cards from the menu.
+
+<img src="docs/screenshots/25-attack-phone.png" alt="Attack on a phone" width="300">
 
 ## Running the game
 
@@ -189,6 +229,10 @@ The career (XP, rank, Reputazione, headquarters, unlocks, cosmetics) is stored s
 | `css/progress.css` | Reward reveal, ranks, headquarters, profile, campaign choice, cosmetics |
 | `css/story.css` | Dialogues, phone call, operations room, newspaper, encrypted channel, finale, credits |
 | `css/mobile.css` | Phone and touch layout: hand fixed at the bottom, description box fixed at the top, larger tap targets |
+| `css/clarity.css`, `css/menu.css` | "Ferma:" row, info buttons and counters; the *Altro* panel on the title and the pause *Menu* |
+| `css/cards.css`, `css/layout.css`, `css/cardzoom.css` | Card size and symbol tiles; hand position chosen by the player; card close-up |
+| `css/simple.css`, `css/deck.css` | Fewer things on screen during the attack (one score bar); deck filters in the briefing and phase focus in play |
+| `css/academy.css`, `css/duel.css` | Accademia CSIRT; Sfida a due |
 | `js/data.js` | Game content: phases, techniques, defenses, jokers, missions, icons, emblems |
 | `js/sims.js` | The examples shown in the simulations |
 | `js/game/core.js` | Constants, shared state (`G.st`), helpers, track, status panels, saving |
@@ -213,14 +257,19 @@ The career (XP, rank, Reputazione, headquarters, unlocks, cosmetics) is stored s
 | `js/game/bosses.js` | Boss signature mechanics |
 | `js/game/tutorial.js` | Turno di prova |
 | `js/game/holo.js` | Holographic editions, tilt, shine, screen shake |
+| `js/game/menu.js`, `js/game/shieldbar.js` | Title *Altro* panel and pause *Menu*; the *Scudo città* score bar |
+| `js/game/cardzoom.js`, `js/game/layout.js`, `js/game/phasefocus.js` | Card close-up; hand position and card size; highlighting the cards that stop a tapped phase |
+| `js/game/academy.js` | Accademia CSIRT, seven lessons before Act I |
+| `js/duel-rules.js`, `js/game/duel.js` | Sfida a due: pure rules (no DOM, tested in Node) and the screens, clocks, coin toss and rounds |
 | `js/i18n/` | Language layer `G.t()` and the Italian and English tables |
 | `manifest.webmanifest`, `sw.js`, `icons/`, `js/pwa.js` | Installable app and offline play (service worker only on https); `python tools/make-icons.py --sw` regenerates the precache list |
 | `js/fx.js` | Particle effects |
 | `js/audio.js` | Sound effects and music, synthesised with the Web Audio API |
 | `js/bg.js` | Animated background |
 | `js/autotest.js` | Automated playthrough, see [Development](#development) |
-| `tests/` | `check-data.js` (content checks) and `sim.js` (headless balance simulator), run with Node |
-| `docs/` | Concept, design documentation, playtest protocol, research notes, the logo and the screenshots in this file |
+| `tests/` | Run with Node: `check-data.js` (content), `check-i18n.js` (every text has an English version), `check-duel.js` (duel rules), `sim.js` and `duel-sim.js` (headless balance simulators, SIMULATED numbers) |
+| `tools/` | `make-icons.py` (app icons and service worker precache list), `make-screenshots.py` (the screenshots in this file) |
+| `docs/` | Concept, design documentation, Game Design Document (`docs/manual/`, HTML and PDF), playtest protocol, research notes, the logo and the screenshots in this file |
 
 The scripts are plain JavaScript files loaded in the order listed in `index.html`. The game does not use ES modules, so it also runs when `index.html` is opened directly from disk. Each file in `js/game/` is wrapped in a function: mutable state is kept in `G.st` and functions shared between files in `G.k`.
 
@@ -240,9 +289,13 @@ Most content is in `js/data.js` and can be added without changing the game logic
 
 ### Automated playthrough
 
-Opening `index.html?autotest` makes the game play a full campaign by itself and print a log at the bottom of the page. The log ends with `COMPLETATO` when the campaign finished without errors. Use it to check that a change has not broken the game flow. `?autotest=prep`, `?autotest=play`, `?autotest=debrief`, `?autotest=shop`, `?autotest=reward`, `?autotest=story` and `?autotest=news` stop at the corresponding screen. The Scudo 3.0 features add `?autotest=act2` (full Act II campaign), `event`, `codex`, `daily`, `dailyplay`, `boss&b=eclissi|gru|sussurri`, `tutorial` and `holo`, and `?lang=en&autotest` plays in English. In autotest the profile lives in memory only; `?autotest&deck=zerotrust&threat=3&hq=max` forces a deck, a threat level and a full headquarters.
+Opening `index.html?autotest` makes the game play a full campaign by itself and print a log at the bottom of the page. The log ends with `COMPLETATO` when the campaign finished without errors. Use it to check that a change has not broken the game flow. `?autotest=prep`, `?autotest=play`, `?autotest=debrief`, `?autotest=shop`, `?autotest=reward`, `?autotest=story` and `?autotest=news` stop at the corresponding screen. The Scudo 3.0 features add `?autotest=act2` (full Act II campaign), `event`, `codex`, `daily`, `dailyplay`, `boss&b=eclissi|gru|sussurri`, `tutorial`, `holo`, `academy` (the seven lessons, ends `ACADEMY OK`), `zoom` (card close-up), `layout` (every hand position and card size) and `duel` (a whole two-player match, ends `DUEL OK`), and `?lang=en&autotest` plays in English. In autotest the profile lives in memory only; `?autotest&deck=zerotrust&threat=3&hq=max` forces a deck, a threat level and a full headquarters.
 
-`node tests/check-data.js` checks the content and the progression tables. `node tests/sim.js` plays seeded campaigns with a random and a greedy bot and prints simulated win rates; `--matrix` compares decks, threat levels and headquarters levels. See `tests/README.md`.
+`node tests/check-data.js` checks the content and the progression tables, `node tests/check-i18n.js` the English texts and `node tests/check-duel.js` the duel rules. `node tests/sim.js` plays seeded campaigns with a random and a greedy bot and prints simulated win rates; `--matrix` compares decks, threat levels and headquarters levels. `node tests/duel-sim.js` plays duel rounds between attacker and defender bots of different skill. See `tests/README.md`.
+
+### Screenshots
+
+`python tools/make-screenshots.py` serves the folder, opens every screen in Chrome with Playwright (mostly through the `?autotest` stops) and saves the images in `docs/screenshots/`. `python tools/make-screenshots.py 21-duel-start` retakes one image.
 
 ### Playtest mode and data export
 
@@ -253,11 +306,12 @@ At the end of the campaign the game lists the techniques that got through most o
 ## Documentation
 
 - [docs/CONCEPT.md](docs/CONCEPT.md): game concept, motivation and inspiration.
-- [docs/design](docs/design/README.md): learning objectives, task analysis, mission design, prototypes and storyboards.
+- [docs/manual](docs/manual/Scudo-GDD.pdf): Game Design Document in the course template (Italian, HTML and PDF).
+- [docs/design](docs/design/README.md): learning objectives, task analysis, mission design, storyboards, progression, Act II, bosses, the Academy (`09-academy.md`) and the duel (`10-duel.md`).
 - [docs/playtest](docs/playtest/README.md): playtest protocol.
 
 ## Notes
 
 - Countries, cities and adversary groups are fictional. The incidents cited in the debriefs are public.
 - The simulations are simplified for teaching. Names, domains and addresses in them are fictional and use reserved example ranges.
-- Mission thresholds were set with a scripted balance simulation, in which random play wins at most about 14% of missions from mission 2 on. They have not yet been tuned with players.
+- Mission thresholds were set with a scripted balance simulation, in which random play wins at most about 14% of missions from mission 2 on. They have not yet been tuned with players. The same holds for the duel numbers, set with `tests/duel-sim.js`.
