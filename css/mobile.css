@@ -55,14 +55,7 @@ body:has(#cut:not([hidden])) { overflow: hidden; }
   .simwin { aspect-ratio: auto; min-height: 0; height: 52vh; max-height: 420px; }
 }
 
-/* Scudo 3.0: sul telefono i pulsanti del titolo sono una griglia ordinata a due colonne. */
-@media (max-width: 480px) {
-  .cuttitle .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 340px; margin-left: auto; margin-right: auto; }
-  .cuttitle .btns .btn { width: 100%; margin: 0; min-height: 44px; padding-left: 6px; padding-right: 6px; }
-  .cuttitle .btns .btn.primary { grid-column: 1 / -1; }
-  .cuttitle .btns .btn:last-child:nth-child(odd):not(.primary) { grid-column: 1 / -1; }
-  .cuttitle .titleextra { margin-top: 8px; }
-}
+/* I pulsanti del titolo sul telefono: css/home.css. */
 
 /* ---------- clarity pass N7/N8: l'attacco sta nello schermo ---------- */
 /* Desktop: la mano sta accanto alla pista (non sotto), le caselle vuote sono più basse, così pista e mano si vedono insieme a 1280x800 e 1366x768. */

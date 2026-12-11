@@ -39,6 +39,7 @@
 <link rel="stylesheet" href="css/duel.css">
 <link rel="stylesheet" href="css/online.css">
 <link rel="stylesheet" href="css/eclissi.css">
+<link rel="stylesheet" href="css/home.css">
 
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="crt" aria-hidden="true"></div>
@@ -107,10 +108,12 @@
       <div class="simbody" id="simBody"></div>
     </div>
     <div class="cuttitle" id="cutTitle" hidden>
-      <p class="kicker">Serious game sulla cybersecurity</p>
-      <h1 class="biglogo">Scudo</h1>
-      <p class="tagline">Sei città. Sei attacchi. Una sola mano dietro.</p>
-      <p class="whoami">Guidi la squadra di difesa informatica di Calvera.</p>
+      <div class="homehead">
+        <p class="kicker">Serious game sulla cybersecurity</p>
+        <h1 class="biglogo">Scudo</h1>
+        <p class="tagline">Sei città. Sei attacchi. Una sola mano dietro.</p>
+        <p class="whoami">Guidi la squadra di difesa informatica di Calvera.</p>
+      </div>
       <div class="btns titlemain">
         <button class="btn primary" id="contBtn" type="button" hidden>Continua</button>
         <button class="btn primary" id="startBtn" type="button">Nuova campagna</button>
@@ -120,9 +123,8 @@
       <!-- "Altro" (js/game/menu.js): il pannello con tutto il resto; i pulsanti aggiunti con G.titleButton finiscono qui -->
       <div class="mnpanel" id="altro" role="dialog" aria-modal="true" aria-label="Altro" hidden>
         <div class="mnsheet">
-          <p class="kicker">Altro</p>
+          <div class="mntop"><button class="btn small" id="altroBack" type="button">‹ Indietro</button><p class="kicker">Altro</p></div>
           <div class="btns titleextra" id="titleExtra"></div>
-          <div class="mnfoot"><button class="btn" id="altroBack" type="button">‹ Indietro</button></div>
         </div>
       </div>
     </div>

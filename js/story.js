@@ -509,7 +509,9 @@
     const cvT = document.getElementById('cutCv'); let taps = 0, last = 0;
     cvT.addEventListener('click', e => {
       if (!onTitle()) return;
-      const r = cvT.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+      // Sulla home la scena copre lo schermo (css/home.css: object-fit cover, centrata a 50% 40%): si toglie la parte tagliata.
+      const r = cvT.getBoundingClientRect(), k = Math.max(r.width / W, r.height / H);
+      const x = (e.clientX - r.left - (r.width - W * k) * .5) / k, y = (e.clientY - r.top - (r.height - H * k) * .4) / k;
       if (Math.hypot(x - 150, y - 24) > 17) { taps = 0; return; }
       const now = performance.now(); taps = now - last < 1500 ? taps + 1 : 1; last = now;
       A.blip(300 + taps * 90, .06, 'triangle', .03);
