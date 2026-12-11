@@ -34,6 +34,7 @@
     '#pwaBar p{margin:0;flex:1}#pwaBar b{font-family:var(--display,monospace);color:var(--mustard,#ffb000);font-weight:400;letter-spacing:.04em}' +
     '#pwaBar .btn{min-height:40px;min-width:40px;padding:6px 12px;white-space:nowrap}#pwaBar .pwaX{background:transparent;color:var(--muted,#93aab8);border:0;box-shadow:none}' +
     '@keyframes pwaIn{from{opacity:0;transform:translate(-50%,-24px)}to{opacity:1;transform:translate(-50%,0)}}' +
+    '@media (min-width:760px){#pwaBar{left:auto;right:12px;width:360px;transform:none;animation-name:pwaInR}}@keyframes pwaInR{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}' +
     '@media (prefers-reduced-motion:reduce){#pwaBar{animation:none}}';
   document.head.appendChild(css);
 
@@ -42,7 +43,8 @@
   const blip = () => { try { G.audio && G.audio.blip && G.audio.blip(660, .06, 'square', .05); } catch (e) {} };
 
   function show() {
-    if (bar || standalone() || load().dismissed || !onTitle()) return;
+    // Non sulla prima visita: l'invito arriva sulla home dopo la prima missione finita (G.k.progressed, js/game/menu.js).
+    if (bar || standalone() || load().dismissed || !onTitle() || !(G.k && G.k.progressed && G.k.progressed())) return;
     const ios = !deferred && isIOS;
     if (!deferred && !ios) return;
     bar = document.createElement('div'); bar.id = 'pwaBar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Installa Scudo');

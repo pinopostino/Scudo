@@ -10,11 +10,102 @@
   const panel = $('altro'), altroBtn = $('altroBtn'), toggles = $('mnToggles');
   const list = $('titleExtra');
 
-  /* ---------- schermata del titolo ---------- */
-  // Ordine delle voci in "Altro": prima ciò che si gioca, poi i progressi, poi le impostazioni.
-  const ORDER = ['startBtn', 'act2Btn', 'dailyBtn', 'hqBtn', 'pfBtn', 'codexBtn', 'credBtn', 'langBtn'];
+  /* ---------- schermata del titolo (la home) ----------
+     Disposizione, uguale per Scudo e per Operazione Eclissi (css/home.css):
+     - in alto il nome del gioco; in alto a sinistra il grado (Scudo) oppure «Torna a Scudo» (Eclissi);
+     - in basso un solo pulsante grande (Continua / Nuova campagna, oppure l'operazione di Eclissi) e sotto una riga di scelte
+       piccole e fisse: Come si gioca, Accademia (finché non è finita), Due giocatori, Altro;
+     - "Due giocatori" raccoglie Sfida a due (stesso schermo) e Sfida online (#duelFront e #onlineFront restano, nascosti);
+     - "Altro" è diviso in tre gruppi: Gioca, Progressi, Opzioni. */
+  // Posizione delle voci in "Altro" (CSS order): da 0 a 19 si gioca, da 20 a 39 i progressi, da 40 le opzioni.
+  const ORDER = { startBtn: 1, act2Btn: 2, dailyBtn: 3, acadBtn: 4, eclBtn: 5, duelBtn: 6, hqBtn: 21, pfBtn: 22, codexBtn: 23, mnToggles: 41, langBtn: 42, credBtn: 43 };
+  const HEADS = [[0, G.t("Gioca")], [20, G.t("Progressi")], [40, G.t("Opzioni")]];
+  const DESC = {
+    startBtn: "Ricomincia da capo la difesa di Calvera.",
+    act2Btn: "Quattro nuove missioni contro la rete di Eclissi.",
+    dailyBtn: "Una missione diversa ogni giorno.",
+    acadBtn: "Sette lezioni, una per fase della kill chain.",
+    eclBtn: "Cambi lato: sei tu ad attaccare le città.",
+    hqBtn: "Potenziamenti pagati con la Reputazione.",
+    pfBtn: "Il tuo grado e i tuoi progressi.",
+    codexBtn: "Tecniche, difese e obiettivi raggiunti.",
+    credBtn: "Chi ha fatto Scudo.",
+    langBtn: G.lang === 'en' ? "Passa all'italiano." : "Passa all'inglese.",
+  };
+  // Icone in pixel 10x10 ('#' = pieno), usate come maschera: prendono il colore del testo.
+  const ICONS = {
+    play: '..........|..#.......|..##......|..###.....|..####....|..####....|..###.....|..##......|..#.......|..........',
+    flag: '.#........|.######...|.#######..|.######...|.#........|.#........|.#........|.#........|.#........|..........',
+    help: '..######..|.##....##.|.......##.|.....###..|....##....|....##....|..........|....##....|....##....|..........',
+    cap: '..........|....##....|..######..|##########|..######..|..#....#.#|..######.#|.........#|..........|..........',
+    duo: '..........|.##....##.|.##....##.|..........|####..####|####..####|####..####|####..####|..........|..........',
+    more: '..........|..........|..........|..........|.##.##.##.|.##.##.##.|..........|..........|..........|..........',
+    two: '..........|.########.|..##..##..|..##..##..|..##..##..|..##..##..|..##..##..|.########.|..........|..........',
+    cal: '..#....#..|.########.|.########.|.#......#.|.#.##...#.|.#.##...#.|.#......#.|.########.|..........|..........',
+    moon: '...####...|.####.....|.###......|###.......|###.......|###.......|.###......|.####.....|...####...|..........',
+    hq: '....##....|...####...|..######..|.########.|.#.#..#.#.|.#.#..#.#.|.#.#..#.#.|##########|..........|..........',
+    user: '...####...|...####...|...####...|..........|.########.|.########.|.########.|.########.|..........|..........',
+    book: '.########.|.#......#.|.#.####.#.|.#......#.|.#.####.#.|.#......#.|.#.####.#.|.########.|..........|..........',
+    star: '....##....|....##....|.########.|..######..|...####...|..##..##..|.##....##.|..........|..........|..........',
+    globe: '..######..|.#..##..#.|#..#..#..#|##########|#..#..#..#|.#..##..#.|..######..|..........|..........|..........',
+    target: '....##....|..######..|.##.##.##.|.#..##..#.|##########|##########|.#..##..#.|.##.##.##.|..######..|....##....',
+    note: '....######|....#....#|....#....#|....#....#|....#....#|..###..###|.####.####|..##...##.|..........|..........',
+    shield: '.########.|.########.|.########.|.########.|..######..|..######..|...####...|....##....|..........|..........',
+    wifi: '..........|..######..|.#......#.|#..####..#|..#....#..|....##....|....##....|..........|..........|..........',
+  };
+  const ICON_OF = { contBtn: 'play', startBtn: 'play', helpBtn: 'help', acadFront: 'cap', duoBtn: 'duo', altroBtn: 'more',
+    act2Btn: 'two', dailyBtn: 'cal', acadBtn: 'cap', eclBtn: 'moon', duelBtn: 'duo', hqBtn: 'hq', pfBtn: 'user', codexBtn: 'book', credBtn: 'star', langBtn: 'globe',
+    eclGo: 'target', eclHow: 'help', eclMus: 'note', eclBack: 'shield', duoLocal: 'duo', duoOnline: 'wifi' };
+  const iconUrl = {};
+  const icon = name => {
+    if (iconUrl[name]) return iconUrl[name];
+    let d = '';
+    ICONS[name].split('|').forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') d += `M${x} ${y}h1v1h-1z`; }));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" shape-rendering="crispEdges"><path d="${d}"/></svg>`;
+    return (iconUrl[name] = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+  };
+  function decorate() {
+    Object.keys(ICON_OF).forEach(id => { const b = $(id); if (b && !b.classList.contains('hico')) { b.classList.add('hico'); b.style.setProperty('--ico', icon(ICON_OF[id])); } });
+    Object.keys(DESC).forEach(id => { const b = $(id); if (b) b.dataset.desc = G.t(DESC[id]); });
+  }
+
+  /* "Due giocatori": una scheda con le due sfide */
+  const duelF = $('duelFront') || $('duelBtn'), onlineF = $('onlineFront');
+  const duoBtn = h('button', 'btn duobtn', G.t("Due giocatori"));
+  duoBtn.type = 'button'; duoBtn.id = 'duoBtn'; duoBtn.setAttribute('aria-haspopup', 'dialog');
+  duoBtn.hidden = !duelF && !onlineF;
+  altroBtn.before(duoBtn);
+  const duo = h('div', 'mnpanel duopanel');
+  duo.id = 'duo'; duo.hidden = true;
+  duo.setAttribute('role', 'dialog'); duo.setAttribute('aria-modal', 'true'); duo.setAttribute('aria-label', G.t("Due giocatori"));
+  duo.innerHTML = `<div class="mnsheet"><div class="mntop"><button class="btn small" id="duoBack" type="button">${G.t("‹ Indietro")}</button><p class="kicker">${G.t("Due giocatori")}</p></div>
+    <div class="duogrid">
+      <button class="btn duotile" id="duoLocal" type="button" data-desc="${G.t("Uno attacca, l'altro difende, sullo stesso dispositivo. Vince chi arriva a 3 round.")}">${G.t("Sullo stesso schermo")}</button>
+      <button class="btn duotile" id="duoOnline" type="button" data-desc="${G.t("Ognuno sul suo dispositivo: crea una stanza o entra con un codice.")}">${G.t("Online")}</button>
+    </div></div>`;
+  panel.after(duo);
+  $('duoLocal').hidden = !duelF; $('duoOnline').hidden = !onlineF;
+  const closeDuo = () => { if (!duo.hidden) { duo.hidden = true; duoBtn.focus({ preventScroll: true }); } };
+  duoBtn.addEventListener('click', () => { duo.hidden = false; const f = [$('duoLocal'), $('duoOnline')].find(b => !b.hidden); if (f) f.focus({ preventScroll: true }); });
+  $('duoBack').addEventListener('click', closeDuo);
+  duo.addEventListener('click', e => { if (e.target === duo) closeDuo(); });
+  $('duoLocal').addEventListener('click', () => { duo.hidden = true; duelF.click(); });
+  $('duoOnline').addEventListener('click', () => { duo.hidden = true; onlineF.click(); });
+
+  // Musica a portata di mano in alto a destra (come «Musica» di Eclissi, che sta nello stesso angolo).
+  const homeMus = h('button', 'btn small homemus');
+  homeMus.type = 'button'; homeMus.id = 'homeMus';
+  const syncMus = () => { const on = !!(G.audio && G.audio.isMusic()); homeMus.textContent = on ? G.t("Musica attiva") : G.t("Musica spenta"); homeMus.setAttribute('aria-pressed', on); };
+  homeMus.addEventListener('click', () => { $('musBtn').click(); syncMus(); });
+  $('musBtn').addEventListener('click', () => setTimeout(syncMus, 0));
+  ICON_OF.homeMus = 'note';
+  document.querySelector('#cutTitle .homehead').before(homeMus);
+  syncMus();
+
   // Il profilo è "nuovo" finché non finisce la prima missione: fino ad allora grado, QG, profilo, Archivio e Operazione del giorno restano nascosti.
   const progressed = () => { const s = G.prog && G.prog.state; return !!(s && (s.xp > 0 || s.rep > 0 || s.servers > 0 || s.campaigns > 0)); };
+  K.progressed = progressed;
+  const heads = HEADS.map(([o, label]) => { const p = h('p', 'mnhead', label); p.style.order = o; p.dataset.o = o; list.appendChild(p); return p; });
   function layoutTitle() {
     document.body.classList.toggle('fresh', !progressed());
     // i pulsanti che altri file mettono nella riga del titolo (QG, Profilo, Riconoscimenti) passano in "Altro"
@@ -22,20 +113,30 @@
     const save = !$('contBtn').hidden, st = $('startBtn');
     if (save) { st.classList.remove('primary'); if (st.parentNode !== list) list.appendChild(st); }   // con un salvataggio "Continua" è l'unica azione principale
     else { st.classList.add('primary'); const main = document.querySelector('.titlemain'); if (st.parentNode !== main) main.insertBefore(st, $('helpBtn')); }
-    [...list.children].forEach(b => { const i = ORDER.indexOf(b.id); b.style.order = i < 0 ? 50 : i; });
+    [...list.children].forEach(b => { if (!b.classList.contains('mnhead')) b.style.order = b.id in ORDER ? ORDER[b.id] : 10; });
+    decorate();
+  }
+  // Un titolo di gruppo si vede solo se nel gruppo c'è almeno una voce visibile.
+  function syncHeads() {
+    heads.forEach((p, i) => {
+      const lo = +p.dataset.o, hi = i + 1 < heads.length ? +heads[i + 1].dataset.o : 1e9;
+      p.hidden = ![...list.children].some(b => b !== p && !b.classList.contains('mnhead') && +b.style.order > lo && +b.style.order < hi && b.offsetParent !== null);
+    });
   }
   function openAltro() {
     layoutTitle();
-    panel.querySelector('.mnsheet').insertBefore(toggles, panel.querySelector('.mnfoot'));
+    toggles.style.order = ORDER.mnToggles;
+    list.appendChild(toggles);
     panel.hidden = false;
-    const first = [...list.children].find(b => b.offsetParent !== null) || $('altroBack');
+    syncHeads();
+    const first = [...list.querySelectorAll('button')].find(b => b.offsetParent !== null) || $('altroBack');
     first.focus({ preventScroll: true });
   }
   function closeAltro() { if (!panel.hidden) { panel.hidden = true; altroBtn.focus({ preventScroll: true }); } }
   altroBtn.addEventListener('click', openAltro);
   $('altroBack').addEventListener('click', closeAltro);
   panel.addEventListener('click', e => { if (e.target === panel) closeAltro(); });   // tocco fuori dalla scheda
-  G.bus.on('title', () => { panel.hidden = true; layoutTitle(); });
+  G.bus.on('title', () => { panel.hidden = true; duo.hidden = true; layoutTitle(); syncMus(); });
   layoutTitle();
 
   /* ---------- c'è già un'altra schermata aperta? ---------- */
@@ -43,6 +144,7 @@
   const overlayOpen = () => !!document.querySelector(OVERLAYS);
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
+    if (!duo.hidden && !overlayOpen()) { e.preventDefault(); closeDuo(); return; }
     if (!panel.hidden && !overlayOpen()) { e.preventDefault(); closeAltro(); return; }
     if (S.mode === 'title' || overlayOpen() || !$('cut').hidden) return;
     e.preventDefault(); openMenu();
