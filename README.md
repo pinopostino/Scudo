@@ -214,6 +214,16 @@ The learning objectives, task analysis and mission design are described in detai
 
 The game is published with GitHub Pages from the `main` branch: <https://pinopostino.github.io/Scudo/>. Every push to `main` updates the online version within a few minutes.
 
+### On a Google Site
+
+Google Sites cannot host the game's separate files, but it accepts a whole HTML page as embed code. To play Scudo from a Google Site without GitHub Pages:
+
+1. Run `python tools/google-sites/build.py`. It writes `dist/scudo-google-sites.html`, one self-contained file (about 1.5 MB) with every stylesheet and script inlined.
+2. In Google Sites choose **Insert > Embed > Embed code**, paste the whole content of that file and click **Next**, then **Insert**.
+3. Drag the embed box to the full width of the page and make it tall enough (at least 700 px). On a phone the game fills the box.
+
+The file is a snapshot: run the script again and replace the embed code after every change to the game. It leaves out the installable app (the service worker cannot run inside the embed), and the invite link of the online duel may not open the game, so share the room code instead.
+
 ### Locally
 
 The game has no build step and no dependencies. Either:
