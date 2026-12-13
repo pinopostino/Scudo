@@ -10,3 +10,6 @@ desktop.ini
 
 # Temporary test pages
 _*.html
+
+# Single-file build for Google Sites (tools/google-sites/build.py)
+dist/
